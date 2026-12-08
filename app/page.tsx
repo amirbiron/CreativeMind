@@ -96,6 +96,7 @@ export default function HomePage() {
     }
     setBusy("send");
     setNotice("");
+    const sent = prompt;
     try {
       // שיחה נפתחת במסד רק כשנשלחת ההודעה הראשונה בה. אם השליחה נכשלה, השיחה נשארת פעילה — והניסיון הבא נכנס אליה
       let id = activeConversation;
@@ -105,9 +106,10 @@ export default function HomePage() {
         setActiveConversation(id);
       }
       const task = activeTool === "כתיבה חכמה" ? "writing" : activeTool === "מעבדת רעיונות" ? "ideas" : "chat";
-      const d = await api<{ messages: ChatMessage[] }>("/api/conversations/" + id, { prompt, task });
+      const d = await api<{ messages: ChatMessage[] }>("/api/conversations/" + id, { prompt: sent, task });
       setMessages((m) => [...m, ...d.messages]);
-      setPrompt("");
+      // התיבה פתוחה לכתיבה בזמן ההמתנה: מנקים רק אם עדיין יש בה בדיוק מה שנשלח, כדי לא למחוק טיוטה חדשה
+      setPrompt((current) => (current === sent ? "" : current));
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "לא הצלחנו להשלים את הבקשה.");
     } finally {

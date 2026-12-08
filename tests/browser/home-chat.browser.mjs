@@ -113,6 +113,18 @@ try {
   ok(posts[2].body.task === "writing", "הכלי שנבחר נשלח (writing)");
   ok((await thread(page)).length === 4, "בשרשור ארבע הודעות");
 
+  // טיוטה שנכתבה בזמן ההמתנה לתשובה לא נמחקת כשהתשובה מגיעה
+  state.sendDelay = 500;
+  await page.getByLabel("תיאור הרעיון").fill("שאלה שלישית");
+  await page.getByRole("button", { name: /שליחה/ }).click();
+  await page.getByText("העוזר כותב...").waitFor();
+  await page.getByLabel("תיאור הרעיון").fill("טיוטה שנכתבה בזמן ההמתנה");
+  await page.getByText("תשובה ל: שאלה שלישית").waitFor();
+  state.sendDelay = 0;
+  ok(await page.getByLabel("תיאור הרעיון").inputValue() === "טיוטה שנכתבה בזמן ההמתנה", "טיוטה חדשה שנכתבה בזמן ההמתנה נשארת בתיבה");
+  ok(sends(state).at(-1).body.prompt === "שאלה שלישית", "נשלח הטקסט שהיה בתיבה בזמן הלחיצה");
+  await page.getByLabel("תיאור הרעיון").fill("");
+
   // מעבר לשיחה מהרשימה
   await page.getByRole("button", { name: "שיחה ישנה" }).click();
   await page.getByText("תשובה מהשיחה הישנה").waitFor();
