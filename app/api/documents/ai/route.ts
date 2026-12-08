@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import OpenAI from "openai";
 import { MAX_AI_INSTRUCTION_CHARS, MAX_AI_TEXT_CHARS, charCount } from "@/lib/documents/limits";
 import { fail, isFail, readBody, requireUser } from "@/lib/documents/server";
+import { logAiError, textRequest } from "@/lib/ai/model";
 
 export const runtime = "nodejs";
 
@@ -95,10 +96,9 @@ export async function POST(req: NextRequest) {
     ].filter(Boolean).join("\n\n");
 
     const ai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+    // בלי temperature: gpt-6.2-sol לא מקבל אותו (lib/ai/model.ts). עד עכשיו "תיקון" נשלח ב-0.2 והשאר ב-0.6
     const result = await ai.chat.completions.create({
-      model: process.env.OPENAI_TEXT_MODEL || "gpt-4o-mini",
-      max_tokens: action === "expand" ? 3500 : 2500,
-      temperature: action === "fix" ? 0.2 : 0.6,
+      ...textRequest(action === "expand" ? 3500 : 2500),
       messages: [
         { role: "system", content: SYSTEM_PROMPT },
         { role: "user", content: userMessage },
@@ -107,10 +107,11 @@ export async function POST(req: NextRequest) {
     const choice = result.choices[0];
     const answer = choice?.message?.content;
     if (!answer || !answer.trim()) throw new Error("empty response");
-    // תשובה שנקטעה באמצע בגלל max_tokens היא לא הצעה שאפשר להחליף בה טקסט
+    // תשובה שנקטעה באמצע (נגמרה תקרת האורך, שכוללת גם את החשיבה) היא לא הצעה שאפשר להחליף בה טקסט
     if (choice.finish_reason === "length") return fail(502, "התשובה של ה-AI נקטעה באמצע. נסו לסמן קטע קצר יותר.").response;
     return NextResponse.json({ suggestion: unwrapFence(answer, text) });
-  } catch {
+  } catch (err) {
+    logAiError("ai", "POST /api/documents/ai", err);
     return NextResponse.json({ error: "פעולת ה-AI נכשלה. נסו שוב." }, { status: 500 });
   }
 }

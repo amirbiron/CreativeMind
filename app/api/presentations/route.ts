@@ -1,6 +1,7 @@
 import {NextRequest,NextResponse} from "next/server";
 import {createSupabaseServerClient} from "@/lib/supabase/server";
 import OpenAI from "openai";
+import {logAiError,textRequest} from "@/lib/ai/model";
 export const runtime="nodejs";
 export async function GET(){
  try{const db=await createSupabaseServerClient();const {data:{user}}=await db.auth.getUser();
@@ -24,7 +25,7 @@ export async function POST(req:NextRequest){
  if(globalError)throw globalError;
  if(!globalAllowed)return NextResponse.json({error:"מכסת השימוש הכללית נוצלה"},{status:429});
  const ai=new OpenAI({apiKey:process.env.OPENAI_API_KEY});
- const result=await ai.chat.completions.create({model:process.env.OPENAI_TEXT_MODEL||"gpt-4o-mini",response_format:{type:"json_object"},max_tokens:4000,messages:[{role:"system",content:'צור מצגת בעברית. החזר JSON בלבד במבנה {"title":"כותרת","slides":[{"title":"כותרת שקופית","bullets":["נקודה קצרה"],"notes":"הערות מרצה"}]}. עד 5 נקודות קצרות בכל שקופית.'},{role:"user",content:JSON.stringify({topic,count,audience:String(b.audience||"").slice(0,300)})}]});
+ const result=await ai.chat.completions.create({...textRequest(4000),response_format:{type:"json_object"},messages:[{role:"system",content:'צור מצגת בעברית. החזר JSON בלבד במבנה {"title":"כותרת","slides":[{"title":"כותרת שקופית","bullets":["נקודה קצרה"],"notes":"הערות מרצה"}]}. עד 5 נקודות קצרות בכל שקופית.'},{role:"user",content:JSON.stringify({topic,count,audience:String(b.audience||"").slice(0,300)})}]});
  const deck=JSON.parse(result.choices[0]?.message?.content||"{}");
  if(!valid(deck))throw Error("invalid deck");
  return NextResponse.json({deck});
@@ -35,7 +36,7 @@ export async function POST(req:NextRequest){
  const values={title:b.deck.title,slides:b.deck.slides,theme:["light","dark","warm"].includes(b.theme)?b.theme:"light",project_id,updated_at:new Date().toISOString()};
  const q=b.id?db.from("presentations").update(values).eq("id",b.id).eq("user_id",user.id):db.from("presentations").insert({...values,user_id:user.id});
  const {data,error}=await q.select().single();if(error)throw error;return NextResponse.json({presentation:data});
- }catch{return NextResponse.json({error:"פעולת המצגת נכשלה"},{status:500});}
+ }catch(err){logAiError("ai","POST /api/presentations",err);return NextResponse.json({error:"פעולת המצגת נכשלה"},{status:500});}
 }
 // המבנה של מצגת, כפי שה-AI מחזיר אותה וכפי שהיא נשמרת במסד
 type Slide={title:string;bullets:string[];notes:string};

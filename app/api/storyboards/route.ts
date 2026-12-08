@@ -1,6 +1,7 @@
 import {NextRequest,NextResponse} from "next/server";
 import {createSupabaseServerClient} from "@/lib/supabase/server";
 import OpenAI from "openai";
+import {logAiError,textRequest} from "@/lib/ai/model";
 export const runtime="nodejs";
 type Scene={title:string;description:string;dialogue:string;visual:string};
 type Story={title:string;characters:string;scenes:Scene[]};
@@ -30,7 +31,7 @@ export async function POST(req:NextRequest){
  if(globalError)throw globalError;
  if(!globalAllowed)return NextResponse.json({error:"מכסת השימוש הכללית נוצלה"},{status:429});
  const ai=new OpenAI({apiKey:process.env.OPENAI_API_KEY});
- const result=await ai.chat.completions.create({model:process.env.OPENAI_TEXT_MODEL||"gpt-4o-mini",response_format:{type:"json_object"},max_tokens:5000,messages:[{role:"system",content:'כתוב בעברית לוח סיפור עקבי. החזר JSON בלבד: {"title":"שם","characters":"תיאור דמויות עקבי","scenes":[{"title":"שם סצנה","description":"פעולה ומיקום","dialogue":"דיאלוג","visual":"הנחיה עצמאית ליצירת תמונה הכוללת מראה דמויות, תאורה וקומפוזיציה"}]}. שמור על רצף ועל מספר הסצנות המבוקש.'},{role:"user",content:JSON.stringify({idea,count,genre:String(b.genre||"").slice(0,100)})}]});
+ const result=await ai.chat.completions.create({...textRequest(5000),response_format:{type:"json_object"},messages:[{role:"system",content:'כתוב בעברית לוח סיפור עקבי. החזר JSON בלבד: {"title":"שם","characters":"תיאור דמויות עקבי","scenes":[{"title":"שם סצנה","description":"פעולה ומיקום","dialogue":"דיאלוג","visual":"הנחיה עצמאית ליצירת תמונה הכוללת מראה דמויות, תאורה וקומפוזיציה"}]}. שמור על רצף ועל מספר הסצנות המבוקש.'},{role:"user",content:JSON.stringify({idea,count,genre:String(b.genre||"").slice(0,100)})}]});
  const story=JSON.parse(result.choices[0]?.message?.content||"{}");if(!valid(story))throw Error("invalid story");return NextResponse.json({story});
  }
  if(b.action==="delete"){const {error}=await db.from("storyboards").delete().eq("id",b.id).eq("user_id",user.id);if(error)throw error;return NextResponse.json({ok:true});}
@@ -41,5 +42,5 @@ export async function POST(req:NextRequest){
  const safe={title:values.title,characters:values.characters,scenes:values.scenes,project_id,updated_at:values.updated_at};
  const q=b.id?db.from("storyboards").update(safe).eq("id",b.id).eq("user_id",user.id):db.from("storyboards").insert({...safe,user_id:user.id});
  const {data,error}=await q.select().single();if(error)throw error;return NextResponse.json({story:data});
- }catch{return NextResponse.json({error:"פעולת הסיפור נכשלה"},{status:500});}
+ }catch(err){logAiError("ai","POST /api/storyboards",err);return NextResponse.json({error:"פעולת הסיפור נכשלה"},{status:500});}
 }

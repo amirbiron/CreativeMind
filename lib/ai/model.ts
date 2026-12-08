@@ -1,0 +1,46 @@
+import { APIError } from "openai";
+
+/**
+ * מודל הטקסט — המקום היחיד שבו נקבע איך האתר קורא למודל: איזה מודל, ואילו פרמטרים נשלחים. כל נתיבי הטקסט עוברים
+ * דרך כאן: מנוע השיחה (lib/ai/chat.ts), כלי ה-AI של עורך המסמכים, המצגות, לוחות הסיפור וסוכני היצירה.
+ *
+ * למה מרכזי: כשהמודל ב-Render הוחלף ל-gpt-6.2-sol, כל נתיב בנה את הבקשה לבד, וחלק מהם שלחו פרמטרים שהמודל
+ * החדש לא מקבל. ככה החלפת מודל בעתיד היא שינוי במקום אחד, והבדיקה tests/ai/model.test.ts שומרת שאף נתיב לא
+ * שולח את הפרמטרים האלה ישירות.
+ *
+ * מה לא נשלח, ולמה:
+ * - temperature, ‏top_p, ‏logprobs, ‏top_logprobs: מדריך המעבר של OpenAI לדור הזה — "When migrating Chat Completions
+ *   requests, omit `temperature`, `top_p`, `logprobs`, and `top_logprobs`." (https://developers.openai.com/api/docs/guides/latest-model)
+ * - max_tokens: ב-openai 4.104 הוא מסומן deprecated ו"לא תואם למודלים של חשיבה"; במקומו max_completion_tokens,
+ *   שכולל גם את טוקני החשיבה. מקור: node_modules/openai/resources/chat/completions/completions.d.ts.
+ */
+
+export const DEFAULT_TEXT_MODEL = "gpt-4o-mini";
+
+/** שם המודל: OPENAI_TEXT_MODEL מ-Render, או ברירת המחדל */
+export function textModel(): string {
+  return process.env.OPENAI_TEXT_MODEL || DEFAULT_TEXT_MODEL;
+}
+
+/**
+ * הבסיס לכל קריאה ל-chat.completions: המודל ותקרת האורך של התשובה, בטוקנים. במודל עם חשיבה התקרה כוללת גם את
+ * החשיבה — אם היא נוצלה כולה, התשובה חוזרת ריקה או נקטעת (finish_reason "length"), וכל נתיב צריך לטפל בזה.
+ */
+export function textRequest(maxOutputTokens: number) {
+  return { model: textModel(), max_completion_tokens: maxOutputTokens };
+}
+
+/**
+ * רושם תקלה של AI בלוג של השרת, בלי תוכן ההודעות. בלי זה כל כישלון נבלע בהודעה כללית למשתמש ולא נשאר ממנו כלום.
+ * tag הוא הקידומת בלוג — למשל "chat" נרשם כ-[chat].
+ */
+export function logAiError(tag: string, where: string, err: unknown) {
+  if (err instanceof APIError) {
+    console.error(`[${tag}] ${where}: OpenAI ${err.status ?? "-"} ${err.code ?? ""} ${err.message}`);
+  } else if (typeof err === "object" && err !== null && "message" in err) {
+    const e = err as { message: unknown; code?: unknown };
+    console.error(`[${tag}] ${where}:`, String(e.message), e.code ? `(${String(e.code)})` : "");
+  } else {
+    console.error(`[${tag}] ${where}:`, err);
+  }
+}

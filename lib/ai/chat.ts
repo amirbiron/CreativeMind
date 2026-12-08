@@ -1,7 +1,8 @@
-import OpenAI, { APIError } from "openai";
+import OpenAI from "openai";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { charCount } from "../documents/limits.ts";
 import { MAX_CHAT_PROMPT_CHARS, fitHistory, readChatConfig, type HistoryMessage } from "./chat-config.ts";
+import { logAiError, textModel, textRequest } from "./model.ts";
 
 /**
  * מנוע השיחה — קוד השרת שמשותף לשני העוזרים: עמוד הבית (app/api/conversations) ועמוד הפרויקט (app/api/workspace).
@@ -25,17 +26,11 @@ export const CONVERSATION_LIST_COLUMNS = "id, title, updated_at";
 const MAX_LOADED_MESSAGES = 500;
 
 /**
- * תקרת האורך של תשובה, בטוקנים. max_completion_tokens ולא max_tokens: ב-openai 4.104 ‏max_tokens מסומן deprecated
- * ו"לא תואם למודלים של חשיבה", ו-max_completion_tokens כולל גם את טוקני החשיבה.
- * מקור: node_modules/openai/resources/chat/completions/completions.d.ts, ‏ChatCompletionCreateParamsBase.
- * 2000 הוא הערך שהיה בשיחות עד היום. במודל עם חשיבה (gpt-6.2-sol מציין "Reasoning token support") החשיבה נספרת
- * מתוך התקרה הזו — אם היא נוצלה כולה לפני שנכתב טקסט, התשובה חוזרת ריקה, ומטופלת למטה כשגיאה עם הסבר.
+ * תקרת האורך של תשובה, בטוקנים — 2000, הערך שהיה בשיחות עד היום. הפרמטרים עצמם (ולמה אין temperature) נקבעים
+ * ב-lib/ai/model.ts. במודל עם חשיבה (gpt-6.2-sol מציין "Reasoning token support") החשיבה נספרת מתוך התקרה הזו —
+ * אם היא נוצלה כולה לפני שנכתב טקסט, התשובה חוזרת ריקה, ומטופלת למטה כשגיאה עם הסבר.
  */
 const MAX_ANSWER_TOKENS = 2000;
-
-// אין כאן temperature בכוונה: המודל שמוגדר ב-Render (gpt-6.2-sol) לא מקבל אותו. מדריך המעבר של OpenAI:
-// "When migrating Chat Completions requests, omit `temperature`, `top_p`, `logprobs`, and `top_logprobs`."
-// מקור: https://developers.openai.com/api/docs/guides/latest-model
 
 type Role = "user" | "assistant";
 
@@ -49,16 +44,9 @@ function chatConfig() {
   return config;
 }
 
-/** רושם תקלה בלוג של השרת, בלי תוכן ההודעות. בלי זה כל כישלון נבלע בהודעה כללית למשתמש ולא נשאר ממנו כלום. */
+/** רושם תקלה של השיחות בלוג של השרת, עם הקידומת [chat] (lib/ai/model.ts) */
 export function logChatError(where: string, err: unknown) {
-  if (err instanceof APIError) {
-    console.error(`[chat] ${where}: OpenAI ${err.status ?? "-"} ${err.code ?? ""} ${err.message}`);
-  } else if (typeof err === "object" && err !== null && "message" in err) {
-    const e = err as { message: unknown; code?: unknown };
-    console.error(`[chat] ${where}:`, String(e.message), e.code ? `(${String(e.code)})` : "");
-  } else {
-    console.error(`[chat] ${where}:`, err);
-  }
+  logAiError("chat", where, err);
 }
 
 /** ההודעה של המשתמש: מחרוזת שאחרי trim יש בה טקסט, עד 12,000 תווים. מעל התקרה — סירוב, לא חיתוך. */
@@ -108,18 +96,17 @@ export async function runChatTurn(opts: {
   if (quotaError) throw quotaError;
   if (!allowed) return reject(429, "מכסת השימוש היומית נוצלה. נסו שוב מחר.");
 
-  const model = process.env.OPENAI_TEXT_MODEL || "gpt-4o-mini";
+  const model = textModel();
   let completion: OpenAI.Chat.Completions.ChatCompletion;
   try {
     const ai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
     completion = await ai.chat.completions.create({
-      model,
+      ...textRequest(MAX_ANSWER_TOKENS),
       messages: [
         { role: "system", content: system },
         ...history.map((m) => ({ role: m.role, content: m.content })),
         { role: "user", content: prompt },
       ],
-      max_completion_tokens: MAX_ANSWER_TOKENS,
     });
   } catch (err) {
     logChatError(`model ${model}`, err);
