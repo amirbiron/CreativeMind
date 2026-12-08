@@ -251,8 +251,9 @@ await page.goto(`${BASE}/documents/${DOC_ID}`);
 await page.waitForSelector(".md-content h1");
 await page.waitForSelector('.md-mermaid[data-state="ready"], .md-mermaid[data-state="error"]', { timeout: 30_000 });
 check("בקרת שפיות: העורך נטען במצב מפוצל, עם תצוגה מרונדרת", await page.locator('button[aria-pressed="true"]', { hasText: "מפוצל" }).count() === 1);
-const sourceDir = await page.evaluate(() => { const t = document.querySelector('textarea[aria-label="תוכן המסמך ב-Markdown"]'); const cs = getComputedStyle(t); return cs.direction + "/" + cs.unicodeBidi; });
-check("תיבת המקור: מימין לשמאל, בלי plaintext (שהפך שורות עבריות שנפתחות באנגלית)", sourceDir.startsWith("rtl/") && !sourceDir.includes("plaintext"), sourceDir);
+// הכיוון לכל שורה בתיבת המקור (השיטה של Markdown-Docs) נמדד בפיקסלים ב-tests/browser/editor-view.browser.mjs
+const sourceDir = await page.evaluate(() => { const t = document.querySelector('textarea[aria-label="תוכן המסמך ב-Markdown"]'); const cs = getComputedStyle(t); return t.getAttribute("dir") + "/" + cs.direction + "/" + cs.unicodeBidi; });
+check("תיבת המקור: dir=auto עם plaintext, ובמסמך שנפתח בעברית התיבה rtl", sourceDir === "auto/rtl/plaintext", sourceDir);
 
 // ---------- כיווניות (מדריך ה-RTL, סעיף 12) ----------
 const base = await measureRtl(page, "base");

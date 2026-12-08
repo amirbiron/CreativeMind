@@ -9,7 +9,7 @@
     "lint": "eslint",
     "test": "node --test \"tests/markdown/*.test.ts\" && node tests/db/documents.sql.mjs",
     "test:db": "node tests/db/documents.sql.mjs",
-    "test:browser": "node tests/browser/documents.browser.mjs"
+    "test:browser": "node tests/browser/documents.browser.mjs && node tests/browser/editor-view.browser.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

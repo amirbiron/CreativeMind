@@ -10,6 +10,7 @@ import { AiTools, type AiToolsProps } from "@/components/documents/AiTools";
 import { codeBlock, horizontalRule, link, prefixLines, table, wrapSelection, type Edit, type Selection } from "@/lib/documents/format";
 import { MAX_CONTENT_CHARS, charCount } from "@/lib/documents/limits";
 import { setTaskChecked } from "@/lib/markdown/plugins/task-list";
+import { linkScroll, type ScrollLink } from "@/lib/documents/scroll-sync";
 import { copyText } from "@/lib/browser/clipboard";
 
 /**
@@ -20,6 +21,10 @@ import { copyText } from "@/lib/browser/clipboard";
  * - full: סרגל עריכה, עריכה / מפוצל / תצוגה, כלי AI, מונה תווים והעתקה.
  *
  * תיבת הטקסט מבוקרת (value/onChange). פעולות הסרגל והחלפות של AI עוברות דרך `insertText`, כך ש-Ctrl+Z מבטל אותן.
+ *
+ * במצב מפוצל במסך רחב לשני הצדדים יש גובה קבוע וגלילה משלהם, והם נגללים יחד לפי אחוזים (lib/documents/scroll-sync.ts).
+ * כל עוד שני הצדדים גדלו עם התוכן ונגללו עם העמוד, הם היו מיושרים רק בהתחלה: כל בלוק שגבוה בתצוגה יותר מאשר במקור
+ * (תרשים, טבלה, קוד ארוך) הזיז את כל מה שמתחתיו. במסך צר, שבו החלונות זה מתחת לזה, אין גובה קבוע ואין סנכרון.
  */
 
 type View = "edit" | "split" | "preview";
@@ -67,6 +72,9 @@ function ToolButton({ label, onClick, children }: { label: string; onClick: () =
 
 export function MarkdownEditor({ value, onChange, mode, label, placeholder, ai, footer, className = "" }: MarkdownEditorProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const previewPaneRef = useRef<HTMLDivElement>(null);
+  const scrollLinkRef = useRef<ScrollLink | null>(null);
+  const [wide, setWide] = useState(false);
   const [view, setView] = useState<View>(mode === "full" ? "split" : "edit");
   const [selection, setSelection] = useState<Selection>({ start: 0, end: 0 });
   const [aiOpen, setAiOpen] = useState(false);
@@ -79,6 +87,34 @@ export function MarkdownEditor({ value, onChange, mode, label, placeholder, ai, 
   useEffect(() => {
     if (mode === "full" && window.matchMedia("(max-width: 767px)").matches) setView("edit");
   }, [mode]);
+
+  // אותו גבול כמו md של Tailwind (--breakpoint-md: 48rem), שממנו שני החלונות עומדים זה לצד זה
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 48rem)");
+    const update = () => setWide(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+
+  const syncScroll = mode === "full" && view === "split" && wide;
+  useEffect(() => {
+    const editor = textareaRef.current;
+    const pane = previewPaneRef.current;
+    if (!syncScroll || !editor || !pane) return;
+    const link = linkScroll(editor, pane);
+    scrollLinkRef.current = link;
+    link.alignPreview();
+    return () => {
+      link.dispose();
+      scrollLinkRef.current = null;
+    };
+  }, [syncScroll]);
+
+  // כל שינוי במקור מפעיל רינדור של התצוגה. אחרי האפקט של הסנכרון, כדי שגם הרינדור הראשון אחרי החיבור ייספר
+  useEffect(() => {
+    scrollLinkRef.current?.renderStarted();
+  }, [value]);
 
   useEffect(() => {
     if (!copied) return;
@@ -125,6 +161,10 @@ export function MarkdownEditor({ value, onChange, mode, label, placeholder, ai, 
   const tooLong = count > MAX_CONTENT_CHARS;
   const showEditor = view !== "preview";
   const showPreview = view !== "edit";
+  const split = view === "split";
+  // גובה לכל חלון. במצב מפוצל במסך רחב הגובה בא מהרשת (גובה קבוע), ולכן התיבה לא נמתחת ביד — זה היה שובר את היישור
+  const paneHeight = mode === "full" ? "min-h-[58vh]" : "min-h-72";
+  const splitPane = split ? "md:min-h-0" : "";
 
   const views: { id: View; label: string; icon: ReactNode }[] = mode === "full"
     ? [
@@ -191,18 +231,34 @@ export function MarkdownEditor({ value, onChange, mode, label, placeholder, ai, 
             </button>
           ))}
         </div>
-        {view === "split" && <span className="hidden text-xs text-mk-muted-ink md:inline">Markdown מימין · תצוגה משמאל</span>}
+        {split && <span className="hidden text-xs text-mk-muted-ink md:inline">Markdown מימין · תצוגה משמאל</span>}
       </div>
 
-      <div className={`grid min-h-0 flex-1 gap-3 ${view === "split" ? "md:grid-cols-2" : ""}`}>
-        <div className={showEditor ? "flex min-w-0 flex-col" : "hidden"}>
-          {view === "split" && <p className="mb-1.5 text-xs text-mk-muted-ink">Markdown</p>}
+      {/*
+        הגובה הקבוע במצב מפוצל: גובה המסך פחות 8rem — הכותרת הדביקה של העמוד (4rem), התוויות מעל החלונות ושורת המונה
+        מתחתם — כך שכשהעורך בראש המסך, שני החלונות ושורת המונה נכנסים בו. לא פחות מ-26rem במסך נמוך.
+        flex-none: הרשת היא פריט flex, ו-flex-1 קובע flex-basis שגובר על height — בלעדיו הגובה הקבוע לא חל, והחלונות גדלו
+        לגובה המסמך כולו (נמדד: 7,895px).
+      */}
+      <div data-editor-grid className={`grid min-h-0 flex-1 gap-3 ${split ? "md:h-[calc(100dvh-8rem)] md:min-h-[26rem] md:flex-none md:grid-cols-2" : ""}`}>
+        <div className={showEditor ? "flex min-h-0 min-w-0 flex-col" : "hidden"}>
+          {split && <p className="mb-1.5 text-xs text-mk-muted-ink">Markdown</p>}
           {/*
-            כיוון קבוע מימין לשמאל לכל התיבה, בכוונה. נמדד בכרומיום גם unicode-bidi: plaintext (כיוון לכל שורה לפי
-            האות הראשונה שלה): הוא תיקן שורות קוד, אבל כל שורה עברית שנפתחת במילה באנגלית, בקוד בשורה, ב-`- [x]` או
-            ב-`::: info` קפצה שמאלה והמשפט העברי שלה התהפך — מה שמדריך ה-RTL פסל גם לתצוגה המרונדרת. בכלי כתיבה
-            עברי רוב השורות הן טקסט, ולכן המחיר כאן הוא של שורות הקוד: סימן בקצה שורת קוד עלול להופיע בצד השני — רק
-            במקור; התצוגה המרונדרת מציגה את הקוד משמאל לימין.
+            כיוון לכל שורה בנפרד — השיטה של Markdown-Docs (editorPane ב-index.html שם): dir="auto" ו-unicode-bidi:
+            plaintext. כל שורה מקבלת את הכיוון של התו החזק הראשון שבה, ולכן שורות קוד (def foo():, flowchart LR,
+            ```python) משמאל לימין, ושורות עבריות מימין לשמאל. שורה בלי תו חזק — גדר סוגרת ```, סוגר }, מספרים, שורה
+            ריקה — מקבלת בכרומיום משמאל לימין, בלי קשר לכיוון התיבה (נמדד; התקן, CSS Text 3 סעיף 8.3, אומר להמשיך את
+            השורה שמעליה, וכרומיום לא מממש את זה). לכן גדר סוגרת נשארת בצד של הקוד, אבל בשורה ריקה הסמן עומד משמאל עד
+            שמקלידים בה אות עברית.
+
+            עד דצמבר 2026 הכיוון היה rtl קבוע לכל התיבה, וכל הקוד במקור היה מיושר לימין. plaintext נמדד אז ונפסל בגלל
+            המחיר שלו, וזה עדיין המחיר: שורה עברית שהתו החזק הראשון בה לטיני — מילה באנגלית, קוד בשורה, `- [x]`,
+            `::: info` — מיושרת לשמאל. ההחלטה: יישור נכון של הקוד חשוב יותר מזה. עורך עם כיוון לפי סוג התוכן (כל
+            בלוק קוד משמאל, כל השאר מימין, כמו rtlExceptCodeBlocks ב-Ck) דורש CodeMirror, ונדחה בשביל עורך קליל.
+
+            dir="auto" ולא rtl, כמו ב-Markdown-Docs: הכיוון של התיבה כולה נקבע מהתו החזק הראשון במסמך. על השורות הוא לא
+            משפיע (נמדד: אותן תוצאות עם rtl). הוא קובע את הצד של פס הגלילה ואת ה-placeholder: במסמך ריק הכיוון ltr (HTML,
+            "auto directionality" של textarea), ולכן ה-placeholder מיושר לשמאל עד האות העברית הראשונה.
           */}
           <textarea
             ref={textareaRef}
@@ -213,16 +269,17 @@ export function MarkdownEditor({ value, onChange, mode, label, placeholder, ai, 
             onKeyDown={onKeyDown}
             placeholder={placeholder}
             spellCheck
-            dir="rtl"
-            className={`mk-input flex-1 resize-y text-[15px] leading-[1.8] md:text-[15px] ${mode === "full" ? "min-h-[58vh]" : "min-h-72"}`}
+            dir="auto"
+            style={{ unicodeBidi: "plaintext" }}
+            className={`mk-input flex-1 resize-y text-[15px] leading-[1.8] md:text-[15px] ${paneHeight} ${splitPane} ${split ? "md:resize-none" : ""}`}
           />
         </div>
         {showPreview && (
-          <div className="flex min-w-0 flex-col">
-            {view === "split" && <p className="mb-1.5 text-xs text-mk-muted-ink">תצוגה מקדימה</p>}
-            <div className={`flex-1 overflow-auto rounded-[10px] border border-mk-border bg-mk-card px-4 py-3.5 md:px-5 ${mode === "full" ? "min-h-[58vh]" : "min-h-72"}`}>
+          <div className="flex min-h-0 min-w-0 flex-col">
+            {split && <p className="mb-1.5 text-xs text-mk-muted-ink">תצוגה מקדימה</p>}
+            <div ref={previewPaneRef} data-preview-pane className={`flex-1 overflow-auto rounded-[10px] border border-mk-border bg-mk-card px-4 py-3.5 md:px-5 ${paneHeight} ${splitPane}`}>
               {value.trim()
-                ? <MarkdownPreview source={value} onToggleTask={toggleTask} />
+                ? <MarkdownPreview source={value} onToggleTask={toggleTask} onRendered={() => scrollLinkRef.current?.renderDone()} />
                 : <p className="text-sm text-mk-muted">אין עדיין מה להציג.</p>}
             </div>
           </div>
