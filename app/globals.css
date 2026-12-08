@@ -1,21 +1,727 @@
 @import "tailwindcss";
 
-:root {
-  --background: #fafafa;
-  --foreground: #171717;
-  --muted: #737373;
-  --line: #ededed;
-  --surface: #ffffff;
+/*
+ * מערכת העיצוב של CreativeMind — "נייר חם": קנבס קרם, דיו נייבי במקום שחור,
+ * כחול אחד לפעולה, סגול רק ל-AI, ורוד-אדום (rose) לחתימה ולסכנה.
+ * מבוסס על המסמך Mark_Design.md (ב-Codekeeper), מותאם לעברית ול-RTL.
+ *
+ * הצבעים מוגדרים כמשתני theme של Tailwind v4, ולכן כל אחד מהם זמין גם כמחלקה:
+ * bg-mk-card, text-mk-fg, border-mk-border וכו'. צבעים שקופים (wash) נבנים
+ * עם מחליף השקיפות של Tailwind: bg-mk-primary/10 לרקע ו-border-mk-primary/20 למסגרת.
+ *
+ * static: Tailwind 4 מוציא כברירת מחדל רק משתנים שהוא מזהה כמחלקה בקוד. צבעי
+ * הקטגוריה נבנים דינמית (catStyle ב-components/ui.tsx בונה var(--color-mk-cat-...)),
+ * ולכן בלי static חלקם נעלמו מה-CSS והסימניות יצאו שחורות.
+ */
+@theme static {
+  /* משטחים: ההיררכיה נבנית מהחלפת משטח (bg ← panel ← card), לא מצבע */
+  --color-mk-bg: #f4f1ea;
+  --color-mk-panel: #faf7f0;
+  --color-mk-card: #fffefb;
+  --color-mk-strip: #fbf6ea;
+  --color-mk-hover: #f1ece0;
+  --color-mk-track: #ece5d6;
+
+  /* קווי מתאר דקים בגוון חום-בהיר */
+  --color-mk-border: #e9e1d0;
+  --color-mk-border-2: #ece3d0;
+  --color-mk-border-3: #e6ddc9;
+
+  /* טקסט: דיו נייבי, אף פעם לא שחור טהור */
+  --color-mk-fg: #000141;
+  --color-mk-fg-body: #1b2452;
+  /* muted עובר ניגודיות AA רק על card; על הקנבס משתמשים ב-muted-ink */
+  --color-mk-muted: #7c7259;
+  --color-mk-muted-ink: #6e6550;
+  /* data לא עובר ניגודיות לטקסט (2.35:1), ולכן רק לאייקונים וקישוטים */
+  --color-mk-data: #b3a886;
+  --color-mk-prose: hsl(220 19% 41%);
+
+  /* פעולה: כחול מופיע רק במה שלוחצים עליו או במה שפעיל עכשיו */
+  --color-mk-primary: #4066d6;
+  --color-mk-fill: hsl(220 68% 55%);
+  --color-mk-primary-ink: #3a5dc8;
+
+  /* AI: סגול שמור אך ורק למקומות שבהם ה-AI עושה משהו */
+  --color-mk-ai: #7c5cff;
+  --color-mk-ai-ink: #6243e0;
+  --color-mk-ai-bg: #f6f4fd;
+
+  /* rose: מרקר, אינדיקציה חיה וסכנה */
+  --color-mk-accent: #f43f5e;
+  --color-mk-accent-ink: #c4485e;
+
+  --color-mk-success: #3f6b5b;
+  --color-mk-warning: #8a6420;
+
+  /* צבעי קטגוריה: צובעים את הסימנייה ואת רקע אריח האייקון */
+  --color-mk-cat-clay: #b45f45;
+  --color-mk-cat-indigo: #4066d6;
+  --color-mk-cat-sage: #4f7e6e;
+  --color-mk-cat-ochre: #a8792e;
+  --color-mk-cat-plum: #7e5a78;
+  --color-mk-cat-olive: #6f7e3f;
+  --color-mk-cat-mauve: #9a5a86;
+  --color-mk-cat-slate: #8a8270;
+
+  /* צלליות חמות: כמעט שקופות במנוחה, מתעצמות רק באינטראקציה */
+  --shadow-mk-card: 0 1px 3px rgba(60, 45, 20, 0.06);
+  --shadow-mk-hover: 0 16px 30px -14px rgba(60, 45, 20, 0.32);
+  --shadow-mk-modal: 0 30px 70px -20px rgba(0, 1, 65, 0.6);
+  --shadow-mk-cta: 0 8px 18px -8px rgba(64, 102, 214, 0.6);
+  --shadow-mk-menu: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+
+  --ease-mk: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-* { box-sizing: border-box; }
-html { min-height: 100%; }
-body {
-  margin: 0;
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, "Noto Sans Hebrew", sans-serif;
+/*
+ * הפונטים מגיעים מ-next/font כמשתני CSS על <html> (ראו app/layout.tsx).
+ * inline: המחלקות font-sans / font-mono מקבלות את הערך עצמו ולא הפניה למשתנה
+ * של theme, כך שההפניה ל-var(--font-varela) נפתרת על האלמנט ולא על :root.
+ */
+@theme inline {
+  --font-sans: var(--font-varela), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), var(--font-varela), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
-button, textarea { font: inherit; }
-button { cursor: pointer; }
-::selection { background: #e8e8e8; }
+
+@layer base {
+  html {
+    background: var(--color-mk-bg);
+    color-scheme: light;
+  }
+
+  body {
+    min-height: 100dvh;
+    background: var(--color-mk-bg);
+    color: var(--color-mk-fg-body);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  ::selection {
+    background: rgba(64, 102, 214, 0.18);
+  }
+
+  /* קוד וקיצורי מקלדת נשארים LTR גם בתוך עמוד RTL */
+  code,
+  pre,
+  kbd,
+  samp {
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+
+  /* הפוקוס תמיד נראה: טבעת כחולה בכל אלמנט שמקבל פוקוס ממקלדת */
+  :focus-visible {
+    outline: 2px solid var(--color-mk-primary);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* ---------- כפתורים ---------- */
+
+  /* בסיס: אזור לחיצה של 44px במגע, יורד ל-40px מ-md */
+  .mk-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding-inline: 1rem;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 1.2;
+    white-space: nowrap;
+    transition:
+      background-color 0.2s,
+      color 0.2s,
+      border-color 0.2s,
+      box-shadow 0.2s,
+      filter 0.2s,
+      transform 0.15s;
+  }
+
+  .mk-btn:disabled {
+    opacity: 0.5;
+  }
+
+  .mk-btn svg {
+    flex-shrink: 0;
+  }
+
+  /* כפתור הפעולה הראשי: מילוי כחול וזוהר כחול */
+  .mk-btn-primary {
+    background: var(--color-mk-fill);
+    color: #fff;
+    box-shadow: var(--shadow-mk-cta);
+  }
+
+  .mk-btn-primary:hover:not(:disabled) {
+    filter: brightness(0.95);
+  }
+
+  .mk-btn-primary:active:not(:disabled) {
+    transform: scale(0.985);
+  }
+
+  /* הטבעת "צפה" מסביב לכפתור הכחול */
+  .mk-btn-primary:focus-visible {
+    outline-offset: 3px;
+  }
+
+  .mk-btn-secondary {
+    border: 1px solid var(--color-mk-border);
+    background: var(--color-mk-card);
+    color: var(--color-mk-fg-body);
+  }
+
+  .mk-btn-secondary:hover:not(:disabled) {
+    background: var(--color-mk-hover);
+  }
+
+  .mk-btn-ghost {
+    color: var(--color-mk-muted-ink);
+  }
+
+  .mk-btn-ghost:hover:not(:disabled) {
+    background: var(--color-mk-hover);
+    color: var(--color-mk-fg);
+  }
+
+  .mk-btn-danger {
+    color: var(--color-mk-accent-ink);
+  }
+
+  .mk-btn-danger:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--color-mk-accent), transparent 90%);
+  }
+
+  /* כפתור הוספה מקווקו ("+ סצנה חדשה", "+ שקופית") */
+  .mk-btn-dashed {
+    border: 1px dashed var(--color-mk-border-3);
+    color: var(--color-mk-muted-ink);
+  }
+
+  .mk-btn-dashed:hover:not(:disabled) {
+    border-color: color-mix(in srgb, var(--color-mk-primary), transparent 60%);
+    background: var(--color-mk-card);
+    color: var(--color-mk-primary-ink);
+  }
+
+  .mk-btn-lg {
+    min-height: 52px;
+    padding-inline: 22px;
+    font-size: 16px;
+  }
+
+  .mk-btn-sm {
+    padding-inline: 0.75rem;
+    font-size: 13px;
+  }
+
+  .mk-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    color: var(--color-mk-muted);
+    transition:
+      background-color 0.2s,
+      color 0.2s;
+  }
+
+  .mk-icon-btn:hover:not(:disabled) {
+    background: var(--color-mk-hover);
+    color: var(--color-mk-fg);
+  }
+
+  .mk-icon-btn:disabled {
+    opacity: 0.4;
+  }
+
+  @media (min-width: 48rem) {
+    .mk-btn {
+      min-height: 40px;
+    }
+
+    .mk-btn-lg {
+      min-height: 46px;
+      font-size: 15.5px;
+    }
+
+    .mk-btn-sm {
+      min-height: 34px;
+    }
+  }
+
+  /*
+   * פס אור אלכסוני שחוצה את כפתור הפעולה כל 3.6 שניות.
+   * translateX הוא פיזי ולא מתהפך ב-RTL, ולכן הפס ממוקם פיזית בצד ימין
+   * ונע שמאלה, בכיוון הקריאה העברי. בתחילת המחזור ובסופו הוא מחוץ לכפתור.
+   */
+  .mk-sheen {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .mk-sheen::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    width: 40%;
+    background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, 0.28) 50%, transparent 100%);
+    transform: translateX(120%) skewX(-18deg);
+    animation: mk-sheen 3.6s ease-in-out 1s infinite;
+    pointer-events: none;
+  }
+
+  .mk-sheen:disabled::after {
+    animation: none;
+  }
+
+  /* ---------- שדות קלט ---------- */
+
+  /* 16px במובייל כדי שאייפון לא יעשה זום, יורד ל-14px מ-md */
+  .mk-input {
+    display: block;
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 14px;
+    border: 1px solid var(--color-mk-border);
+    border-radius: 10px;
+    background: var(--color-mk-card);
+    color: var(--color-mk-fg);
+    font-size: 16px;
+    line-height: 1.5;
+    transition:
+      border-color 0.15s,
+      box-shadow 0.15s;
+  }
+
+  .mk-input::placeholder {
+    color: var(--color-mk-muted);
+  }
+
+  .mk-input:focus,
+  .mk-input:focus-visible {
+    outline: none;
+    border-color: var(--color-mk-primary);
+    box-shadow: 0 0 0 3px rgba(64, 102, 214, 0.4);
+  }
+
+  .mk-input:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  textarea.mk-input {
+    line-height: 1.7;
+    resize: vertical;
+  }
+
+  /* חץ הבחירה בקצה השורה; העמוד כולו RTL, ולכן הקצה הוא צד שמאל */
+  select.mk-input {
+    appearance: none;
+    padding-inline-end: 38px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%237c7259' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: left 14px center;
+    cursor: pointer;
+  }
+
+  @media (min-width: 48rem) {
+    .mk-input {
+      min-height: 40px;
+      font-size: 14px;
+    }
+  }
+
+  /* תיבה עם focus-within: תיבת היצירה בעמוד הבית */
+  .mk-field-box {
+    border: 1px solid var(--color-mk-border);
+    border-radius: 14px;
+    background: var(--color-mk-card);
+    box-shadow: var(--shadow-mk-card);
+    transition:
+      border-color 0.15s,
+      box-shadow 0.15s;
+  }
+
+  .mk-field-box:focus-within {
+    border-color: var(--color-mk-primary);
+    box-shadow: 0 0 0 3px rgba(64, 102, 214, 0.4);
+  }
+
+  /* תווית שדה. בעברית אין אותיות גדולות, ולכן בלי uppercase ובלי ריווח אותיות */
+  .mk-label {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--color-mk-muted-ink);
+    font-size: 12.5px;
+    line-height: 1.4;
+  }
+
+  /* מטא-דאטה: מספרים, פורמטים ומונים ב-mono */
+  .mk-meta {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.02em;
+    color: var(--color-mk-muted-ink);
+  }
+
+  /* ---------- משטחים ---------- */
+
+  .mk-card {
+    border: 1px solid var(--color-mk-border);
+    border-radius: 12px;
+    background: var(--color-mk-card);
+    box-shadow: var(--shadow-mk-card);
+  }
+
+  /* כרטיס לחיץ: עולה ב-4px, הצל מתעצם והמסגרת מקבלת גוון כחול */
+  .mk-card-interactive {
+    transition:
+      transform 0.25s var(--ease-mk),
+      box-shadow 0.25s var(--ease-mk),
+      border-color 0.2s;
+  }
+
+  .mk-card-interactive:hover {
+    transform: translateY(-4px);
+    border-color: rgba(64, 102, 214, 0.3);
+    box-shadow: var(--shadow-mk-hover);
+  }
+
+  .mk-panel {
+    border: 1px solid var(--color-mk-border);
+    border-radius: 16px;
+    background: var(--color-mk-panel);
+  }
+
+  /* מצב ריק או טעינה: מסגרת מקווקוות על משטח panel */
+  .mk-empty {
+    border: 1px dashed var(--color-mk-border-3);
+    border-radius: 14px;
+    background: var(--color-mk-panel);
+  }
+
+  /* ---------- בקר מקטעים (segmented control) ---------- */
+
+  .mk-seg {
+    display: inline-grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid var(--color-mk-border);
+    border-radius: 12px;
+    background: var(--color-mk-track);
+  }
+
+  .mk-seg-item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    padding-inline: 14px;
+    border-radius: 9px;
+    color: var(--color-mk-muted-ink);
+    font-size: 13.5px;
+    transition:
+      background-color 0.2s,
+      color 0.2s,
+      box-shadow 0.2s;
+  }
+
+  .mk-seg-item:hover {
+    color: var(--color-mk-fg);
+  }
+
+  .mk-seg-item[aria-pressed="true"] {
+    background: var(--color-mk-card);
+    color: var(--color-mk-fg);
+    font-weight: 600;
+    box-shadow:
+      var(--shadow-mk-card),
+      0 0 0 1px var(--color-mk-border);
+  }
+
+  .mk-seg-item[aria-pressed="true"] svg {
+    color: var(--color-mk-primary);
+  }
+
+  @media (min-width: 48rem) {
+    .mk-seg-item {
+      min-height: 36px;
+    }
+  }
+
+  /* ---------- תגים ---------- */
+
+  .mk-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 26px;
+    padding-inline: 10px;
+    border: 1px solid var(--color-mk-border);
+    border-radius: 9999px;
+    background: var(--color-mk-card);
+    color: var(--color-mk-fg-body);
+    font-size: 12px;
+    line-height: 1;
+  }
+
+  /* תג AI: הסגול מסמן שה-AI פועל כאן */
+  .mk-chip-ai {
+    border-color: color-mix(in srgb, var(--color-mk-ai), transparent 80%);
+    background: var(--color-mk-ai-bg);
+    color: var(--color-mk-ai-ink);
+  }
+
+  .mk-badge-ai {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 7px;
+    border-radius: 9999px;
+    background: color-mix(in srgb, var(--color-mk-ai), transparent 90%);
+    color: var(--color-mk-ai-ink);
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+    line-height: 1;
+  }
+
+  /* ---------- קטגוריות ---------- */
+  /* כל רכיב קטגוריה מקבל --cat (למשל style={{"--cat": "var(--color-mk-cat-sage)"}}) */
+
+  .mk-cat-bg {
+    background: color-mix(in srgb, var(--cat), transparent 88%);
+  }
+
+  .mk-cat-fg {
+    color: var(--cat);
+  }
+
+  /* תמונה חסרה: פסים אלכסוניים עדינים מעל רקע הקטגוריה */
+  .mk-hatch {
+    background:
+      repeating-linear-gradient(120deg, rgba(0, 0, 0, 0.05) 0 12px, transparent 12px 28px),
+      color-mix(in srgb, var(--cat, var(--color-mk-cat-slate)), transparent 88%);
+  }
+
+  /* ---------- AI ---------- */
+
+  /* בלוק תשובת AI: משטח panel עם קו מתאר */
+  .mk-ai-block {
+    border: 1px solid var(--color-mk-border);
+    border-radius: 12px;
+    background: var(--color-mk-panel);
+  }
+
+  /* טקסט שה-AI כתב: line-height גבוה, כי עברית צפופה */
+  .mk-prose {
+    color: var(--color-mk-prose);
+    font-size: 15px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  /*
+   * מרקר rose שנמרח מאחורי כותרת. ב-RTL הוא נמרח מימין לשמאל,
+   * ולכן הוא מעוגן לצד ימין (100%) וגדל משם.
+   */
+  .mk-marker {
+    padding-inline: 0.12em;
+    border-radius: 0.12em 0.4em 0.18em 0.32em;
+    background-image: linear-gradient(105deg, rgba(251, 113, 133, 0.38) 0%, rgba(244, 63, 94, 0.3) 100%);
+    background-repeat: no-repeat;
+    background-position: 100% 78%;
+    background-size: 100% 0.62em;
+    animation: mk-marker 0.5s var(--ease-mk) both;
+  }
+
+  /* ניצוץ ה-AI מנצנץ רק ב-30% האחרונים של המחזור */
+  .mk-twinkle {
+    animation: mk-twinkle 3.2s ease-in-out infinite;
+  }
+
+  /* נקודה כחולה פועמת בזמן שה-AI עובד */
+  .mk-pulse-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    flex-shrink: 0;
+    border-radius: 9999px;
+    background: rgba(64, 102, 214, 0.6);
+    animation: mk-pulse 1.4s ease-in-out infinite;
+  }
+
+  .mk-spinner {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    border: 2px solid var(--color-mk-border);
+    border-top-color: var(--color-mk-primary);
+    border-radius: 9999px;
+    animation: spin 0.8s linear infinite;
+  }
+
+  /* הספינר על כפתור כחול: מסגרת לבנה שקופה */
+  .mk-btn-primary .mk-spinner {
+    border-color: rgba(255, 255, 255, 0.35);
+    border-top-color: #fff;
+  }
+
+  /* ---------- כניסות ---------- */
+
+  .mk-pop {
+    animation: mk-pop 0.3s var(--ease-mk) both;
+  }
+
+  .mk-unfold {
+    transform-origin: top;
+    animation: mk-unfold 0.34s var(--ease-mk) both;
+  }
+
+  .mk-fade-in {
+    animation: mk-fade-in 0.3s ease-out both;
+  }
+}
+
+@keyframes mk-sheen {
+  0%,
+  70% {
+    transform: translateX(120%) skewX(-18deg);
+  }
+
+  100% {
+    transform: translateX(-290%) skewX(-18deg);
+  }
+}
+
+@keyframes mk-marker {
+  from {
+    background-size: 0% 0.62em;
+  }
+
+  to {
+    background-size: 100% 0.62em;
+  }
+}
+
+@keyframes mk-twinkle {
+  0%,
+  70%,
+  100% {
+    transform: none;
+  }
+
+  85% {
+    transform: scale(1.14) rotate(8deg);
+  }
+}
+
+@keyframes mk-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.35;
+    transform: scale(0.8);
+  }
+}
+
+@keyframes mk-pop {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes mk-unfold {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scaleY(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes mk-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* מגירת הניווט במובייל נכנסת מצד ימין (תחילת השורה ב-RTL) */
+@keyframes mk-drawer-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.mk-drawer-in {
+  animation: mk-drawer-in 0.3s var(--ease-mk) both;
+}
+
+/*
+ * מי שביקש פחות תנועה במערכת ההפעלה: כלל אחד שמבטל את כל האנימציות והמעברים,
+ * כולל ההרמה של הכרטיסים, במקום לטפל בכל רכיב בנפרד.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .mk-card-interactive:hover {
+    transform: none;
+  }
+
+  .mk-sheen::after {
+    display: none;
+  }
+}

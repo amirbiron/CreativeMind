@@ -1,15 +1,51 @@
 "use client";
 import {useEffect,useState} from "react";
 import Link from "next/link";
+import {Download, ImageIcon, RefreshCw, Repeat, Sparkles} from "lucide-react";
+import {EmptyState, Loading, Notice, PageIntro, SectionTitle, Spinner, StudioHeader, catStyle} from "@/components/ui";
 type Asset={id:string;url:string|null;file_name:string;metadata:{prompt?:string;style?:string;ratio?:string};project_id:string|null};
 type Project={id:string;title:string};
+// אפשרויות הבחירה, משותפות לטופס ולתגים שעל כל תמונה בגלריה
+const styles:Record<string,string>={natural:"טבעי",photo:"צילום מציאותי",illustration:"איור",minimal:"מינימליסטי",watercolor:"צבעי מים"};
+const ratios:Record<string,string>={square:"ריבוע 1:1",landscape:"רוחב 3:2",portrait:"גובה 2:3"};
 export default function ImageStudio(){
  const [prompt,setPrompt]=useState("");const [style,setStyle]=useState("natural");const [ratio,setRatio]=useState("square");const [projectId,setProjectId]=useState("");const [projects,setProjects]=useState<Project[]>([]);const [images,setImages]=useState<Asset[]>([]);const [busy,setBusy]=useState(false);const [error,setError]=useState("");const [loading,setLoading]=useState(true);
  async function load(){const res=await fetch("/api/images",{cache:"no-store"});const d=await res.json();if(!res.ok)throw Error(d.error);setImages(d.images);}
  useEffect(()=>{load().catch(e=>setError(e.message)).finally(()=>setLoading(false));fetch("/api/projects").then(r=>r.json()).then(d=>setProjects(d.projects||[])).catch(()=>{});},[]);
  async function generate(){setBusy(true);setError("");try{const res=await fetch("/api/images",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt,style,ratio,projectId})});const d=await res.json();if(!res.ok)throw Error(d.error);await load();}catch(e){setError(e instanceof Error?e.message:"שגיאה");}finally{setBusy(false);}}
  async function download(a:Asset){try{if(!a.url)return;const res=await fetch(a.url);if(!res.ok)throw Error();const url=URL.createObjectURL(await res.blob());const link=document.createElement("a");link.href=url;link.download=a.file_name;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch{setError("ההורדה נכשלה. רעננו את הגלריה ונסו שוב.");}}
- return <main className="mx-auto max-w-6xl p-5 md:p-10"><header className="flex justify-between"><Link href="/">חזרה לסטודיו</Link><Link href="/login">כניסה לחשבון</Link></header><h1 className="mt-8 text-3xl font-semibold">סטודיו התמונות</h1><p className="mt-2 text-neutral-500">הופכים דמיון לתמונה.</p>
- <form onSubmit={e=>{e.preventDefault();void generate();}} className="my-8 space-y-4 rounded-2xl border border-neutral-200 bg-white p-5"><label className="block">תיאור התמונה<textarea required maxLength={4000} value={prompt} onChange={e=>setPrompt(e.target.value)} className="mt-2 min-h-32 w-full rounded-xl border p-3" placeholder="תארו את התמונה שתרצו ליצור..."/></label><div className="grid gap-4 sm:grid-cols-3"><label>סגנון<select value={style} onChange={e=>setStyle(e.target.value)} className="mt-2 block w-full rounded-lg border p-2">{Object.entries({natural:"טבעי",photo:"צילום מציאותי",illustration:"איור",minimal:"מינימליסטי",watercolor:"צבעי מים"}).map(([v,t])=><option key={v} value={v}>{t}</option>)}</select></label><label>יחס תמונה<select value={ratio} onChange={e=>setRatio(e.target.value)} className="mt-2 block w-full rounded-lg border p-2"><option value="square">ריבוע 1:1</option><option value="landscape">רוחב 3:2</option><option value="portrait">גובה 2:3</option></select></label><label>שיוך לפרויקט<select value={projectId} onChange={e=>setProjectId(e.target.value)} className="mt-2 block w-full rounded-lg border p-2"><option value="">ללא פרויקט</option>{projects.map(p=><option key={p.id} value={p.id}>{p.title}</option>)}</select></label></div><button disabled={busy||!prompt.trim()} className="rounded-xl bg-neutral-900 px-5 py-3 text-white disabled:opacity-50">{busy?"יוצרים תמונה...":"יצירת תמונה"}</button><p className="text-xs text-neutral-500">עד 5 ניסיונות יצירה ביום לחשבון. יצירה עשויה להימשך מספר דקות.</p></form>
- {error&&<p role="alert" className="mb-4 rounded-xl border p-3">{error}</p>}<div className="flex justify-between"><h2 className="text-xl font-semibold">גלריית היצירות שלי</h2><button onClick={()=>load().catch(e=>setError(e.message))}>רענון</button></div>{loading?<p>טוען...</p>:!images.length?<p className="my-6 rounded-xl border border-dashed p-8 text-center">אין עדיין תמונות</p>:<div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{images.map(a=><article key={a.id} className="overflow-hidden rounded-2xl border bg-white">{a.url&&<img src={a.url} alt={a.metadata.prompt||"יצירה"} className="aspect-square w-full object-contain bg-neutral-50"/>}<div className="p-4"><p className="line-clamp-3 break-words text-sm">{a.metadata.prompt}</p><div className="mt-3 flex gap-4 text-sm"><button onClick={()=>download(a)}>הורדה</button><button onClick={()=>{setPrompt(a.metadata.prompt||"");setStyle(a.metadata.style||"natural");setRatio(a.metadata.ratio||"square");setProjectId(a.project_id||"");window.scrollTo({top:0,behavior:"smooth"});}}>שימוש חוזר בהנחיה</button></div></div></article>)}</div>}</main>
+ return <>
+ <StudioHeader><Link href="/login" className="mk-btn mk-btn-ghost mk-btn-sm">כניסה לחשבון</Link></StudioHeader>
+ <main className="mx-auto max-w-6xl px-4 py-10 md:px-8 md:py-12">
+ <PageIntro title="סטודיו התמונות" description="הופכים דמיון לתמונה."/>
+ <form onSubmit={e=>{e.preventDefault();void generate();}} className="mk-panel mb-10 space-y-4 p-4 md:p-5">
+  <label className="block"><span className="mk-label">תיאור התמונה</span><textarea required maxLength={4000} value={prompt} onChange={e=>setPrompt(e.target.value)} className="mk-input min-h-32" placeholder="תארו את התמונה שתרצו ליצור..."/></label>
+  <div className="grid gap-4 sm:grid-cols-3">
+   <label className="block"><span className="mk-label">סגנון</span><select value={style} onChange={e=>setStyle(e.target.value)} className="mk-input">{Object.entries(styles).map(([v,t])=><option key={v} value={v}>{t}</option>)}</select></label>
+   <label className="block"><span className="mk-label">יחס תמונה</span><select value={ratio} onChange={e=>setRatio(e.target.value)} className="mk-input">{Object.entries(ratios).map(([v,t])=><option key={v} value={v}>{t}</option>)}</select></label>
+   <label className="block"><span className="mk-label">שיוך לפרויקט</span><select value={projectId} onChange={e=>setProjectId(e.target.value)} className="mk-input"><option value="">ללא פרויקט</option>{projects.map(p=><option key={p.id} value={p.id}>{p.title}</option>)}</select></label>
+  </div>
+  <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-mk-border pt-4">
+   <button disabled={busy||!prompt.trim()} className="mk-btn mk-btn-primary mk-sheen">{busy?<><Spinner/>יוצרים תמונה...</>:<><Sparkles size={16}/>יצירת תמונה</>}</button>
+   <p className="text-xs text-mk-muted-ink">עד 5 ניסיונות יצירה ביום לחשבון. יצירה עשויה להימשך מספר דקות.</p>
+  </div>
+ </form>
+ {error&&<Notice tone="error" role="alert" className="mb-4">{error}</Notice>}
+ <div className="mb-5 flex items-end justify-between gap-3">
+  <SectionTitle>גלריית היצירות שלי {!loading&&<span className="font-mono text-sm text-mk-muted-ink">({images.length})</span>}</SectionTitle>
+  <button onClick={()=>load().catch(e=>setError(e.message))} className="mk-btn mk-btn-secondary mk-btn-sm"><RefreshCw size={14}/>רענון</button>
+ </div>
+ {loading?<Loading>טוען...</Loading>:!images.length?<EmptyState icon={<ImageIcon size={21}/>} title="אין עדיין תמונות" description="התמונות שתיצרו יישמרו כאן."/>:<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{images.map(a=><article key={a.id} className="mk-card mk-card-interactive mk-pop flex flex-col overflow-hidden">
+  <div className="mk-hatch flex aspect-square items-center justify-center border-b border-mk-border" style={catStyle("sage")}>{a.url?<img src={a.url} alt={a.metadata.prompt||"יצירה"} className="h-full w-full object-contain"/>:<ImageIcon size={28} className="text-mk-muted" aria-hidden/>}</div>
+  <div className="flex flex-1 flex-col p-4">
+   <p dir="auto" className="line-clamp-3 break-words text-sm leading-6 text-mk-fg-body">{a.metadata.prompt}</p>
+   {(a.metadata.style||a.metadata.ratio)&&<div className="mt-3 flex flex-wrap gap-1.5">{a.metadata.style&&<span className="mk-chip text-[11.5px] text-mk-muted-ink">{styles[a.metadata.style]||a.metadata.style}</span>}{a.metadata.ratio&&<span className="mk-chip text-[11.5px] text-mk-muted-ink">{ratios[a.metadata.ratio]||a.metadata.ratio}</span>}</div>}
+   <div className="-mx-2 mt-auto flex flex-wrap gap-1 pt-3">
+    <button onClick={()=>download(a)} className="mk-btn mk-btn-ghost mk-btn-sm"><Download size={14}/>הורדה</button>
+    <button onClick={()=>{setPrompt(a.metadata.prompt||"");setStyle(a.metadata.style||"natural");setRatio(a.metadata.ratio||"square");setProjectId(a.project_id||"");window.scrollTo({top:0,behavior:"smooth"});}} className="mk-btn mk-btn-ghost mk-btn-sm"><Repeat size={14}/>שימוש חוזר בהנחיה</button>
+   </div>
+  </div>
+ </article>)}</div>}
+ </main>
+ </>
 }

@@ -1,6 +1,7 @@
 "use client";
 import {useEffect,useState} from "react";
-import Link from "next/link";
+import {Download, FilePlus2, ImageIcon, ImagePlus, Plus, Save, Sparkles, Trash2} from "lucide-react";
+import {Notice, PageIntro, Spinner, StudioHeader, catStyle} from "@/components/ui";
 type Scene={title:string;description:string;dialogue:string;visual:string};
 type Story={title:string;characters:string;scenes:Scene[]};
 type Saved=Story&{id:string;project_id:string|null};
@@ -18,9 +19,49 @@ export default function Storyboards(){
  function move(i:number,d:number){setStory(s=>{const a=[...s.scenes];[a[i],a[i+d]]=[a[i+d],a[i]];return {...s,scenes:a};});}
  async function image(s:Scene){const res=await fetch("/api/images",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt:s.visual,style:"illustration",ratio:"landscape",projectId})});const d=await res.json();if(!res.ok)throw Error(d.error);await gallery();setMessage("התמונה נשמרה בגלריה");}
  function exportStory(){const text="# "+story.title+"\n\n## דמויות\n"+story.characters+"\n\n"+story.scenes.map((s,i)=>"## "+(i+1)+". "+s.title+"\n\n"+s.description+"\n\n### דיאלוג\n"+s.dialogue+"\n\n### הנחיה חזותית\n"+s.visual).join("\n\n");const url=URL.createObjectURL(new Blob([text],{type:"text/markdown;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="storyboard.md";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
- return <main className="mx-auto max-w-6xl p-5 md:p-10"><Link href="/">חזרה לסטודיו</Link><h1 className="my-6 text-3xl font-semibold">סטודיו הסיפורים</h1><form onSubmit={e=>{e.preventDefault();void run(async()=>{const d=await request({action:"generate",idea,genre,count});setStory(d.story);setId("");});}} className="space-y-3 rounded-2xl border bg-white p-5"><textarea required maxLength={4000} value={idea} onChange={e=>setIdea(e.target.value)} placeholder="רעיון לסיפור או סרט" aria-label="רעיון" className="w-full rounded-xl border p-3"/><select aria-label="ז׳אנר" value={genre} onChange={e=>setGenre(e.target.value)}>{["דרמה","קומדיה","מדע בדיוני","פנטזיה","הרפתקה","פרסומת","סרט תיעודי"].map(g=><option key={g}>{g}</option>)}</select><label className="mx-3">סצנות <input type="number" min={3} max={12} value={count} onChange={e=>setCount(Number(e.target.value))} className="w-16 border p-2"/></label><button disabled={busy} className="rounded-xl bg-neutral-900 p-3 text-white">יצירת לוח סיפור</button></form>
- {message&&<p role="status" className="my-4">{message}</p>}
- <div className="my-5 flex flex-wrap gap-4"><select aria-label="סיפורים שמורים" value={id} onChange={e=>{const s=saved.find(x=>x.id===e.target.value);if(s){setStory({title:s.title,characters:s.characters,scenes:s.scenes});setId(s.id);setProjectId(s.project_id||"");}}}><option value="">סיפורים שמורים</option>{saved.map(s=><option key={s.id} value={s.id}>{s.title}</option>)}</select><button disabled={busy} onClick={()=>{setId("");setStory({title:"סיפור חדש",characters:"",scenes:[blank()]});}}>חדש</button><select aria-label="פרויקט" value={projectId} onChange={e=>setProjectId(e.target.value)}><option value="">ללא פרויקט</option>{projects.map(p=><option key={p.id} value={p.id}>{p.title}</option>)}</select><button disabled={busy} onClick={()=>run(async()=>{const d=await request({action:"save",id,story,projectId});setId(d.story.id);await refresh();setMessage("הסיפור נשמר");})}>שמירה</button><button onClick={exportStory}>ייצוא Markdown</button><button disabled={!id||busy} onClick={()=>{if(confirm("למחוק את הסיפור?"))void run(async()=>{await request({action:"delete",id});setId("");setStory({title:"סיפור חדש",characters:"",scenes:[blank()]});await refresh();});}}>מחיקה</button></div>
- <input aria-label="שם הסיפור" maxLength={200} value={story.title} onChange={e=>setStory({...story,title:e.target.value})} className="mb-4 w-full rounded-xl border p-3 text-xl font-semibold"/><label className="block">דמויות<textarea maxLength={8000} value={story.characters} onChange={e=>setStory({...story,characters:e.target.value})} className="my-3 w-full rounded-xl border p-3"/></label>
- <div className="grid gap-4 md:grid-cols-2">{story.scenes.map((s,i)=>{const a=assets.find(a=>a.metadata.prompt===s.visual);return <article key={i} className="space-y-3 rounded-2xl border bg-white p-4"><div className="flex justify-between"><strong>סצנה {i+1}</strong><div className="flex gap-3"><button disabled={i===0} onClick={()=>move(i,-1)}>הקדמה</button><button disabled={i===story.scenes.length-1} onClick={()=>move(i,1)}>איחור</button><button disabled={story.scenes.length===1} onClick={()=>setStory({...story,scenes:story.scenes.filter((_,j)=>i!==j)})}>הסרה</button></div></div>{a?.url?<img src={a.url} alt={s.title} className="aspect-video w-full rounded-xl object-contain"/>:<div className="flex aspect-video items-center justify-center rounded-xl bg-neutral-100 text-neutral-500">תמונה לסצנה</div>}{(["title","description","dialogue","visual"] as const).map((k,j)=><label key={k} className="block text-sm">{["כותרת","תיאור סצנה","דיאלוג","הנחיה חזותית"][j]}<textarea maxLength={4000} value={s[k]} onChange={e=>edit(i,k,e.target.value)} className="mt-1 w-full rounded-lg border p-2"/></label>)}<button disabled={busy||!s.visual.trim()} onClick={()=>run(()=>image(s))} className="rounded-lg bg-neutral-900 p-2 text-white">יצירת תמונת סצנה</button></article>})}</div><button disabled={story.scenes.length>=24} onClick={()=>setStory({...story,scenes:[...story.scenes,blank()]})} className="my-5 rounded-xl border p-3">+ סצנה חדשה</button></main>
+ return <>
+ <StudioHeader/>
+ <main className="mx-auto max-w-6xl px-4 py-10 md:px-8 md:py-12">
+ <PageIntro title="סטודיו הסיפורים" description="רעיון אחד, והעוזר בונה דמויות, סצנות ודיאלוגים שאפשר לערוך ולסדר."/>
+ <form onSubmit={e=>{e.preventDefault();void run(async()=>{const d=await request({action:"generate",idea,genre,count});setStory(d.story);setId("");});}} className="mk-panel space-y-4 p-4 md:p-5">
+  <label className="block"><span className="mk-label">רעיון לסיפור או סרט</span><textarea required maxLength={4000} value={idea} onChange={e=>setIdea(e.target.value)} placeholder="רעיון לסיפור או סרט" aria-label="רעיון" className="mk-input min-h-24"/></label>
+  <div className="flex flex-wrap items-end gap-3">
+   <label className="block"><span className="mk-label">ז׳אנר</span><select aria-label="ז׳אנר" value={genre} onChange={e=>setGenre(e.target.value)} className="mk-input w-auto min-w-[150px]">{["דרמה","קומדיה","מדע בדיוני","פנטזיה","הרפתקה","פרסומת","סרט תיעודי"].map(g=><option key={g}>{g}</option>)}</select></label>
+   <label className="block"><span className="mk-label">סצנות</span><input type="number" min={3} max={12} value={count} onChange={e=>setCount(Number(e.target.value))} className="mk-input w-24 font-mono"/></label>
+   <button disabled={busy} className="mk-btn mk-btn-primary mk-sheen">{busy?<><Spinner/>רק רגע...</>:<><Sparkles size={16}/>יצירת לוח סיפור</>}</button>
+  </div>
+ </form>
+ {message&&<Notice className="mt-4">{message}</Notice>}
+
+ <div className="mk-card my-5 flex flex-wrap items-center gap-2 p-3">
+  <select aria-label="סיפורים שמורים" value={id} onChange={e=>{const s=saved.find(x=>x.id===e.target.value);if(s){setStory({title:s.title,characters:s.characters,scenes:s.scenes});setId(s.id);setProjectId(s.project_id||"");}}} className="mk-input w-auto min-w-[170px]"><option value="">סיפורים שמורים</option>{saved.map(s=><option key={s.id} value={s.id}>{s.title}</option>)}</select>
+  <button disabled={busy} onClick={()=>{setId("");setStory({title:"סיפור חדש",characters:"",scenes:[blank()]});}} className="mk-btn mk-btn-ghost"><FilePlus2 size={15}/>חדש</button>
+  <span className="mx-1 hidden h-6 w-px bg-mk-border sm:block" aria-hidden/>
+  <select aria-label="פרויקט" value={projectId} onChange={e=>setProjectId(e.target.value)} className="mk-input w-auto min-w-[150px]"><option value="">ללא פרויקט</option>{projects.map(p=><option key={p.id} value={p.id}>{p.title}</option>)}</select>
+  <div className="ms-auto flex flex-wrap gap-2">
+   <button disabled={!id||busy} onClick={()=>{if(confirm("למחוק את הסיפור?"))void run(async()=>{await request({action:"delete",id});setId("");setStory({title:"סיפור חדש",characters:"",scenes:[blank()]});await refresh();});}} className="mk-btn mk-btn-danger"><Trash2 size={15}/>מחיקה</button>
+   <button onClick={exportStory} className="mk-btn mk-btn-secondary"><Download size={15}/>ייצוא Markdown</button>
+   <button disabled={busy} onClick={()=>run(async()=>{const d=await request({action:"save",id,story,projectId});setId(d.story.id);await refresh();setMessage("הסיפור נשמר");})} className="mk-btn mk-btn-primary"><Save size={15}/>שמירה</button>
+  </div>
+ </div>
+
+ <label className="mb-4 block"><span className="mk-label">שם הסיפור</span><input aria-label="שם הסיפור" maxLength={200} value={story.title} onChange={e=>setStory({...story,title:e.target.value})} className="mk-input text-xl md:text-xl"/></label>
+ <label className="mb-6 block"><span className="mk-label">דמויות</span><textarea maxLength={8000} value={story.characters} onChange={e=>setStory({...story,characters:e.target.value})} className="mk-input min-h-24"/></label>
+
+ <div className="grid gap-4 md:grid-cols-2">{story.scenes.map((s,i)=>{const a=assets.find(a=>a.metadata.prompt===s.visual);return <article key={i} className="mk-card space-y-3 p-4">
+  <div className="flex flex-wrap items-center justify-between gap-2">
+   <strong className="flex items-center gap-2 font-normal text-[15px] text-mk-fg"><span className="flex h-7 min-w-7 items-center justify-center rounded-lg bg-mk-primary/10 px-1.5 font-mono text-xs text-mk-primary-ink">{i+1}</span>סצנה {i+1}</strong>
+   <div className="-me-2 flex gap-0.5">
+    <button disabled={i===0} onClick={()=>move(i,-1)} className="mk-btn mk-btn-ghost mk-btn-sm">הקדמה</button>
+    <button disabled={i===story.scenes.length-1} onClick={()=>move(i,1)} className="mk-btn mk-btn-ghost mk-btn-sm">איחור</button>
+    <button disabled={story.scenes.length===1} onClick={()=>setStory({...story,scenes:story.scenes.filter((_,j)=>i!==j)})} className="mk-btn mk-btn-danger mk-btn-sm">הסרה</button>
+   </div>
+  </div>
+  {a?.url?<img src={a.url} alt={s.title} className="aspect-video w-full rounded-xl border border-mk-border bg-mk-panel object-contain"/>:<div className="mk-hatch flex aspect-video flex-col items-center justify-center gap-2 rounded-xl border border-mk-border text-sm text-mk-muted-ink" style={catStyle("clay")}><ImageIcon size={22} className="text-mk-cat-clay" aria-hidden/>תמונה לסצנה</div>}
+  {(["title","description","dialogue","visual"] as const).map((k,j)=><label key={k} className="block"><span className="mk-label">{["כותרת","תיאור סצנה","דיאלוג","הנחיה חזותית"][j]}</span><textarea maxLength={4000} value={s[k]} onChange={e=>edit(i,k,e.target.value)} rows={k==="title"?1:3} className="mk-input"/></label>)}
+  <button disabled={busy||!s.visual.trim()} onClick={()=>run(()=>image(s))} className="mk-btn mk-btn-secondary w-full"><ImagePlus size={15} className="text-mk-primary"/>יצירת תמונת סצנה</button>
+ </article>})}</div>
+ <button disabled={story.scenes.length>=24} onClick={()=>setStory({...story,scenes:[...story.scenes,blank()]})} className="mk-btn mk-btn-dashed my-5 w-full sm:w-auto"><Plus size={15}/>סצנה חדשה</button>
+ </main>
+ </>
 }

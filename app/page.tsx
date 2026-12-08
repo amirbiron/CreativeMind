@@ -4,18 +4,21 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { OpenAiProvider } from "@/lib/ai";
 import {
-  ArrowUp, BookOpen, FolderOpen, Image as ImageIcon,
+  ArrowLeft, ArrowUp, BookOpen, CircleUser, FolderOpen, Image as ImageIcon,
   Lightbulb, Menu, MessageCircle, PenLine, Plus, Presentation,
   Settings2, Sparkles, WandSparkles, X
 } from "lucide-react";
+import { AiHeading, Bookmark, Logo, Notice, SectionTitle, Spinner, catStyle, type Category } from "@/components/ui";
 
-const tools = [
-  { id: "workflow", title: "סוכני יצירה", desc: "תהליכי עבודה רב שלביים", icon: Sparkles, tag: "AI" },
-  { id: "storyboard", title: "סטודיו סיפורים", desc: "דמויות, תסריטים ולוחות סיפור", icon: BookOpen, tag: "יצירה" },
-  { id: "image", title: "יצירת תמונות", desc: "הפכו רעיונות לתמונות מרהיבות", icon: ImageIcon, tag: "חזותי" },
-  { id: "writer", title: "כתיבה חכמה", desc: "סיפורים, מאמרים ותוכן איכותי", icon: PenLine, tag: "כתיבה" },
-  { id: "ideas", title: "מעבדת רעיונות", desc: "סיעור מוחות ופיתוח כיוונים חדשים", icon: Lightbulb, tag: "חשיבה" },
-  { id: "slides", title: "יצירת מצגות", desc: "מבנה ותוכן למצגת מקצועית", icon: Presentation, tag: "עבודה" },
+// href: כלים שיש להם עמוד משלהם. כלים בלי href פועלים מתוך תיבת היצירה בעמוד הזה.
+// cat: צבע הקטגוריה של הכלי (הסימנייה ואריח האייקון).
+const tools: { id: string; title: string; desc: string; icon: typeof Sparkles; tag: string; cat: Category; href?: string }[] = [
+  { id: "workflow", title: "סוכני יצירה", desc: "תהליכי עבודה רב שלביים", icon: Sparkles, tag: "AI", cat: "plum", href: "/workflows" },
+  { id: "storyboard", title: "סטודיו סיפורים", desc: "דמויות, תסריטים ולוחות סיפור", icon: BookOpen, tag: "יצירה", cat: "clay", href: "/storyboards" },
+  { id: "image", title: "יצירת תמונות", desc: "הפכו רעיונות לתמונות מרהיבות", icon: ImageIcon, tag: "חזותי", cat: "sage", href: "/images" },
+  { id: "writer", title: "כתיבה חכמה", desc: "סיפורים, מאמרים ותוכן איכותי", icon: PenLine, tag: "כתיבה", cat: "indigo" },
+  { id: "ideas", title: "מעבדת רעיונות", desc: "סיעור מוחות ופיתוח כיוונים חדשים", icon: Lightbulb, tag: "חשיבה", cat: "ochre" },
+  { id: "slides", title: "יצירת מצגות", desc: "מבנה ותוכן למצגת מקצועית", icon: Presentation, tag: "עבודה", cat: "olive", href: "/presentations" },
 ];
 
 export default function HomePage() {
@@ -50,106 +53,97 @@ export default function HomePage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#fafafa]">
+    <main className="min-h-screen">
       <div className="mx-auto flex min-h-screen max-w-[1440px]">
-        <aside className={`${mobileNav ? "fixed inset-y-0 right-0 z-30 flex shadow-2xl" : "hidden"} w-[258px] shrink-0 flex-col border-l border-[#ededed] bg-white p-5 md:sticky md:top-0 md:flex md:h-screen`}>
-          <div className="mb-10 flex items-center justify-between">
-            <a href="#" className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#171717] text-white"><Sparkles size={19}/></span>
-              <span className="text-[17px] font-semibold tracking-tight">CreativeMind</span>
-            </a>
-            <button onClick={() => setMobileNav(false)} className="rounded-lg p-2 text-neutral-500 md:hidden" aria-label="סגירת תפריט"><X size={18}/></button>
+        <aside className={`${mobileNav ? "mk-drawer-in fixed inset-y-0 inset-s-0 z-30 flex shadow-mk-modal" : "hidden"} w-[264px] shrink-0 flex-col overflow-y-auto border-e border-mk-border bg-mk-panel p-4 md:sticky md:top-0 md:flex md:h-screen md:shadow-none`}>
+          <div className="mb-8 flex items-center justify-between">
+            <Link href="/" aria-current="page" className="rounded-xl"><Logo /></Link>
+            <button onClick={() => setMobileNav(false)} className="mk-icon-btn md:hidden" aria-label="סגירת תפריט"><X size={18}/></button>
           </div>
 
-          <button onClick={() => { setPrompt(""); setNotice(""); setActiveTool("כלי יצירה"); }} className="mb-8 flex items-center justify-center gap-2 rounded-xl bg-[#171717] px-4 py-3 text-sm font-medium text-white transition hover:bg-neutral-700">
+          <button onClick={() => { setPrompt(""); setNotice(""); setActiveTool("כלי יצירה"); }} className="mk-btn mk-btn-primary mb-7 w-full">
             <Plus size={17}/> יצירה חדשה
           </button>
 
-          <nav className="space-y-1 text-sm">
-            <p className="mb-3 px-3 text-[11px] font-semibold tracking-wider text-neutral-400">סביבת עבודה</p>
-            <NavItem icon={<WandSparkles size={17}/>} label="סקירה כללית" active/>
-            <Link href="/projects" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-neutral-600"><FolderOpen size={17}/>הפרויקטים שלי</Link>
-            <Link href="/images" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-neutral-600"><ImageIcon size={17}/>גלריית יצירות</Link>
-            <Link href="/projects" className="flex gap-3 p-3"><MessageCircle size={17}/>שיחות בפרויקטים</Link>
-            <p className="mb-3 mt-9 px-3 text-[11px] font-semibold tracking-wider text-neutral-400">כלי יצירה</p>
-            {tools.map((tool) => <button key={tool.id} onClick={() => { if(tool.id==="image"){window.location.href="/images";return;} if(tool.id==="workflow"){window.location.href="/workflows";return;} if(tool.id==="storyboard"){window.location.href="/storyboards";return;} if(tool.id==="slides"){window.location.href="/presentations";return;} setActiveTool(tool.title); setNotice(`נבחר כלי: ${tool.title}.`); }} className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-right transition ${activeTool === tool.title ? "bg-neutral-100 text-neutral-900" : "text-neutral-600 hover:bg-neutral-50"}`}><tool.icon size={17}/>{tool.title}</button>)}
+          <nav className="space-y-0.5 text-sm">
+            <p className="mb-2 px-3 text-xs text-mk-muted-ink">סביבת עבודה</p>
+            <NavLink href="/" icon={<WandSparkles size={17}/>} label="סקירה כללית" active/>
+            <NavLink href="/projects" icon={<FolderOpen size={17}/>} label="הפרויקטים שלי"/>
+            <NavLink href="/images" icon={<ImageIcon size={17}/>} label="גלריית יצירות"/>
+            <NavLink href="/projects" icon={<MessageCircle size={17}/>} label="שיחות בפרויקטים"/>
+            <p className="mb-2 mt-7 px-3 text-xs text-mk-muted-ink">כלי יצירה</p>
+            {tools.map((tool) => tool.href
+              ? <NavLink key={tool.id} href={tool.href} icon={<tool.icon size={17}/>} label={tool.title}/>
+              : <button key={tool.id} onClick={() => { setActiveTool(tool.title); setNotice(`נבחר כלי: ${tool.title}.`); }} aria-pressed={activeTool === tool.title} className={navItemClass(activeTool === tool.title)}><tool.icon size={17}/>{tool.title}</button>)}
           </nav>
 
-          <div className="mt-auto space-y-1 border-t border-neutral-100 pt-4 text-sm">
-            <Link href="/settings" className="flex gap-3 p-3"><Settings2 size={17}/>הגדרות</Link>
-            <div className="mt-3 flex items-center gap-3 rounded-xl bg-neutral-50 p-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-neutral-200 text-sm font-semibold">א</div>
-              <div className="min-w-0"><p className="text-sm font-medium">החשבון שלי</p><p className="text-xs text-neutral-500">סביבת עבודה אישית</p></div>
+          <div className="mt-auto space-y-1 border-t border-mk-border pt-4 text-sm">
+            <NavLink href="/settings" icon={<Settings2 size={17}/>} label="הגדרות"/>
+            <div className="mt-3 flex items-center gap-3 rounded-xl border border-mk-border bg-mk-card p-3 shadow-mk-card">
+              <div className="mk-cat-bg mk-cat-fg flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm" style={catStyle("indigo")}>א</div>
+              <div className="min-w-0"><p className="text-sm text-mk-fg">החשבון שלי</p><p className="text-xs text-mk-muted-ink">סביבת עבודה אישית</p></div>
             </div>
           </div>
         </aside>
 
-        {mobileNav && <button aria-label="סגירת תפריט" onClick={() => setMobileNav(false)} className="fixed inset-0 z-20 bg-black/20 md:hidden"/>}
+        {mobileNav && <button aria-label="סגירת תפריט" onClick={() => setMobileNav(false)} className="mk-fade-in fixed inset-0 z-20 bg-black/40 backdrop-blur-[2px] md:hidden"/>}
 
         <section className="min-w-0 flex-1">
-          <header className="flex h-[76px] items-center justify-between border-b border-[#ededed] bg-white/80 px-5 backdrop-blur md:px-10">
-            <div className="flex items-center gap-3">
-              <button onClick={() => setMobileNav(true)} className="rounded-lg p-2 text-neutral-600 md:hidden" aria-label="פתיחת תפריט"><Menu size={20}/></button>
-              <span className="text-sm text-neutral-500">סביבת היצירה שלך</span>
+          <header className="sticky top-0 z-10 flex h-16 items-center justify-between border-b border-mk-border bg-mk-panel/95 px-4 backdrop-blur-sm md:px-10">
+            <div className="flex items-center gap-2">
+              <button onClick={() => setMobileNav(true)} className="mk-icon-btn md:hidden" aria-label="פתיחת תפריט"><Menu size={20}/></button>
+              <span className="text-sm text-mk-muted-ink">סביבת היצירה שלך</span>
             </div>
-            <div className="flex items-center gap-4">
-              
-              
-              <Link href={account?"/settings":"/login"} className="text-sm underline">{account?"החשבון שלי":"כניסה"}</Link>
-            </div>
+            <Link href={account?"/settings":"/login"} className="mk-btn mk-btn-secondary mk-btn-sm"><CircleUser size={16} className="text-mk-muted"/>{account?"החשבון שלי":"כניסה"}</Link>
           </header>
 
-          <div className="mx-auto max-w-[1050px] px-5 py-10 md:px-10 md:py-14">
+          <div className="mx-auto max-w-[1050px] px-4 py-10 md:px-10 md:py-14">
             <div className="mb-9">
-              <p className="mb-3 text-sm font-medium text-neutral-500">שלום, ברוכים הבאים לסטודיו שלך</p>
-              <h1 className="text-3xl font-semibold tracking-tight text-neutral-900 md:text-[40px]">הופכים רעיון ליצירה<span className="text-neutral-400">.</span></h1>
-              <p className="mt-3 text-[15px] text-neutral-500">מה תרצו ליצור היום? הדמיון שלכם הוא נקודת ההתחלה.</p>
+              <p className="mb-3 text-sm text-mk-muted-ink">שלום, ברוכים הבאים לסטודיו שלך</p>
+              <h1 className="text-[32px] leading-tight text-mk-fg md:text-[42px]">הופכים רעיון <span className="text-mk-primary">ליצירה</span><span className="text-mk-accent">.</span></h1>
+              <p className="mt-3 text-[15px] text-mk-muted-ink">מה תרצו ליצור היום? הדמיון שלכם הוא נקודת ההתחלה.</p>
             </div>
 
-            <div className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-[0_4px_24px_rgba(0,0,0,0.025)] md:p-5">
-              <div className="mb-3 flex items-center justify-between">
-                <span className="flex items-center gap-2 text-xs font-medium text-neutral-500"><Sparkles size={14}/> {activeTool}</span>
-                <span className="text-xs text-neutral-400">העוזר היצירתי שלך</span>
+            <div className="mk-field-box p-4 md:p-5">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <span className="mk-chip mk-chip-ai"><Sparkles size={13} className="mk-twinkle text-mk-ai" aria-hidden/> {activeTool}</span>
+                <span className="text-xs text-mk-muted">העוזר היצירתי שלך</span>
               </div>
-              <textarea value={prompt} onChange={(e) => { setPrompt(e.target.value); setNotice(""); }} placeholder="תארו את הרעיון שלכם... למשל: כתבו ברכה מרגשת ליום הולדת בעיצוב אלגנטי" className="min-h-[105px] w-full resize-y border-0 bg-transparent text-[15px] leading-7 text-neutral-800 outline-none placeholder:text-neutral-400"/>
-              <div className="flex items-center justify-between border-t border-neutral-100 pt-3">
-                
-                <button disabled={loading} onClick={startCreation} className="flex items-center gap-2 rounded-xl bg-[#171717] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-neutral-700 disabled:cursor-wait disabled:opacity-60">{loading ? "יוצרים..." : "מתחילים ליצור"} <ArrowUp size={16}/></button>
+              <textarea aria-label="תיאור הרעיון" value={prompt} onChange={(e) => { setPrompt(e.target.value); setNotice(""); }} placeholder="תארו את הרעיון שלכם... למשל: כתבו ברכה מרגשת ליום הולדת בעיצוב אלגנטי" className="min-h-[110px] w-full resize-y border-0 bg-transparent text-base leading-7 text-mk-fg outline-none placeholder:text-mk-muted md:text-[15px]"/>
+              <div className="flex items-center justify-end border-t border-mk-border pt-3">
+                <button disabled={loading} onClick={startCreation} className="mk-btn mk-btn-primary mk-sheen disabled:cursor-wait">{loading ? <><Spinner/> יוצרים...</> : <>מתחילים ליצור <ArrowUp size={16}/></>}</button>
               </div>
-              {notice && <p role="status" className="mt-3 rounded-lg bg-neutral-50 px-3 py-2 text-sm text-neutral-600">{notice}</p>}
-              {aiResult && <div className="mt-4 rounded-xl border border-neutral-200 bg-neutral-50 p-4"><p className="mb-2 text-xs font-semibold text-neutral-500">תשובת CreativeMind AI</p><p className="whitespace-pre-wrap text-sm leading-7 text-neutral-800">{aiResult}</p></div>}
+              {notice && <Notice className="mt-3">{notice}</Notice>}
+              {loading && <p className="mk-fade-in mt-4 flex items-center gap-2.5 text-sm text-mk-muted-ink"><span className="mk-pulse-dot"/> העוזר כותב...</p>}
+              {aiResult && <div className="mk-ai-block mk-pop mt-4"><div className="border-b border-mk-border px-4 py-3"><AiHeading>תשובת CreativeMind AI</AiHeading></div><p dir="auto" className="mk-prose px-4 py-4">{aiResult}</p></div>}
             </div>
 
             <div className="mb-5 mt-12 flex items-end justify-between">
-              <div><h2 className="text-lg font-semibold text-neutral-900">מה ניצור היום?</h2><p className="mt-1 text-sm text-neutral-500">בחרו כלי והתחילו ליצור</p></div>
-              
+              <SectionTitle hint="בחרו כלי והתחילו ליצור">מה ניצור היום?</SectionTitle>
             </div>
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {tools.map((tool) => (
-                <button key={tool.id} onClick={() => { if(tool.id==="image"){window.location.href="/images";return;} if(tool.id==="workflow"){window.location.href="/workflows";return;} if(tool.id==="storyboard"){window.location.href="/storyboards";return;} if(tool.id==="slides"){window.location.href="/presentations";return;} setActiveTool(tool.title); setNotice(`נבחר כלי: ${tool.title}. כתבו את הבקשה שלכם בתיבת היצירה.`); document.querySelector("textarea")?.focus(); }} className="group rounded-2xl border border-neutral-200 bg-white p-5 text-right transition hover:-translate-y-0.5 hover:border-neutral-300 hover:shadow-[0_8px_30px_rgba(0,0,0,0.045)]">
-                  <div className="mb-5 flex items-center justify-between">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-neutral-100 text-neutral-700 transition group-hover:bg-neutral-900 group-hover:text-white"><tool.icon size={20}/></span>
-                    <span className="rounded-full bg-neutral-50 px-2.5 py-1 text-[11px] text-neutral-500">{tool.tag}</span>
-                  </div>
-                  <h3 className="text-[15px] font-semibold text-neutral-900">{tool.title}</h3>
-                  <p className="mt-1.5 text-sm leading-6 text-neutral-500">{tool.desc}</p>
-                </button>
-              ))}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {tools.map((tool) => {
+                const inner = <ToolCardBody tool={tool}/>;
+                const className = "mk-card mk-card-interactive group relative flex flex-col p-5 text-start";
+                return tool.href
+                  ? <Link key={tool.id} href={tool.href} className={className} style={catStyle(tool.cat)}>{inner}</Link>
+                  : <button key={tool.id} onClick={() => { setActiveTool(tool.title); setNotice(`נבחר כלי: ${tool.title}. כתבו את הבקשה שלכם בתיבת היצירה.`); document.querySelector("textarea")?.focus(); }} className={className} style={catStyle(tool.cat)}>{inner}</button>;
+              })}
             </div>
 
-            <div className="mb-5 mt-12 flex items-center justify-between">
-              <div><h2 className="text-lg font-semibold text-neutral-900">הפרויקטים האחרונים</h2><p className="mt-1 text-sm text-neutral-500">כל הרעיונות והיצירות שלכם במקום אחד</p></div>
-              <Link href="/projects" className="text-sm text-neutral-500">הצגת הכול</Link>
+            <div className="mb-5 mt-12 flex items-end justify-between gap-3">
+              <SectionTitle hint="כל הרעיונות והיצירות שלכם במקום אחד">הפרויקטים האחרונים</SectionTitle>
+              <Link href="/projects" className="mk-btn mk-btn-ghost mk-btn-sm">הצגת הכול <ArrowLeft size={15}/></Link>
             </div>
-            {recent.length ? <div className="grid gap-3 sm:grid-cols-2">{recent.map(p=><Link key={p.id} href={"/projects/"+p.id} className="rounded-xl border bg-white p-4"><strong>{p.title}</strong><p className="mt-2 text-sm text-neutral-500">{p.description}</p></Link>)}</div> : <div className="rounded-2xl border border-dashed border-neutral-300 bg-white px-6 py-12 text-center">
-              <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-neutral-100 text-neutral-500"><BookOpen size={21}/></div>
-              <p className="text-sm font-medium text-neutral-800">{loaded?"אין פרויקטים פעילים להצגה":"טוען פרויקטים..."}</p>
-              <p className="mt-1 text-sm text-neutral-500">היצירה הראשונה שלכם מחכה להתחיל.</p>
-              <button onClick={() => {window.location.href="/projects";}} className="mt-5 inline-flex items-center gap-2 rounded-lg border border-neutral-200 px-4 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-50"><Plus size={15}/> יצירת פרויקט ראשון</button>
+            {recent.length ? <div className="grid gap-4 sm:grid-cols-2">{recent.map(p=><Link key={p.id} href={"/projects/"+p.id} className="mk-card mk-card-interactive group flex flex-col p-4"><strong dir="auto" className="line-clamp-1 font-normal text-[15px] text-mk-fg-body transition-colors group-hover:text-mk-primary">{p.title}</strong><p dir="auto" className="mt-1.5 line-clamp-2 text-sm leading-6 text-mk-muted">{p.description}</p><span className="mt-3 flex items-center gap-1 text-xs text-mk-muted-ink">פתיחה <ArrowLeft size={13} className="transition-transform group-hover:-translate-x-1"/></span></Link>)}</div> : <div className="mk-empty px-6 py-12 text-center">
+              <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-mk-card text-mk-primary shadow-mk-card">{loaded ? <BookOpen size={21}/> : <Spinner/>}</div>
+              <p className="text-[15px] text-mk-fg">{loaded?"אין פרויקטים פעילים להצגה":"טוען פרויקטים..."}</p>
+              <p className="mt-1 text-sm text-mk-muted-ink">היצירה הראשונה שלכם מחכה להתחיל.</p>
+              <Link href="/projects" className="mk-btn mk-btn-secondary mt-5"><Plus size={15}/> יצירת פרויקט ראשון</Link>
             </div>}
 
-            <footer className="mt-14 border-t border-neutral-200 pt-6 text-center text-xs text-neutral-400">CreativeMind AI · יוצרים את מה שעוד לא קיים</footer>
+            <footer className="mt-14 border-t border-mk-border pt-6 text-center text-xs text-mk-muted-ink">CreativeMind AI · יוצרים את מה שעוד לא קיים</footer>
           </div>
         </section>
       </div>
@@ -157,6 +151,26 @@ export default function HomePage() {
   );
 }
 
-function NavItem({ icon, label, active = false }: { icon: React.ReactNode; label: string; active?: boolean }) {
-  return <button className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-right transition ${active ? "bg-neutral-100 font-medium text-neutral-900" : "text-neutral-600 hover:bg-neutral-50"}`}>{icon}{label}</button>;
+// פריט ניווט: פעיל = משטח card עם אייקון כחול (כמו טאב פעיל), רגיל = hover חם
+function navItemClass(active: boolean) {
+  return `flex min-h-11 w-full items-center gap-3 rounded-[10px] px-3 text-start transition-colors md:min-h-10 ${active ? "bg-mk-card text-mk-fg shadow-[var(--shadow-mk-card),0_0_0_1px_var(--color-mk-border)] [&>svg]:text-mk-primary" : "text-mk-fg-body hover:bg-mk-hover hover:text-mk-fg [&>svg]:text-mk-muted"}`;
+}
+
+function NavLink({ href, icon, label, active = false }: { href: string; icon: React.ReactNode; label: string; active?: boolean }) {
+  return <Link href={href} aria-current={active ? "page" : undefined} className={navItemClass(active)}>{icon}{label}</Link>;
+}
+
+function ToolCardBody({ tool }: { tool: (typeof tools)[number] }) {
+  return (
+    <>
+      <Bookmark className="absolute -top-px inset-e-5"/>
+      <span className="mk-cat-bg mk-cat-fg mb-5 flex h-11 w-11 items-center justify-center rounded-xl"><tool.icon size={20}/></span>
+      <h3 className="text-[15.5px] text-mk-fg-body transition-colors group-hover:text-mk-primary">{tool.title}</h3>
+      <p className="mt-1.5 text-sm leading-6 text-mk-muted">{tool.desc}</p>
+      <span className="mt-4 flex items-center justify-between">
+        {tool.tag === "AI" ? <span className="mk-badge-ai">AI</span> : <span className="mk-chip min-h-6 px-2 text-[11.5px] text-mk-muted-ink">{tool.tag}</span>}
+        <ArrowLeft size={16} className="text-mk-data transition-all group-hover:-translate-x-1 group-hover:text-mk-primary" aria-hidden/>
+      </span>
+    </>
+  );
 }
