@@ -7,14 +7,16 @@ export const runtime = "nodejs";
 
 type Ctx = { params: Promise<{ id: string }> };
 
-/** הוראות המערכת של העוזר בעמוד הבית, לפי הכלי שנבחר — כמו שהיו בנתיב הקודם (‏/api/ai/chat), בלי שינוי */
+/**
+ * הוראות המערכת של העוזר בעמוד הבית, לפי הכלי שנבחר — כמו שהיו בנתיב הקודם (‏/api/ai/chat). ה-temperature של 0.8
+ * שהיה שם לא נשלח יותר: gpt-6.2-sol לא מקבל אותו (ההסבר והמקור ב-lib/ai/chat.ts).
+ */
 const BASE_PROMPT = "אתה CreativeMind AI. השב בעברית. ";
 const TASK_PROMPTS: Record<string, string> = {
   writing: "התמקד בכתיבה",
   ideas: "התמקד בסיעור מוחות",
   chat: "סייע ביצירה",
 };
-const HOME_TEMPERATURE = 0.8;
 
 /** שיחה של עמוד הבית ששייכת למשתמש — או null (לא קיימת, של מישהו אחר, או שייכת לפרויקט) */
 async function homeConversation(ctx: Ctx) {
@@ -57,7 +59,6 @@ export async function POST(req: NextRequest, ctx: Ctx) {
       conversationId: conversation.id,
       prompt: body.prompt,
       system: BASE_PROMPT + TASK_PROMPTS[task],
-      temperature: HOME_TEMPERATURE,
     });
     return NextResponse.json(result.body, { status: result.status });
   } catch (err) {

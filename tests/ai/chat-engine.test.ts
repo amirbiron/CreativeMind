@@ -96,7 +96,7 @@ test("תור ראשון: מה נשלח למודל, מה נשמר, ושם השי�
   setEnv({});
   reply = answer("שלום! איך אפשר לעזור?");
   const { db, log } = fakeDb();
-  const res = await runChatTurn({ db, conversationId: "c1", prompt: "  כתוב לי\nשיר קצר  ", system: "הוראות", temperature: 0.8 });
+  const res = await runChatTurn({ db, conversationId: "c1", prompt: "  כתוב לי\nשיר קצר  ", system: "הוראות" });
   assert.equal(res.status, 200);
 
   assert.equal(requests.length, 1);
@@ -105,7 +105,8 @@ test("תור ראשון: מה נשלח למודל, מה נשמר, ושם השי�
   assert.equal(sent.model, "gpt-6.2-sol");
   assert.equal(sent.max_completion_tokens, 2000);
   assert.equal("max_tokens" in sent, false, "max_tokens (deprecated) לא נשלח");
-  assert.equal(sent.temperature, 0.8);
+  // gpt-6.2-sol לא מקבל פרמטרי דגימה (מדריך המעבר של OpenAI) — אף אחד מהם לא יוצא מהמנוע
+  for (const p of ["temperature", "top_p", "logprobs", "top_logprobs"]) assert.equal(p in sent, false, `${p} לא נשלח`);
   assert.deepEqual(sent.messages, [{ role: "system", content: "הוראות" }, { role: "user", content: "כתוב לי\nשיר קצר" }]);
 
   assert.deepEqual(log.rpc, ["reserve_global_ai"]);
@@ -131,7 +132,6 @@ test("זיכרון: 50 כברירת מחדל, משתנה הסביבה קובע, 
   assert.equal(msgs.length, 1 + 50 + 1);
   assert.equal(msgs[1].content, "שאלה 16", "80 הודעות בשיחה, ונשלחות 50 האחרונות: מההודעה ה-31 (שאלה 16)");
   assert.equal(msgs[50].content, "תשובה 40");
-  assert.equal("temperature" in requests[0], false, "בלי temperature כשהנתיב לא ביקש");
   assert.deepEqual(log.updates, [], "לא התור הראשון — שם השיחה לא משתנה");
 
   setEnv({ AI_CHAT_HISTORY_MESSAGES: "4" });

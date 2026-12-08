@@ -33,6 +33,10 @@ const MAX_LOADED_MESSAGES = 500;
  */
 const MAX_ANSWER_TOKENS = 2000;
 
+// אין כאן temperature בכוונה: המודל שמוגדר ב-Render (gpt-6.2-sol) לא מקבל אותו. מדריך המעבר של OpenAI:
+// "When migrating Chat Completions requests, omit `temperature`, `top_p`, `logprobs`, and `top_logprobs`."
+// מקור: https://developers.openai.com/api/docs/guides/latest-model
+
 type Role = "user" | "assistant";
 
 let configWarned = false;
@@ -85,9 +89,8 @@ export async function runChatTurn(opts: {
   conversationId: string;
   prompt: unknown;
   system: string;
-  temperature?: number;
 }): Promise<ChatResult> {
-  const { db, conversationId, system, temperature } = opts;
+  const { db, conversationId, system } = opts;
   const prompt = parsePrompt(opts.prompt);
   if (typeof prompt !== "string") return prompt;
   if (!process.env.OPENAI_API_KEY) return reject(503, "מנוע ה-AI עדיין לא הוגדר.");
@@ -117,7 +120,6 @@ export async function runChatTurn(opts: {
         { role: "user", content: prompt },
       ],
       max_completion_tokens: MAX_ANSWER_TOKENS,
-      ...(temperature === undefined ? {} : { temperature }),
     });
   } catch (err) {
     logChatError(`model ${model}`, err);
