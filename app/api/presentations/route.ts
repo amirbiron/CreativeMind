@@ -1,0 +1,42 @@
+import {NextRequest,NextResponse} from "next/server";
+import {createSupabaseServerClient} from "@/lib/supabase/server";
+import OpenAI from "openai";
+export const runtime="nodejs";
+export async function GET(){
+ try{const db=await createSupabaseServerClient();const {data:{user}}=await db.auth.getUser();
+ if(!user)return NextResponse.json({error:"יש להתחבר"},{status:401});
+ const {data,error}=await db.from("presentations").select("*").eq("user_id",user.id).order("updated_at",{ascending:false}).limit(100);
+ if(error)throw error;return NextResponse.json({presentations:data});
+ }catch{return NextResponse.json({error:"טעינת המצגות נכשלה"},{status:500});}
+}
+export async function POST(req:NextRequest){
+ try{const db=await createSupabaseServerClient();const {data:{user}}=await db.auth.getUser();
+ if(!user)return NextResponse.json({error:"יש להתחבר"},{status:401});
+ const b=await req.json();
+ if(b.action==="generate"){
+ const topic=typeof b.topic==="string"?b.topic.trim():"";
+ const count=Number(b.count);
+ if(!topic||topic.length>3000||!Number.isInteger(count)||count<3||count>12)return NextResponse.json({error:"בקשה לא תקינה"},{status:400});
+ if(!process.env.OPENAI_API_KEY)return NextResponse.json({error:"מפתח AI חסר"},{status:503});
+ const {data:allowed,error}=await db.rpc("reserve_presentation_generation");
+ if(error)throw error;if(!allowed)return NextResponse.json({error:"מכסת יצירת המצגות נוצלה"},{status:429});
+ const {data:globalAllowed,error:globalError}=await db.rpc("reserve_global_ai");
+ if(globalError)throw globalError;
+ if(!globalAllowed)return NextResponse.json({error:"מכסת השימוש הכללית נוצלה"},{status:429});
+ const ai=new OpenAI({apiKey:process.env.OPENAI_API_KEY});
+ const result=await ai.chat.completions.create({model:process.env.OPENAI_TEXT_MODEL||"gpt-4o-mini",response_format:{type:"json_object"},max_tokens:4000,messages:[{role:"system",content:'צור מצגת בעברית. החזר JSON בלבד במבנה {"title":"כותרת","slides":[{"title":"כותרת שקופית","bullets":["נקודה קצרה"],"notes":"הערות מרצה"}]}. עד 5 נקודות קצרות בכל שקופית.'},{role:"user",content:JSON.stringify({topic,count,audience:String(b.audience||"").slice(0,300)})}]});
+ const deck=JSON.parse(result.choices[0]?.message?.content||"{}");
+ if(!valid(deck))throw Error("invalid deck");
+ return NextResponse.json({deck});
+ }
+ if(b.action!=="save"||!valid(b.deck))return NextResponse.json({error:"מצגת לא תקינה"},{status:400});
+ let project_id=null;
+ if(b.projectId){const {data}=await db.from("projects").select("id").eq("id",b.projectId).eq("user_id",user.id).neq("status","deleted").maybeSingle();if(!data)return NextResponse.json({error:"פרויקט לא נמצא"},{status:404});project_id=data.id;}
+ const values={title:b.deck.title,slides:b.deck.slides,theme:["light","dark","warm"].includes(b.theme)?b.theme:"light",project_id,updated_at:new Date().toISOString()};
+ const q=b.id?db.from("presentations").update(values).eq("id",b.id).eq("user_id",user.id):db.from("presentations").insert({...values,user_id:user.id});
+ const {data,error}=await q.select().single();if(error)throw error;return NextResponse.json({presentation:data});
+ }catch{return NextResponse.json({error:"פעולת המצגת נכשלה"},{status:500});}
+}
+function valid(d:any):boolean{
+ return !!d&&typeof d.title==="string"&&d.title.trim().length>0&&d.title.length<=200&&Array.isArray(d.slides)&&d.slides.length>=1&&d.slides.length<=30&&d.slides.every((s:any)=>s&&typeof s.title==="string"&&s.title.length<=200&&Array.isArray(s.bullets)&&s.bullets.length<=8&&s.bullets.every((x:any)=>typeof x==="string"&&x.length<=500)&&typeof s.notes==="string"&&s.notes.length<=3000);
+}
