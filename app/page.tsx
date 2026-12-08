@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { OpenAiProvider } from "@/lib/ai";
 import {
-  ArrowLeft, ArrowUp, BookOpen, CircleUser, FolderOpen, Image as ImageIcon,
+  ArrowLeft, ArrowUp, BookOpen, CircleUser, FileText, FolderOpen, Image as ImageIcon,
   Lightbulb, Menu, MessageCircle, PenLine, Plus, Presentation,
   Settings2, Sparkles, WandSparkles, X
 } from "lucide-react";
@@ -13,6 +13,7 @@ import { AiHeading, Bookmark, Logo, Notice, SectionTitle, Spinner, catStyle, typ
 // href: כלים שיש להם עמוד משלהם. כלים בלי href פועלים מתוך תיבת היצירה בעמוד הזה.
 // cat: צבע הקטגוריה של הכלי (הסימנייה ואריח האייקון).
 const tools: { id: string; title: string; desc: string; icon: typeof Sparkles; tag: string; cat: Category; href?: string }[] = [
+  { id: "documents", title: "סטודיו המסמכים", desc: "מסמכי Markdown עם תצוגה חיה וגרסאות", icon: FileText, tag: "כתיבה", cat: "mauve", href: "/documents" },
   { id: "workflow", title: "סוכני יצירה", desc: "תהליכי עבודה רב שלביים", icon: Sparkles, tag: "AI", cat: "plum", href: "/workflows" },
   { id: "storyboard", title: "סטודיו סיפורים", desc: "דמויות, תסריטים ולוחות סיפור", icon: BookOpen, tag: "יצירה", cat: "clay", href: "/storyboards" },
   { id: "image", title: "יצירת תמונות", desc: "הפכו רעיונות לתמונות מרהיבות", icon: ImageIcon, tag: "חזותי", cat: "sage", href: "/images" },

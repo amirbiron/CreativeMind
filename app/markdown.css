@@ -1,0 +1,675 @@
+/*
+ * מסמך Markdown מרונדר — כל הכללים תחת .md-content, במקום אחד: תצוגה מקדימה בעורך, משטח היצירה, הדפסה ל-PDF
+ * וייצוא HTML (שקורא את הכללים האלה מגיליון הסגנון, ולא מעותק משלו).
+ *
+ * הפריסה לפי "מדריך-תצוגת-Markdown-RTL.md" ב-Ck, והצבעים לפי Mark_Design.md (הרנדרר של AI Summary):
+ * - תכונות לוגיות בכל מקום שבו הצד תלוי בכיוון הקריאה (inline-start, inline-end) — סעיף 3.
+ * - בלוק קוד משמאל לימין כברירת מחדל, ו-pre.rtl-code מימין לשמאל — סעיף 4. שני הכללים מצהירים גם על text-align.
+ * - **אין direction ואין unicode-bidi על קוד בשורה ועל תאי טבלה.** הכיוון שלהם נקבע בתכונה dir
+ *   (lib/markdown/plugins/auto-dir.ts), וכלל CSS שמצהיר direction על אותו אלמנט גובר עליה בשקט — סעיפים 6–7.
+ *
+ * .md-content ולא #md-content כמו ב-CodeBot: בעמוד אחד יכולים להיות כמה מסמכים מרונדרים (עורך ותצוגת גרסה),
+ * ו-id חייב להיות ייחודי.
+ */
+
+.md-content {
+  color: var(--color-mk-fg-body);
+  font-size: 15px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+.md-content > :first-child {
+  margin-top: 0;
+}
+
+.md-content > :last-child {
+  margin-bottom: 0;
+}
+
+.md-content p {
+  margin: 0.75rem 0;
+}
+
+/* כותרות: לפונט יש משקל אחד, ולכן ההיררכיה נבנית מגודל ומצבע (Mark_Design, Typography) */
+.md-content h1,
+.md-content h2,
+.md-content h3,
+.md-content h4,
+.md-content h5,
+.md-content h6 {
+  color: var(--color-mk-fg);
+  font-weight: 400;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  scroll-margin-top: 88px;
+}
+
+.md-content h1 {
+  margin: 1.6em 0 0.6em;
+  font-size: 28px;
+}
+
+.md-content h2 {
+  margin: 1.5em 0 0.55em;
+  font-size: 22px;
+}
+
+.md-content h3 {
+  margin: 1.35em 0 0.5em;
+  font-size: 18px;
+}
+
+.md-content h4,
+.md-content h5,
+.md-content h6 {
+  margin: 1.25em 0 0.45em;
+  font-size: 16px;
+}
+
+/* סמל העוגן ¶ אחרי הטקסט — בעמוד עברי משמאל — מופיע רק במעבר עכבר (סעיף 9) */
+.md-content .header-anchor {
+  margin-inline-start: 0.1em;
+  color: var(--color-mk-data);
+  text-decoration: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.md-content :is(h1, h2, h3, h4, h5, h6):hover .header-anchor,
+.md-content .header-anchor:focus-visible {
+  opacity: 1;
+}
+
+.md-content strong {
+  color: var(--color-mk-fg);
+  font-weight: 600;
+}
+
+/* קישורים: rose כמו ב-AI Summary, בגוון ה-ink שעובר ניגודיות AA על משטח card (4.69:1) */
+.md-content a {
+  color: var(--color-mk-accent-ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.md-content a:hover {
+  color: var(--color-mk-fg);
+}
+
+/* רשימות: ההזחה כתובה במפורש בצד ההתחלה (RTL: ימין), והתבליט בכחול כמו ב-AI Summary */
+.md-content ul,
+.md-content ol {
+  margin-block: 0 1rem;
+  padding-inline-start: 1.25rem;
+  list-style-position: outside;
+}
+
+.md-content ul {
+  list-style-type: disc;
+}
+
+.md-content ol {
+  list-style-type: decimal;
+}
+
+.md-content li {
+  margin: 0.25rem 0;
+}
+
+.md-content li::marker {
+  color: var(--color-mk-fill);
+}
+
+.md-content li > ul,
+.md-content li > ol {
+  margin-block: 0.25rem 0.5rem;
+}
+
+/*
+ * רשימת משימות: בלי תבליט, ותיבת הסימון לפני הטקסט עם רווח אחריה (margin-inline-end). ההזחה 1.2em, כמו במדריך
+ * הרינדור ("עיצוב"): ברשימה מעורבת — פריט רגיל ופריטי משימה — לפריט הרגיל נשאר תבליט, והוא צריך מקום בהזחה.
+ * עם הזחה של .25rem התבליט יצא מחוץ לקופסה ונעלם בהדפסה (נמדד ב-PDF).
+ */
+.md-content ul.contains-task-list,
+.md-content ol.contains-task-list {
+  padding-inline-start: 1.2em;
+}
+
+.md-content .task-list-item {
+  list-style: none;
+}
+
+.md-content .task-list-item > label {
+  cursor: pointer;
+}
+
+.md-content .task-list-item-checkbox {
+  width: 16px;
+  height: 16px;
+  margin-inline-end: 0.5rem;
+  vertical-align: -2px;
+  accent-color: var(--color-mk-primary);
+  cursor: pointer;
+}
+
+.md-content .task-list-item-checkbox:disabled {
+  cursor: default;
+}
+
+/* ציטוט: הקו בצד שממנו קוראים */
+.md-content blockquote {
+  margin: 0.9rem 0;
+  padding: 0.5rem 0.9rem;
+  border-inline-start: 4px solid var(--color-mk-border-3);
+  border-radius: 4px;
+  background: var(--color-mk-panel);
+  color: var(--color-mk-muted-ink);
+}
+
+.md-content blockquote > :first-child {
+  margin-top: 0;
+}
+
+.md-content blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+/* קוד בשורה. אין כאן direction: dir="auto" / dir="rtl" על האלמנט קובעים את הכיוון */
+.md-content code:not(pre code) {
+  padding: 0.05em 0.35em;
+  border: 1px solid var(--color-mk-border);
+  border-radius: 6px;
+  background: var(--color-mk-strip);
+  color: var(--color-mk-fg);
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+}
+
+/* מרקר: ==טקסט== נמרח כמו מרקר rose שצויר ביד (Mark_Design, הדגשת המרקר) */
+.md-content mark {
+  padding: 0 0.15em;
+  border-radius: 0.12em 0.4em 0.18em 0.32em;
+  background: linear-gradient(105deg, rgba(251, 113, 133, 0.38) 0%, rgba(244, 63, 94, 0.3) 100%);
+  color: inherit;
+}
+
+.md-content del,
+.md-content s {
+  text-decoration: line-through;
+  opacity: 0.75;
+}
+
+.md-content hr {
+  height: 1px;
+  margin: 1.75em 0;
+  border: 0;
+  background: var(--color-mk-border);
+}
+
+.md-content img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 10px;
+}
+
+/* טבלאות: כל תא מקבל dir="auto", ו-start מיישר אותו לפי הכיוון שנקבע לו. יישור מ-`---:` נכתב כ-style על התא וגובר */
+.md-content table {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  margin: 1rem 0;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.md-content th,
+.md-content td {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-mk-border);
+  text-align: start;
+}
+
+.md-content th {
+  background: var(--color-mk-panel);
+  color: var(--color-mk-fg);
+  font-weight: 600;
+}
+
+/* ---------- בלוקי קוד ---------- */
+
+.md-content .code-block {
+  position: relative;
+  margin: 1.25rem 0;
+  overflow: hidden;
+  border: 1px solid var(--color-mk-border);
+  border-radius: 12px;
+  background: var(--color-mk-panel);
+  box-shadow: var(--shadow-mk-card);
+  direction: ltr;
+  text-align: left;
+}
+
+/* פס הכותרת שייך לממשק העברי ולא לקוד, ולכן הוא בכיוון העמוד: שם השפה מימין, כפתור ההעתקה משמאל */
+.md-content .md-code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 40px;
+  padding: 0.35rem 0.6rem 0.35rem 0.85rem;
+  border-bottom: 1px solid var(--color-mk-border);
+  background: var(--color-mk-strip);
+  direction: rtl;
+}
+
+.md-content .md-code-lang {
+  color: var(--color-mk-muted-ink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+.md-content .md-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  color: var(--color-mk-muted);
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+
+.md-content .md-copy-btn:hover {
+  background: var(--color-mk-hover);
+  color: var(--color-mk-fg);
+}
+
+.md-content .md-copy-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.md-content .md-copy-btn .icon-check {
+  display: none;
+}
+
+.md-content .md-copy-btn.copied {
+  color: var(--color-mk-success);
+}
+
+.md-content .md-copy-btn.copied .icon-copy {
+  display: none;
+}
+
+.md-content .md-copy-btn.copied .icon-check {
+  display: block;
+}
+
+.md-content .md-copy-btn.copy-error {
+  color: var(--color-mk-accent-ink);
+}
+
+@media (pointer: coarse) {
+  .md-content .md-copy-btn {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+.md-content pre {
+  max-width: 100%;
+  margin: 0;
+  padding: 1rem 1.1rem 1.1rem;
+  overflow-x: auto;
+}
+
+.md-content pre code {
+  display: block;
+  padding: 0;
+  background: none;
+  color: var(--color-mk-fg);
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  line-height: 1.65;
+  white-space: pre;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+
+/* בלוק טקסט עברי בלי שם שפה (applyRtlIfHebrew) — מימין לשמאל, וגם מיושר לימין */
+.md-content pre.rtl-code {
+  direction: rtl;
+  text-align: right;
+}
+
+/*
+ * דוגמת קוד בתוך בלוק עברי (wrapInnerFences), מהגדר הפותחת עד הסוגרת. overflow-x אינו קוסמטי: בלי גלילה
+ * משלו, שורה ארוכה גולשת לצד שה-pre העברי לא גולל אליו, והסוף שלה לא נגיש (סעיף 5).
+ */
+.md-content pre.rtl-code .rtl-code-ltr {
+  display: block;
+  direction: ltr;
+  text-align: left;
+  overflow-x: auto;
+}
+
+/* הדגשת תחביר בגווני מערכת העיצוב. כל צבע עובר ניגודיות AA על משטח panel (#faf7f0) */
+.md-content .hljs-comment,
+.md-content .hljs-quote {
+  color: var(--color-mk-muted-ink);
+  font-style: italic;
+}
+
+.md-content .hljs-keyword,
+.md-content .hljs-selector-tag,
+.md-content .hljs-doctag,
+.md-content .hljs-meta .hljs-keyword {
+  color: var(--color-mk-cat-plum);
+}
+
+.md-content .hljs-string,
+.md-content .hljs-regexp,
+.md-content .hljs-addition,
+.md-content .hljs-meta .hljs-string {
+  color: var(--color-mk-success);
+}
+
+.md-content .hljs-number,
+.md-content .hljs-literal,
+.md-content .hljs-attr,
+.md-content .hljs-attribute,
+.md-content .hljs-variable,
+.md-content .hljs-template-variable,
+.md-content .hljs-symbol,
+.md-content .hljs-bullet {
+  color: var(--color-mk-warning);
+}
+
+.md-content .hljs-title,
+.md-content .hljs-title.function_,
+.md-content .hljs-section,
+.md-content .hljs-name,
+.md-content .hljs-selector-id,
+.md-content .hljs-selector-class {
+  color: var(--color-mk-primary-ink);
+}
+
+.md-content .hljs-built_in,
+.md-content .hljs-type,
+.md-content .hljs-title.class_,
+.md-content .hljs-params {
+  color: var(--color-mk-fg-body);
+}
+
+.md-content .hljs-meta,
+.md-content .hljs-punctuation {
+  color: var(--color-mk-muted-ink);
+}
+
+.md-content .hljs-deletion {
+  background: color-mix(in srgb, var(--color-mk-accent), transparent 88%);
+  color: var(--color-mk-fg);
+}
+
+.md-content .hljs-emphasis {
+  font-style: italic;
+}
+
+.md-content .hljs-strong {
+  font-weight: 600;
+}
+
+/* ---------- קיפול ותיבות הסבר ---------- */
+
+.md-content details.markdown-details {
+  margin: 1rem 0;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid var(--color-mk-border);
+  border-radius: 12px;
+  background: var(--color-mk-panel);
+}
+
+.md-content details.markdown-details > summary.markdown-summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 32px;
+  color: var(--color-mk-fg);
+  list-style: none;
+  cursor: pointer;
+}
+
+.md-content details.markdown-details > summary.markdown-summary::-webkit-details-marker {
+  display: none;
+}
+
+/*
+ * החץ: פינה של קו תחתון וקו ימני (חוד בפינה הימנית-תחתונה). סיבוב של 135° מפנה את החוד שמאלה — לכיוון שבו
+ * הטקסט העברי ממשיך — ו-45° מפנה אותו למטה כשהבלוק פתוח. הצדדים פיזיים בכוונה: הסיבוב מחושב לפינה הזו.
+ */
+.md-content details.markdown-details > summary.markdown-summary::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  border-right: 2px solid var(--color-mk-data);
+  border-bottom: 2px solid var(--color-mk-data);
+  transform: rotate(135deg);
+  transition: transform 0.2s var(--ease-mk);
+}
+
+.md-content details.markdown-details[open] > summary.markdown-summary::before {
+  transform: rotate(45deg);
+}
+
+.md-content details.markdown-details > .details-content {
+  padding-top: 0.4rem;
+}
+
+/* תיבת הסבר: שלישיית wash של מערכת העיצוב — רקע 10%, מסגרת 20% (ב-rose 30%), וכותרת בגוון ה-ink */
+.md-content .admonition {
+  margin: 1rem 0;
+  padding: 0.7rem 0.95rem;
+  border: 1px solid var(--color-mk-border);
+  border-inline-start-width: 4px;
+  border-radius: 12px;
+  background: var(--color-mk-panel);
+}
+
+.md-content .admonition-title {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.25rem;
+  color: var(--color-mk-muted-ink);
+  font-weight: 600;
+}
+
+.md-content .admonition-icon {
+  flex-shrink: 0;
+}
+
+.md-content .admonition-content > :first-child {
+  margin-top: 0;
+}
+
+.md-content .admonition-content > :last-child {
+  margin-bottom: 0;
+}
+
+.md-content .admonition-tone-info {
+  border-color: rgba(64, 102, 214, 0.2);
+  background: rgba(64, 102, 214, 0.06);
+}
+
+.md-content .admonition-tone-info .admonition-title {
+  color: var(--color-mk-primary-ink);
+}
+
+.md-content .admonition-tone-success {
+  border-color: rgba(63, 107, 91, 0.25);
+  background: rgba(63, 107, 91, 0.08);
+}
+
+.md-content .admonition-tone-success .admonition-title {
+  color: var(--color-mk-success);
+}
+
+.md-content .admonition-tone-warning {
+  border-color: rgba(138, 100, 32, 0.25);
+  background: rgba(138, 100, 32, 0.08);
+}
+
+.md-content .admonition-tone-warning .admonition-title {
+  color: var(--color-mk-warning);
+}
+
+.md-content .admonition-tone-danger {
+  border-color: rgba(244, 63, 94, 0.3);
+  background: rgba(244, 63, 94, 0.07);
+}
+
+.md-content .admonition-tone-danger .admonition-title {
+  color: var(--color-mk-accent-ink);
+}
+
+/* ---------- תוכן עניינים והערות שוליים ---------- */
+
+.md-content nav.table-of-contents {
+  margin: 1rem 0 1.5rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-mk-border);
+  border-radius: 12px;
+  background: var(--color-mk-panel);
+  font-size: 14px;
+}
+
+.md-content nav.table-of-contents ol,
+.md-content nav.table-of-contents ul {
+  margin: 0;
+}
+
+.md-content nav.table-of-contents a {
+  color: var(--color-mk-fg-body);
+  text-decoration: none;
+}
+
+.md-content nav.table-of-contents a:hover {
+  color: var(--color-mk-primary);
+}
+
+.md-content .footnotes-sep {
+  margin-top: 2rem;
+}
+
+.md-content .footnotes {
+  color: var(--color-mk-muted-ink);
+  font-size: 13.5px;
+}
+
+.md-content .footnote-ref a,
+.md-content .footnote-backref {
+  text-decoration: none;
+}
+
+/* ---------- דיאגרמות ---------- */
+
+.md-content .md-mermaid {
+  margin: 1.25rem 0;
+  padding: 1rem;
+  overflow-x: auto;
+  border: 1px solid var(--color-mk-border);
+  border-radius: 12px;
+  background: var(--color-mk-card);
+  text-align: center;
+}
+
+.md-content .md-mermaid svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.md-content .md-mermaid[data-state="loading"] {
+  color: var(--color-mk-muted-ink);
+  font-size: 13px;
+}
+
+.md-content .md-mermaid[data-state="error"] {
+  border-color: rgba(244, 63, 94, 0.3);
+  background: rgba(244, 63, 94, 0.07);
+  color: var(--color-mk-accent-ink);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-align: start;
+  white-space: pre-wrap;
+}
+
+/*
+ * המקרא של תרשים עוגה: Mermaid מצייר את התווית בנקודה שמימין לריבוע הצבע, עם text-anchor ברירת מחדל (start).
+ * ה-SVG יורש מהעמוד direction: rtl, ובכיוון הזה start הוא הקצה הימני, והתווית נמשכת שמאלה — על הריבוע.
+ * end בכיוון rtl הוא הקצה השמאלי, ולכן התווית נתלית ליד הריבוע. מועתק מ-md-content-layout.css של CodeBot.
+ */
+.md-content svg[aria-roledescription="pie"] .legend text {
+  direction: rtl;
+  text-anchor: end;
+}
+
+/* ---------- הדפסה ---------- */
+
+@media print {
+  .md-content {
+    color: #000141;
+    font-size: 12pt;
+  }
+
+  .md-content .md-copy-btn,
+  .md-content .header-anchor {
+    display: none !important;
+  }
+
+  .md-content .code-block,
+  .md-content .md-mermaid,
+  .md-content .admonition,
+  .md-content table,
+  .md-content img {
+    break-inside: avoid;
+    box-shadow: none;
+  }
+
+  .md-content pre,
+  .md-content pre code {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}
+
+/*
+ * הדפסה ל-PDF מהעורך (printDocument ב-lib/documents/export.ts): המסמך המרונדר יושב ב-.md-print-root בסוף העמוד,
+ * ובזמן ההדפסה רק הוא מוצג. מחוץ להדפסה הוא מוסתר תמיד, ולכן גם אם אירוע afterprint לא הגיע, לא נשאר שום דבר גלוי.
+ */
+.md-print-root {
+  display: none;
+}
+
+@media print {
+  @page {
+    margin: 18mm 16mm;
+  }
+
+  html.md-printing body > *:not(.md-print-root) {
+    display: none !important;
+  }
+
+  html.md-printing body {
+    background: #fff;
+  }
+
+  html.md-printing .md-print-root {
+    display: block;
+  }
+}
