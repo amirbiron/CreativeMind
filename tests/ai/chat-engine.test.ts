@@ -103,7 +103,8 @@ test("תור ראשון: מה נשלח למודל, מה נשמר, ושם השי�
   const sent = requests[0];
   assert.equal(sent.path, "/v1/chat/completions");
   assert.equal(sent.model, "gpt-6.2-sol");
-  assert.equal(sent.max_completion_tokens, 2000);
+  assert.equal(sent.max_completion_tokens, 2000 + 7000, "2000 לתשובה ועוד 7000 לחשיבה");
+  assert.equal(sent.reasoning_effort, "medium");
   assert.equal("max_tokens" in sent, false, "max_tokens (deprecated) לא נשלח");
   // gpt-6.2-sol לא מקבל פרמטרי דגימה (מדריך המעבר של OpenAI) — אף אחד מהם לא יוצא מהמנוע
   for (const p of ["temperature", "top_p", "logprobs", "top_logprobs"]) assert.equal(p in sent, false, `${p} לא נשלח`);

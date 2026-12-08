@@ -13,9 +13,29 @@ import { APIError } from "openai";
  *   requests, omit `temperature`, `top_p`, `logprobs`, and `top_logprobs`." (https://developers.openai.com/api/docs/guides/latest-model)
  * - max_tokens: ב-openai 4.104 הוא מסומן deprecated ו"לא תואם למודלים של חשיבה"; במקומו max_completion_tokens,
  *   שכולל גם את טוקני החשיבה. מקור: node_modules/openai/resources/chat/completions/completions.d.ts.
+ *
+ * מה כן נשלח:
+ * - reasoning_effort: "medium" — ההמלצה במדריך ("Start with `medium` for a new integration."), ובהחלטה שלנו: מתאים
+ *   לרוב המצבים, וקבוע בקוד ולא במשתנה סביבה. הערכים שה-SDK מכיר: low, ‏medium, ‏high (ReasoningEffort ב-shared.d.ts).
+ * - max_completion_tokens: אורך התשובה שהנתיב צריך, ועוד REASONING_ALLOWANCE_TOKENS לחשיבה (ראו למטה).
  */
 
-export const DEFAULT_TEXT_MODEL = "gpt-4o-mini";
+/**
+ * ברירת המחדל כש-OPENAI_TEXT_MODEL לא מוגדר. הפרמטרים כאן מותאמים למודל חשיבה (reasoning_effort, בלי temperature),
+ * ולכן גם ברירת המחדל היא המודל שהם נכתבו בשבילו, ולא gpt-4o-mini כמו קודם.
+ */
+export const DEFAULT_TEXT_MODEL = "gpt-6.2-sol";
+
+/**
+ * המקום שנשמר לחשיבה, בנוסף לאורך התשובה. החשיבה לא קבועה: המודל מחליט לפי מורכבות הבקשה. מדריך החשיבה של OpenAI:
+ * "the models may generate anywhere from a few hundred to tens of thousands of reasoning tokens", ולהתחלה הוא ממליץ
+ * "reserving at least 25,000 tokens for reasoning and outputs" (https://developers.openai.com/api/docs/guides/reasoning).
+ * 7,000 הוא החלטה שלנו: לפי מדידות חיצוניות של medium, משימות מורכבות צורכות כ-3,000–15,000, והבקשות באתר הזה
+ * (שיחה, עריכת קטע, מצגת, לוח סיפור) לא מורכבות במיוחד. התקרה היא גבול עליון ולא עלות קבועה: משלמים רק על מה שנוצר
+ * בפועל (פלט, כולל חשיבה: ‏10$ למיליון טוקנים ב-gpt-6.2-sol). כמה חשיבה נוצרה בפועל מופיע בתשובה
+ * ב-usage.completion_tokens_details.reasoning_tokens (CompletionUsage ב-node_modules/openai/resources/completions.d.ts).
+ */
+export const REASONING_ALLOWANCE_TOKENS = 7000;
 
 /** שם המודל: OPENAI_TEXT_MODEL מ-Render, או ברירת המחדל */
 export function textModel(): string {
@@ -23,11 +43,16 @@ export function textModel(): string {
 }
 
 /**
- * הבסיס לכל קריאה ל-chat.completions: המודל ותקרת האורך של התשובה, בטוקנים. במודל עם חשיבה התקרה כוללת גם את
- * החשיבה — אם היא נוצלה כולה, התשובה חוזרת ריקה או נקטעת (finish_reason "length"), וכל נתיב צריך לטפל בזה.
+ * הבסיס לכל קריאה ל-chat.completions. answerTokens הוא אורך התשובה שהנתיב צריך (הטקסט שהמשתמש רואה), והתקרה
+ * שנשלחת היא התשובה ועוד המקום לחשיבה. אם בכל זאת נוצלה כולה, התשובה חוזרת ריקה או נקטעת (finish_reason
+ * "length"), וכל נתיב צריך לטפל בזה.
  */
-export function textRequest(maxOutputTokens: number) {
-  return { model: textModel(), max_completion_tokens: maxOutputTokens };
+export function textRequest(answerTokens: number) {
+  return {
+    model: textModel(),
+    reasoning_effort: "medium" as const,
+    max_completion_tokens: answerTokens + REASONING_ALLOWANCE_TOKENS,
+  };
 }
 
 /**
