@@ -213,7 +213,16 @@
   border-radius: 10px;
 }
 
-/* טבלאות: כל תא מקבל dir="auto", ו-start מיישר אותו לפי הכיוון שנקבע לו. יישור מ-`---:` נכתב כ-style על התא וגובר */
+/*
+ * טבלאות: כל תא מקבל dir="auto", ו-start מיישר אותו לפי הכיוון שנקבע לו. יישור מ-`---:` נכתב כ-style על התא וגובר.
+ *
+ * טבלה רחבה נגללת לרוחב ולא שוברת מילים, כמו ב-Ck. overflow-wrap: normal כאן מבטל בתוך הטבלה את ה-anywhere של
+ * .md-content: anywhere לא רק שובר מילה ארוכה בקצה השורה — הוא גם מקטין את הרוחב המינימלי של התוכן לאות אחת, והטבלה
+ * מחשבת את רוחב העמודות מהרוחב המינימלי. לכן היא העדיפה לכווץ עמודות ולשבור באמצע מילה ("שלום" בשלוש שורות, נמדד)
+ * על פני גלילה. עם normal הרוחב המינימלי של עמודה הוא המילה הארוכה בה, והטבלה גולשת לגלילה.
+ * ב-Ck הכלל הזה לא קיים, כי שם anywhere מוגדר רק על p, li ו-blockquote. כאן הוא נשאר על כל המסמך, כי נשענים עליו גם
+ * כותרות, כותרת של קיפול ושל תיבת הסבר (flex, שבו אותה בעיה של רוחב מינימלי פועלת לטובה), והטבלה היא היוצא מהכלל.
+ */
 .md-content table {
   display: block;
   width: 100%;
@@ -222,6 +231,7 @@
   overflow-x: auto;
   border-collapse: collapse;
   font-size: 14px;
+  overflow-wrap: normal;
 }
 
 .md-content th,
@@ -251,23 +261,38 @@
   text-align: left;
 }
 
-/* פס הכותרת שייך לממשק העברי ולא לקוד, ולכן הוא בכיוון העמוד: שם השפה מימין, כפתור ההעתקה משמאל */
+/*
+ * פס הכותרת, כמו ב-Ck (md-content-layout.css ב-CodeBot): הוא יורש direction: ltr מ-.code-block, ולכן שם השפה משמאל,
+ * בבועה, וכפתור ההעתקה מימין — גם בבלוק עברי, שבו רק ה-pre עובר לימין לשמאל (pre.rtl-code). עד דצמבר 2026 הפס היה
+ * בכיוון העמוד (שם השפה מימין, טקסט בלי בועה).
+ */
 .md-content .md-code-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
   min-height: 40px;
-  padding: 0.35rem 0.6rem 0.35rem 0.85rem;
+  padding: 0.35rem 0.6rem 0.35rem 0.75rem;
   border-bottom: 1px solid var(--color-mk-border);
   background: var(--color-mk-strip);
-  direction: rtl;
 }
 
+/*
+ * הבועה: הצבע של התווית ב-12% לרקע, כמו ב-Ck, ובטוקנים של CreativeMind. ניגודיות התווית על הבועה 4.54:1 (נמדד על
+ * המסך: #6e6550 על #e9e4d7) — עוברת AA, אבל בקושי: צבע כהה פחות לתווית או אחוז גבוה יותר לרקע יפילו אותה.
+ * המשקל 500 ולא 600 כמו ב-Ck: JetBrains Mono נטען במשקלים 400 ו-500 בלבד (app/layout.tsx), ו-600 היה מצויר
+ * כהדגשה מלאכותית. שם השפה כבר באות גדולה (labelFor ב-render-into.ts), ולכן אין כאן text-transform.
+ */
 .md-content .md-code-lang {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.85rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-mk-muted-ink) 12%, transparent);
   color: var(--color-mk-muted-ink);
   font-family: var(--font-mono);
   font-size: 11px;
+  font-weight: 500;
   letter-spacing: 0.04em;
 }
 
@@ -644,6 +669,11 @@
   .md-content pre,
   .md-content pre code {
     white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  /* על נייר אין גלילה, וטבלה רחבה הייתה נחתכת בקצה הדף: שם עדיף שהיא תתכווץ ותשבור מילים, כמו לפני השינוי */
+  .md-content table {
     overflow-wrap: anywhere;
   }
 }
