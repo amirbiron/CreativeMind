@@ -2,13 +2,29 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { OpenAiProvider } from "@/lib/ai";
 import {
   ArrowLeft, ArrowUp, BookOpen, CircleUser, FileText, FolderOpen, Image as ImageIcon,
   Lightbulb, Menu, MessageCircle, PenLine, Plus, Presentation,
   Settings2, Sparkles, WandSparkles, X
 } from "lucide-react";
-import { AiHeading, Bookmark, Logo, Notice, SectionTitle, Spinner, catStyle, type Category } from "@/components/ui";
+import { Bookmark, Logo, Notice, SectionTitle, Spinner, catStyle, type Category } from "@/components/ui";
+
+// העוזר בעמוד הבית שומר שיחות במסד, כמו העוזר בפרויקט: /api/conversations (רשימה ושיחה חדשה)
+// ו-/api/conversations/[id] (טעינה ושליחה). הזיכרון שהמודל מקבל נקבע בשרת (lib/ai/chat-config.ts).
+type ChatMessage = { id: string; role: string; content: string };
+type ConversationItem = { id: string; title: string };
+
+// אותה תקרה כמו בשרת (MAX_CHAT_PROMPT_CHARS ב-lib/ai/chat-config.ts)
+const MAX_PROMPT_CHARS = 12000;
+
+async function api<T>(url: string, body?: object): Promise<T> {
+  const res = await fetch(url, body
+    ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }
+    : { cache: "no-store" });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || "לא הצלחנו להשלים את הבקשה.");
+  return data as T;
+}
 
 // href: כלים שיש להם עמוד משלהם. כלים בלי href פועלים מתוך תיבת היצירה בעמוד הזה.
 // cat: צבע הקטגוריה של הכלי (הסימנייה ואריח האייקון).
@@ -27,29 +43,78 @@ export default function HomePage() {
   const [activeTool, setActiveTool] = useState("כלי יצירה");
   const [notice, setNotice] = useState("");
   const [mobileNav, setMobileNav] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [aiResult, setAiResult] = useState("");
+  // "send" — שליחה וחיכוי לתשובה; "open" — טעינת שיחה מהרשימה. בזמן ששניהם רצים אי אפשר לעבור שיחה,
+  // כדי שתשובה לא תיכנס לשרשור של שיחה אחרת
+  const [busy, setBusy] = useState<"" | "send" | "open">("");
+  const [conversations, setConversations] = useState<ConversationItem[]>([]);
+  const [activeConversation, setActiveConversation] = useState("");
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
 
   const [recent,setRecent]=useState<{id:string;title:string;description:string}[]>([]);
   const [account,setAccount]=useState("");
   const [loaded,setLoaded]=useState(false);
-  useEffect(()=>{fetch("/api/account").then(r=>r.json()).then(d=>setAccount(d.email||"")).catch(()=>{});fetch("/api/projects").then(r=>r.json()).then(d=>{setRecent((d.projects||[]).filter((p:{status:string})=>p.status==="active").slice(0,6));setLoaded(true);}).catch(()=>setLoaded(true));},[]);
+  useEffect(()=>{fetch("/api/account").then(r=>r.json()).then(d=>setAccount(d.email||"")).catch(()=>{});fetch("/api/projects").then(r=>r.json()).then(d=>{setRecent((d.projects||[]).filter((p:{status:string})=>p.status==="active").slice(0,6));setLoaded(true);}).catch(()=>setLoaded(true));void refreshConversations();},[]);
+
+  // משתמש שלא מחובר מקבל 401 — אז פשוט אין רשימה
+  async function refreshConversations() {
+    try {
+      const d = await api<{ conversations: ConversationItem[] }>("/api/conversations");
+      setConversations(d.conversations || []);
+    } catch {
+      setConversations([]);
+    }
+  }
+
+  function newConversation() {
+    setActiveConversation("");
+    setMessages([]);
+    setPrompt("");
+    setNotice("");
+    setActiveTool("כלי יצירה");
+    setMobileNav(false);
+  }
+
+  async function openConversation(id: string) {
+    setBusy("open");
+    setNotice("");
+    try {
+      const d = await api<{ messages: ChatMessage[] }>("/api/conversations/" + id);
+      setActiveConversation(id);
+      setMessages(d.messages || []);
+      setMobileNav(false);
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "טעינת השיחה נכשלה.");
+    } finally {
+      setBusy("");
+    }
+  }
+
   async function startCreation() {
     if (!prompt.trim()) {
       setNotice("כתבו כמה מילים על מה שתרצו ליצור.");
       return;
     }
-    setLoading(true);
+    setBusy("send");
     setNotice("");
-    setAiResult("");
+    const sent = prompt;
     try {
-      const provider = new OpenAiProvider();
-      const result = await provider.generate({ task: activeTool === "כתיבה חכמה" ? "writing" : activeTool === "מעבדת רעיונות" ? "ideas" : "chat", prompt });
-      setAiResult(result.content);
+      // שיחה נפתחת במסד רק כשנשלחת ההודעה הראשונה בה. אם השליחה נכשלה, השיחה נשארת פעילה — והניסיון הבא נכנס אליה
+      let id = activeConversation;
+      if (!id) {
+        const d = await api<{ conversation: ConversationItem }>("/api/conversations", {});
+        id = d.conversation.id;
+        setActiveConversation(id);
+      }
+      const task = activeTool === "כתיבה חכמה" ? "writing" : activeTool === "מעבדת רעיונות" ? "ideas" : "chat";
+      const d = await api<{ messages: ChatMessage[] }>("/api/conversations/" + id, { prompt: sent, task });
+      setMessages((m) => [...m, ...d.messages]);
+      // התיבה פתוחה לכתיבה בזמן ההמתנה: מנקים רק אם עדיין יש בה בדיוק מה שנשלח, כדי לא למחוק טיוטה חדשה
+      setPrompt((current) => (current === sent ? "" : current));
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "לא הצלחנו להשלים את הבקשה.");
     } finally {
-      setLoading(false);
+      setBusy("");
+      void refreshConversations();
     }
   }
 
@@ -62,7 +127,7 @@ export default function HomePage() {
             <button onClick={() => setMobileNav(false)} className="mk-icon-btn md:hidden" aria-label="סגירת תפריט"><X size={18}/></button>
           </div>
 
-          <button onClick={() => { setPrompt(""); setNotice(""); setActiveTool("כלי יצירה"); }} className="mk-btn mk-btn-primary mb-7 w-full">
+          <button disabled={!!busy} onClick={newConversation} className="mk-btn mk-btn-primary mb-7 w-full">
             <Plus size={17}/> יצירה חדשה
           </button>
 
@@ -76,6 +141,12 @@ export default function HomePage() {
             {tools.map((tool) => tool.href
               ? <NavLink key={tool.id} href={tool.href} icon={<tool.icon size={17}/>} label={tool.title}/>
               : <button key={tool.id} onClick={() => { setActiveTool(tool.title); setNotice(`נבחר כלי: ${tool.title}.`); }} aria-pressed={activeTool === tool.title} className={navItemClass(activeTool === tool.title)}><tool.icon size={17}/>{tool.title}</button>)}
+            {account && <>
+              <p className="mb-2 mt-7 px-3 text-xs text-mk-muted-ink">שיחות אחרונות</p>
+              {conversations.length === 0
+                ? <p className="px-3 py-1.5 text-xs text-mk-muted-ink">עדיין אין שיחות. ההודעה הראשונה פותחת שיחה.</p>
+                : conversations.map((c) => <button key={c.id} disabled={!!busy} onClick={() => void openConversation(c.id)} aria-current={activeConversation === c.id ? "true" : undefined} className={navItemClass(activeConversation === c.id) + " disabled:opacity-60"}><MessageCircle size={17} className="shrink-0"/><span dir="auto" className="min-w-0 truncate">{c.title}</span></button>)}
+            </>}
           </nav>
 
           <div className="mt-auto space-y-1 border-t border-mk-border pt-4 text-sm">
@@ -110,13 +181,20 @@ export default function HomePage() {
                 <span className="mk-chip mk-chip-ai"><Sparkles size={13} className="mk-twinkle text-mk-ai" aria-hidden/> {activeTool}</span>
                 <span className="text-xs text-mk-muted">העוזר היצירתי שלך</span>
               </div>
-              <textarea aria-label="תיאור הרעיון" value={prompt} onChange={(e) => { setPrompt(e.target.value); setNotice(""); }} placeholder="תארו את הרעיון שלכם... למשל: כתבו ברכה מרגשת ליום הולדת בעיצוב אלגנטי" className="min-h-[110px] w-full resize-y border-0 bg-transparent text-base leading-7 text-mk-fg outline-none placeholder:text-mk-muted md:text-[15px]"/>
-              <div className="flex items-center justify-end border-t border-mk-border pt-3">
-                <button disabled={loading} onClick={startCreation} className="mk-btn mk-btn-primary mk-sheen disabled:cursor-wait">{loading ? <><Spinner/> יוצרים...</> : <>מתחילים ליצור <ArrowUp size={16}/></>}</button>
+              {busy === "open" && <p className="mk-fade-in mb-3 flex items-center gap-2.5 text-sm text-mk-muted-ink"><Spinner/> פותחים את השיחה...</p>}
+              {messages.length > 0 && <div className="mb-4 space-y-3" aria-label="השיחה">
+                {messages.map((m) => <article key={m.id} className={"mk-pop rounded-xl border p-3.5 " + (m.role === "user" ? "border-mk-border bg-mk-hover/60" : "border-mk-ai/20 bg-mk-ai-bg")}>
+                  <p className={"mb-1.5 flex items-center gap-1.5 text-xs " + (m.role === "user" ? "text-mk-muted-ink" : "text-mk-ai-ink")}>{m.role !== "user" && <Sparkles size={12} aria-hidden/>}{m.role === "user" ? "אני" : "העוזר"}</p>
+                  <p dir="auto" className="whitespace-pre-wrap break-words text-[14.5px] leading-7 text-mk-fg-body">{m.content}</p>
+                </article>)}
+              </div>}
+              {busy === "send" && <p className="mk-fade-in mb-3 flex items-center gap-2.5 text-sm text-mk-muted-ink"><span className="mk-pulse-dot"/> העוזר כותב...</p>}
+              <textarea aria-label="תיאור הרעיון" value={prompt} maxLength={MAX_PROMPT_CHARS} onChange={(e) => { setPrompt(e.target.value); setNotice(""); }} placeholder={messages.length ? "ממשיכים את השיחה..." : "תארו את הרעיון שלכם... למשל: כתבו ברכה מרגשת ליום הולדת בעיצוב אלגנטי"} className="min-h-[110px] w-full resize-y border-0 bg-transparent text-base leading-7 text-mk-fg outline-none placeholder:text-mk-muted md:text-[15px]"/>
+              <div className="flex items-center justify-between gap-3 border-t border-mk-border pt-3">
+                <span className="mk-meta">{prompt.length}/{MAX_PROMPT_CHARS}</span>
+                <button disabled={!!busy} onClick={startCreation} className="mk-btn mk-btn-primary mk-sheen disabled:cursor-wait">{busy === "send" ? <><Spinner/> יוצרים...</> : <>{messages.length ? "שליחה" : "מתחילים ליצור"} <ArrowUp size={16}/></>}</button>
               </div>
               {notice && <Notice className="mt-3">{notice}</Notice>}
-              {loading && <p className="mk-fade-in mt-4 flex items-center gap-2.5 text-sm text-mk-muted-ink"><span className="mk-pulse-dot"/> העוזר כותב...</p>}
-              {aiResult && <div className="mk-ai-block mk-pop mt-4"><div className="border-b border-mk-border px-4 py-3"><AiHeading>תשובת CreativeMind AI</AiHeading></div><p dir="auto" className="mk-prose px-4 py-4">{aiResult}</p></div>}
             </div>
 
             <div className="mb-5 mt-12 flex items-end justify-between">
