@@ -7,9 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test \"tests/markdown/*.test.ts\" && node tests/db/documents.sql.mjs",
-    "test:db": "node tests/db/documents.sql.mjs",
-    "test:browser": "node tests/browser/documents.browser.mjs && node tests/browser/editor-view.browser.mjs"
+    "test": "node --test \"tests/markdown/*.test.ts\" \"tests/ai/*.test.ts\" && npm run test:db",
+    "test:db": "node tests/db/documents.sql.mjs && node tests/db/conversations.sql.mjs",
+    "test:browser": "node tests/browser/documents.browser.mjs && node tests/browser/editor-view.browser.mjs && node tests/browser/home-chat.browser.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

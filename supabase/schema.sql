@@ -387,3 +387,38 @@ begin
 end; $$;
 revoke all on function public.restore_document_version(uuid, uuid, integer, text, text) from public, anon;
 grant execute on function public.restore_document_version(uuid, uuid, integer, text, text) to authenticated;
+
+-- שיחות עם זיכרון: סדר ההודעות, ומועד העדכון של שיחה.
+-- seq הוא מספור רץ שקובע את סדר ההודעות בשיחה. השאלה והתשובה נשמרות באותה פקודה, ולכן מקבלות את אותו created_at
+-- בדיוק (now() הוא שעת תחילת הטרנזקציה); מיון לפי שעה לא מבטיח ששאלה תבוא לפני התשובה שלה. מספור identity ניתן
+-- לשורות לפי סדר ההוספה גם בתוך פקודה אחת. הודעות שכבר קיימות ממוספרות פעם אחת: לפי השעה, ובשעה זהה — השאלה לפני
+-- התשובה, כי כך הן נשמרו תמיד (משתמש ואז עוזר, באותה פקודה). GENERATED ALWAYS: לקוח לא יכול לקבוע את הסדר בעצמו.
+do $$
+begin
+ if not exists (select 1 from information_schema.columns
+                where table_schema='public' and table_name='messages' and column_name='seq') then
+  alter table public.messages add column seq bigint;
+  update public.messages m set seq=o.n
+  from (select id, row_number() over (
+          order by created_at, case role when 'system' then 0 when 'user' then 1 else 2 end, id) as n
+        from public.messages) o
+  where o.id=m.id;
+  alter table public.messages alter column seq set not null;
+  alter table public.messages alter column seq add generated always as identity;
+  perform pg_catalog.setval(pg_catalog.pg_get_serial_sequence('public.messages','seq'),
+                            coalesce((select max(seq) from public.messages), 0) + 1, false);
+ end if;
+end $$;
+create index if not exists messages_conversation_seq_idx on public.messages(conversation_id, seq);
+
+-- כל הודעה חדשה מעדכנת את updated_at של השיחה שלה, כדי שרשימות השיחות ימוינו לפי הפעילות האחרונה.
+-- טריגר אחד, כך שכל מסלול שמוסיף הודעה מעדכן באותה דרך. רץ בהרשאות הכותב: ה-RLS של הודעות כבר דורש שהשיחה שלו.
+create or replace function public.touch_conversation() returns trigger
+language plpgsql set search_path='' as $$
+begin
+ update public.conversations set updated_at=now() where id=new.conversation_id;
+ return null;
+end; $$;
+drop trigger if exists touch_conversation on public.messages;
+create trigger touch_conversation after insert on public.messages
+for each row execute procedure public.touch_conversation();
