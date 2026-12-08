@@ -1,8 +1,9 @@
 "use client";
 import {useEffect,useState} from "react";
 import {useParams} from "next/navigation";
-import {Check, Copy, Download, MessageCircle, Plus, Send, Sparkles} from "lucide-react";
+import {MessageCircle, Plus, Send, Sparkles} from "lucide-react";
 import {Notice, StudioHeader, Spinner} from "@/components/ui";
+import {CreativeWorkspace} from "@/components/documents/CreativeWorkspace";
 type Message={id:string;role:string;content:string};
 type Conversation={id:string;title:string};
 export default function Workspace(){
@@ -16,7 +17,6 @@ export default function Workspace(){
  const [draft,setDraft]=useState("");
  const [error,setError]=useState("");
  const [busy,setBusy]=useState(false);
- const [copied,setCopied]=useState(false);
  async function request(body?:object){
  const res=await fetch(url,body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:{cache:"no-store"});
  const data=await res.json();if(!res.ok)throw Error(data.error);return data;
@@ -27,7 +27,6 @@ export default function Workspace(){
  async function select(cid:string){await run(async()=>{const d=await request({action:"load",conversationId:cid});setActive(cid);setMessages(d.messages);});}
  async function create(){await run(async()=>{const d=await request({action:"new"});setActive(d.conversation.id);setMessages([]);await refresh();});}
  async function send(){if(!prompt.trim()||!active)return;await run(async()=>{const d=await request({action:"send",conversationId:active,prompt});setMessages(m=>[...m,...d.messages]);setPrompt("");await refresh();});}
- function download(){const u=URL.createObjectURL(new Blob([draft],{type:"text/markdown;charset=utf-8"}));const a=document.createElement("a");a.href=u;a.download="creative-draft.md";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
  return <>
  <StudioHeader backHref="/projects" backLabel="חזרה לפרויקטים"/>
  <main className="mx-auto max-w-7xl px-4 py-8 md:px-8">
@@ -48,7 +47,7 @@ export default function Workspace(){
    {messages.map(m=><article key={m.id} className={"mk-pop rounded-xl border p-3.5 "+(m.role==="user"?"border-mk-border bg-mk-hover/60":"border-mk-ai/20 bg-mk-ai-bg")}>
     <p className={"mb-1.5 flex items-center gap-1.5 text-xs "+(m.role==="user"?"text-mk-muted-ink":"text-mk-ai-ink")}>{m.role!=="user"&&<Sparkles size={12}/>}{m.role==="user"?"אני":"העוזר"}</p>
     <p dir="auto" className="whitespace-pre-wrap break-words text-[14.5px] leading-7 text-mk-fg-body">{m.content}</p>
-    {m.role==="assistant"&&<button onClick={()=>{setDraft(d=>d?d+"\n\n"+m.content:m.content);setCopied(false);}} className="mk-btn mk-btn-ghost mk-btn-sm -ms-2 mt-2"><Plus size={14}/>הוספה לטיוטה</button>}
+    {m.role==="assistant"&&<button onClick={()=>setDraft(d=>d?d+"\n\n"+m.content:m.content)} className="mk-btn mk-btn-ghost mk-btn-sm -ms-2 mt-2"><Plus size={14}/>הוספה למשטח היצירה</button>}
    </article>)}
    {busy&&active&&<p className="mk-fade-in flex items-center gap-2.5 px-1 text-sm text-mk-muted-ink"><span className="mk-pulse-dot"/>רק רגע...</p>}
   </div>
@@ -61,15 +60,7 @@ export default function Workspace(){
   </form>
  </section>
 
- <section className="mk-card min-w-0 p-4 md:p-5">
-  <h2 className="flex items-center gap-2 text-[15px] text-mk-fg">טיוטת Markdown <span className="rounded-[4px] border border-mk-border px-1.5 py-0.5 font-mono text-[10px] text-mk-muted-ink">MD</span></h2>
-  <p className="mb-3 mt-1 text-xs text-mk-muted-ink">טיוטה זמנית – הורידו אותה לפני יציאה מהמסך.</p>
-  <textarea aria-label="טיוטת Markdown" value={draft} onChange={e=>{setDraft(e.target.value);setCopied(false);}} className="mk-input min-h-80 text-sm leading-7" placeholder="התוכן שלכם כאן..."/>
-  <div className="mt-3 flex flex-wrap gap-2">
-   <button disabled={!draft} onClick={async()=>{try{await navigator.clipboard.writeText(draft);setCopied(true);}catch{setError("ההעתקה נכשלה");}}} className="mk-btn mk-btn-secondary mk-btn-sm">{copied?<Check size={14} className="text-mk-success"/>:<Copy size={14}/>}{copied?"הועתק":"העתקה"}</button>
-   <button disabled={!draft} onClick={download} className="mk-btn mk-btn-secondary mk-btn-sm"><Download size={14}/>ייצוא Markdown</button>
-  </div>
- </section>
+ <CreativeWorkspace projectId={id} projectTitle={title} draft={draft} onDraftChange={setDraft}/>
  </div></main>
  </>
 }

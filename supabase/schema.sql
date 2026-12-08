@@ -279,3 +279,111 @@ drop policy if exists "Users manage own assets" on public.assets;
  drop policy if exists "Users manage own generations" on public.generations;
  create policy "Users manage own generations" on public.generations for all using(auth.uid()=user_id) with check(auth.uid()=user_id and (project_id is null or exists(select 1 from public.projects p where p.id=project_id and p.user_id=auth.uid())));
  
+-- סטודיו המסמכים: מסמכי Markdown, גרסאות ושמירה אטומית.
+-- revision מושווה בתוך save_document תחת נעילת שורה, כך שלשונית או מכשיר עם עותק ישן לא דורסים טקסט חדש יותר.
+-- תקרות האורך מסרבות ולא חותכות: 200,000 תווים הם בערך פי 5 מהמסמך האמיתי הארוך ביותר שנמדד (37,085).
+create table if not exists public.documents (
+ id uuid primary key default gen_random_uuid(),
+ user_id uuid not null references auth.users(id) on delete cascade,
+ project_id uuid references public.projects(id) on delete set null,
+ title text not null check (char_length(title) between 1 and 200),
+ content text not null default '' check (char_length(content) <= 200000),
+ revision integer not null default 1,
+ created_at timestamptz not null default now(),
+ updated_at timestamptz not null default now()
+);
+create index if not exists documents_user_updated_idx on public.documents(user_id, updated_at desc, id desc);
+create index if not exists documents_project_idx on public.documents(project_id);
+alter table public.documents enable row level security;
+drop policy if exists "Own documents" on public.documents;
+create policy "Own documents" on public.documents for all using(auth.uid()=user_id)
+with check(auth.uid()=user_id and (project_id is null or exists(select 1 from public.projects p where p.id=project_id and p.user_id=auth.uid())));
+
+-- גרסה היא תמונת מצב שלא משתנה: מדיניות לקריאה, להוספה ולמחיקה בלבד, בלי עדכון.
+-- created_at לפי clock_timestamp() כדי ששתי גרסאות שנכתבות באותה טרנזקציה ישמרו על הסדר שלהן.
+create table if not exists public.document_versions (
+ id uuid primary key default gen_random_uuid(),
+ document_id uuid not null references public.documents(id) on delete cascade,
+ user_id uuid not null references auth.users(id) on delete cascade,
+ title text not null check (char_length(title) between 1 and 200),
+ content text not null check (char_length(content) <= 200000),
+ reason text not null check (reason in ('manual','before_ai','before_restore','before_overwrite','conflict_copy')),
+ created_at timestamptz not null default clock_timestamp()
+);
+create index if not exists document_versions_doc_created_idx on public.document_versions(document_id, created_at desc, id desc);
+alter table public.document_versions enable row level security;
+drop policy if exists "Read own document versions" on public.document_versions;
+create policy "Read own document versions" on public.document_versions for select using(auth.uid()=user_id);
+drop policy if exists "Add own document versions" on public.document_versions;
+create policy "Add own document versions" on public.document_versions for insert
+with check(auth.uid()=user_id and exists(select 1 from public.documents d where d.id=document_id and d.user_id=auth.uid()));
+drop policy if exists "Delete own document versions" on public.document_versions;
+create policy "Delete own document versions" on public.document_versions for delete using(auth.uid()=user_id);
+
+-- נשמרות 50 הגרסאות האחרונות של כל מסמך. טריגר אחד, כך שכל מסלול שמוסיף גרסה מקצץ באותה דרך.
+create or replace function public.prune_document_versions() returns trigger
+language plpgsql set search_path='' as $$
+begin
+ delete from public.document_versions
+ where id in (select v.id from public.document_versions v where v.document_id=new.document_id
+              order by v.created_at desc, v.id desc offset 50);
+ return null;
+end; $$;
+drop trigger if exists prune_document_versions on public.document_versions;
+create trigger prune_document_versions after insert on public.document_versions
+for each row execute procedure public.prune_document_versions();
+
+-- שומר כותרת ותוכן אם הקורא ראה את הגרסה העדכנית. תמונות מצב אופציונליות, באותה טרנזקציה:
+-- p_snapshot_reason שומר את הטקסט שעומד להתחלף, ו-p_version_reason את הטקסט שנשמר עכשיו.
+-- מחזיר null כשהמסמך לא של הקורא, ו-{conflict:true, revision} כש-revision כבר התקדם.
+create or replace function public.save_document(
+ p_document_id uuid, p_base_revision integer, p_title text, p_content text,
+ p_version_reason text default null, p_snapshot_reason text default null)
+returns jsonb language plpgsql set search_path='' as $$
+declare uid uuid := auth.uid(); cur public.documents%rowtype;
+begin
+ if uid is null then return null; end if;
+ select * into cur from public.documents where id=p_document_id and user_id=uid for update;
+ if not found then return null; end if;
+ if cur.revision <> p_base_revision then
+  return jsonb_build_object('conflict', true, 'revision', cur.revision);
+ end if;
+ if p_snapshot_reason is not null then
+  insert into public.document_versions(document_id, user_id, title, content, reason)
+  values (cur.id, uid, cur.title, cur.content, p_snapshot_reason);
+ end if;
+ update public.documents set title=p_title, content=p_content, revision=cur.revision+1, updated_at=now()
+ where id=cur.id returning * into cur;
+ if p_version_reason is not null then
+  insert into public.document_versions(document_id, user_id, title, content, reason)
+  values (cur.id, uid, cur.title, cur.content, p_version_reason);
+ end if;
+ return jsonb_build_object('conflict', false, 'revision', cur.revision, 'updated_at', cur.updated_at);
+end; $$;
+revoke all on function public.save_document(uuid, integer, text, text, text, text) from public, anon;
+grant execute on function public.save_document(uuid, integer, text, text, text, text) to authenticated;
+
+-- שחזור גרסה: הטקסט הנוכחי של הקורא נשמר קודם כ-'before_restore', ואז הגרסה הופכת למסמך.
+-- מחזיר null כשהמסמך או הגרסה לא של הקורא.
+create or replace function public.restore_document_version(
+ p_document_id uuid, p_version_id uuid, p_base_revision integer, p_title text, p_content text)
+returns jsonb language plpgsql set search_path='' as $$
+declare uid uuid := auth.uid(); cur public.documents%rowtype; ver public.document_versions%rowtype;
+begin
+ if uid is null then return null; end if;
+ select * into cur from public.documents where id=p_document_id and user_id=uid for update;
+ if not found then return null; end if;
+ select * into ver from public.document_versions where id=p_version_id and document_id=cur.id and user_id=uid;
+ if not found then return null; end if;
+ if cur.revision <> p_base_revision then
+  return jsonb_build_object('conflict', true, 'revision', cur.revision);
+ end if;
+ insert into public.document_versions(document_id, user_id, title, content, reason)
+ values (cur.id, uid, p_title, p_content, 'before_restore');
+ update public.documents set title=ver.title, content=ver.content, revision=cur.revision+1, updated_at=now()
+ where id=cur.id returning * into cur;
+ return jsonb_build_object('conflict', false, 'revision', cur.revision, 'updated_at', cur.updated_at,
+  'title', cur.title, 'content', cur.content);
+end; $$;
+revoke all on function public.restore_document_version(uuid, uuid, integer, text, text) from public, anon;
+grant execute on function public.restore_document_version(uuid, uuid, integer, text, text) to authenticated;

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { JetBrains_Mono, Varela_Round } from "next/font/google";
 import "./globals.css";
+import "./markdown.css";
 
 /*
  * פונט הממשק: Varela Round. מסמך העיצוב מבוסס על ABeeZee, אבל ל-ABeeZee אין
