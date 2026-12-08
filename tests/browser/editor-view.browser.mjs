@@ -412,6 +412,36 @@ await measureScroll("");
   info("גלילה: הכותרת בתצוגה כשהשורה שלה בראש העורך (0 = מדויק)", String(off));
 }
 
+// גלילה בתצוגה באמצע רינדור: העורך מוביל (הקלדה), הרינדור מתחיל, והמשתמש גולל בתצוגה כשהתרשימים עוד בטעינה. בסוף
+// הרינדור התצוגה נשארת איפה שהמשתמש השאיר אותה (לא נמשכת לפי העורך), והעורך מיושר לפיה. מסמך עם שמונה תרשימים: עם
+// שלושה, הרינדור נגמר לפני שהגלגלת מסיימת לגלול, והתרחיש לא קורה באמצע רינדור (נמדד: אותה תוצאה עם הקוד שלפני התיקון)
+{
+  const parts = ["# מסמך עם הרבה תרשימים"];
+  for (let s = 1; s <= 8; s++) {
+    parts.push(`## סעיף ${s}`);
+    for (let p = 0; p < 4; p++) parts.push(`פסקה ${p + 1} בסעיף ${s}: טקסט עברי שממלא שורה או שתיים.`);
+    parts.push("```mermaid\nflowchart TD\n  A" + s + "[א] --> B" + s + "[ב]\n  B" + s + " --> C" + s + "[ג]\n  C" + s + " --> D" + s + "[ד]\n```");
+  }
+  await openDoc(parts.join("\n\n"));
+  await page.evaluate(() => window.scrollTo(0, document.querySelector("[data-editor-grid]").getBoundingClientRect().top + scrollY - 70));
+  const eBox = await page.locator(EDITOR).boundingBox();
+  const pBox = await page.locator(PANE).boundingBox();
+  await page.mouse.move(eBox.x + eBox.width / 2, Math.min(eBox.y + 300, 700));
+  await page.mouse.wheel(0, 900);
+  await settle();
+  await page.mouse.click(eBox.x + eBox.width / 2, Math.min(eBox.y + 300, 700));
+  await page.keyboard.type("y");
+  await page.waitForFunction(() => document.querySelector('.md-mermaid[data-state="loading"]'), null, { timeout: 5000 });
+  const atWheel = await page.evaluate(() => ({ pTop: document.querySelector("[data-preview-pane]").scrollTop, loading: document.querySelectorAll('.md-mermaid[data-state="loading"]').length }));
+  await page.mouse.move(pBox.x + pBox.width / 2, Math.min(pBox.y + 300, 700));
+  await page.mouse.wheel(0, 300);
+  await page.waitForFunction(() => Array.from(document.querySelectorAll(".md-mermaid")).every((m) => m.dataset.state === "ready" || m.dataset.state === "error"), null, { timeout: 30_000 });
+  await settle();
+  const after = await state();
+  // 20px: מרווח לרעש (נמדד עד 5px); תצוגה שנמשכת לפי העורך זזה במסמך הזה כ-700px (נמדד: 892→1889)
+  check("גלילה: גלילה בתצוגה באמצע רינדור — התצוגה לא נמשכת בסופו, והעורך מיושר לפיה", atWheel.loading > 0 && Math.abs(after.pTop - (atWheel.pTop + 300)) <= 20 && close(after.rE, after.rP), `תרשימים בטעינה בזמן הגלגלת=${atWheel.loading} · תצוגה ${atWheel.pTop}→${after.pTop} (צפוי ${atWheel.pTop + 300}) · עורך ${after.rE?.toFixed(3)} · תצוגה ${after.rP?.toFixed(3)}`);
+}
+
 // בקרה: התצוגה לא ניתנת להזזה מבחוץ — הטענה "גלגלת מעל העורך" חייבת ליפול
 {
   await openDoc(LONG_DOC);
@@ -583,6 +613,8 @@ check("מסך צר, מצב מפוצל: החלונות זה מתחת לזה, וה
   });
   await tPage.goto(`${BASE}/documents/${DOC_ID}`);
   await tPage.waitForSelector(".md-content h1");
+  // כמו ב-openDoc: תרשים שמסיים להיצייר באמצע ההחלקה משנה את גובה התצוגה, ואת האחוזים שנמדדים
+  await tPage.waitForFunction(() => Array.from(document.querySelectorAll(".md-mermaid")).every((m) => m.dataset.state === "ready" || m.dataset.state === "error"), null, { timeout: 30_000 });
   await tPage.evaluate(() => window.scrollTo(0, document.querySelector("[data-editor-grid]").getBoundingClientRect().top + scrollY - 70));
   const cdp = await touchContext.newCDPSession(tPage);
   const swipe = async (selector, dy) => {

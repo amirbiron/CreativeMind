@@ -104,6 +104,62 @@ test("מגע בתצוגה באמצע רינדור מבטל את ההשהיה —
   assert.equal(editor.scrollTop, 200);
 });
 
+test("מגע בתצוגה באמצע רינדור — בסופו היא לא זזה, העורך מיושר לפיה, והרינדור הבא חוזר ליישור הרגיל", () => {
+  const editor = new Pane(1100, 100);
+  const preview = new Pane(2100, 100);
+  const link = linkScroll(editor, preview);
+  link.renderStarted();
+  touch(preview, "touchstart");
+  scroll(preview, 400);
+  assert.equal(editor.scrollTop, 200);
+  // התרשימים צוירו והתצוגה גדלה: המשתמש עדיין גולל בה, ואסור למשוך אותה למיקום שמחושב מהעורך
+  preview.scrollHeight = 2600;
+  link.renderDone();
+  assert.equal(preview.scrollTop, 400);
+  // העורך עקב אחרי תצוגה קצרה יותר (20%); עכשיו הוא מיושר ל-16%, האחוז של התצוגה אחרי שגדלה
+  assert.equal(editor.scrollTop, 160);
+  // רינדור חדש בלי מגע בתצוגה: התצוגה מיושרת לפי העורך
+  editor.scrollTop = 200;
+  link.renderStarted();
+  link.renderDone();
+  assert.equal(preview.scrollTop, 500);
+});
+
+test("רינדור שנגעו בו באמצע ונכשל (בלי renderDone) לא מבטל את היישור של הרינדור הבא", () => {
+  const editor = new Pane(1100, 100);
+  const preview = new Pane(2100, 100);
+  const link = linkScroll(editor, preview);
+  link.renderStarted();
+  touch(preview, "wheel");
+  scroll(preview, 400);
+  // הרינדור נכשל ולא דיווח על סיום. העורך זז בינתיים בהקלדה, והמקור שוב השתנה
+  touch(editor, "keydown");
+  scroll(editor, 300);
+  assert.equal(preview.scrollTop, 600);
+  link.renderStarted();
+  // הרינדור החדש שינה את גובה התצוגה: רק יישור בסופו מביא אותה ל-30% מהגובה החדש (750), ולא משאיר אותה ב-600
+  preview.scrollHeight = 2600;
+  link.renderDone();
+  assert.equal(preview.scrollTop, 750);
+});
+
+test("מגע בתצוגה לפני הרינדור (סימון משימה) לא מבטל את היישור בסופו", () => {
+  const editor = new Pane(1100, 100);
+  const preview = new Pane(2100, 100);
+  const link = linkScroll(editor, preview);
+  touch(preview);
+  scroll(preview, 1000);
+  assert.equal(editor.scrollTop, 500);
+  // הלחיצה על תיבת הסימון קרתה לפני שהמקור השתנה, ורק אז מתחיל הרינדור
+  link.renderStarted();
+  preview.scrollHeight = 900;
+  scroll(preview, 800);
+  preview.scrollHeight = 2100;
+  link.renderDone();
+  assert.equal(preview.scrollTop, 1000);
+  assert.equal(editor.scrollTop, 500);
+});
+
 test("העורך ממשיך להזיז את התצוגה גם בזמן רינדור (הקלדה רציפה)", () => {
   const editor = new Pane(1100, 100);
   const preview = new Pane(2100, 100);

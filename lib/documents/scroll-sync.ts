@@ -11,7 +11,9 @@
  * **בזמן רינדור התצוגה לא מובילה.** הרינדור מחליף את כל התוכן, ותרשימים מתחלפים בתיבת "טוען" נמוכה עד שהם
  * מצוירים, כך שהגובה והמיקום של התצוגה זזים בלי שאף אחד גלל. גלילה כזו אינה כוונה של המשתמש, ואסור לה להזיז את
  * העורך. בסוף הרינדור התצוגה מיושרת לפי העורך, שהמיקום שלו לא השתנה. מגע של המשתמש בתצוגה באמצע רינדור גובר:
- * הוא מבטל את ההשהיה (כך שגם רינדור שנכשל ולא דיווח על סיום לא משאיר את הסנכרון כבוי).
+ * הוא מבטל את ההשהיה (כך שגם רינדור שנכשל ולא דיווח על סיום לא משאיר את הסנכרון כבוי), ובסוף אותו רינדור התצוגה
+ * לא זזה — היא בשליטת המשתמש, ויישור היה מושך אותה מתחת לאצבע שלו באמצע גלילה. במקום זה העורך מיושר לפיה: בזמן
+ * הרינדור הוא עקב אחרי תצוגה מקוצרת (תרשימים בטעינה), ובלי היישור הזה הצדדים נשארים רחוקים (נמדד: 60% מול 38%).
  */
 
 /** מה שהסנכרון צריך מאלמנט נגלל — כך גם הבדיקות יכולות לעבוד עם אלמנט מדומה */
@@ -39,7 +41,7 @@ const INTENT_EVENTS = ["pointerdown", "touchstart", "wheel", "keydown", "focusin
 export type ScrollLink = {
   /** התצוגה מתחילה רינדור: עד renderDone היא לא מזיזה את העורך */
   renderStarted(): void;
-  /** הרינדור הסתיים (כולל תרשימים): התצוגה מיושרת לפי העורך */
+  /** הרינדור הסתיים (כולל תרשימים): התצוגה מיושרת לפי העורך — ואם המשתמש נגע בה באמצע הרינדור, העורך לפיה */
   renderDone(): void;
   /** יישור התצוגה לפי העורך — למשל מיד כשנכנסים למצב מפוצל */
   alignPreview(): void;
@@ -49,6 +51,9 @@ export type ScrollLink = {
 export function linkScroll(editor: ScrollPane, preview: ScrollPane): ScrollLink {
   let leader: ScrollPane = editor;
   let rendering = false;
+  // המשתמש נגע בתצוגה מאז שהרינדור הנוכחי התחיל: בסופו העורך מיושר לפיה, ולא היא לפיו. מגע שקדם לרינדור (הלחיצה
+  // על תיבת משימה, שמשנה את המקור ורק אז מתחיל רינדור) נמחק ב-renderStarted
+  let previewTouched = false;
   const cleanups: (() => void)[] = [];
   const listen = (target: ScrollPane, type: string, handler: () => void) => {
     target.addEventListener(type, handler, { passive: true });
@@ -59,7 +64,10 @@ export function linkScroll(editor: ScrollPane, preview: ScrollPane): ScrollLink 
     const other = pane === editor ? preview : editor;
     const lead = () => {
       leader = pane;
-      if (pane === preview) rendering = false;
+      if (pane === preview) {
+        rendering = false;
+        previewTouched = true;
+      }
     };
     for (const type of INTENT_EVENTS) listen(pane, type, lead);
     listen(pane, "scroll", () => {
@@ -70,10 +78,14 @@ export function linkScroll(editor: ScrollPane, preview: ScrollPane): ScrollLink 
   }
 
   return {
-    renderStarted: () => { rendering = true; },
+    renderStarted: () => {
+      rendering = true;
+      previewTouched = false;
+    },
     renderDone: () => {
       rendering = false;
-      matchScrollRatio(editor, preview);
+      if (previewTouched) matchScrollRatio(preview, editor);
+      else matchScrollRatio(editor, preview);
     },
     alignPreview: () => matchScrollRatio(editor, preview),
     dispose: () => cleanups.splice(0).forEach((off) => off()),
