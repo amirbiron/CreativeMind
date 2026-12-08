@@ -16,16 +16,16 @@ import { DEFAULT_TEXT_MODEL, REASONING_ALLOWANCE_TOKENS, textRequest } from "../
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const FORBIDDEN = ["temperature", "top_p", "logprobs", "top_logprobs", "max_tokens"];
 
-test("textRequest: המודל ממשתנה הסביבה, חשיבה medium, ותקרה של התשובה ועוד 7,000 לחשיבה", () => {
+test("textRequest: המודל ממשתנה הסביבה, חשיבה medium, ותקרה של התשובה ועוד 25,000 לחשיבה", () => {
   const saved = process.env.OPENAI_TEXT_MODEL;
   try {
     delete process.env.OPENAI_TEXT_MODEL;
     assert.equal(DEFAULT_TEXT_MODEL, "gpt-6.2-sol");
-    assert.equal(REASONING_ALLOWANCE_TOKENS, 7000);
-    assert.deepEqual(textRequest(1800), { model: DEFAULT_TEXT_MODEL, reasoning_effort: "medium", max_completion_tokens: 8800 });
+    assert.equal(REASONING_ALLOWANCE_TOKENS, 25000);
+    assert.deepEqual(textRequest(1800), { model: DEFAULT_TEXT_MODEL, reasoning_effort: "medium", max_completion_tokens: 26800 });
     process.env.OPENAI_TEXT_MODEL = "some-other-model";
     const r = textRequest(4000);
-    assert.deepEqual(r, { model: "some-other-model", reasoning_effort: "medium", max_completion_tokens: 11000 });
+    assert.deepEqual(r, { model: "some-other-model", reasoning_effort: "medium", max_completion_tokens: 29000 });
     for (const p of FORBIDDEN) assert.equal(p in r, false, p);
   } finally {
     if (saved === undefined) delete process.env.OPENAI_TEXT_MODEL; else process.env.OPENAI_TEXT_MODEL = saved;

@@ -17,7 +17,7 @@ import { APIError } from "openai";
  * מה כן נשלח:
  * - reasoning_effort: "medium" — ההמלצה במדריך ("Start with `medium` for a new integration."), ובהחלטה שלנו: מתאים
  *   לרוב המצבים, וקבוע בקוד ולא במשתנה סביבה. הערכים שה-SDK מכיר: low, ‏medium, ‏high (ReasoningEffort ב-shared.d.ts).
- * - max_completion_tokens: אורך התשובה שהנתיב צריך, ועוד REASONING_ALLOWANCE_TOKENS לחשיבה (ראו למטה).
+ * - max_completion_tokens: אורך התשובה שהנתיב צריך, ועוד REASONING_ALLOWANCE_TOKENS (‏25,000) לחשיבה (ראו למטה).
  */
 
 /**
@@ -30,12 +30,12 @@ export const DEFAULT_TEXT_MODEL = "gpt-6.2-sol";
  * המקום שנשמר לחשיבה, בנוסף לאורך התשובה. החשיבה לא קבועה: המודל מחליט לפי מורכבות הבקשה. מדריך החשיבה של OpenAI:
  * "the models may generate anywhere from a few hundred to tens of thousands of reasoning tokens", ולהתחלה הוא ממליץ
  * "reserving at least 25,000 tokens for reasoning and outputs" (https://developers.openai.com/api/docs/guides/reasoning).
- * 7,000 הוא החלטה שלנו: לפי מדידות חיצוניות של medium, משימות מורכבות צורכות כ-3,000–15,000, והבקשות באתר הזה
- * (שיחה, עריכת קטע, מצגת, לוח סיפור) לא מורכבות במיוחד. התקרה היא גבול עליון ולא עלות קבועה: משלמים רק על מה שנוצר
- * בפועל (פלט, כולל חשיבה: ‏10$ למיליון טוקנים ב-gpt-6.2-sol). כמה חשיבה נוצרה בפועל מופיע בתשובה
- * ב-usage.completion_tokens_details.reasoning_tokens (CompletionUsage ב-node_modules/openai/resources/completions.d.ts).
+ * לכן 25,000, לפי ההמלצה הזו. התקרה היא הנקודה שבה התשובה נקטעת, ולא הצריכה הרגילה: תקרה בגובה הממוצע הייתה חותכת
+ * כל בקשה שצריכה יותר מהרגיל. והיא לא עלות קבועה: משלמים רק על מה שנוצר בפועל (פלט, כולל חשיבה: ‏10$ למיליון טוקנים
+ * ב-gpt-6.2-sol). כמה חשיבה נוצרה בפועל מופיע בתשובה ב-usage.completion_tokens_details.reasoning_tokens
+ * (CompletionUsage ב-node_modules/openai/resources/completions.d.ts) — אחרי תקופה בפרודקשן אפשר למדוד ולהוריד.
  */
-export const REASONING_ALLOWANCE_TOKENS = 7000;
+export const REASONING_ALLOWANCE_TOKENS = 25_000;
 
 /** שם המודל: OPENAI_TEXT_MODEL מ-Render, או ברירת המחדל */
 export function textModel(): string {
