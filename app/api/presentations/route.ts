@@ -37,6 +37,27 @@ export async function POST(req:NextRequest){
  const {data,error}=await q.select().single();if(error)throw error;return NextResponse.json({presentation:data});
  }catch{return NextResponse.json({error:"פעולת המצגת נכשלה"},{status:500});}
 }
-function valid(d:any):boolean{
- return !!d&&typeof d.title==="string"&&d.title.trim().length>0&&d.title.length<=200&&Array.isArray(d.slides)&&d.slides.length>=1&&d.slides.length<=30&&d.slides.every((s:any)=>s&&typeof s.title==="string"&&s.title.length<=200&&Array.isArray(s.bullets)&&s.bullets.length<=8&&s.bullets.every((x:any)=>typeof x==="string"&&x.length<=500)&&typeof s.notes==="string"&&s.notes.length<=3000);
+// המבנה של מצגת, כפי שה-AI מחזיר אותה וכפי שהיא נשמרת במסד
+type Slide={title:string;bullets:string[];notes:string};
+type Deck={title:string;slides:Slide[]};
+
+// אובייקט כלשהו (לא null) שאפשר לקרוא ממנו שדות לפי שם
+function isRecord(v:unknown):v is Record<string,unknown>{
+ return typeof v==="object"&&v!==null;
+}
+
+function isSlide(s:unknown):s is Slide{
+ if(!isRecord(s))return false;
+ const {title,bullets,notes}=s;
+ return typeof title==="string"&&title.length<=200
+  &&Array.isArray(bullets)&&bullets.length<=8&&bullets.every(x=>typeof x==="string"&&x.length<=500)
+  &&typeof notes==="string"&&notes.length<=3000;
+}
+
+// בודקת שהנתונים (מה-AI או מהדפדפן) הם מצגת תקינה; אחרי בדיקה מוצלחת TypeScript יודע שזה Deck
+function valid(d:unknown):d is Deck{
+ if(!isRecord(d))return false;
+ const {title,slides}=d;
+ return typeof title==="string"&&title.trim().length>0&&title.length<=200
+  &&Array.isArray(slides)&&slides.length>=1&&slides.length<=30&&slides.every(isSlide);
 }

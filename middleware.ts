@@ -11,10 +11,13 @@ export async function middleware(request: NextRequest) {
   const supabase = createServerClient(url, key, {
     cookies: {
       getAll: () => request.cookies.getAll(),
-      setAll(cookiesToSet) {
+      setAll(cookiesToSet, headers) {
         cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
         response = NextResponse.next({ request });
         cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+        // כותרות שמונעות שמירה במטמון של תגובה שכותבת עוגיות התחברות, כדי שטוקן של משתמש אחד לא יוגש למשתמש אחר.
+        // מקור: @supabase/ssr 0.12.7, dist/main/types.d.ts — הפרמטר headers של SetAllCookies
+        Object.entries(headers).forEach(([key, value]) => response.headers.set(key, value));
       },
     },
   });

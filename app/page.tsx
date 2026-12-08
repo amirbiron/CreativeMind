@@ -1,11 +1,12 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import { OpenAiProvider } from "@/lib/ai";
 import {
-  ArrowUp, Bell, BookOpen, ChevronLeft, FileText, FolderOpen, Image as ImageIcon,
-  Lightbulb, Menu, MessageCircle, Paperclip, PenLine, Plus, Presentation,
-  Search, Settings2, Sparkles, WandSparkles, X
+  ArrowUp, BookOpen, FolderOpen, Image as ImageIcon,
+  Lightbulb, Menu, MessageCircle, PenLine, Plus, Presentation,
+  Settings2, Sparkles, WandSparkles, X
 } from "lucide-react";
 
 const tools = [
@@ -67,15 +68,15 @@ export default function HomePage() {
           <nav className="space-y-1 text-sm">
             <p className="mb-3 px-3 text-[11px] font-semibold tracking-wider text-neutral-400">סביבת עבודה</p>
             <NavItem icon={<WandSparkles size={17}/>} label="סקירה כללית" active/>
-            <a href="/projects" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-neutral-600"><FolderOpen size={17}/>הפרויקטים שלי</a>
-            <a href="/images" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-neutral-600"><ImageIcon size={17}/>גלריית יצירות</a>
-            <a href="/projects" className="flex gap-3 p-3"><MessageCircle size={17}/>שיחות בפרויקטים</a>
+            <Link href="/projects" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-neutral-600"><FolderOpen size={17}/>הפרויקטים שלי</Link>
+            <Link href="/images" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-neutral-600"><ImageIcon size={17}/>גלריית יצירות</Link>
+            <Link href="/projects" className="flex gap-3 p-3"><MessageCircle size={17}/>שיחות בפרויקטים</Link>
             <p className="mb-3 mt-9 px-3 text-[11px] font-semibold tracking-wider text-neutral-400">כלי יצירה</p>
             {tools.map((tool) => <button key={tool.id} onClick={() => { if(tool.id==="image"){window.location.href="/images";return;} if(tool.id==="workflow"){window.location.href="/workflows";return;} if(tool.id==="storyboard"){window.location.href="/storyboards";return;} if(tool.id==="slides"){window.location.href="/presentations";return;} setActiveTool(tool.title); setNotice(`נבחר כלי: ${tool.title}.`); }} className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-right transition ${activeTool === tool.title ? "bg-neutral-100 text-neutral-900" : "text-neutral-600 hover:bg-neutral-50"}`}><tool.icon size={17}/>{tool.title}</button>)}
           </nav>
 
           <div className="mt-auto space-y-1 border-t border-neutral-100 pt-4 text-sm">
-            <a href="/settings" className="flex gap-3 p-3"><Settings2 size={17}/>הגדרות</a>
+            <Link href="/settings" className="flex gap-3 p-3"><Settings2 size={17}/>הגדרות</Link>
             <div className="mt-3 flex items-center gap-3 rounded-xl bg-neutral-50 p-3">
               <div className="flex h-9 w-9 items-center justify-center rounded-full bg-neutral-200 text-sm font-semibold">א</div>
               <div className="min-w-0"><p className="text-sm font-medium">החשבון שלי</p><p className="text-xs text-neutral-500">סביבת עבודה אישית</p></div>
@@ -94,7 +95,7 @@ export default function HomePage() {
             <div className="flex items-center gap-4">
               
               
-              <a href={account?"/settings":"/login"} className="text-sm underline">{account?"החשבון שלי":"כניסה"}</a>
+              <Link href={account?"/settings":"/login"} className="text-sm underline">{account?"החשבון שלי":"כניסה"}</Link>
             </div>
           </header>
 
@@ -139,9 +140,9 @@ export default function HomePage() {
 
             <div className="mb-5 mt-12 flex items-center justify-between">
               <div><h2 className="text-lg font-semibold text-neutral-900">הפרויקטים האחרונים</h2><p className="mt-1 text-sm text-neutral-500">כל הרעיונות והיצירות שלכם במקום אחד</p></div>
-              <a href="/projects" className="text-sm text-neutral-500">הצגת הכול</a>
+              <Link href="/projects" className="text-sm text-neutral-500">הצגת הכול</Link>
             </div>
-            {recent.length ? <div className="grid gap-3 sm:grid-cols-2">{recent.map(p=><a key={p.id} href={"/projects/"+p.id} className="rounded-xl border bg-white p-4"><strong>{p.title}</strong><p className="mt-2 text-sm text-neutral-500">{p.description}</p></a>)}</div> : <div className="rounded-2xl border border-dashed border-neutral-300 bg-white px-6 py-12 text-center">
+            {recent.length ? <div className="grid gap-3 sm:grid-cols-2">{recent.map(p=><Link key={p.id} href={"/projects/"+p.id} className="rounded-xl border bg-white p-4"><strong>{p.title}</strong><p className="mt-2 text-sm text-neutral-500">{p.description}</p></Link>)}</div> : <div className="rounded-2xl border border-dashed border-neutral-300 bg-white px-6 py-12 text-center">
               <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-neutral-100 text-neutral-500"><BookOpen size={21}/></div>
               <p className="text-sm font-medium text-neutral-800">{loaded?"אין פרויקטים פעילים להצגה":"טוען פרויקטים..."}</p>
               <p className="mt-1 text-sm text-neutral-500">היצירה הראשונה שלכם מחכה להתחיל.</p>
