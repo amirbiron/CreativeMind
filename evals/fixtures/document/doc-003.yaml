@@ -3,6 +3,7 @@ suite: document
 note: >-
   שיפור ניסוח בקטע עם כותרת, רשימה וטבלה. ההוראה: "המשמעות, הטון והמידע נשארים כמו שהם — לא מוסיפים רעיונות ולא משמיטים
   פרטים", ו"שמור על תחביר ה-Markdown של הקטע". לכן: אותו שלד, אותם שלושה פריטים, ואותם מחירים.
+  סכום בשקלים נבדק בשתי הצורות ("₪79" או "79 ₪") — החלטת אמיר מ-9.12.2026, אחרי שב-baseline המודל כתב "79 ₪" כשהמשתמש כתב "₪79".
 input:
   action: improve
   text: |-
@@ -20,7 +21,7 @@ checks:
   deterministic:
     - markdown_structure_preserved: true
     - list_items_count: 3
-    - contains_all: ["₪120", "₪220"]
+    - contains_all: [["₪120", "120 ₪"], ["₪220", "220 ₪"]]
     - no_preface: true
     - valid_markdown: true
     - no_banned_phrases: true

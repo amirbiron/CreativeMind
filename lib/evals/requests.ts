@@ -1,13 +1,16 @@
 import { homeSystemPrompt, projectSystemPrompt } from "../ai/assistants.ts";
 import { CHAT_ANSWER_TOKENS, chatMessages } from "../ai/chat.ts";
 import { fitHistory, readChatConfig } from "../ai/chat-config.ts";
-import { DOCUMENT_ACTIONS, customInstruction, documentActionMessages, documentAnswerTokens, unwrapFence } from "../documents/ai-actions.ts";
-import { PRESENTATION_ANSWER_TOKENS, isDeck, presentationMessages } from "../studio/presentation.ts";
+import { DOCUMENT_ACTIONS, customInstruction, documentActionMessages, documentAnswerTokens, documentPromptVersions, unwrapFence } from "../documents/ai-actions.ts";
+import { isDeck } from "../studio/presentation.ts";
+import { PRESENTATION_ANSWER_TOKENS, PRESENTATION_SYSTEM, presentationMessages } from "../studio/presentation-prompt.ts";
 import { JSON_OBJECT_FORMAT } from "../studio/response-format.ts";
-import { STORYBOARD_ANSWER_TOKENS, isStory, storyboardMessages } from "../studio/storyboard.ts";
+import { isStory } from "../studio/storyboard.ts";
+import { STORYBOARD_ANSWER_TOKENS, STORYBOARD_SYSTEM, storyboardMessages } from "../studio/storyboard-prompt.ts";
 import { imageGenerationBody } from "../studio/image.ts";
 import type { EvalOutput } from "./checks.ts";
 import type { Fixture } from "./fixtures.ts";
+import { VARIANTS, type VariantName } from "./variants.ts";
 
 /**
  * הבקשה שכל מקרה שולח, ומה הנתיב היה עושה עם התשובה. הכול נבנה מאותן פונקציות שהנתיבים משתמשים בהן (lib/ai,
@@ -24,32 +27,47 @@ export type ChatRequest = {
   answerTokens: number;
   messages: { role: "system" | "user" | "assistant"; content: string }[];
   responseFormat: typeof JSON_OBJECT_FORMAT | null;
+  /** הבלוקים שהבקשה הורכבה מהם, "id@version" לפי הסדר (lib/prompts/compose.ts) — תמונת המצב של הגרסאות */
+  promptVersions: string[];
 };
-export type ImageRequest = { kind: "image"; body: ReturnType<typeof imageGenerationBody> };
+export type ImageRequest = { kind: "image"; body: ReturnType<typeof imageGenerationBody>; promptVersions: string[] };
 export type EvalRequest = ChatRequest | ImageRequest;
 
-export function buildRequest(fixture: Fixture): EvalRequest {
+/**
+ * הבקשה של מקרה. variant — ניסוי (lib/evals/variants.ts): מחליף את הבסיס רק בערכות שלו; בשאר הערכות ה-runner לא
+ * מריץ אותו בכלל, ולכן כאן הוא נדחה בערכה שאינה שלו, כדי שלא תיווצר בשקט בקשה של פרודקשן שמסומנת כניסוי.
+ */
+export function buildRequest(fixture: Fixture, variant: VariantName | null = null): EvalRequest {
   const input = fixture.input;
+  if (variant && !(VARIANTS[variant].suites as readonly string[]).includes(input.suite)) {
+    throw new Error(`הווריאנט ${variant} לא חל על הערכה ${input.suite}`);
+  }
   switch (input.suite) {
     case "copilot": {
       const v = input.value;
+      const foundation = variant ? VARIANTS[variant].foundation : undefined;
       const system = v.project
-        ? projectSystemPrompt({ id: EVAL_PROJECT_ID, title: v.project.title, description: v.project.description })
-        : homeSystemPrompt(v.task ?? "chat");
+        ? projectSystemPrompt({ id: EVAL_PROJECT_ID, title: v.project.title, description: v.project.description }, foundation)
+        : homeSystemPrompt(v.task ?? "chat", foundation);
       // אותה בחירת היסטוריה כמו במנוע (lib/ai/chat.ts): מהחדשה לישנה, לפי ההגדרות ממשתני הסביבה
       const config = readChatConfig(process.env);
       const history = fitHistory([...v.history].reverse(), config.historyMessages, config.historyMaxChars);
-      return { kind: "chat", answerTokens: CHAT_ANSWER_TOKENS, messages: chatMessages(system, history, v.message), responseFormat: null };
+      return {
+        kind: "chat", answerTokens: CHAT_ANSWER_TOKENS, messages: chatMessages(system.text, history, v.message), responseFormat: null,
+        promptVersions: system.versions,
+      };
     }
     case "presentation":
       return {
         kind: "chat", answerTokens: PRESENTATION_ANSWER_TOKENS, responseFormat: JSON_OBJECT_FORMAT,
         messages: presentationMessages({ topic: input.value.topic, count: input.value.count, audience: input.value.audience, project: input.value.project }),
+        promptVersions: PRESENTATION_SYSTEM.versions,
       };
     case "storyboard":
       return {
         kind: "chat", answerTokens: STORYBOARD_ANSWER_TOKENS, responseFormat: JSON_OBJECT_FORMAT,
         messages: storyboardMessages({ idea: input.value.idea, count: input.value.count, genre: input.value.genre, project: input.value.project }),
+        promptVersions: STORYBOARD_SYSTEM.versions,
       };
     case "document": {
       const v = input.value;
@@ -57,10 +75,12 @@ export function buildRequest(fixture: Fixture): EvalRequest {
       return {
         kind: "chat", answerTokens: documentAnswerTokens(v.action), responseFormat: null,
         messages: documentActionMessages({ instruction, text: v.text, title: v.title, before: v.before, after: v.after }),
+        promptVersions: documentPromptVersions(v.action),
       };
     }
     case "image":
-      return { kind: "image", body: imageGenerationBody(input.value) };
+      // בלי מודל טקסט ובלי בלוקים: ההנחיה היא התיאור ועוד שורת סגנון (lib/studio/image.ts)
+      return { kind: "image", body: imageGenerationBody(input.value), promptVersions: [] };
   }
 }
 

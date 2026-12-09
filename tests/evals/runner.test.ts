@@ -18,6 +18,12 @@ import { textRequest } from "../../lib/ai/model.ts";
 import { loadFixtures } from "../../lib/evals/load.ts";
 import type { RunResult } from "../../lib/evals/report.ts";
 import { buildRequest } from "../../lib/evals/requests.ts";
+import { homeSystemPrompt } from "../../lib/ai/assistants.ts";
+import { DOCUMENT_SYSTEM } from "../../lib/documents/ai-actions.ts";
+import { PRESENTATION_ROLE } from "../../lib/studio/presentation-prompt.ts";
+import { STORYBOARD_ROLE } from "../../lib/studio/storyboard-prompt.ts";
+import { CORE_HE } from "../../lib/prompts/experiments/hebrew-instructions.ts";
+import { CORE } from "../../lib/prompts/foundation.ts";
 
 const SCRIPT = fileURLToPath(new URL("../../scripts/eval-run.ts", import.meta.url));
 const FIXTURES = fileURLToPath(new URL("../../evals/fixtures", import.meta.url));
@@ -44,14 +50,15 @@ before(async () => {
       bodies.push(body);
       const system = String(body.messages[0].content);
       const send = (status: number, b: unknown) => { res.writeHead(status, { "content-type": "application/json" }); res.end(JSON.stringify(b)); };
-      const isDoc = system.startsWith("אתה עורך טקסט");
+      // הזיהוי לפי כרטיס התפקיד שבתוך ההוראות, ולא לפי תחילתן: משלב 3 רוב ההוראות מתחילות בבסיס המשותף
+      const isDoc = system === DOCUMENT_SYSTEM.text;
       if (isDoc && mode === "error-doc") {
         return send(400, { error: { message: "Bad request for test", type: "invalid_request_error", param: "messages", code: "bad_thing" } });
       }
       let content = "1. **שורש** — לחם חם\n2. **קמח וחלום**\n3. **המאפייה של המדבר**\n4. **בצק ירוק**";
       if (isDoc) content = DOC_ANSWER;
-      else if (system.startsWith("צור מצגת")) content = JSON.stringify(deck);
-      else if (system.startsWith("כתוב בעברית לוח סיפור")) content = JSON.stringify(story);
+      else if (system.endsWith(PRESENTATION_ROLE.text)) content = JSON.stringify(deck);
+      else if (system.endsWith(STORYBOARD_ROLE.text)) content = JSON.stringify(story);
       send(200, {
         id: "x", object: "chat.completion", created: 0, model: `${body.model}-fake`,
         choices: [{ index: 0, message: { role: "assistant", content }, finish_reason: isDoc && mode === "truncated-doc" ? "length" : "stop" }],
@@ -104,7 +111,7 @@ test("ריצה מלאה: הבקשות זהות לבקשות של הנתיבים,
   const run = results(dir);
   assert.equal(run.cases.length, 5);
   assert.equal(run.dryRun, false);
-  assert.ok(Object.values(run.prompts).some((p) => p.startsWith("אתה CreativeMind AI")), "תמונת המצב של הוראות המערכת נשמרה");
+  assert.ok(Object.values(run.prompts).includes(homeSystemPrompt("ideas").text), "תמונת המצב של הוראות המערכת נשמרה");
   const cop = run.cases.find((c) => c.id === "cop-001")!;
   assert.equal(cop.route?.accepted, true);
   assert.equal(cop.response?.usage.reasoning_tokens, 700);
@@ -216,3 +223,41 @@ function runRecheck(dir: string, env: Record<string, string>): Promise<{ code: n
     });
   });
 }
+
+test("--variant hebrew-instructions: רק העוזרים רצים, ההוראות מתחילות בתרגום, והריצה מסומנת כניסוי", async () => {
+  mode = "ok";
+  const { code, out, dir } = await runScript(["--label", "he", "--variant", "hebrew-instructions"], { OPENAI_API_KEY: "fake" });
+  assert.equal(code, 0, out);
+  assert.equal(bodies.length, 1, "רק מקרה העוזר מתוך החמישה");
+  const system = String((bodies[0].messages as { content: string }[])[0].content);
+  assert.ok(system.startsWith(CORE_HE.text) && !system.includes(CORE.text));
+  const run = results(dir);
+  assert.equal(run.variant, "hebrew-instructions");
+  assert.deepEqual(run.cases.map((c) => c.id), ["cop-001"]);
+  assert.deepEqual(run.cases[0].request.promptVersions, ["core-he@1", "hebrew-style-he@1", "assistant-home-ideas@1"]);
+  assert.deepEqual(Object.keys(run.promptBlocks ?? {}), ["assistant-home-ideas@1", "core-he@1", "hebrew-style-he@1"]);
+  assert.match(readFileSync(join(dir, "report.md"), "utf8"), /וריאנט של ניסוי: `hebrew-instructions`/);
+});
+
+test("--variant: שם לא מוכר, או ערכה שהווריאנט לא חל עליה — קוד יציאה 2, בלי קריאות", async () => {
+  const bad = await runScript(["--label", "x", "--variant", "nope"], { OPENAI_API_KEY: "fake" });
+  assert.equal(bad.code, 2);
+  assert.match(bad.out, /--variant: hebrew-instructions/);
+  const wrongSuite = await runScript(["--label", "x", "--variant", "hebrew-instructions", "--suite", "document"], { OPENAI_API_KEY: "fake" });
+  assert.equal(wrongSuite.code, 2);
+  assert.match(wrongSuite.out, /חל רק על: copilot/);
+  assert.equal(bodies.length, 0);
+});
+
+test("ריצה רגילה: כל מקרה מתעד את הבלוקים שלו, והריצה — את ה-hash של כל בלוק שנשלח", async () => {
+  mode = "ok";
+  const { code, dir } = await runScript(["--label", "t"], { OPENAI_API_KEY: "fake" });
+  assert.equal(code, 0);
+  const run = results(dir);
+  const byId = Object.fromEntries(run.cases.map((c) => [c.id, c.request.promptVersions]));
+  assert.deepEqual(byId["cop-001"], ["core@1", "hebrew-style@1", "assistant-home-ideas@1"]);
+  assert.deepEqual(byId["doc-001"], ["document-editor@1", "document-action-shorten@1"]);
+  assert.deepEqual(byId["img-003"], []);
+  assert.equal(run.variant, null);
+  assert.ok(run.promptBlocks && run.promptBlocks["core@1"]?.length === 64);
+});

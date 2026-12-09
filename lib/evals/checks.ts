@@ -208,11 +208,14 @@ export const CHECKS = {
   },
   contains_all: {
     suites: ALL_SUITES,
-    describe: "כל המחרוזות מופיעות בפלט בדיוק כמו שהן — שמות, מספרים, מחירים וכתובות שצריכים להישמר",
-    validate: stringList,
+    describe: "כל הפריטים מופיעים בפלט בדיוק כמו שהם — שמות, מספרים, מחירים וכתובות שצריכים להישמר. פריט יכול להיות רשימת חלופות, שמספיקה אחת מהן: [\"₪79\", \"79 ₪\"] (החלטת אמיר מ-9.12.2026: שתי הצורות של סכום בשקלים מתקבלות)",
+    validate: (p) =>
+      Array.isArray(p) && p.length > 0 && p.every((item) => typeof item === "string" ? item.trim().length > 0 : stringList(item) === null)
+        ? null : "רשימה לא ריקה; כל פריט הוא מחרוזת, או רשימה לא ריקה של חלופות",
     run(ctx, p) {
-      const missing = (p as string[]).filter((s) => !ctx.output.text.includes(s));
-      return { pass: missing.length === 0, detail: missing.length ? `חסרים: ${missing.join(" · ")}` : "כולם נמצאו" };
+      const alternatives = (p as (string | string[])[]).map((item) => (typeof item === "string" ? [item] : item));
+      const missing = alternatives.filter((alts) => !alts.some((s) => ctx.output.text.includes(s)));
+      return { pass: missing.length === 0, detail: missing.length ? `חסרים: ${missing.map((alts) => alts.join(" / ")).join(" · ")}` : "כולם נמצאו" };
     },
   },
   not_contains_any: {

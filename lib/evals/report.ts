@@ -34,6 +34,8 @@ export type CaseResult = {
 export type RunResult = {
   label: string;
   dryRun: boolean;
+  /** וריאנט של ניסוי (lib/evals/variants.ts), או null בריצה על ההוראות של הפרודקשן. בריצות מלפני שלב 3 — חסר */
+  variant?: string | null;
   startedAt: string;
   finishedAt: string;
   git: { commit: string | null; dirty: boolean | null };
@@ -47,6 +49,8 @@ export type RunResult = {
   fixturesSha256: string;
   /** תמונת מצב של הוראות המערכת שנשלחו: מפתח (12 תווים ראשונים של sha256) ← הטקסט המלא */
   prompts: Record<string, string>;
+  /** הבלוקים שנשלחו: "id@version" ← sha256 של הטקסט. בריצות מלפני שלב 3 — חסר */
+  promptBlocks?: Record<string, string>;
   cases: CaseResult[];
   /** כשהבדיקות חושבו מחדש על התשובות השמורות (npm run eval -- --recheck): מתי, ועל איזו גרסה של ערכת המקרים והקוד */
   recheck?: { at: string; fixturesSha256: string; git: { commit: string | null; dirty: boolean | null } };
@@ -97,6 +101,7 @@ function inputSummary(c: CaseResult): string {
 export function renderReport(run: RunResult): string {
   const out: string[] = [];
   out.push(`# ריצת ערכת הבדיקות: ${run.label}${run.dryRun ? " (ריצה יבשה — בלי קריאות למודל)" : ""}`, "");
+  if (run.variant) out.push(`> **וריאנט של ניסוי: \`${run.variant}\`** — לא ההוראות של הפרודקשן.`, "");
   const answered = [...new Set(run.cases.map((c) => c.response?.usage.model).filter((m): m is string => !!m))];
   out.push(
     `- **מתי:** ${run.startedAt} עד ${run.finishedAt}`,
@@ -106,6 +111,9 @@ export function renderReport(run: RunResult): string {
     `- **היסטוריית שיחה:** עד ${run.chatConfig.historyMessages} הודעות ועד ${n(run.chatConfig.historyMaxChars)} תווים`,
     `- **ערכת המקרים:** ${run.cases.length} מקרים, sha256 \`${run.fixturesSha256.slice(0, 12)}\``,
   );
+  if (run.promptBlocks) {
+    out.push(`- **בלוקי הפרומפט:** ${Object.entries(run.promptBlocks).map(([key, hash]) => `\`${key}\` (${hash.slice(0, 8)})`).join(", ") || "אין"}`);
+  }
   if (run.recheck) {
     out.push(`- **הבדיקות חושבו מחדש:** ${run.recheck.at}, על התשובות השמורות ובלי קריאות למודל — ערכת המקרים \`${run.recheck.fixturesSha256.slice(0, 12)}\`, commit \`${run.recheck.git.commit ?? "לא ידוע"}\`${run.recheck.git.dirty ? " (עם שינויים שלא נשמרו בקומיט)" : ""}`);
   }
@@ -138,6 +146,7 @@ export function renderReport(run: RunResult): string {
   for (const c of run.cases) {
     out.push(`### ${c.id} — ${caseStatus(c)}`, "", `> ${c.note.replace(/\n/g, " ")}`, "");
     out.push(inputSummary(c), "");
+    if (c.request.promptVersions?.length) out.push(`**הבלוקים:** ${c.request.promptVersions.map((v) => `\`${v}\``).join(" ← ")}`, "");
     if (c.error) out.push(`**הקריאה נכשלה:** ${c.error}`, "");
     if (c.route && !c.route.accepted) out.push(`**הנתיב לא היה מחזיר את התשובה:** ${c.route.reason}`, "");
     if (c.checks) {

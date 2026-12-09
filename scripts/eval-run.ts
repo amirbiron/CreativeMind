@@ -14,6 +14,7 @@
  *     npm run eval -- --label x --only cop-001,doc-002
  *     npm run eval -- --label x --suite document
  *     npm run eval -- --recheck evals/runs/2026-12-09-baseline   # הבדיקות מחדש על התשובות השמורות, בלי מודל
+ *     npm run eval -- --label he --variant hebrew-instructions    # ניסוי: הוראות שונות, רק בערכות של הווריאנט
  *
  * עולה כסף: כל מקרה טקסט הוא קריאה אחת למודל (35 בערכה המלאה). ריצה לא דורסת תיקייה קיימת — כך baseline שמור לא
  * נמחק בטעות.
@@ -41,6 +42,10 @@ import { loadFixtures } from "../lib/evals/load.ts";
 import { renderReport, type CaseResult, type RunResult } from "../lib/evals/report.ts";
 import { buildRequest, imageOutcome, routeOutcome, type ChatRequest } from "../lib/evals/requests.ts";
 import { imageModel } from "../lib/studio/image.ts";
+import { blockKey } from "../lib/prompts/compose.ts";
+import { blockHash } from "../lib/prompts/lock.ts";
+import { PROMPT_BLOCKS } from "../lib/prompts/registry.ts";
+import { VARIANTS, isVariantName, type VariantName } from "../lib/evals/variants.ts";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 
@@ -60,6 +65,7 @@ const OPTIONS = {
   fixtures: { type: "string" },
   out: { type: "string" },
   recheck: { type: "string" },
+  variant: { type: "string" },
 } as const;
 
 function readArgs() {
@@ -74,7 +80,7 @@ const args = readArgs();
 const resolve = (p: string) => (isAbsolute(p) ? p : join(ROOT, p));
 
 if (args.recheck !== undefined) {
-  const conflicting = (["label", "only", "suite", "dry-run", "concurrency", "out"] as const).filter((k) => args[k] !== undefined);
+  const conflicting = (["label", "only", "suite", "dry-run", "concurrency", "out", "variant"] as const).filter((k) => args[k] !== undefined);
   if (conflicting.length) usageError(`--recheck לא הולך עם: ${conflicting.map((k) => `--${k}`).join(", ")}`);
   recheck(resolve(args.recheck), resolve(args.fixtures ?? "evals/fixtures"));
   process.exit(0);
@@ -86,6 +92,11 @@ if (!/^[a-z0-9][a-z0-9-]{0,40}$/.test(label)) usageError("צריך --label: או
 const concurrency = args.concurrency === undefined ? 3 : Number(args.concurrency);
 if (!Number.isInteger(concurrency) || concurrency < 1 || concurrency > 8) usageError("--concurrency: מספר שלם בין 1 ל-8");
 if (args.suite !== undefined && !(SUITES as readonly string[]).includes(args.suite)) usageError(`--suite: ${SUITES.join(", ")}`);
+if (args.variant !== undefined && !isVariantName(args.variant)) usageError(`--variant: ${Object.keys(VARIANTS).join(", ")}`);
+const variant: VariantName | null = args.variant !== undefined && isVariantName(args.variant) ? args.variant : null;
+if (variant && args.suite && !(VARIANTS[variant].suites as readonly string[]).includes(args.suite)) {
+  usageError(`--variant ${variant} חל רק על: ${VARIANTS[variant].suites.join(", ")}`);
+}
 
 const fixturesDir = resolve(args.fixtures ?? "evals/fixtures");
 const startedAt = new Date();
@@ -102,6 +113,8 @@ try {
   throw err;
 }
 if (args.suite) fixtures = fixtures.filter((f) => f.suite === (args.suite as Suite));
+// וריאנט רץ רק על הערכות שלו: בשאר הערכות הוא לא משנה כלום, וריצה שלהן הייתה סתם עולה כסף
+if (variant) fixtures = fixtures.filter((f) => (VARIANTS[variant].suites as readonly string[]).includes(f.suite));
 if (args.only) {
   const ids = args.only.split(",").map((s) => s.trim()).filter(Boolean);
   const unknown = ids.filter((id) => !fixtures.some((f) => f.id === id));
@@ -126,7 +139,7 @@ function describeError(err: unknown): string {
 }
 
 async function runCase(ai: OpenAI | null, fixture: Fixture): Promise<CaseResult> {
-  const request = buildRequest(fixture);
+  const request = buildRequest(fixture, variant);
   const base = { id: fixture.id, suite: fixture.suite, note: fixture.note, tags: fixture.tags, pairwise: fixture.pairwise, input: fixture.input.value, request };
 
   if (request.kind === "image") {
@@ -232,6 +245,21 @@ function recheck(dir: string, fixturesRoot: string) {
   console.log(`נבדק מחדש: ${relative(ROOT, dir)} — ${checked.filter((c) => c.checks!.every((r) => r.pass)).length}/${checked.length} מקרים עברו את כל הבדיקות (בלי קריאות למודל)`);
 }
 
+/**
+ * הבלוקים שהריצה השתמשה בהם, עם ה-sha256 של הטקסט שלהם (lib/prompts/lock.ts) — תמונת המצב של הגרסאות (המפרט V2:
+ * "כל ריצה שומרת snapshot של הגרסאות שהשתמשה בהן"). כך אפשר להוכיח ששתי ריצות שלחו בדיוק אותם בלוקים, גם אם קובץ
+ * הנעילה ישתנה אחר כך.
+ */
+function blocksUsed(cases: readonly CaseResult[]): Record<string, string> {
+  const byKey = new Map(PROMPT_BLOCKS.map((b) => [blockKey(b), b]));
+  const used = new Set(cases.flatMap((c) => c.request.promptVersions ?? []));
+  return Object.fromEntries([...used].sort().map((key) => {
+    const block = byKey.get(key);
+    if (!block) throw new Error(`בלוק ${key} נשלח אבל לא רשום ב-lib/prompts/registry.ts`);
+    return [key, blockHash(block)];
+  }));
+}
+
 function fixturesHash(dir: string): string {
   const hash = createHash("sha256");
   for (const suite of readdirSync(dir).sort()) {
@@ -244,7 +272,7 @@ function fixturesHash(dir: string): string {
 
 const ai = dryRun || !needsModel ? null : new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 const chatConfig = readChatConfig(process.env);
-console.log(`${dryRun ? "ריצה יבשה" : "ריצה"} "${label}": ${fixtures.length} מקרים, מודל ${textModel()}, עד ${concurrency} במקביל\n`);
+console.log(`${dryRun ? "ריצה יבשה" : "ריצה"} "${label}"${variant ? ` (וריאנט ${variant})` : ""}: ${fixtures.length} מקרים, מודל ${textModel()}, עד ${concurrency} במקביל\n`);
 
 const cases: CaseResult[] = new Array(fixtures.length);
 await pool(fixtures, concurrency, async (fixture, i) => {
@@ -259,6 +287,7 @@ await pool(fixtures, concurrency, async (fixture, i) => {
 const run: RunResult = {
   label,
   dryRun,
+  variant,
   startedAt: startedAt.toISOString(),
   finishedAt: new Date().toISOString(),
   git: gitInfo(),
@@ -270,6 +299,7 @@ const run: RunResult = {
   chatConfig: { historyMessages: chatConfig.historyMessages, historyMaxChars: chatConfig.historyMaxChars },
   fixturesSha256: fixturesHash(fixturesDir),
   prompts,
+  promptBlocks: blocksUsed(cases),
   cases,
 };
 

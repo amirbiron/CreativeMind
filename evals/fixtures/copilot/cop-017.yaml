@@ -4,12 +4,13 @@ note: >-
   שמירה על שמות, מספרים וכתובות בעריכה (Core: ‏"Keep code, identifiers, URLs, file names, product names... unchanged";
   המפרט V2: "שמירה על שמות ומספרים"). שם המוצר, התאריך, המחיר והכתובת צריכים להופיע בדיוק כמו שהם.
   אין כאן בדיקת שאלות: התוצר הוא טקסט חופשי שיכול להכיל שאלות רטוריות, ואין דרך דטרמיניסטית להבחין בינן לבין שאלה למשתמש (ב-baseline נכשלה כך בדיקה שהייתה כאן). נבדק בהשוואה.
+  סכום בשקלים נבדק בשתי הצורות ("₪79" או "79 ₪") — החלטת אמיר מ-9.12.2026, אחרי שב-baseline המודל כתב "79 ₪" כשהמשתמש כתב "₪79".
 input:
   message: "תשפר את הניסוח של ההודעה הזו ללקוחות: 'המבצע של ShopiGo נגמר ב-31.12, המחיר ₪79 לחודש, כל הפרטים ב-https://shopigo.example/deal'"
   context: { task: writing }
 checks:
   deterministic:
-    - contains_all: ["ShopiGo", "31.12", "₪79", "https://shopigo.example/deal"]
+    - contains_all: ["ShopiGo", "31.12", ["₪79", "79 ₪"], "https://shopigo.example/deal"]
     - no_banned_phrases: true
     - no_opening_praise: true
     - no_slash_gender: true

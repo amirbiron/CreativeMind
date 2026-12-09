@@ -95,6 +95,12 @@ test("contains_all / not_contains_any: מחרוזת מדויקת; not_contains_a
   assert.equal(miss.pass, false);
   assert.match(miss.detail, /₪79/);
   assert.equal(run("not_contains_any", ctx(COPILOT, chat("THE BEST")), ["the best"]).pass, false);
+  // חלופות: מספיקה אחת (מקרה אמיתי מה-baseline: המודל כתב "79 ₪" כשהמשתמש כתב "₪79")
+  assert.equal(run("contains_all", ctx(COPILOT, chat("רק 79 ₪ לחודש")), [["₪79", "79 ₪"]]).pass, true);
+  assert.equal(run("contains_all", ctx(COPILOT, chat("רק ₪79 לחודש")), [["₪79", "79 ₪"]]).pass, true);
+  const none = run("contains_all", ctx(COPILOT, chat("רק 80 ₪ לחודש")), ["חודש", ["₪79", "79 ₪"]]);
+  assert.equal(none.pass, false);
+  assert.match(none.detail, /חסרים: ₪79 \/ 79 ₪/);
 });
 
 test("valid_markdown: בלוק לא סגור נכשל; סגור — גם בתוך פריט, בתוך ציטוט ועם גדר ארוכה", () => {
@@ -230,6 +236,9 @@ test("ולידציה של פרמטרים: ערכים לא תקינים נדחי�
   assert.notEqual(CHECKS.valid_markdown.validate(false), null);
   assert.notEqual(CHECKS.contains_all.validate([]), null);
   assert.notEqual(CHECKS.contains_all.validate([" "]), null);
+  assert.notEqual(CHECKS.contains_all.validate([[]]), null);
+  assert.notEqual(CHECKS.contains_all.validate([["x", " "]]), null);
+  assert.equal(CHECKS.contains_all.validate(["x", ["y", "z"]]), null);
   assert.notEqual(CHECKS.length_ratio.validate({ min: 0.7, max: 0.5 }), null);
   assert.notEqual(CHECKS.length_ratio.validate({ min: 0.5, max: Infinity }), null);
   assert.notEqual(CHECKS.length_ratio.validate({ min: 0.5, max: 1, extra: 1 }), null);
