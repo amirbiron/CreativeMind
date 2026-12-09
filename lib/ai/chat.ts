@@ -2,7 +2,7 @@ import OpenAI from "openai";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { charCount } from "../documents/limits.ts";
 import { MAX_CHAT_PROMPT_CHARS, fitHistory, readChatConfig, type HistoryMessage } from "./chat-config.ts";
-import { logAiError, textModel, textRequest } from "./model.ts";
+import { logAiError, logAiUsage, textModel, textRequest } from "./model.ts";
 
 /**
  * מנוע השיחה — קוד השרת שמשותף לשני העוזרים: עמוד הבית (app/api/conversations) ועמוד הפרויקט (app/api/workspace).
@@ -73,12 +73,14 @@ export async function loadMessages(db: SupabaseClient, conversationId: string) {
  * השיחה כבר נבדקה בנתיב (שייכת למשתמש ולסוג הנכון). מחזיר סטטוס וגוף לדפדפן: { messages } או { error }.
  */
 export async function runChatTurn(opts: {
+  /** הנתיב שקרא למנוע, לשורת השימוש בטוקנים בלוג (logAiUsage). למשל "POST /api/workspace/[id]" */
+  route: string;
   db: SupabaseClient;
   conversationId: string;
   prompt: unknown;
   system: string;
 }): Promise<ChatResult> {
-  const { db, conversationId, system } = opts;
+  const { route, db, conversationId, system } = opts;
   const prompt = parsePrompt(opts.prompt);
   if (typeof prompt !== "string") return prompt;
   if (!process.env.OPENAI_API_KEY) return reject(503, "מנוע ה-AI עדיין לא הוגדר.");
@@ -112,6 +114,7 @@ export async function runChatTurn(opts: {
     logChatError(`model ${model}`, err);
     return reject(502, "העוזר לא הצליח לענות כרגע. נסו שוב בעוד רגע.");
   }
+  logAiUsage(route, completion);
 
   const choice = completion.choices[0];
   const answer = choice?.message?.content ?? "";

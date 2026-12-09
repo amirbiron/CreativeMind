@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { CONVERSATION_LIST_COLUMNS, loadMessages, logChatError, runChatTurn } from "@/lib/ai/chat";
 import { isFail, isUuid, readBody } from "@/lib/documents/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { loadOwnedProject } from "@/lib/projects/context";
 
 export const runtime = "nodejs";
 
@@ -18,10 +19,8 @@ async function context(ctx: Ctx) {
   const { data: { user } } = await db.auth.getUser();
   if (!user) return null;
   const { id } = await ctx.params;
-  if (!isUuid(id)) return null;
-  const { data: project, error } = await db.from("projects").select("id,title,description")
-    .eq("id", id).eq("user_id", user.id).neq("status", "deleted").maybeSingle();
-  if (error) throw error;
+  // הבעלות (user_id, ולא מחוק) והמזהה נבדקים ב-loadOwnedProject — אותה פונקציה של המצגות ולוחות הסיפור
+  const project = await loadOwnedProject(db, user.id, id);
   return project ? { db, user, project } : null;
 }
 
@@ -66,6 +65,7 @@ export async function POST(req: NextRequest, ctx: Ctx) {
     if (body.action !== "send") return NextResponse.json({ error: "בקשה לא תקינה" }, { status: 400 });
 
     const result = await runChatTurn({
+      route: "POST /api/workspace/[id]",
       db,
       conversationId: conv.id,
       prompt: body.prompt,

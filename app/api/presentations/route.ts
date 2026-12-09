@@ -1,8 +1,10 @@
 import {NextRequest,NextResponse} from "next/server";
 import {createSupabaseServerClient} from "@/lib/supabase/server";
 import OpenAI from "openai";
-import {logAiError,textRequest} from "@/lib/ai/model";
-import {PRESENTATION_SYSTEM_PROMPT,isDeck} from "@/lib/studio/presentation";
+import {logAiError,logAiUsage,textRequest} from "@/lib/ai/model";
+import {PRESENTATION_ANSWER_TOKENS,isDeck,presentationMessages} from "@/lib/studio/presentation";
+import {JSON_OBJECT_FORMAT} from "@/lib/studio/response-format";
+import {loadOwnedProject,projectForModel} from "@/lib/projects/context";
 export const runtime="nodejs";
 export async function GET(){
  try{const db=await createSupabaseServerClient();const {data:{user}}=await db.auth.getUser();
@@ -20,20 +22,24 @@ export async function POST(req:NextRequest){
  const count=Number(b.count);
  if(!topic||topic.length>3000||!Number.isInteger(count)||count<3||count>12)return NextResponse.json({error:"בקשה לא תקינה"},{status:400});
  if(!process.env.OPENAI_API_KEY)return NextResponse.json({error:"מפתח AI חסר"},{status:503});
+ // הקשר הפרויקט, אם נבחר — נבדק לפני המכסה, כדי שפרויקט שלא נמצא לא ינצל אותה
+ const project=b.projectId?await loadOwnedProject(db,user.id,b.projectId):null;
+ if(b.projectId&&!project)return NextResponse.json({error:"פרויקט לא נמצא"},{status:404});
  const {data:allowed,error}=await db.rpc("reserve_presentation_generation");
  if(error)throw error;if(!allowed)return NextResponse.json({error:"מכסת יצירת המצגות נוצלה"},{status:429});
  const {data:globalAllowed,error:globalError}=await db.rpc("reserve_global_ai");
  if(globalError)throw globalError;
  if(!globalAllowed)return NextResponse.json({error:"מכסת השימוש הכללית נוצלה"},{status:429});
  const ai=new OpenAI({apiKey:process.env.OPENAI_API_KEY});
- const result=await ai.chat.completions.create({...textRequest(4000),response_format:{type:"json_object"},messages:[{role:"system",content:PRESENTATION_SYSTEM_PROMPT},{role:"user",content:JSON.stringify({topic,count,audience:String(b.audience||"").slice(0,300)})}]});
+ const result=await ai.chat.completions.create({...textRequest(PRESENTATION_ANSWER_TOKENS),response_format:JSON_OBJECT_FORMAT,messages:presentationMessages({topic,count,audience:String(b.audience||"").slice(0,300),project:project&&projectForModel(project)})});
+ logAiUsage("POST /api/presentations",result);
  const deck=JSON.parse(result.choices[0]?.message?.content||"{}");
  if(!isDeck(deck))throw Error("invalid deck");
  return NextResponse.json({deck});
  }
  if(b.action!=="save"||!isDeck(b.deck))return NextResponse.json({error:"מצגת לא תקינה"},{status:400});
  let project_id=null;
- if(b.projectId){const {data}=await db.from("projects").select("id").eq("id",b.projectId).eq("user_id",user.id).neq("status","deleted").maybeSingle();if(!data)return NextResponse.json({error:"פרויקט לא נמצא"},{status:404});project_id=data.id;}
+ if(b.projectId){const project=await loadOwnedProject(db,user.id,b.projectId);if(!project)return NextResponse.json({error:"פרויקט לא נמצא"},{status:404});project_id=project.id;}
  const values={title:b.deck.title,slides:b.deck.slides,theme:["light","dark","warm"].includes(b.theme)?b.theme:"light",project_id,updated_at:new Date().toISOString()};
  const q=b.id?db.from("presentations").update(values).eq("id",b.id).eq("user_id",user.id):db.from("presentations").insert({...values,user_id:user.id});
  const {data,error}=await q.select().single();if(error)throw error;return NextResponse.json({presentation:data});
