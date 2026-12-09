@@ -29,7 +29,7 @@ export const STORYBOARD_ROLE: PromptBlock = {
     "כללי הסגנון ורשימת הקלישאות שבשכבה Voice חלים על התיאורים בלבד, לא על הדיאלוג: הדיאלוג הוא הקול של הדמויות, וכותבים אותו כמו שהן מדברות.",
 };
 
-export const STORYBOARD_SYSTEM: ComposedPrompt = systemPrompt("storyboard", STORYBOARD_ROLE);
+export const STORYBOARD_SYSTEM: ComposedPrompt = systemPrompt("storyboard", [STORYBOARD_ROLE]);
 
 /**
  * ההודעות של בקשת יצירה: הרעיון, מספר הסצנות, הז'אנר, והקשר הפרויקט אם נבחר — כנתונים בהודעת המשתמש, ב-JSON, ולא

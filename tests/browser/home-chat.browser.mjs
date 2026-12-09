@@ -8,6 +8,7 @@
  *     node tests/browser/home-chat.browser.mjs            # או BASE=http://127.0.0.1:PORT
  */
 import { createRequire } from "node:module";
+import { fulfillChatStream } from "./chat-stream-mock.mjs";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
@@ -62,7 +63,7 @@ function mockApi(page, { signedIn = true } = {}) {
         { id: `a${++n}`, role: "assistant", content: `תשובה ל: ${body.prompt}` },
       ];
       list.push(...pair);
-      return json(route, 200, { messages: pair });
+      return fulfillChatStream(route, pair);
     }
     return json(route, 404, { error: "לא נמצא" });
   });
@@ -88,7 +89,8 @@ try {
   state.sendDelay = 400;
   await page.getByLabel("תיאור הרעיון").fill("כתוב שיר על הים");
   await page.getByRole("button", { name: /מתחילים ליצור/ }).click();
-  await page.getByText("העוזר כותב...").waitFor();
+  await page.getByText("העוזר חושב...").waitFor();
+  ok((await thread(page)).some(([who, text]) => who === "אני" && text === "כתוב שיר על הים"), "בזמן ההמתנה ההודעה שנשלחה כבר מוצגת בשרשור");
   ok(await page.getByRole("button", { name: /יוצרים/ }).isDisabled(), "בזמן השליחה הכפתור נעול");
   ok(await page.getByRole("button", { name: "שיחה ישנה" }).isDisabled(), "בזמן השליחה אי אפשר לעבור שיחה");
   await page.getByText("תשובה ל: כתוב שיר על הים").waitFor();
@@ -96,7 +98,7 @@ try {
   let posts = sends(state);
   ok(posts.length === 2 && posts[0].path === "/api/conversations" && posts[1].path === "/api/conversations/c-new-1",
     "שליחה ראשונה: קודם נפתחת שיחה, ואז ההודעה נשלחת אליה");
-  ok(JSON.stringify(posts[1].body) === JSON.stringify({ prompt: "כתוב שיר על הים", task: "chat" }), "גוף הבקשה: ההודעה והכלי");
+  ok(JSON.stringify(posts[1].body) === JSON.stringify({ prompt: "כתוב שיר על הים", task: "chat", profile: null }), "גוף הבקשה: ההודעה, הכלי, ופרופיל אוטומטי (null)");
   ok(JSON.stringify(await thread(page)) === JSON.stringify([["אני", "כתוב שיר על הים"], ["העוזר", "תשובה ל: כתוב שיר על הים"]]),
     "השרשור: השאלה ואחריה התשובה");
   ok(await page.getByLabel("תיאור הרעיון").inputValue() === "", "תיבת הטקסט התרוקנה אחרי השליחה");
@@ -113,11 +115,21 @@ try {
   ok(posts[2].body.task === "writing", "הכלי שנבחר נשלח (writing)");
   ok((await thread(page)).length === 4, "בשרשור ארבע הודעות");
 
+  // תגית הפרופיל: הבחירה נשלחת עם ההודעה הבאה
+  await page.getByLabel("פרופיל עבודה").selectOption("critique");
+  await page.getByLabel("תיאור הרעיון").fill("מה דעתך על השיר?");
+  await page.getByRole("button", { name: /שליחה/ }).click();
+  await page.getByText("תשובה ל: מה דעתך על השיר?").waitFor();
+  posts = sends(state);
+  ok(posts.at(-1).body.profile === "critique", "הפרופיל שנבחר בתגית נשלח (critique)");
+  await page.getByLabel("פרופיל עבודה").selectOption("auto");
+  await page.getByLabel("תיאור הרעיון").fill("");
+
   // טיוטה שנכתבה בזמן ההמתנה לתשובה לא נמחקת כשהתשובה מגיעה
   state.sendDelay = 500;
   await page.getByLabel("תיאור הרעיון").fill("שאלה שלישית");
   await page.getByRole("button", { name: /שליחה/ }).click();
-  await page.getByText("העוזר כותב...").waitFor();
+  await page.getByText("העוזר חושב...").waitFor();
   await page.getByLabel("תיאור הרעיון").fill("טיוטה שנכתבה בזמן ההמתנה");
   await page.getByText("תשובה ל: שאלה שלישית").waitFor();
   state.sendDelay = 0;

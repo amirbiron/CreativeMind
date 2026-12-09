@@ -31,7 +31,7 @@ export const PRESENTATION_ROLE: PromptBlock = {
     `עד ${MAX_BULLETS_PER_SLIDE} נקודות קצרות בכל שקופית.`,
 };
 
-export const PRESENTATION_SYSTEM: ComposedPrompt = systemPrompt("presentation", PRESENTATION_ROLE);
+export const PRESENTATION_SYSTEM: ComposedPrompt = systemPrompt("presentation", [PRESENTATION_ROLE]);
 
 /**
  * ההודעות של בקשת יצירה. כל מה שהמשתמש מסר — הנושא, מספר השקופיות, הקהל, והקשר הפרויקט אם נבחר — נכנס כנתונים

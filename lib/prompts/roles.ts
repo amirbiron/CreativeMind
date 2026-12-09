@@ -57,9 +57,11 @@ export function layersFor(role: Role, set: LayerSet = LAYERS): PromptBlock[] {
 }
 
 /**
- * הוראות המערכת של תפקיד: השכבות שלו, כרטיס התפקיד, ובסוף tail כמו שהוא (בעוזר של הפרויקט — ה-JSON של הפרויקט).
- * כל נתיב בונה את ההוראות שלו רק דרך כאן.
+ * הוראות המערכת של תפקיד: השכבות שלו, ואחריהן הבלוקים של התפקיד לפי הסדר — כרטיס התפקיד קודם, ואחריו מה שמשתנה
+ * (בעוזר של עמוד הבית: המשפט של הכלי; ב-Copilot: הוראת הפרופיל). כל נתיב בונה את ההוראות שלו רק דרך כאן.
+ * הקשר (פרויקט, פרופיל משתמש, יכולות) לא נכנס להוראות אלא להודעת נתונים נפרדת (lib/ai/context.ts).
  */
-export function systemPrompt(role: Role, roleCard: PromptBlock, tail = "", set: LayerSet = LAYERS): ComposedPrompt {
-  return compose([...layersFor(role, set), roleCard], tail);
+export function systemPrompt(role: Role, roleBlocks: readonly PromptBlock[], set: LayerSet = LAYERS): ComposedPrompt {
+  if (!roleBlocks.length) throw new Error(`${role}: חסר כרטיס תפקיד`);
+  return compose([...layersFor(role, set), ...roleBlocks]);
 }

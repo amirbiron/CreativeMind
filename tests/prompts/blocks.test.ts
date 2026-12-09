@@ -13,6 +13,9 @@ import { lockProblems, withNewBlocks, type VersionLock } from "../../lib/prompts
 import { PROMPT_BLOCKS } from "../../lib/prompts/registry.ts";
 import { LAYER_ORDER, LAYERS, ROLE_LAYERS, layersFor, systemPrompt, type LayerName, type LayerSet } from "../../lib/prompts/roles.ts";
 import { ASSISTANT_ROLE_BLOCKS, homeSystemPrompt, projectSystemPrompt } from "../../lib/ai/assistants.ts";
+import { WORK_PROFILES } from "../../lib/ai/work-profiles.ts";
+import { COPILOT } from "../../lib/prompts/copilot.ts";
+import { PROFILE_BLOCKS } from "../../lib/prompts/profiles.ts";
 import { DOCUMENT_BLOCKS, DOCUMENT_SYSTEM, documentPromptVersions } from "../../lib/documents/ai-actions.ts";
 import { PRESENTATION_ROLE, PRESENTATION_SYSTEM } from "../../lib/studio/presentation-prompt.ts";
 import { STORYBOARD_ROLE, STORYBOARD_SYSTEM } from "../../lib/studio/storyboard-prompt.ts";
@@ -49,22 +52,15 @@ test("compose: שורה ריקה בין בלוקים, tail צמוד לסוף, ו
 });
 
 /**
- * כרטיסי התפקיד מול ה-baseline (evals/runs/2026-12-09-baseline, תמונת המצב של הוראות המערכת): כרטיס בגרסה 1 הוא בדיוק
- * ההוראה שהנתיב שלח אז. לוחות הסיפור והעורך עברו לגרסה 2 בפירוק לשכבות — ושם הגרסה 2 היא ההוראה של ה-baseline ועוד
- * תוספת בסוף, בלי לגעת במה שהיה. כך ההבדלים בין ה-baseline לשלב 3 הם השכבות והתוספות האלה בלבד, וההשוואה מודדת אותם.
+ * כרטיסי התפקיד של הסטודיו והעורך מול ה-baseline (evals/runs/2026-12-09-baseline, תמונת המצב של הוראות המערכת): כרטיס
+ * בגרסה 1 הוא בדיוק ההוראה שהנתיב שלח אז, וגרסה 2 היא ההוראה של ה-baseline ועוד תוספת בסוף, בלי לגעת במה שהיה. כרטיסי
+ * העוזרים הוחלפו לגמרי ב-Copilot v2 בשלב 4; מה שנשאר מהם הוא המשפט של הכלי בעמוד הבית, מילה במילה (החלטה של אמיר).
  */
-test("כרטיסי התפקיד: גרסה 1 זהה ל-baseline, וגרסה 2 היא ה-baseline ועוד תוספת בסוף", () => {
+test("כרטיסי התפקיד מול ה-baseline: הסטודיו והעורך, והמשפטים של כלי עמוד הבית", () => {
   const baseline = JSON.parse(readFileSync(ROOT + "evals/runs/2026-12-09-baseline/results.json", "utf8")) as { prompts: Record<string, string> };
   const sent = Object.values(baseline.prompts);
-  const homeRoles = ASSISTANT_ROLE_BLOCKS.filter((b) => b.id.startsWith("assistant-home-"));
-  assert.equal(homeRoles.length, 3);
-  for (const role of [...homeRoles, PRESENTATION_ROLE]) {
-    assert.equal(role.version, 1, role.id);
-    assert.ok(sent.includes(role.text), `${role.id}: לא זהה לאף הוראה ב-baseline`);
-  }
-  // בעוזר של הפרויקט ה-baseline שלח את הכרטיס ואחריו JSON — הכרטיס הוא הקידומת
-  const projectRole = ASSISTANT_ROLE_BLOCKS.find((b) => b.id === "assistant-project")!;
-  assert.ok(sent.some((p) => p.startsWith(projectRole.text + "{")), "assistant-project: הקידומת לא נמצאה ב-baseline");
+  assert.equal(PRESENTATION_ROLE.version, 1);
+  assert.ok(sent.includes(PRESENTATION_ROLE.text), "presentation: לא זהה לאף הוראה ב-baseline");
 
   const documentRole = DOCUMENT_BLOCKS.find((b) => b.id === "document-editor")!;
   for (const role of [STORYBOARD_ROLE, documentRole]) {
@@ -72,6 +68,10 @@ test("כרטיסי התפקיד: גרסה 1 זהה ל-baseline, וגרסה 2 ה�
     const v1 = sent.filter((p) => role.text.startsWith(p) && role.text.length > p.length);
     assert.equal(v1.length, 1, `${role.id}: גרסה 2 לא מתחילה בדיוק בהוראה אחת של ה-baseline`);
   }
+
+  const focus = ASSISTANT_ROLE_BLOCKS.filter((b) => b.id.startsWith("home-focus-"));
+  assert.deepEqual(focus.map((b) => b.id), ["home-focus-writing", "home-focus-ideas"]);
+  for (const b of focus) assert.ok(sent.some((p) => p.endsWith(" " + b.text)), `${b.id}: המשפט לא נמצא בסוף הוראה ב-baseline`);
 });
 
 /** הטבלה של הבריף "תיקון לשלב 3: פירוק ה-Core לשלוש שכבות" (9.12.2026), כמו שהיא. שינוי בה הוא החלטת מוצר */
@@ -102,22 +102,23 @@ function contentLines(block: PromptBlock): string[] {
  * מה שכל נתיב באמת שולח: אותן פונקציות שהנתיבים קוראים להן (ש-tests/e2e/ai-routes.e2e.mjs בודקת שהנתיבים שולחים
  * בדיוק את מה שהן בונות). לכל אחד — התפקיד בטבלה, וכרטיס התפקיד.
  */
-const project = { id: "p", title: "ת", description: "ד" };
 const ROUTES = [
-  { name: "עוזר הבית — כתיבה", role: "copilot", system: homeSystemPrompt("writing"), card: "assistant-home-writing@1" },
-  { name: "עוזר הבית — רעיונות", role: "copilot", system: homeSystemPrompt("ideas"), card: "assistant-home-ideas@1" },
-  { name: "עוזר הבית — שיחה", role: "copilot", system: homeSystemPrompt("chat"), card: "assistant-home-chat@1" },
-  { name: "עוזר הפרויקט", role: "copilot", system: projectSystemPrompt(project), card: "assistant-project@1" },
-  { name: "מצגות", role: "presentation", system: PRESENTATION_SYSTEM, card: "presentation@1" },
-  { name: "לוחות סיפור", role: "storyboard", system: STORYBOARD_SYSTEM, card: "storyboard@2" },
-  { name: "פעולות העורך", role: "document-actions", system: DOCUMENT_SYSTEM, card: "document-editor@2" },
+  { name: "עוזר הבית — כתיבה", role: "copilot", system: homeSystemPrompt("writing"), cards: ["copilot@1", "home-focus-writing@1"] },
+  { name: "עוזר הבית — רעיונות", role: "copilot", system: homeSystemPrompt("ideas"), cards: ["copilot@1", "home-focus-ideas@1"] },
+  { name: "עוזר הבית — שיחה", role: "copilot", system: homeSystemPrompt("chat"), cards: ["copilot@1"] },
+  { name: "עוזר הבית — פרופיל ביקורת", role: "copilot", system: homeSystemPrompt("writing", "critique"), cards: ["copilot@1", "home-focus-writing@1", "profile-critique@1"] },
+  { name: "עוזר הפרויקט", role: "copilot", system: projectSystemPrompt(), cards: ["copilot@1"] },
+  { name: "עוזר הפרויקט — פרופיל עבודה עמוקה", role: "copilot", system: projectSystemPrompt("deep"), cards: ["copilot@1", "profile-deep@1"] },
+  { name: "מצגות", role: "presentation", system: PRESENTATION_SYSTEM, cards: ["presentation@1"] },
+  { name: "לוחות סיפור", role: "storyboard", system: STORYBOARD_SYSTEM, cards: ["storyboard@2"] },
+  { name: "פעולות העורך", role: "document-actions", system: DOCUMENT_SYSTEM, cards: ["document-editor@2"] },
 ] as const;
 
-test("כל נתיב מקבל בדיוק את השכבות שלו, בסדר Base, ‏Voice, ‏Conversation, ואחריהן הכרטיס", () => {
+test("כל נתיב מקבל בדיוק את השכבות שלו, בסדר Base, ‏Voice, ‏Conversation, ואחריהן הכרטיס ומה שמשתנה", () => {
   for (const route of ROUTES) {
     const wanted = EXPECTED_TABLE[route.role];
     const layers = LAYER_ORDER.filter((name) => wanted.includes(name)).map((name) => LAYERS[name]);
-    assert.deepEqual(route.system.versions, [...layers.map((b) => `${b.id}@${b.version}`), route.card], route.name);
+    assert.deepEqual(route.system.versions, [...layers.map((b) => `${b.id}@${b.version}`), ...route.cards], route.name);
     const prefix = layers.map((b) => b.text + "\n\n").join("");
     assert.ok(route.system.text.startsWith(prefix), `${route.name}: לא מתחיל בשכבות שלו`);
   }
@@ -138,24 +139,56 @@ test("אף נתיב לא מקבל שכבה שלא שייכת לו — גם לא 
   assert.equal(DOCUMENT_SYSTEM.text, DOCUMENT_BLOCKS.find((b) => b.id === "document-editor")!.text);
 });
 
-test("עוזר הפרויקט: הפרויקט בא אחרי כל הבלוקים, כך שהקידומת הקבועה נשמרת", () => {
-  const system = projectSystemPrompt(project);
-  assert.ok(system.text.endsWith('{"id":"p","title":"ת","description":"ד"}'));
-  const withoutTail = system.text.slice(0, -JSON.stringify(project).length);
-  assert.ok(withoutTail.endsWith(ASSISTANT_ROLE_BLOCKS.find((b) => b.id === "assistant-project")!.text));
+test("שני העוזרים: אותן הוראות מערכת, בלי שום נתון של פרויקט — הפרויקט בהודעת ההקשר", () => {
+  assert.equal(projectSystemPrompt().text, homeSystemPrompt("chat").text);
+  assert.equal(projectSystemPrompt("deep").text, homeSystemPrompt("chat", "deep").text);
+  // בלי JSON ובלי <project>: הפרויקט עבר ל-lib/ai/context.ts
+  assert.ok(!/\{"(id|title)"/.test(projectSystemPrompt().text));
+});
+
+test("פרופילים: אוטומטי — בלי <behavior>; כל פרופיל — בלוק <behavior> אחד בסוף, לפי הצירים של 6.1", () => {
+  // שורה שהיא התגית לבדה — הכרטיס עצמו מזכיר את <behavior> בתוך משפט ("Follow the <behavior> directives when present")
+  const blocksOf = (text: string) => text.match(/^<behavior>$/gm)?.length ?? 0;
+  assert.equal(blocksOf(homeSystemPrompt("chat").text), 0);
+  assert.equal(blocksOf(projectSystemPrompt(null).text), 0);
+  for (const p of WORK_PROFILES) {
+    const text = homeSystemPrompt("ideas", p).text;
+    assert.equal(blocksOf(text), 1, p);
+    assert.ok(text.endsWith(PROFILE_BLOCKS[p].text), `${p}: הבלוק בסוף, אחרי החלק הקבוע`);
+  }
+  // הצירים לפי הטבלה ב-6.1, וההוראות מ-6.2
+  assert.match(PROFILE_BLOCKS.critique.text, /Stay close to proven conventions/);
+  // "מהיר" הוסר: לא עבר את בדיקת ההשפעה של 6.4 (lib/ai/work-profiles.ts)
+  assert.deepEqual([...WORK_PROFILES], ["professional", "brainstorm", "deep", "critique"]);
+  assert.ok(!("quick" in PROFILE_BLOCKS));
+  assert.match(PROFILE_BLOCKS.brainstorm.text, /breaks a convention of this category on purpose/);
+  assert.match(PROFILE_BLOCKS.critique.text, /Lead with the most important weaknesses/);
+  assert.match(PROFILE_BLOCKS.deep.text, /Explore the problem before solving/);
+  assert.match(PROFILE_BLOCKS.professional.text, /Start from what works/);
+});
+
+test("Copilot v2: השינויים מ-8.4 — בלי consult_specialist, ‏<behavior> רק כשיש, ושאלה בלי מספר", () => {
+  assert.ok(!/Consult a specialist|When a specialist returns work|an agent or tool/.test(COPILOT.text));
+  assert.match(COPILOT.text, /Follow the <behavior> directives when present\./);
+  assert.match(COPILOT.text, /When you ask: a question with 2–4 concrete options when possible\./);
+  assert.ok(!/one question|maybe two/.test(COPILOT.text));
+  assert.match(LAYERS.conversation.text, /Ask a focused question only when/);
+  assert.ok(!/Ask one focused question/.test(LAYERS.conversation.text));
 });
 
 test("systemPrompt: השכבות של התפקיד מהסט שהועבר, ואחריהן הכרטיס; תפקיד בלי שכבות — הכרטיס לבדו", () => {
   const fake = (id: string): PromptBlock => ({ id, version: 1, text: id });
   const set: LayerSet = { conversation: fake("c"), voice: fake("v"), base: fake("b") };
   assert.deepEqual(layersFor("copilot", set).map((b) => b.id), ["b", "v", "c"]);
-  assert.deepEqual(systemPrompt("presentation", fake("card"), "", set), { text: "b\n\nv\n\ncard", versions: ["b@1", "v@1", "card@1"] });
-  assert.deepEqual(systemPrompt("document-actions", fake("card"), "", set).versions, ["card@1"]);
+  assert.deepEqual(systemPrompt("presentation", [fake("card")], set), { text: "b\n\nv\n\ncard", versions: ["b@1", "v@1", "card@1"] });
+  assert.deepEqual(systemPrompt("copilot", [fake("card"), fake("extra")], set).versions, ["b@1", "v@1", "c@1", "card@1", "extra@1"]);
+  assert.deepEqual(systemPrompt("document-actions", [fake("card")], set).versions, ["card@1"]);
+  assert.throws(() => systemPrompt("presentation", [], set), /חסר כרטיס תפקיד/);
 });
 
 test("הניסוי בעברית מחליף שכבה בשכבה, והטבלה עדיין קובעת אילו שכבות נכנסות", () => {
-  assert.deepEqual(homeSystemPrompt("ideas", HEBREW_LAYERS).versions, ["base-he@1", "voice-he@1", "conversation-he@1", "assistant-home-ideas@1"]);
-  const text = homeSystemPrompt("ideas", HEBREW_LAYERS).text;
+  assert.deepEqual(homeSystemPrompt("ideas", null, HEBREW_LAYERS).versions, ["base-he@1", "voice-he@1", "conversation-he@2", "copilot@1", "home-focus-ideas@1"]);
+  const text = homeSystemPrompt("ideas", null, HEBREW_LAYERS).text;
   for (const name of LAYER_ORDER) assert.ok(!text.includes(LAYERS[name].text), name);
 });
 

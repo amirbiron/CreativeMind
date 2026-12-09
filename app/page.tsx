@@ -9,9 +9,14 @@ import {
 } from "lucide-react";
 import { Bookmark, Logo, Notice, SectionTitle, Spinner, catStyle, type Category } from "@/components/ui";
 import { ChatMessage, type ChatMessageData } from "@/components/chat/ChatMessage";
+import { PendingReply } from "@/components/chat/PendingReply";
+import { ProfileTag } from "@/components/chat/ProfileTag";
+import { isAbort, useStreamingReply } from "@/components/chat/useStreamingReply";
+import type { WorkProfile } from "@/lib/ai/work-profiles";
 
 // העוזר בעמוד הבית שומר שיחות במסד, כמו העוזר בפרויקט: /api/conversations (רשימה ושיחה חדשה)
 // ו-/api/conversations/[id] (טעינה ושליחה). הזיכרון שהמודל מקבל נקבע בשרת (lib/ai/chat-config.ts).
+// התשובה מגיעה בזמן אמת (components/chat/useStreamingReply.ts), עם פרופיל העבודה שנבחר בתגית.
 type ConversationItem = { id: string; title: string };
 
 // אותה תקרה כמו בשרת (MAX_CHAT_PROMPT_CHARS ב-lib/ai/chat-config.ts)
@@ -49,6 +54,8 @@ export default function HomePage() {
   const [conversations, setConversations] = useState<ConversationItem[]>([]);
   const [activeConversation, setActiveConversation] = useState("");
   const [messages, setMessages] = useState<ChatMessageData[]>([]);
+  const [profile, setProfile] = useState<WorkProfile | null>(null);
+  const { pending, send } = useStreamingReply();
 
   const [recent,setRecent]=useState<{id:string;title:string;description:string}[]>([]);
   const [account,setAccount]=useState("");
@@ -106,12 +113,13 @@ export default function HomePage() {
         setActiveConversation(id);
       }
       const task = activeTool === "כתיבה חכמה" ? "writing" : activeTool === "מעבדת רעיונות" ? "ideas" : "chat";
-      const d = await api<{ messages: ChatMessageData[] }>("/api/conversations/" + id, { prompt: sent, task });
-      setMessages((m) => [...m, ...d.messages]);
+      const saved = await send("/api/conversations/" + id, { prompt: sent, task, profile }, sent);
+      setMessages((m) => [...m, ...saved]);
       // התיבה פתוחה לכתיבה בזמן ההמתנה: מנקים רק אם עדיין יש בה בדיוק מה שנשלח, כדי לא למחוק טיוטה חדשה
       setPrompt((current) => (current === sent ? "" : current));
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : "לא הצלחנו להשלים את הבקשה.");
+      // ביטול — יציאה מהדף באמצע; אין למי להציג
+      if (!isAbort(error)) setNotice(error instanceof Error ? error.message : "לא הצלחנו להשלים את הבקשה.");
     } finally {
       setBusy("");
       void refreshConversations();
@@ -178,14 +186,17 @@ export default function HomePage() {
 
             <div className="mk-field-box p-4 md:p-5">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <span className="mk-chip mk-chip-ai"><Sparkles size={13} className="mk-twinkle text-mk-ai" aria-hidden/> {activeTool}</span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="mk-chip mk-chip-ai"><Sparkles size={13} className="mk-twinkle text-mk-ai" aria-hidden/> {activeTool}</span>
+                  <ProfileTag value={profile} onChange={setProfile} disabled={!!busy}/>
+                </div>
                 <span className="text-xs text-mk-muted">העוזר היצירתי שלך</span>
               </div>
               {busy === "open" && <p className="mk-fade-in mb-3 flex items-center gap-2.5 text-sm text-mk-muted-ink"><Spinner/> פותחים את השיחה...</p>}
-              {messages.length > 0 && <div className="mb-4 space-y-3" aria-label="השיחה">
+              {(messages.length > 0 || pending) && <div className="mb-4 space-y-3" aria-label="השיחה">
                 {messages.map((m) => <ChatMessage key={m.id} message={m}/>)}
+                <PendingReply pending={pending}/>
               </div>}
-              {busy === "send" && <p className="mk-fade-in mb-3 flex items-center gap-2.5 text-sm text-mk-muted-ink"><span className="mk-pulse-dot"/> העוזר כותב...</p>}
               <textarea aria-label="תיאור הרעיון" value={prompt} maxLength={MAX_PROMPT_CHARS} onChange={(e) => { setPrompt(e.target.value); setNotice(""); }} placeholder={messages.length ? "ממשיכים את השיחה..." : "תארו את הרעיון שלכם... למשל: כתבו ברכה מרגשת ליום הולדת בעיצוב אלגנטי"} className="min-h-[110px] w-full resize-y border-0 bg-transparent text-base leading-7 text-mk-fg outline-none placeholder:text-mk-muted md:text-[15px]"/>
               <div className="flex items-center justify-between gap-3 border-t border-mk-border pt-3">
                 <span className="mk-meta">{prompt.length}/{MAX_PROMPT_CHARS}</span>

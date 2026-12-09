@@ -15,6 +15,7 @@
  *     npm run eval -- --label x --suite document
  *     npm run eval -- --recheck evals/runs/2026-12-09-baseline   # הבדיקות מחדש על התשובות השמורות, בלי מודל
  *     npm run eval -- --label he --variant hebrew-instructions    # ניסוי: הוראות שונות, רק בערכות של הווריאנט
+ *     npm run eval -- --label professional --profile professional # העוזרים עם פרופיל עבודה (בדיקת ההשפעה, 6.4)
  *
  * עולה כסף: כל מקרה טקסט הוא קריאה אחת למודל (35 בערכה המלאה). ריצה לא דורסת תיקייה קיימת — כך baseline שמור לא
  * נמחק בטעות.
@@ -46,6 +47,7 @@ import { blockKey } from "../lib/prompts/compose.ts";
 import { blockHash } from "../lib/prompts/lock.ts";
 import { PROMPT_BLOCKS } from "../lib/prompts/registry.ts";
 import { VARIANTS, isVariantName, type VariantName } from "../lib/evals/variants.ts";
+import { WORK_PROFILES, type WorkProfile } from "../lib/ai/work-profiles.ts";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 
@@ -66,6 +68,7 @@ const OPTIONS = {
   out: { type: "string" },
   recheck: { type: "string" },
   variant: { type: "string" },
+  profile: { type: "string" },
 } as const;
 
 function readArgs() {
@@ -80,7 +83,7 @@ const args = readArgs();
 const resolve = (p: string) => (isAbsolute(p) ? p : join(ROOT, p));
 
 if (args.recheck !== undefined) {
-  const conflicting = (["label", "only", "suite", "dry-run", "concurrency", "out", "variant"] as const).filter((k) => args[k] !== undefined);
+  const conflicting = (["label", "only", "suite", "dry-run", "concurrency", "out", "variant", "profile"] as const).filter((k) => args[k] !== undefined);
   if (conflicting.length) usageError(`--recheck לא הולך עם: ${conflicting.map((k) => `--${k}`).join(", ")}`);
   recheck(resolve(args.recheck), resolve(args.fixtures ?? "evals/fixtures"));
   process.exit(0);
@@ -98,6 +101,11 @@ if (variant && args.suite && !(VARIANTS[variant].suites as readonly string[]).in
   usageError(`--variant ${variant} חל רק על: ${VARIANTS[variant].suites.join(", ")}`);
 }
 
+// --profile: פרופיל עבודה לכל מקרי העוזרים (lib/ai/work-profiles.ts) — בשביל בדיקת ההשפעה של הפרופילים (6.4 בספריית
+// הפרומפטים): אותן בקשות, פרופיל אחר, ומשווים. רץ רק על העוזרים, כי רק להם יש פרופיל
+if (args.profile !== undefined && !(WORK_PROFILES as readonly string[]).includes(args.profile)) usageError(`--profile: ${WORK_PROFILES.join(", ")}`);
+const profile = (args.profile ?? null) as WorkProfile | null;
+if (profile && args.suite && args.suite !== "copilot") usageError("--profile חל רק על copilot");
 const fixturesDir = resolve(args.fixtures ?? "evals/fixtures");
 const startedAt = new Date();
 const outDir = resolve(args.out ?? join("evals", "runs", `${startedAt.toISOString().slice(0, 10)}-${label}`));
@@ -115,6 +123,9 @@ try {
 if (args.suite) fixtures = fixtures.filter((f) => f.suite === (args.suite as Suite));
 // וריאנט רץ רק על הערכות שלו: בשאר הערכות הוא לא משנה כלום, וריצה שלהן הייתה סתם עולה כסף
 if (variant) fixtures = fixtures.filter((f) => (VARIANTS[variant].suites as readonly string[]).includes(f.suite));
+if (profile) {
+  fixtures = fixtures.flatMap((f) => f.input.suite === "copilot" ? [{ ...f, input: { suite: "copilot" as const, value: { ...f.input.value, profile } } }] : []);
+}
 if (args.only) {
   const ids = args.only.split(",").map((s) => s.trim()).filter(Boolean);
   const unknown = ids.filter((id) => !fixtures.some((f) => f.id === id));
@@ -204,6 +215,25 @@ function gitInfo(): RunResult["git"] {
 }
 
 /** --recheck: הבדיקות של הערכה הנוכחית על התשובות השמורות בריצה קיימת. בלי קריאות למודל */
+/**
+ * הקלט של מקרה, להשוואה בין ריצה שמורה לערכה הנוכחית. בשלב 4 נוספו לקלט של העוזרים שדות עם ברירת מחדל — profile
+ * ו-addressForm (null), ובריף ריק בפרויקט — ובריצות ישנות הם חסרים. שדה כזה בערך ברירת המחדל שלו מושמט משני הצדדים,
+ * כך שריצה ישנה עדיין נבדקת מחדש; כל ערך אחר (פרופיל שנבחר, בריף שמולא) נשאר בהשוואה, וריצה עם קלט אחר נדחית.
+ */
+function comparableInput(value: unknown): string {
+  if (typeof value !== "object" || value === null) return JSON.stringify(value);
+  const v = { ...(value as Record<string, unknown>) };
+  if (v.profile === null) delete v.profile;
+  if (v.addressForm === null) delete v.addressForm;
+  if (typeof v.project === "object" && v.project !== null) {
+    const project = { ...(v.project as Record<string, unknown>) };
+    const brief = project.brief;
+    if (typeof brief === "object" && brief !== null && Object.values(brief).every((x) => x === "")) delete project.brief;
+    v.project = project;
+  }
+  return JSON.stringify(v);
+}
+
 function recheck(dir: string, fixturesRoot: string) {
   const file = join(dir, "results.json");
   if (!existsSync(file)) usageError(`אין ${relative(ROOT, file)}`);
@@ -216,11 +246,20 @@ function recheck(dir: string, fixturesRoot: string) {
     if (err instanceof FixtureError) usageError(`מקרה לא תקין — ${err.message}`);
     throw err;
   }
+  // ריצה עם --profile שמרה את הפרופיל בקלט של כל מקרה עוזר. כדי להשוות לערכה, הוא מוחל גם כאן על המקרים — רק להשוואה
+  // ולבדיקות, בלי לבדוק אם הוא עוד קיים (‏quick הוסר, אבל התשובות שלו שמורות ונבדקות). שאר הקלט — ההודעה, הבריף, צורת
+  // הפנייה — עדיין חייב להיות זהה
+  const runProfile = typeof run.profile === "string" ? run.profile : null;
+  if (runProfile) {
+    fixtures = fixtures.map((f) => f.input.suite === "copilot"
+      ? { ...f, input: { suite: "copilot" as const, value: { ...f.input.value, profile: runProfile as WorkProfile } } }
+      : f);
+  }
   const byId = new Map(fixtures.map((f) => [f.id, f]));
   const stale = run.cases.flatMap((c) => {
     const f = byId.get(c.id);
     if (!f) return [`${c.id} (נמחק מהערכה)`];
-    return JSON.stringify(f.input.value) === JSON.stringify(c.input) ? [] : [`${c.id} (הקלט השתנה)`];
+    return comparableInput(f.input.value) === comparableInput(c.input) ? [] : [`${c.id} (הקלט השתנה)`];
   });
   if (stale.length) usageError(`אי אפשר לבדוק מחדש — ${stale.join(", ")}. התשובות השמורות לא שייכות לקלט הנוכחי; צריך להריץ מחדש.`);
 
@@ -288,6 +327,7 @@ const run: RunResult = {
   label,
   dryRun,
   variant,
+  profile,
   startedAt: startedAt.toISOString(),
   finishedAt: new Date().toISOString(),
   git: gitInfo(),

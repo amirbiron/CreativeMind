@@ -12,6 +12,10 @@ import type { MarkdownProfile } from "@/lib/markdown/renderer";
  * - `onRendered()` — נקרא כשהרינדור, כולל דיאגרמות, הסתיים. משמש להדפסה.
  * - `profile` — `document` (ברירת המחדל) או `chat` לתשובות העוזר; `docId` — מזהה המסמך בתוך העמוד, כשיש בו כמה
  *   מסמכים מרונדרים (lib/markdown/renderer.ts).
+ * - `throttle` — לתשובה שמגיעה בזרם. בברירת המחדל ההשהיה מתחילה מחדש בכל שינוי (debounce): מתאים להקלדה, שבה מחכים
+ *   להפסקה. בזרם השינויים מגיעים בתדירות גבוהה מההשהיה (עדכון לכל פריים), ואז debounce לא מרנדר אף פעם עד שהזרם נעצר —
+ *   הטקסט נשאר תקוע בחתיכה הראשונה. עם throttle שינוי לא דוחה רינדור שכבר תוזמן: רינדור אחד לכל `delay` לכל היותר,
+ *   תמיד של המקור האחרון.
  */
 export function MarkdownPreview({
   source,
@@ -22,6 +26,7 @@ export function MarkdownPreview({
   label = "תצוגה מקדימה של המסמך",
   profile = "document",
   docId,
+  throttle = false,
 }: {
   source: string;
   onToggleTask?: (line: number, checked: boolean) => void;
@@ -31,8 +36,11 @@ export function MarkdownPreview({
   label?: string;
   profile?: MarkdownProfile;
   docId?: string;
+  throttle?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  // מתי התחיל הרינדור האחרון — במצב throttle ההשהיה נמדדת ממנו, ולא מהשינוי האחרון
+  const lastRun = useRef(0);
   // הפונקציות האחרונות שהתקבלו, כדי שהמאזין והרינדור לא ייקשרו לסגירה ישנה
   const toggleRef = useRef(onToggleTask);
   const renderedRef = useRef(onRendered);
@@ -51,6 +59,7 @@ export function MarkdownPreview({
     const isStale = () => cancelled;
     const run = async () => {
       if (isStale()) return;
+      lastRun.current = Date.now();
       try {
         const { renderInto } = await import("@/lib/markdown/render-into");
         if (isStale()) return;
@@ -62,13 +71,15 @@ export function MarkdownPreview({
         if (!isStale()) el.textContent = source;
       }
     };
-    // רינדור ראשון מיד, ושינויים אחריו בהשהיה
-    const timer = el.childNodes.length === 0 ? (void run(), null) : window.setTimeout(() => void run(), delay);
+    // רינדור ראשון מיד, ושינויים אחריו בהשהיה. ב-throttle — מה שנשאר מההשהיה מאז הרינדור האחרון, כך שהטיימר שמתבטל
+    // בשינוי הבא מתוזמן מחדש לאותה נקודה, ולא נדחה
+    const wait = throttle ? Math.max(0, delay - (Date.now() - lastRun.current)) : delay;
+    const timer = el.childNodes.length === 0 ? (void run(), null) : window.setTimeout(() => void run(), wait);
     return () => {
       cancelled = true;
       if (timer !== null) window.clearTimeout(timer);
     };
-  }, [source, interactive, delay, profile, docId]);
+  }, [source, interactive, delay, profile, docId, throttle]);
 
   // סימון משימה: מאזין אחד על המכל, כי התוכן מתחלף בכל רינדור
   useEffect(() => {

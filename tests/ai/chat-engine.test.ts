@@ -1,9 +1,11 @@
 /*
- * בדיקות למנוע השיחה (lib/ai/chat.ts) — הקוד האמיתי, מול שרת HTTP מקומי שמחקה את OpenAI. הבדיקה קוראת את גוף
- * הבקשה שהגיע לשרת בפועל (מה המודל מקבל), ולא את מה שהקוד "התכוון" לשלוח.
+ * בדיקות למנוע השיחה (lib/ai/chat.ts) — הקוד האמיתי, מול שרת HTTP מקומי שמחקה את OpenAI, כולל streaming. הבדיקה
+ * קוראת את גוף הבקשה שהגיע לשרת בפועל (מה המודל מקבל), ואת האירועים שהמנוע הזרים בפועל — ולא את מה שהקוד "התכוון".
  *     npm test        (או: node --test "tests/ai/*.test.ts")
  *
- * ה-SDK של openai קורא את כתובת השרת מ-OPENAI_BASE_URL (node_modules/openai/index.js, הבנאי של OpenAI).
+ * ה-SDK של openai קורא את כתובת השרת מ-OPENAI_BASE_URL (node_modules/openai/index.js, הבנאי של OpenAI). השרת המדומה
+ * עונה בפורמט ה-SSE ש-SDK מפענח (node_modules/openai/streaming.js, ‏fromSSEResponse): שורות "data: <json>", ושגיאה
+ * באמצע הזרם כ-"data: {"error": ...}", ובסוף "data: [DONE]".
  * המסד כאן הוא דמה שרושמת את השאילתות ומחזירה שורות; סדר ההודעות ו-RLS נבדקים על Postgres אמיתי
  * ב-tests/db/conversations.sql.mjs. מה שלא נבדק כאן: supabase-js ו-PostgREST עצמם, והמודל האמיתי.
  */
@@ -11,23 +13,36 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import { runChatTurn } from "../../lib/ai/chat.ts";
+import { runChatTurn, type ChatResult } from "../../lib/ai/chat.ts";
+import { parseChatEvent, type ChatEvent } from "../../lib/ai/chat-events.ts";
 
 type Row = { role: "user" | "assistant"; content: string };
-type OpenAiReply = { status: number; body: unknown };
+/** תשובת השרת המדומה: שגיאת HTTP (לפני הזרם), או זרם של חתיכות. pauseAfter — עוצר אחרי חתיכה, בשביל בדיקת ביטול */
+type OpenAiReply =
+  | { kind: "http"; status: number; body: unknown }
+  | { kind: "sse"; chunks: unknown[]; pauseAfter?: number; cutAfter?: number };
 
 let server: Server;
 let requests: Record<string, unknown>[] = [];
 let reply: OpenAiReply;
+/** האם השרת המדומה ראה את החיבור נסגר לפני שסיים לשלוח */
+let clientClosedEarly = false;
 
-function answer(content: string, finish_reason = "stop"): OpenAiReply {
+const MODEL = "gpt-6.2-sol-2026-11-01";
+const chunk = (delta: Record<string, unknown>, finish_reason: string | null = null) =>
+  ({ id: "chatcmpl-test", object: "chat.completion.chunk", created: 0, model: MODEL, choices: [{ index: 0, delta, finish_reason }] });
+
+/** תשובה בזרם: כמה חתיכות טקסט, חתיכה עם finish_reason, וחתיכת usage (choices ריק — ChatCompletionStreamOptions) */
+function answer(content: string, finish_reason = "stop", usage: Record<string, unknown> = { prompt_tokens: 10, completion_tokens: 5, total_tokens: 15 }): OpenAiReply {
+  const parts = content ? [content.slice(0, Math.ceil(content.length / 2)), content.slice(Math.ceil(content.length / 2))].filter(Boolean) : [];
   return {
-    status: 200,
-    body: {
-      id: "chatcmpl-test", object: "chat.completion", created: 0, model: "gpt-6.2-sol-2026-11-01",
-      choices: [{ index: 0, message: { role: "assistant", content }, finish_reason }],
-      usage: { prompt_tokens: 10, completion_tokens: 5, total_tokens: 15 },
-    },
+    kind: "sse",
+    chunks: [
+      chunk({ role: "assistant", content: "" }),
+      ...parts.map((p) => chunk({ content: p })),
+      chunk({}, finish_reason),
+      { id: "chatcmpl-test", object: "chat.completion.chunk", created: 0, model: MODEL, choices: [], usage },
+    ],
   };
 }
 
@@ -37,17 +52,45 @@ before(async () => {
     req.on("data", (c) => { raw += c; });
     req.on("end", () => {
       requests.push({ path: req.url, ...JSON.parse(raw || "{}") });
-      res.writeHead(reply.status, { "content-type": "application/json" });
-      res.end(JSON.stringify(reply.body));
+      const r = reply;
+      if (r.kind === "http") {
+        res.writeHead(r.status, { "content-type": "application/json" });
+        res.end(JSON.stringify(r.body));
+        return;
+      }
+      res.writeHead(200, { "content-type": "text/event-stream" });
+      let finished = false;
+      res.on("close", () => { if (!finished) clientClosedEarly = true; });
+      const upto = r.pauseAfter ?? r.cutAfter ?? r.chunks.length;
+      for (const c of r.chunks.slice(0, upto)) res.write(`data: ${JSON.stringify(c)}\n\n`);
+      if (r.pauseAfter !== undefined) return; // ממתין — הבדיקה מבטלת מהצד של הדפדפן
+      // החיבור נקטע: סוף הגוף בלי חתיכת finish_reason ובלי [DONE]
+      if (r.cutAfter !== undefined) { finished = true; res.end(); return; }
+      res.write("data: [DONE]\n\n");
+      finished = true;
+      res.end();
     });
   });
   await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
   process.env.OPENAI_BASE_URL = `http://127.0.0.1:${(server.address() as AddressInfo).port}/v1`;
 });
-after(() => { server.close(); });
+after(() => { server.closeAllConnections(); server.close(); });
 
+/** התוצאה של המנוע: זרם (כל האירועים, אחרי קריאה עד הסוף) או ChatResult (שגיאה לפני הזרם) */
+type TurnOpts = Omit<Parameters<typeof runChatTurn>[0], "requestSignal"> & { requestSignal?: AbortSignal };
+async function run(opts: TurnOpts): Promise<{ status: number; events: ChatEvent[]; result: ChatResult | null }> {
+  // בלי signal מהבדיקה — signal של בקשה שלא מתנתקת
+  const res = await runChatTurn({ ...opts, requestSignal: opts.requestSignal ?? new AbortController().signal });
+  if (!(res instanceof Response)) return { status: res.status, events: [], result: res };
+  assert.match(res.headers.get("content-type") ?? "", /^application\/x-ndjson/);
+  const text = await res.text();
+  const events = text.split("\n").map(parseChatEvent).filter((e): e is ChatEvent => e !== null);
+  return { status: res.status, events, result: null };
+}
+const deltas = (events: ChatEvent[]) => events.filter((e) => e.type === "text_delta").map((e) => (e as { text: string }).text).join("");
+const CTX = "<context>הקשר</context>";
 /** דמה של לקוח Supabase: שרשרת שאילתות שרושמת מה התבקש, ומחזירה היסטוריה מהחדשה לישנה לפי limit */
-function fakeDb(opts: { history?: Row[]; allowed?: boolean } = {}) {
+function fakeDb(opts: { history?: Row[]; allowed?: boolean; failInsert?: boolean } = {}) {
   const newestFirst = [...(opts.history ?? [])].reverse();
   const log = { historyQuery: null as null | Record<string, unknown>, inserts: [] as unknown[], updates: [] as unknown[], rpc: [] as string[] };
   let seq = 100;
@@ -66,6 +109,7 @@ function fakeDb(opts: { history?: Row[]; allowed?: boolean } = {}) {
         then(resolve: (v: unknown) => void) {
           if (q.insert) {
             log.inserts.push(q.insert);
+            if (opts.failInsert) return resolve({ data: null, error: { message: "insert failed for test", code: "XX000" } });
             // מוחזרות בסדר הפוך בכוונה: המנוע צריך למיין לפי seq ולא לסמוך על סדר התשובה
             const saved = (q.insert as Record<string, unknown>[]).map((r) => ({ id: `m${++seq}`, role: r.role, content: r.content, created_at: "2026-12-08T00:00:00Z", seq }));
             return resolve({ data: saved.reverse(), error: null });
@@ -92,12 +136,12 @@ const pairs = (n: number): Row[] => Array.from({ length: n }, (_, i) => [
   { role: "user" as const, content: `שאלה ${i + 1}` }, { role: "assistant" as const, content: `תשובה ${i + 1}` },
 ]).flat();
 
-test("תור ראשון: מה נשלח למודל, מה נשמר, ושם השיחה", async () => {
+test("תור ראשון: מה נשלח למודל, האירועים שהוזרמו, מה נשמר, ושם השיחה", async () => {
   setEnv({});
   reply = answer("שלום! איך אפשר לעזור?");
   const { db, log } = fakeDb();
-  const res = await runChatTurn({ route: "test", db, conversationId: "c1", prompt: "  כתוב לי\nשיר קצר  ", system: "הוראות" });
-  assert.equal(res.status, 200);
+  const { status, events } = await run({ route: "test", db, conversationId: "c1", prompt: "  כתוב לי\nשיר קצר  ", system: "הוראות", context: CTX });
+  assert.equal(status, 200);
 
   assert.equal(requests.length, 1);
   const sent = requests[0];
@@ -105,51 +149,64 @@ test("תור ראשון: מה נשלח למודל, מה נשמר, ושם השי�
   assert.equal(sent.model, "gpt-6.2-sol");
   assert.equal(sent.max_completion_tokens, 2000 + 25000, "2000 לתשובה ועוד 25,000 לחשיבה");
   assert.equal(sent.reasoning_effort, "medium");
+  assert.equal(sent.stream, true);
+  assert.deepEqual(sent.stream_options, { include_usage: true }, "בלי include_usage אין שימוש בטוקנים בזרם");
   assert.equal("max_tokens" in sent, false, "max_tokens (deprecated) לא נשלח");
   // gpt-6.2-sol לא מקבל פרמטרי דגימה (מדריך המעבר של OpenAI) — אף אחד מהם לא יוצא מהמנוע
   for (const p of ["temperature", "top_p", "logprobs", "top_logprobs"]) assert.equal(p in sent, false, `${p} לא נשלח`);
-  assert.deepEqual(sent.messages, [{ role: "system", content: "הוראות" }, { role: "user", content: "כתוב לי\nשיר קצר" }]);
+  assert.deepEqual(sent.messages, [
+    { role: "system", content: "הוראות" },
+    { role: "user", content: CTX },
+    { role: "user", content: "כתוב לי\nשיר קצר" },
+  ], "הוראות, הקשר כהודעת נתונים, ואז ההודעה");
+
+  // האירועים: started, ‏thinking, הטקסט בחלקים, ואז completed עם שתי ההודעות שנשמרו — השאלה לפני התשובה
+  assert.deepEqual(events.slice(0, 2), [{ type: "started", conversationId: "c1" }, { type: "status", code: "thinking" }]);
+  assert.ok(events.filter((e) => e.type === "text_delta").length >= 2, "הטקסט מוזרם בחלקים");
+  assert.equal(deltas(events), "שלום! איך אפשר לעזור?");
+  const last = events.at(-1);
+  assert.equal(last?.type, "completed");
+  const messages = (last as { messages: Record<string, unknown>[] }).messages;
+  assert.deepEqual(messages.map((m) => m.role), ["user", "assistant"], "השאלה לפני התשובה, גם כשהמסד החזיר אותן הפוך");
+  assert.equal(messages[1].content, "שלום! איך אפשר לעזור?");
+  assert.equal("seq" in messages[0], false);
 
   assert.deepEqual(log.rpc, ["reserve_global_ai"]);
   assert.deepEqual(log.historyQuery?.order, ["seq", false], "ההיסטוריה ממוינת לפי seq, מהחדשה");
   assert.deepEqual(log.inserts, [[
     { conversation_id: "c1", role: "user", content: "כתוב לי\nשיר קצר" },
-    { conversation_id: "c1", role: "assistant", content: "שלום! איך אפשר לעזור?", model: "gpt-6.2-sol-2026-11-01" },
+    { conversation_id: "c1", role: "assistant", content: "שלום! איך אפשר לעזור?", model: MODEL },
   ]]);
   assert.deepEqual(log.updates, [{ table: "conversations", values: { title: "כתוב לי שיר קצר" }, eq: [["id", "c1"]] }]);
-
-  const body = res.body as { messages: Record<string, unknown>[] };
-  assert.deepEqual(body.messages.map((m) => m.role), ["user", "assistant"], "השאלה לפני התשובה, גם כשהמסד החזיר אותן הפוך");
-  assert.equal("seq" in body.messages[0], false);
 });
 
-test("זיכרון: 50 כברירת מחדל, משתנה הסביבה קובע, ההיסטוריה נשלחת מהישנה לחדשה", async () => {
+test("זיכרון: 50 כברירת מחדל, משתנה הסביבה קובע, ההיסטוריה נשלחת מהישנה לחדשה אחרי ההקשר", async () => {
   setEnv({});
   reply = answer("ת");
   let { db, log } = fakeDb({ history: pairs(40) });
-  await runChatTurn({ route: "test", db, conversationId: "c1", prompt: "עוד", system: "ס" });
+  await run({ route: "test", db, conversationId: "c1", prompt: "עוד", system: "ס", context: CTX });
   assert.equal(log.historyQuery?.limit, 50);
   let msgs = requests[0].messages as Row[];
-  assert.equal(msgs.length, 1 + 50 + 1);
-  assert.equal(msgs[1].content, "שאלה 16", "80 הודעות בשיחה, ונשלחות 50 האחרונות: מההודעה ה-31 (שאלה 16)");
-  assert.equal(msgs[50].content, "תשובה 40");
+  assert.equal(msgs.length, 1 + 1 + 50 + 1);
+  assert.equal(msgs[2].content, "שאלה 16", "80 הודעות בשיחה, ונשלחות 50 האחרונות: מההודעה ה-31 (שאלה 16)");
+  assert.equal(msgs[51].content, "תשובה 40");
   assert.deepEqual(log.updates, [], "לא התור הראשון — שם השיחה לא משתנה");
 
   setEnv({ AI_CHAT_HISTORY_MESSAGES: "4" });
   ({ db, log } = fakeDb({ history: pairs(5) }));
-  await runChatTurn({ route: "test", db, conversationId: "c1", prompt: "עוד", system: "ס" });
+  await run({ route: "test", db, conversationId: "c1", prompt: "עוד", system: "ס", context: CTX });
   assert.equal(log.historyQuery?.limit, 4);
   msgs = requests[0].messages as Row[];
-  assert.deepEqual(msgs.map((m) => m.content), ["ס", "שאלה 4", "תשובה 4", "שאלה 5", "תשובה 5", "עוד"]);
+  assert.deepEqual(msgs.map((m) => m.content), ["ס", CTX, "שאלה 4", "תשובה 4", "שאלה 5", "תשובה 5", "עוד"]);
 });
 
 test("זיכרון כבוי (0): אין היסטוריה, ובכל זאת יודעים שזה לא התור הראשון", async () => {
   setEnv({ AI_CHAT_HISTORY_MESSAGES: "0" });
   reply = answer("ת");
   const { db, log } = fakeDb({ history: pairs(2) });
-  await runChatTurn({ route: "test", db, conversationId: "c1", prompt: "עוד", system: "ס" });
+  await run({ route: "test", db, conversationId: "c1", prompt: "עוד", system: "ס", context: CTX });
   assert.equal(log.historyQuery?.limit, 1);
-  assert.deepEqual((requests[0].messages as Row[]).map((m) => m.content), ["ס", "עוד"]);
+  assert.deepEqual((requests[0].messages as Row[]).map((m) => m.content), ["ס", CTX, "עוד"]);
   assert.deepEqual(log.updates, [], "שם השיחה לא נדרס בכל הודעה");
 });
 
@@ -157,82 +214,163 @@ test("תקרת תווים: ההיסטוריה נחתכת מהישנה", async ()
   setEnv({ AI_CHAT_HISTORY_MAX_CHARS: "15" });
   reply = answer("ת");
   const { db } = fakeDb({ history: pairs(3) }); // כל הודעה 6–7 תווים
-  await runChatTurn({ route: "test", db, conversationId: "c1", prompt: "עוד", system: "ס" });
-  assert.deepEqual((requests[0].messages as Row[]).map((m) => m.content), ["ס", "שאלה 3", "תשובה 3", "עוד"]);
+  await run({ route: "test", db, conversationId: "c1", prompt: "עוד", system: "ס", context: CTX });
+  assert.deepEqual((requests[0].messages as Row[]).map((m) => m.content), ["ס", CTX, "שאלה 3", "תשובה 3", "עוד"]);
 });
 
-test("תשובה ריקה כי נגמרה תקרת האורך: הסבר, בלי שמירה", async () => {
+/** מריץ את fn ואוסף את מה שנכתב ל-console.error */
+async function captureErrors<T>(fn: () => Promise<T>): Promise<{ value: T; errors: string[] }> {
+  const errors: string[] = [];
+  const orig = console.error; console.error = (...a: unknown[]) => { errors.push(a.map(String).join(" ")); };
+  try { return { value: await fn(), errors }; } finally { console.error = orig; }
+}
+
+test("תשובה ריקה כי נגמרה תקרת האורך: אירוע error עם הקוד length, בלי שמירה, נרשם בלוג", async () => {
   setEnv({});
   reply = answer("", "length");
-  const errors: unknown[] = [];
-  const orig = console.error; console.error = (...a: unknown[]) => { errors.push(a); };
-  try {
-    const { db, log } = fakeDb();
-    const res = await runChatTurn({ route: "test", db, conversationId: "c1", prompt: "שאלה", system: "ס" });
-    assert.equal(res.status, 502);
-    assert.match(String(res.body.error), /מגבלת האורך/);
-    assert.deepEqual(log.inserts, []);
-    assert.equal(errors.length, 1);
-    assert.match(String((errors[0] as unknown[]).join(" ")), /finish_reason=length/);
-  } finally { console.error = orig; }
+  const { db, log } = fakeDb();
+  const { value, errors } = await captureErrors(() => run({ route: "test", db, conversationId: "c1", prompt: "שאלה", system: "ס", context: CTX }));
+  assert.deepEqual(value.events.at(-1), { type: "error", code: "length", retryable: true });
+  assert.ok(!value.events.some((e) => e.type === "completed"));
+  assert.deepEqual(log.inserts, []);
+  assert.equal(errors.length, 1);
+  assert.match(errors[0], /finish_reason=length/);
 });
 
-test("שגיאה מ-OpenAI: 502 עם הודעה ברורה, נרשם בלוג, בלי שמירה", async () => {
+test("שגיאה מ-OpenAI על הבקשה עצמה (לפני הזרם): 502 JSON עם הודעה ברורה, נרשם בלוג, בלי שמירה", async () => {
   setEnv({});
-  reply = { status: 400, body: { error: { message: "Unsupported parameter", type: "invalid_request_error", code: "unsupported_parameter" } } };
-  const errors: unknown[] = [];
-  const orig = console.error; console.error = (...a: unknown[]) => { errors.push(a); };
-  try {
-    const { db, log } = fakeDb();
-    const res = await runChatTurn({ route: "test", db, conversationId: "c1", prompt: "שאלה", system: "ס" });
-    assert.equal(res.status, 502);
-    assert.deepEqual(log.inserts, []);
-    assert.match(String((errors[0] as unknown[]).join(" ")), /OpenAI 400 unsupported_parameter/);
-  } finally { console.error = orig; }
+  reply = { kind: "http", status: 400, body: { error: { message: "Unsupported parameter", type: "invalid_request_error", code: "unsupported_parameter" } } };
+  const { db, log } = fakeDb();
+  const { value, errors } = await captureErrors(() => run({ route: "test", db, conversationId: "c1", prompt: "שאלה", system: "ס", context: CTX }));
+  assert.equal(value.status, 502);
+  assert.match(String(value.result?.body.error), /לא הצליח לענות/);
+  assert.deepEqual(log.inserts, []);
+  assert.match(errors[0], /OpenAI 400 unsupported_parameter/);
+});
+
+test("שגיאה באמצע הזרם: אחרי טקסט חלקי — error עם model_failed, בלי completed ובלי שמירה", async () => {
+  setEnv({});
+  reply = { kind: "sse", chunks: [chunk({ content: "התחלה של תשובה" }), { error: { message: "server had an error", type: "server_error" } }] };
+  const { db, log } = fakeDb();
+  const { value, errors } = await captureErrors(() => run({ route: "test", db, conversationId: "c1", prompt: "שאלה", system: "ס", context: CTX }));
+  assert.equal(deltas(value.events), "התחלה של תשובה");
+  assert.deepEqual(value.events.at(-1), { type: "error", code: "model_failed", retryable: true });
+  assert.ok(!value.events.some((e) => e.type === "completed"), "טקסט חלקי לא מסומן כתשובה שהושלמה");
+  assert.deepEqual(log.inserts, []);
+  assert.ok(errors.some((e) => /server had an error/.test(e)), "השגיאה נרשמה בלוג");
+});
+
+test("כשל בשמירה: error עם save_failed (ולא completed), נרשם בלוג", async () => {
+  setEnv({});
+  reply = answer("תשובה מלאה");
+  const { db, log } = fakeDb({ failInsert: true });
+  const { value, errors } = await captureErrors(() => run({ route: "test", db, conversationId: "c1", prompt: "שאלה", system: "ס", context: CTX }));
+  assert.deepEqual(value.events.at(-1), { type: "error", code: "save_failed", retryable: true });
+  assert.equal(log.inserts.length, 1, "ניסה לשמור פעם אחת");
+  assert.ok(errors.some((e) => /save turn/.test(e) && /insert failed for test/.test(e)));
+});
+
+test("ביטול מהדפדפן באמצע: הקריאה ל-OpenAI נסגרת, ושום דבר לא נשמר", async () => {
+  setEnv({});
+  clientClosedEarly = false;
+  reply = { ...answer("חלק ראשון וחלק שני"), pauseAfter: 2 } as OpenAiReply;
+  const { db, log } = fakeDb();
+  const res = await runChatTurn({ route: "test", db, conversationId: "c1", prompt: "שאלה", system: "ס", context: CTX, requestSignal: new AbortController().signal });
+  assert.ok(res instanceof Response);
+  const reader = res.body!.getReader();
+  const decoder = new TextDecoder();
+  let seen = "";
+  while (!seen.includes("text_delta")) seen += decoder.decode((await reader.read()).value, { stream: true });
+  await reader.cancel();
+  // מחכים שהשרת המדומה יראה את החיבור נסגר
+  for (let i = 0; i < 50 && !clientClosedEarly; i++) await new Promise((r) => setTimeout(r, 20));
+  assert.equal(clientClosedEarly, true, "הבקשה ל-OpenAI בוטלה (החיבור נסגר לפני [DONE])");
+  await new Promise((r) => setTimeout(r, 50));
+  assert.deepEqual(log.inserts, [], "תשובה שבוטלה לא נשמרת");
+});
+
+test("ניתוק לפני שהזרם עובר לדפדפן (התגובה נסגרה, ו-cancel() לא נקרא): ה-signal של הבקשה מבטל את OpenAI, ושום דבר לא נשמר", async () => {
+  setEnv({});
+  clientClosedEarly = false;
+  reply = { ...answer("חלק ראשון וחלק שני"), pauseAfter: 2 } as OpenAiReply;
+  const { db, log } = fakeDb();
+  const request = new AbortController();
+  const res = await runChatTurn({ route: "test", db, conversationId: "c1", prompt: "שאלה", system: "ס", context: CTX, requestSignal: request.signal });
+  assert.ok(res instanceof Response);
+  // לא קוראים את הגוף ולא מבטלים אותו — כמו pipeToNodeResponse ב-Next כשהתגובה כבר נסגרה. רק הבקשה מתבטלת
+  request.abort();
+  for (let i = 0; i < 50 && !clientClosedEarly; i++) await new Promise((r) => setTimeout(r, 20));
+  assert.equal(clientClosedEarly, true, "הבקשה ל-OpenAI בוטלה (החיבור נסגר לפני [DONE])");
+  await new Promise((r) => setTimeout(r, 50));
+  assert.deepEqual(log.inserts, [], "תור של משתמש שהתנתק לא נשמר");
+});
+
+test("ניתוק בזמן create: בלי קריאה שממשיכה ובלי שמירה, ולא נרשם כתקלה של המודל", async () => {
+  setEnv({});
+  reply = answer("ת");
+  const { db, log } = fakeDb();
+  const request = new AbortController();
+  request.abort();
+  const { value, errors } = await captureErrors(() => run({ route: "test", db, conversationId: "c1", prompt: "שאלה", system: "ס", context: CTX, requestSignal: request.signal }));
+  assert.equal(value.result?.status, 499);
+  assert.deepEqual(log.inserts, []);
+  assert.deepEqual(errors, [], "ביטול של המשתמש אינו שגיאה בלוג");
+});
+
+test("הזרם נגמר בלי finish_reason (החיבור למודל נקטע): error עם model_failed, הטקסט החלקי לא נשמר, ונרשם בלוג", async () => {
+  setEnv({});
+  // החתיכות: role, שני חלקי טקסט — ואז סוף הגוף, בלי חתיכת finish_reason, בלי usage ובלי [DONE]
+  reply = { ...answer("חלק ראשון וחלק שני"), cutAfter: 3 } as OpenAiReply;
+  const { db, log } = fakeDb();
+  const { value, errors } = await captureErrors(() => run({ route: "test", db, conversationId: "c1", prompt: "שאלה", system: "ס", context: CTX }));
+  assert.equal(deltas(value.events), "חלק ראשון וחלק שני", "הטקסט הוזרם לפני שהחיבור נקטע");
+  assert.deepEqual(value.events.at(-1), { type: "error", code: "model_failed", retryable: true });
+  assert.ok(!value.events.some((e) => e.type === "completed"));
+  assert.deepEqual(log.inserts, [], "טקסט חלקי לא נשמר כתשובה");
+  assert.ok(errors.some((e) => e.includes("בלי finish_reason")), errors.join(" | "));
 });
 
 test("סירובים לפני המודל: הודעה ריקה, ארוכה מדי, בלי מפתח, ומכסה שנגמרה", async () => {
   setEnv({});
   reply = answer("ת");
   let { db, log } = fakeDb();
-  assert.equal((await runChatTurn({ route: "test", db, conversationId: "c1", prompt: "   ", system: "ס" })).status, 400);
-  assert.equal((await runChatTurn({ route: "test", db, conversationId: "c1", prompt: 42, system: "ס" })).status, 400);
+  const turn = (prompt: unknown) => run({ route: "test", db, conversationId: "c1", prompt, system: "ס", context: CTX });
+  assert.equal((await turn("   ")).status, 400);
+  assert.equal((await turn(42)).status, 400);
   // 12,000 תווים מותר; 12,001 לא. אמוג'י הוא תו אחד (שתי יחידות UTF-16)
-  assert.equal((await runChatTurn({ route: "test", db, conversationId: "c1", prompt: "😀".repeat(12001), system: "ס" })).status, 413);
+  assert.equal((await turn("😀".repeat(12001))).status, 413);
   assert.deepEqual(log.rpc, []);
   assert.equal(requests.length, 0);
-  assert.equal((await runChatTurn({ route: "test", db, conversationId: "c1", prompt: "😀".repeat(12000), system: "ס" })).status, 200);
+  assert.equal((await turn("😀".repeat(12000))).status, 200);
 
   setEnv({ OPENAI_API_KEY: "" });
   ({ db, log } = fakeDb());
-  assert.equal((await runChatTurn({ route: "test", db, conversationId: "c1", prompt: "שאלה", system: "ס" })).status, 503);
+  assert.equal((await turn("שאלה")).status, 503);
 
   setEnv({});
   ({ db, log } = fakeDb({ allowed: false }));
-  assert.equal((await runChatTurn({ route: "test", db, conversationId: "c1", prompt: "שאלה", system: "ס" })).status, 429);
+  assert.equal((await turn("שאלה")).status, 429);
   assert.equal(requests.length, 0);
   assert.deepEqual(log.inserts, []);
 });
 
-test("שורת שימוש בטוקנים בלוג, עם הנתיב שקרא למנוע — גם כשהתשובה ריקה", async () => {
+test("שורת שימוש בטוקנים בלוג, מתוך חתיכת ה-usage של הזרם, עם הנתיב — גם כשהתשובה ריקה", async () => {
   const lines: string[] = [];
   const saved = console.info;
   console.info = (...args: unknown[]) => { if (args[0] === "[ai-usage]") lines.push(String(args[1])); };
   try {
     setEnv({});
-    reply = answer("תשובה");
-    (reply.body as { usage: Record<string, unknown> }).usage.completion_tokens_details = { reasoning_tokens: 3 };
-    await runChatTurn({ route: "POST /api/workspace/[id]", db: fakeDb().db, conversationId: "c1", prompt: "שאלה", system: "ס" });
+    reply = answer("תשובה", "stop", { prompt_tokens: 10, completion_tokens: 5, total_tokens: 15, completion_tokens_details: { reasoning_tokens: 3 }, prompt_tokens_details: { cached_tokens: 8 } });
+    await run({ route: "POST /api/workspace/[id]", db: fakeDb().db, conversationId: "c1", prompt: "שאלה", system: "ס", context: CTX });
     // תשובה ריקה (החשיבה ניצלה את התקרה): גם עליה משלמים, ולכן גם היא נרשמת
     reply = answer("", "length");
-    const empty = await runChatTurn({ route: "POST /api/conversations/[id]", db: fakeDb().db, conversationId: "c1", prompt: "שאלה", system: "ס" });
-    assert.equal(empty.status, 502);
+    await captureErrors(() => run({ route: "POST /api/conversations/[id]", db: fakeDb().db, conversationId: "c1", prompt: "שאלה", system: "ס", context: CTX }));
   } finally {
     console.info = saved;
   }
   assert.deepEqual(lines.map((l) => JSON.parse(l)), [
-    { route: "POST /api/workspace/[id]", model: "gpt-6.2-sol-2026-11-01", prompt_tokens: 10, completion_tokens: 5, reasoning_tokens: 3, cached_tokens: null, finish_reason: "stop" },
-    { route: "POST /api/conversations/[id]", model: "gpt-6.2-sol-2026-11-01", prompt_tokens: 10, completion_tokens: 5, reasoning_tokens: null, cached_tokens: null, finish_reason: "length" },
+    { route: "POST /api/workspace/[id]", model: MODEL, prompt_tokens: 10, completion_tokens: 5, reasoning_tokens: 3, cached_tokens: 8, finish_reason: "stop" },
+    { route: "POST /api/conversations/[id]", model: MODEL, prompt_tokens: 10, completion_tokens: 5, reasoning_tokens: null, cached_tokens: null, finish_reason: "length" },
   ]);
   assert.ok(lines.every((l) => !l.includes("שאלה") && !l.includes("תשובה")), "בלי תוכן ההודעות");
 });

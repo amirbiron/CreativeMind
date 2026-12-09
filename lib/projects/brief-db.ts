@@ -1,0 +1,47 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { isUuid } from "../uuid.ts";
+import { BRIEF_COLUMNS, BRIEF_FIELDS, briefFromRow, type ProjectBrief } from "./brief.ts";
+
+/**
+ * קריאה ושמירה של בריף הפרויקט במסד (supabase/schema.sql: העמודות brief_* והפונקציה save_project_brief). קוד שרת.
+ * הבעלות נבדקת בשאילתה עצמה (K12): ‏user_id של המשתמש המחובר, ופרויקט שאינו מחוק — כמו ב-loadOwnedProject.
+ */
+
+const SELECT = ["id", ...BRIEF_FIELDS.map((f) => BRIEF_COLUMNS[f]), "brief_version"].join(",");
+
+export type StoredBrief = { brief: ProjectBrief; version: number };
+
+/** הבריף והגרסה, או null כשהפרויקט לא של המשתמש, מחוק, או שהמזהה לא תקין. שגיאת מסד נזרקת */
+export async function loadProjectBrief(db: SupabaseClient, userId: string, projectId: unknown): Promise<StoredBrief | null> {
+  if (!isUuid(projectId)) return null;
+  const { data, error } = await db.from("projects").select(SELECT)
+    .eq("id", projectId).eq("user_id", userId).neq("status", "deleted").maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+  const row = data as unknown as Record<string, unknown>;
+  const version = row.brief_version;
+  if (typeof version !== "number" || !Number.isInteger(version)) throw new Error("brief_version לא תקין במסד");
+  return { brief: briefFromRow(row), version };
+}
+
+export type SaveBriefResult = { kind: "saved"; version: number } | { kind: "conflict"; version: number } | { kind: "not_found" };
+
+/**
+ * שומר את הבריף אם baseVersion היא הגרסה העדכנית (השוואה ועדכון באותה פעולה, תחת נעילת שורה, בתוך save_project_brief).
+ * כשל המסד נזרק; תשובה בצורה לא צפויה נזרקת גם היא, ולא מתפרשת כהצלחה.
+ */
+export async function saveProjectBrief(db: SupabaseClient, projectId: string, baseVersion: number, brief: ProjectBrief): Promise<SaveBriefResult> {
+  const { data, error } = await db.rpc("save_project_brief", {
+    p_project_id: projectId, p_base_version: baseVersion,
+    p_goal: brief.goal, p_audience: brief.audience, p_message: brief.message,
+    p_tone: brief.tone, p_constraints: brief.constraints, p_rejected: brief.rejected,
+  });
+  if (error) throw error;
+  if (data === null) return { kind: "not_found" };
+  if (typeof data !== "object" || Array.isArray(data)) throw new Error("save_project_brief החזירה תשובה לא צפויה");
+  const r = data as Record<string, unknown>;
+  if (typeof r.version !== "number" || !Number.isInteger(r.version) || typeof r.conflict !== "boolean") {
+    throw new Error("save_project_brief החזירה תשובה לא צפויה");
+  }
+  return r.conflict ? { kind: "conflict", version: r.version } : { kind: "saved", version: r.version };
+}

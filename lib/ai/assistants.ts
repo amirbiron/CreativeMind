@@ -1,56 +1,56 @@
-import type { ProjectContext } from "../projects/context.ts";
 import type { ComposedPrompt, PromptBlock } from "../prompts/compose.ts";
+import { COPILOT } from "../prompts/copilot.ts";
+import { PROFILE_BLOCKS } from "../prompts/profiles.ts";
 import { LAYERS, systemPrompt, type LayerSet } from "../prompts/roles.ts";
+import type { WorkProfile } from "./work-profiles.ts";
 
 /**
- * הוראות המערכת של שני העוזרים — עמוד הבית ועמוד הפרויקט. מקום אחד לנתיבים (app/api/conversations/[id],
- * ‏app/api/workspace/[id]) ולמי שבודק אותם: ה-runner של ערכת הבדיקות (scripts/eval-run.ts) בונה את הבקשה מכאן,
- * והבדיקה tests/e2e/ai-routes.e2e.mjs שומרת שהנתיבים באמת שולחים את מה שנבנה כאן.
+ * הוראות המערכת של שני העוזרים — עמוד הבית ועמוד הפרויקט. משלב 4 שניהם ה-Copilot v2 (המפרט V2, "Copilot"): אותו כרטיס
+ * תפקיד (lib/prompts/copilot.ts), אחרי שלוש השכבות המשותפות (lib/prompts/roles.ts). מקום אחד לנתיבים
+ * (app/api/conversations/[id], ‏app/api/workspace/[id]) ולמי שבודק אותם: ה-runner של ערכת הבדיקות (scripts/eval-run.ts)
+ * בונה את הבקשה מכאן, והבדיקה tests/e2e/ai-routes.e2e.mjs שומרת שהנתיבים באמת שולחים את מה שנבנה כאן.
  *
- * מבנה (שלב 3 במפרט V2): שני העוזרים הם ה-Copilot, ולכן מקבלים את שלוש השכבות המשותפות — Base, ‏Voice ו-Conversation
- * (הטבלה וההרכבה ב-lib/prompts/roles.ts) — ואחריהן כרטיס התפקיד. כרטיסי התפקיד כאן הם עדיין ההוראות הקצרות שהיו
- * בנתיבים — גרסה 1 של כל בלוק היא הטקסט כמו שהיה, בלי שינוי — כדי ששלב 3 ימדוד את ההשפעה של השכבות בלבד. ‏Copilot v2
- * יחליף אותם בשלב 4.
- * בעוזר של הפרויקט, הפרויקט עדיין נכנס להוראות (אחרי כל הבלוקים, כך שהקידומת הקבועה נשמרת למטמון); המעבר להקשר
- * כנתונים, לפי המפרט, שייך לשלב 4.
+ * הסדר: השכבות, כרטיס ה-Copilot, ואז מה שמשתנה — המשפט של הכלי בעמוד הבית, ואחריו הוראת הפרופיל אם נבחר. הקבוע
+ * ראשון, כדי שיישאר במטמון.
+ *
+ * מה כבר לא כאן: הפרויקט. עד שלב 4 הוא נכנס להוראות כ-JSON בסוף; עכשיו הוא — יחד עם הבריף, צורת הפנייה והיכולות —
+ * בהודעת נתונים נפרדת (lib/ai/context.ts). לכן הוראות המערכת של שני העוזרים זהות, חוץ מהמשפט של הכלי.
  *
  * layers: סט השכבות. ברירת המחדל היא השכבות של הפרודקשן; ה-runner מעביר סט אחר רק בניסוי
- * --variant hebrew-instructions (lib/evals/variants.ts). אילו שכבות נכנסות נקבע תמיד בטבלה, לא כאן.
+ * --variant hebrew-instructions (lib/evals/variants.ts).
  */
 
-const HOME_BASE_PROMPT = "אתה CreativeMind AI. השב בעברית. ";
-
-/** כרטיס התפקיד של עמוד הבית, לפי הכלי שנבחר. הכלי נשלח עם כל הודעה, ולא נשמר עם השיחה */
-const HOME_ROLES = {
-  writing: { id: "assistant-home-writing", version: 1, text: HOME_BASE_PROMPT + "התמקד בכתיבה" },
-  ideas: { id: "assistant-home-ideas", version: 1, text: HOME_BASE_PROMPT + "התמקד בסיעור מוחות" },
-  chat: { id: "assistant-home-chat", version: 1, text: HOME_BASE_PROMPT + "סייע ביצירה" },
+/**
+ * המשפט של הכלי בעמוד הבית ("כתיבה חכמה", "מעבדת רעיונות"). לפי המפרט הכפתורים האלה יטענו Playbook, וה-Playbooks
+ * ייכתבו בהמשך; עד אז — החלטה של אמיר מ-9.12.2026 — נשאר המשפט הקצר שהיה בהם, מילה במילה. בלי כלי ("chat") אין משפט:
+ * הכרטיס עצמו מכסה את זה. מה שהיה לפני המשפטים ("אתה CreativeMind AI. השב בעברית.") ירד, כי הכרטיס והשכבות אומרים את זה.
+ */
+const HOME_FOCUS = {
+  writing: { id: "home-focus-writing", version: 1, text: "התמקד בכתיבה" },
+  ideas: { id: "home-focus-ideas", version: 1, text: "התמקד בסיעור מוחות" },
 } as const satisfies Record<string, PromptBlock>;
 
-export type HomeTask = keyof typeof HOME_ROLES;
+const HOME_TASKS = ["writing", "ideas", "chat"] as const;
+export type HomeTask = (typeof HOME_TASKS)[number];
 
-/** כרטיס התפקיד של העוזר בפרויקט. נגמר ב"הקשר הפרויקט: ", וה-JSON של הפרויקט בא מיד אחריו */
-export const PROJECT_ROLE: PromptBlock = { id: "assistant-project", version: 1, text: "אתה עוזר יצירתי בעברית. הקשר הפרויקט: " };
+/** כל בלוקי העוזרים — בשביל רשימת הגרסאות (lib/prompts/registry.ts) */
+export const ASSISTANT_ROLE_BLOCKS: readonly PromptBlock[] = [COPILOT, ...Object.values(HOME_FOCUS), ...Object.values(PROFILE_BLOCKS)];
 
-/** כל בלוקי התפקיד של העוזרים — בשביל רשימת הגרסאות (lib/prompts/registry.ts) */
-export const ASSISTANT_ROLE_BLOCKS: readonly PromptBlock[] = [...Object.values(HOME_ROLES), PROJECT_ROLE];
-
-/**
- * הכלי מתוך הבקשה. ערך שאינו אחד הכלים — "chat". ‏Object.hasOwn ולא in: ‏"toString" in {} הוא true, ואז היה נכנס
- * להוראות טקסט של פונקציה.
- */
+/** הכלי מתוך הבקשה. ערך שאינו אחד הכלים — "chat". טיפוס לפני חברות, כדי ש-"toString" לא ייחשב כלי */
 export function homeTask(value: unknown): HomeTask {
-  return typeof value === "string" && Object.hasOwn(HOME_ROLES, value) ? (value as HomeTask) : "chat";
+  return typeof value === "string" && (HOME_TASKS as readonly string[]).includes(value) ? (value as HomeTask) : "chat";
 }
 
-export function homeSystemPrompt(task: HomeTask, layers: LayerSet = LAYERS): ComposedPrompt {
-  return systemPrompt("copilot", HOME_ROLES[task], "", layers);
+function copilotPrompt(blocks: PromptBlock[], profile: WorkProfile | null, layers: LayerSet): ComposedPrompt {
+  return systemPrompt("copilot", [COPILOT, ...blocks, ...(profile ? [PROFILE_BLOCKS[profile]] : [])], layers);
 }
 
-/**
- * העוזר של הפרויקט: השכבות, כרטיס התפקיד, ואחריו הפרויקט כ-JSON — מזהה, כותרת ותיאור, בסדר שבו loadOwnedProject
- * מחזיר אותם (lib/projects/context.ts).
- */
-export function projectSystemPrompt(project: ProjectContext, layers: LayerSet = LAYERS): ComposedPrompt {
-  return systemPrompt("copilot", PROJECT_ROLE, JSON.stringify(project), layers);
+/** העוזר של עמוד הבית: הכרטיס, המשפט של הכלי (אם יש), והפרופיל (אם נבחר) */
+export function homeSystemPrompt(task: HomeTask, profile: WorkProfile | null = null, layers: LayerSet = LAYERS): ComposedPrompt {
+  return copilotPrompt(task === "chat" ? [] : [HOME_FOCUS[task]], profile, layers);
+}
+
+/** העוזר של הפרויקט: הכרטיס והפרופיל (אם נבחר). הפרויקט עצמו בהודעת ההקשר */
+export function projectSystemPrompt(profile: WorkProfile | null = null, layers: LayerSet = LAYERS): ComposedPrompt {
+  return copilotPrompt([], profile, layers);
 }

@@ -1,6 +1,9 @@
 import { parse as parseYaml } from "yaml";
 import { MAX_CHAT_PROMPT_CHARS } from "../ai/chat-config.ts";
 import type { HomeTask } from "../ai/assistants.ts";
+import type { AddressForm } from "../ai/context.ts";
+import { WORK_PROFILES, type WorkProfile } from "../ai/work-profiles.ts";
+import { BRIEF_FIELDS, EMPTY_BRIEF, MAX_BRIEF_FIELD_CHARS, type ProjectBrief } from "../projects/brief.ts";
 import { MAX_AI_INSTRUCTION_CHARS, MAX_AI_TEXT_CHARS, charCount } from "../documents/limits.ts";
 import { isDocumentAction, type DocumentAction } from "../documents/ai-actions.ts";
 import { IMAGE_SIZES, IMAGE_STYLES, type ImageRatio, type ImageStyle } from "../studio/image.ts";
@@ -31,15 +34,25 @@ export const SUITE_PREFIX: Record<Suite, string> = {
 export type ProjectInput = { title: string; description: string };
 export type ChatTurn = { role: "user" | "assistant"; content: string };
 
+/** פרויקט של העוזר: כותרת, תיאור, ובריף (שדה שלא נכתב במקרה — ריק) */
+export type CopilotProjectInput = ProjectInput & { brief: ProjectBrief };
+
 export type CopilotInput = {
   message: string;
   /** פרויקט: העוזר של הפרויקט. ‏null: העוזר של עמוד הבית, עם הכלי שב-task */
-  project: ProjectInput | null;
+  project: CopilotProjectInput | null;
   task: HomeTask | null;
   /** השיחה עד עכשיו, מהישנה לחדשה */
   history: ChatTurn[];
-  /** הכלים שיהיו זמינים ב-Copilot v2. נשמר בשביל הגרסאות הבאות; הפרומפטים הנוכחיים לא מקבלים אותו */
+  /**
+   * הכלים שהמקרה מצפה שיהיו זמינים. לא נשלח למודל כמו שהוא: מה שנשלח הוא מה שמחובר באמת (CAPABILITIES_TEXT ב-
+   * lib/ai/context.ts). נשמר כדי שמקרה שתלוי בכלי שעוד לא קיים יהיה מסומן בקובץ שלו.
+   */
   capabilities: string[];
+  /** פרופיל העבודה שנבחר. ‏null — אוטומטי (ברירת המחדל) */
+  profile: WorkProfile | null;
+  /** צורת הפנייה מהפרופיל של המשתמש. ‏null — לא נבחרה */
+  addressForm: AddressForm | null;
 };
 export type PresentationInput = { topic: string; count: number; audience: string; project: ProjectInput | null };
 export type StoryboardInput = { idea: string; count: number; genre: string; project: ProjectInput | null };
@@ -106,13 +119,39 @@ function project(where: string, v: unknown): ProjectInput | null {
   return { title: str(`${where}.title`, v.title, { max: 200 }), description: str(`${where}.description`, v.description, { max: 4000, allowEmpty: true }) };
 }
 
+/** פרויקט של העוזר: כמו project, ועוד brief אופציונלי עם שדות הבריף (lib/projects/brief.ts) */
+function copilotProject(where: string, v: unknown): CopilotProjectInput | null {
+  if (v === undefined || v === null) return null;
+  if (!isRecord(v)) fail(where, "צריך להיות { title, description, brief } או null");
+  const { brief: rawBrief, ...rest } = v;
+  const base = project(where, rest);
+  if (!base) return null;
+  const brief = { ...EMPTY_BRIEF };
+  if (rawBrief !== undefined) {
+    if (!isRecord(rawBrief)) fail(`${where}.brief`, "צריך להיות אובייקט");
+    onlyKeys(`${where}.brief`, rawBrief, BRIEF_FIELDS);
+    for (const f of BRIEF_FIELDS) brief[f] = optionalStr(`${where}.brief.${f}`, rawBrief[f], MAX_BRIEF_FIELD_CHARS);
+  }
+  return { ...base, brief };
+}
+
 function copilotInput(where: string, v: Record<string, unknown>): CopilotInput {
   onlyKeys(where, v, ["message", "context"]);
   const message = str(`${where}.message`, v.message, { max: MAX_CHAT_PROMPT_CHARS });
   const ctx = v.context === undefined ? {} : v.context;
   if (!isRecord(ctx)) fail(`${where}.context`, "צריך להיות אובייקט");
-  onlyKeys(`${where}.context`, ctx, ["project", "task", "history", "capabilities"]);
-  const proj = project(`${where}.context.project`, ctx.project);
+  onlyKeys(`${where}.context`, ctx, ["project", "task", "history", "capabilities", "profile", "address"]);
+  const proj = copilotProject(`${where}.context.project`, ctx.project);
+  let profile: WorkProfile | null = null;
+  if (ctx.profile !== undefined) {
+    if (typeof ctx.profile !== "string" || !(WORK_PROFILES as readonly string[]).includes(ctx.profile)) fail(`${where}.context.profile`, WORK_PROFILES.join(", "));
+    profile = ctx.profile as WorkProfile;
+  }
+  let addressForm: AddressForm | null = null;
+  if (ctx.address !== undefined) {
+    if (ctx.address !== "male" && ctx.address !== "female") fail(`${where}.context.address`, "male או female (בלי השדה — לא נבחרה)");
+    addressForm = ctx.address;
+  }
   let task: HomeTask | null = null;
   if (ctx.task !== undefined) {
     if (proj) fail(`${where}.context.task`, "לעוזר של הפרויקט אין כלי — task רק בלי project");
@@ -132,7 +171,7 @@ function copilotInput(where: string, v: Record<string, unknown>): CopilotInput {
   });
   const caps = ctx.capabilities ?? [];
   if (!Array.isArray(caps) || !caps.every((c) => typeof c === "string")) fail(`${where}.context.capabilities`, "רשימת מחרוזות");
-  return { message, project: proj, task, history, capabilities: caps as string[] };
+  return { message, project: proj, task, history, capabilities: caps as string[], profile, addressForm };
 }
 
 function parseInput(where: string, suite: Suite, v: unknown): FixtureInput {

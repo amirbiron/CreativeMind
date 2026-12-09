@@ -36,6 +36,8 @@ export type RunResult = {
   dryRun: boolean;
   /** וריאנט של ניסוי (lib/evals/variants.ts), או null בריצה על ההוראות של הפרודקשן. בריצות מלפני שלב 3 — חסר */
   variant?: string | null;
+  /** פרופיל עבודה שהוחל על כל מקרי העוזרים (--profile), או null. בריצות מלפני שלב 4 — חסר */
+  profile?: string | null;
   startedAt: string;
   finishedAt: string;
   git: { commit: string | null; dirty: boolean | null };
@@ -102,6 +104,7 @@ export function renderReport(run: RunResult): string {
   const out: string[] = [];
   out.push(`# ריצת ערכת הבדיקות: ${run.label}${run.dryRun ? " (ריצה יבשה — בלי קריאות למודל)" : ""}`, "");
   if (run.variant) out.push(`> **וריאנט של ניסוי: \`${run.variant}\`** — לא ההוראות של הפרודקשן.`, "");
+  if (run.profile) out.push(`> **פרופיל עבודה: \`${run.profile}\`** — הוחל על כל מקרי העוזרים.`, "");
   const answered = [...new Set(run.cases.map((c) => c.response?.usage.model).filter((m): m is string => !!m))];
   out.push(
     `- **מתי:** ${run.startedAt} עד ${run.finishedAt}`,
@@ -130,7 +133,7 @@ export function renderReport(run: RunResult): string {
     const usage = cases.map((c) => c.response?.usage);
     out.push(`| ${SUITE_LABELS[suite]} | ${cases.length} | ${cases.filter((c) => c.route?.accepted).length} | ${checked.filter((c) => c.checks!.every((r) => r.pass)).length} | ${allChecks.filter((r) => r.pass).length} / ${allChecks.length} | ${cases.filter((c) => c.error).length} | ${n(sum(usage.map((u) => u?.prompt_tokens)))} / ${n(sum(usage.map((u) => u?.completion_tokens)))} / ${n(sum(usage.map((u) => u?.reasoning_tokens)))} |`);
   }
-  out.push("", "\"הגיעו למשתמש\": התשובה עברה את מה שהנתיב בודק לפני שהוא מחזיר אותה (JSON תקין, לא ריקה, לא נקטעה). בתמונות — הבקשה נבנתה.", "");
+  out.push("", "\"הגיעו למשתמש\": התשובה עברה את מה שהנתיב בודק לפני שהוא מחזיר אותה — בעוזרים: לא ריקה (תשובה שנקטעה בתקרת האורך עדיין מגיעה, כמו בנתיב); בעורך: לא ריקה ולא נקטעה; במצגות ובלוחות הסיפור: JSON תקין במבנה הנכון. בתמונות — הבקשה נבנתה.", "");
 
   const failures = new Map<string, string[]>();
   for (const c of run.cases) for (const r of c.checks ?? []) if (!r.pass) failures.set(r.name, [...(failures.get(r.name) ?? []), c.id]);

@@ -422,3 +422,48 @@ end; $$;
 drop trigger if exists touch_conversation on public.messages;
 create trigger touch_conversation after insert on public.messages
 for each row execute procedure public.touch_conversation();
+
+-- שלב 4: בריף הפרויקט וצורת הפנייה.
+-- בריף הפרויקט: שישה שדות קבועים שהמשתמש עורך בעמוד הפרויקט, ושה-Copilot מקבל כנתון מאומת (lib/projects/brief.ts).
+-- עמודה לכל שדה, כדי שהתקרה תיאכף גם כאן. 1,000 תווים לשדה: אין עדיין בריפים אמיתיים למדוד, ולכן תקרה נדיבה שתימדד
+-- מחדש כשיהיו. brief_version הוא המונה שמושווה ב-save_project_brief, כך שלשונית עם עותק ישן לא דורסת בריף חדש יותר.
+alter table public.projects add column if not exists brief_goal text not null default '';
+alter table public.projects add column if not exists brief_audience text not null default '';
+alter table public.projects add column if not exists brief_message text not null default '';
+alter table public.projects add column if not exists brief_tone text not null default '';
+alter table public.projects add column if not exists brief_constraints text not null default '';
+alter table public.projects add column if not exists brief_rejected text not null default '';
+alter table public.projects add column if not exists brief_version integer not null default 0;
+do $$
+begin
+ if not exists (select 1 from pg_constraint where conname='projects_brief_length' and conrelid='public.projects'::regclass) then
+  alter table public.projects add constraint projects_brief_length check (
+   char_length(brief_goal) <= 1000 and char_length(brief_audience) <= 1000 and char_length(brief_message) <= 1000
+   and char_length(brief_tone) <= 1000 and char_length(brief_constraints) <= 1000 and char_length(brief_rejected) <= 1000);
+ end if;
+end $$;
+
+-- שומר את הבריף אם הקורא ראה את הגרסה העדכנית. כל השדות יחד, בעדכון אחד תחת נעילת שורה.
+-- מחזיר null כשהפרויקט לא של הקורא או מחוק, ו-{conflict:true, version} כש-brief_version כבר התקדם.
+create or replace function public.save_project_brief(
+ p_project_id uuid, p_base_version integer,
+ p_goal text, p_audience text, p_message text, p_tone text, p_constraints text, p_rejected text)
+returns jsonb language plpgsql set search_path='' as $$
+declare uid uuid := auth.uid(); cur public.projects%rowtype;
+begin
+ if uid is null then return null; end if;
+ select * into cur from public.projects where id=p_project_id and user_id=uid and status<>'deleted' for update;
+ if not found then return null; end if;
+ if cur.brief_version <> p_base_version then
+  return jsonb_build_object('conflict', true, 'version', cur.brief_version);
+ end if;
+ update public.projects set brief_goal=p_goal, brief_audience=p_audience, brief_message=p_message, brief_tone=p_tone,
+  brief_constraints=p_constraints, brief_rejected=p_rejected, brief_version=cur.brief_version+1, updated_at=now()
+ where id=cur.id returning * into cur;
+ return jsonb_build_object('conflict', false, 'version', cur.brief_version);
+end; $$;
+revoke all on function public.save_project_brief(uuid, integer, text, text, text, text, text, text) from public, anon;
+grant execute on function public.save_project_brief(uuid, integer, text, text, text, text, text, text) to authenticated;
+
+-- צורת הפנייה של המשתמש: 'male', ‏'female', או null — לא נבחרה, ואז ה-Copilot כותב בלשון ניטרלית.
+alter table public.profiles add column if not exists address_form text check (address_form in ('male','female'));
