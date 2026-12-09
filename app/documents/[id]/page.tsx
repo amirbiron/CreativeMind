@@ -226,7 +226,7 @@ export default function DocumentEditorPage() {
               value={doc.content}
               onChange={doc.setContent}
               placeholder={"# כותרת\n\nכתבו כאן, או הדביקו תשובות מהעוזר היצירתי..."}
-              ai={{ title: doc.title, beforeReplace: () => doc.save("before_ai") }}
+              ai={{ title: doc.title, documentId: id, beforeReplace: () => doc.save("before_ai") }}
             />
           </section>
 

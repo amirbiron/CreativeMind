@@ -5,8 +5,8 @@ import { charCount } from "../documents/limits.ts";
  * בונה מכאן את הבקשה שהנתיב היה שולח, ובודק אותה מול פרופיל הספק. כמו textRequest למודל הטקסט (lib/ai/model.ts):
  * כשמחליפים מודל תמונות, משנים כאן ולא בכל נתיב. עד דצמבר 2026 הנתיב בנה את הבקשה לבד.
  *
- * ההנחיה שנשלחת היום היא התיאור של המשתמש, ועוד שורה עם הסגנון בעברית — בלי מודל טקסט באמצע. במפרט שכבת
- * האינטליגנציה V2 מוח התמונות (Image Prompt Engineer) יחליף את זה בשלב 5; עד אז זה ה-baseline.
+ * ההנחיה שנשלחת משלב 5 היא זו שמוח התמונות (Image Prompt Engineer, ‏lib/studio/image-prompt.ts) בונה מהתיאור של המשתמש.
+ * עד שלב 5 זו הייתה התיאור ועוד שורה עם הסגנון בעברית (fallbackImagePrompt), וזו עדיין ההנחיה כשהמוח נכשל.
  */
 
 /** הסגנונות שהדף מציע (app/images/page.tsx), והמילה שנכנסת להנחיה */
@@ -47,15 +47,32 @@ export function imageModel(): string {
   return process.env.OPENAI_IMAGE_MODEL || DEFAULT_IMAGE_MODEL;
 }
 
-/** גוף הבקשה ל-images/generations, כמו שהנתיב שולח אותו */
-export function imageGenerationBody(input: { prompt: string; style: ImageStyle; ratio: ImageRatio }) {
+/**
+ * ההנחיה כשמוח התמונות לא החזיר הנחיה תקינה: התיאור של המשתמש ועוד שורה עם הסגנון בעברית — מה שנשלח למחולל עד שלב 5.
+ */
+export function fallbackImagePrompt(description: string, style: ImageStyle): string {
+  return description + "\nסגנון: " + IMAGE_STYLES[style];
+}
+
+/** גוף הבקשה ל-images/generations, כמו שהנתיב שולח אותו. ההנחיה כבר כוללת את הסגנון: מהמוח, או מ-fallbackImagePrompt */
+export function imageGenerationBody(input: { prompt: string; ratio: ImageRatio }) {
   return {
     model: imageModel(),
-    prompt: input.prompt + "\nסגנון: " + IMAGE_STYLES[input.style],
+    prompt: input.prompt,
     size: IMAGE_SIZES[input.ratio],
     n: 1,
     quality: "medium",
   };
+}
+
+/**
+ * הכתובת של images/generations, מתוך הכתובת שהלקוח של OpenAI עובד מולה (`ai.baseURL`). כך הקריאה למחולל והקריאה למוח
+ * התמונות יוצאות לאותו שרת, ו-OPENAI_BASE_URL חל על שתיהן — עד שלב 5 הכתובת של המחולל הייתה קבועה בנתיב, ולכן בדיקות
+ * ה-e2e לא יכלו להגיע אליו. החיבור לפי buildURL ב-openai 4.104.0 (core.js): ‏baseURL ואחריו הנתיב, בלי לוכסן כפול.
+ * ברירת המחדל של baseURL ב-SDK (index.js): ‏OPENAI_BASE_URL, ואם אין — https://api.openai.com/v1.
+ */
+export function imageGenerationsUrl(baseURL: string): string {
+  return baseURL + (baseURL.endsWith("/") ? "images/generations" : "/images/generations");
 }
 
 /**
@@ -69,13 +86,19 @@ export function imageGenerationBody(input: { prompt: string; style: ImageStyle; 
  *   נקודות קוד (charCount), ובעברית אין הבדל בין השתיים.
  * - size: "Must be one of `1024x1024`, `1536x1024` (landscape), `1024x1536` (portrait), or `auto` (default value)
  *   for `gpt-image-1`".
+ * - negativePrompt: ‏false — ב-ImageGenerateParams אין שדה להנחיה שלילית (השדות: prompt, ‏background, ‏model, ‏moderation,
+ *   ‏n, ‏output_compression, ‏output_format, ‏quality, ‏response_format, ‏size, ‏style — "only supported for dall-e-3" — ו-user).
+ *
+ * מוח התמונות מקבל את הפרופיל כנתון (lib/studio/image-prompt.ts) ומשתמש רק במה שכתוב בו. שדה שאין לו מקור — למשל עד כמה
+ * המודל טוב בכתיבת טקסט בתוך תמונה — לא נכנס לכאן.
  */
-export type ImageProviderProfile = { sizes: readonly string[]; maxPromptChars: number; source: string };
+export type ImageProviderProfile = { sizes: readonly string[]; maxPromptChars: number; negativePrompt: boolean; source: string };
 
 const IMAGE_PROVIDER_PROFILES: Record<string, ImageProviderProfile> = {
   "gpt-image-1": {
     sizes: ["1024x1024", "1536x1024", "1024x1536", "auto"],
     maxPromptChars: 32_000,
+    negativePrompt: false,
     source: "openai 4.104.0, resources/images.d.ts (ImageGenerateParams)",
   },
 };

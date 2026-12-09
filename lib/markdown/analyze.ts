@@ -1,8 +1,10 @@
-import type { MarkdownProfile } from "../markdown/renderer.ts";
-import { getMarkdownRenderer } from "../markdown/renderer.ts";
+import type { MarkdownProfile } from "./renderer.ts";
+import { getMarkdownRenderer } from "./renderer.ts";
 
 /**
- * ניתוח Markdown לבדיקות הדטרמיניסטיות של ערכת הבדיקות. הפירוק נעשה עם אותו מופע של markdown-it שהאתר מרנדר בו
+ * ניתוח Markdown לבדיקות הדטרמיניסטיות — של ערכת הבדיקות (lib/evals/checks.ts) ושל הבדיקות בזמן ריצה, שמוסיפות הערה
+ * לתוצר (lib/ai/output-checks.ts). עד שלב 5 הקובץ ישב ב-lib/evals; הוא עבר לכאן כדי ששני הצדדים ישתמשו באותו קוד.
+ * הפירוק נעשה עם אותו מופע של markdown-it שהאתר מרנדר בו
  * (lib/markdown/renderer.ts): ‏`chat` לתשובות העוזרים, ‏`document` לפעולות העורך. כך "רשימה", "כותרת" ו"בלוק קוד"
  * הם מה שהמשתמש רואה בפועל, ולא מה שביטוי רגולרי מנחש.
  *

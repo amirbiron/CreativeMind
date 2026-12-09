@@ -1,12 +1,14 @@
 "use client";
 import {useEffect,useState} from "react";
 import {Download, FilePlus2, Plus, Save, Sparkles, Trash2} from "lucide-react";
-import {Notice, PageIntro, Spinner, StudioHeader} from "@/components/ui";
+import {AiWarnings, Notice, PageIntro, Spinner, StudioHeader, warningsFrom} from "@/components/ui";
 import {MAX_BULLETS_PER_SLIDE, bulletsFromText, type Deck, type Slide} from "@/lib/studio/presentation";
 type Saved=Deck&{id:string;theme:string;project_id:string|null};
 const themes:Record<string,{bg:string;fg:string;accent:string}>={light:{bg:"FFFFFF",fg:"171717",accent:"737373"},dark:{bg:"171717",fg:"FFFFFF",accent:"BBBBBB"},warm:{bg:"F7F2E9",fg:"40352D",accent:"987653"}};
 export default function Presentations(){
  const [topic,setTopic]=useState("");const [audience,setAudience]=useState("");const [count,setCount]=useState(6);const [deck,setDeck]=useState<Deck>({title:"מצגת חדשה",slides:[{title:"שקופית ראשונה",bullets:[],notes:""}]});const [index,setIndex]=useState(0);const [theme,setTheme]=useState("light");const [saved,setSaved]=useState<Saved[]>([]);const [id,setId]=useState("");const [projectId,setProjectId]=useState("");const [projects,setProjects]=useState<{id:string;title:string}[]>([]);const [busy,setBusy]=useState(false);const [message,setMessage]=useState("");
+ // הערות מהבדיקות בשרת על המצגת שנוצרה (lib/studio/checks.ts). מתאפסות כשמספר השקופיות משתנה או כשנטענת מצגת אחרת
+ const [warnings,setWarnings]=useState<string[]>([]);
  const slide=deck.slides[index];const colors=themes[theme]||themes.light;
  async function refresh(){const res=await fetch("/api/presentations");const d=await res.json();if(!res.ok)throw Error(d.error);setSaved(d.presentations);}
  useEffect(()=>{refresh().catch(e=>setMessage(e.message));fetch("/api/projects").then(r=>r.json()).then(d=>setProjects(d.projects||[])).catch(()=>{});},[]);
@@ -18,7 +20,7 @@ export default function Presentations(){
  <StudioHeader/>
  <main className="mx-auto max-w-7xl px-4 py-10 md:px-8 md:py-12">
  <PageIntro title="סטודיו המצגות" description="נושא וקהל יעד, והעוזר בונה שלד של מצגת שאפשר לערוך ולייצא."/>
- <form onSubmit={e=>{e.preventDefault();void run(async()=>{const d=await request({action:"generate",topic,audience,count,projectId});setDeck(d.deck);setIndex(0);setId("");});}} className="mk-panel space-y-4 p-4 md:p-5">
+ <form onSubmit={e=>{e.preventDefault();void run(async()=>{setWarnings([]);const d=await request({action:"generate",topic,audience,count,projectId});setDeck(d.deck);setWarnings(warningsFrom(d.warnings));setIndex(0);setId("");});}} className="mk-panel space-y-4 p-4 md:p-5">
   <label className="block"><span className="mk-label">נושא המצגת</span><textarea required maxLength={3000} value={topic} onChange={e=>setTopic(e.target.value)} placeholder="נושא המצגת" aria-label="נושא המצגת" className="mk-input min-h-24"/></label>
   <div className="flex flex-wrap items-end gap-3">
    <label className="block min-w-[200px] flex-1"><span className="mk-label">קהל יעד</span><input value={audience} onChange={e=>setAudience(e.target.value)} placeholder="קהל יעד" aria-label="קהל יעד" className="mk-input"/></label>
@@ -27,10 +29,11 @@ export default function Presentations(){
   </div>
  </form>
  {message&&<Notice className="mt-4">{message}</Notice>}
+ <AiWarnings warnings={warnings} className="mt-4"/>
 
  <div className="mk-card my-5 flex flex-wrap items-center gap-2 p-3">
-  <select aria-label="מצגות שמורות" value={id} onChange={e=>{const s=saved.find(x=>x.id===e.target.value);if(s){setDeck({title:s.title,slides:s.slides});setTheme(s.theme);setProjectId(s.project_id||"");setId(s.id);setIndex(0);}}} className="mk-input w-auto min-w-[170px]"><option value="">מצגות שמורות</option>{saved.map(s=><option key={s.id} value={s.id}>{s.title}</option>)}</select>
-  <button disabled={busy} onClick={()=>{setId("");setDeck({title:"מצגת חדשה",slides:[{title:"שקופית ראשונה",bullets:[],notes:""}]});setIndex(0);}} className="mk-btn mk-btn-ghost"><FilePlus2 size={15}/>מצגת חדשה</button>
+  <select aria-label="מצגות שמורות" value={id} onChange={e=>{const s=saved.find(x=>x.id===e.target.value);if(s){setWarnings([]);setDeck({title:s.title,slides:s.slides});setTheme(s.theme);setProjectId(s.project_id||"");setId(s.id);setIndex(0);}}} className="mk-input w-auto min-w-[170px]"><option value="">מצגות שמורות</option>{saved.map(s=><option key={s.id} value={s.id}>{s.title}</option>)}</select>
+  <button disabled={busy} onClick={()=>{setWarnings([]);setId("");setDeck({title:"מצגת חדשה",slides:[{title:"שקופית ראשונה",bullets:[],notes:""}]});setIndex(0);}} className="mk-btn mk-btn-ghost"><FilePlus2 size={15}/>מצגת חדשה</button>
   <span className="mx-1 hidden h-6 w-px bg-mk-border sm:block" aria-hidden/>
   <select aria-label="פרויקט" value={projectId} onChange={e=>setProjectId(e.target.value)} className="mk-input w-auto min-w-[150px]"><option value="">ללא פרויקט</option>{projects.map(p=><option key={p.id} value={p.id}>{p.title}</option>)}</select>
   <select aria-label="ערכת עיצוב" value={theme} onChange={e=>setTheme(e.target.value)} className="mk-input w-auto min-w-[110px]"><option value="light">בהיר</option><option value="dark">כהה</option><option value="warm">חם</option></select>
@@ -44,14 +47,14 @@ export default function Presentations(){
  <div className="grid gap-4 lg:grid-cols-[210px_minmax(0,1fr)_minmax(0,1fr)]">
   <aside className="mk-panel h-fit space-y-1.5 p-2.5">
    {deck.slides.map((s,i)=><button key={i} onClick={()=>setIndex(i)} aria-current={i===index?"true":undefined} className={"flex min-h-11 w-full items-start gap-2.5 rounded-[10px] px-3 py-2.5 text-start text-sm transition-colors "+(i===index?"bg-mk-card text-mk-fg shadow-[var(--shadow-mk-card),0_0_0_1px_var(--color-mk-border)]":"text-mk-fg-body hover:bg-mk-hover")}><span className={"mt-0.5 font-mono text-[11px] "+(i===index?"text-mk-primary":"text-mk-muted-ink")}>{String(i+1).padStart(2,"0")}</span><span dir="auto" className="min-w-0 break-words">{s.title}</span></button>)}
-   <button disabled={deck.slides.length>=30} onClick={()=>{setIndex(deck.slides.length);setDeck({...deck,slides:[...deck.slides,{title:"שקופית חדשה",bullets:[],notes:""}]});}} className="mk-btn mk-btn-dashed w-full"><Plus size={15}/>שקופית</button>
+   <button disabled={deck.slides.length>=30} onClick={()=>{setWarnings([]);setIndex(deck.slides.length);setDeck({...deck,slides:[...deck.slides,{title:"שקופית חדשה",bullets:[],notes:""}]});}} className="mk-btn mk-btn-dashed w-full"><Plus size={15}/>שקופית</button>
   </aside>
   <section className="mk-card space-y-4 p-4 md:p-5">
    <h2 className="flex items-center justify-between gap-2 text-[15px] text-mk-fg">עריכת שקופית <span className="mk-meta">{index+1} / {deck.slides.length}</span></h2>
    <label className="block"><span className="mk-label">כותרת</span><input aria-label="כותרת" maxLength={200} value={slide.title} onChange={e=>edit({title:e.target.value})} className="mk-input"/></label>
    <label className="block"><span className="mk-label">נקודות (נקודה בכל שורה, עד {MAX_BULLETS_PER_SLIDE})</span><textarea aria-label="נקודות" value={slide.bullets.join("\n")} onChange={e=>edit({bullets:bulletsFromText(e.target.value)})} placeholder="נקודה בכל שורה" className="mk-input min-h-40"/></label>
    <label className="block"><span className="mk-label">הערות מרצה</span><textarea aria-label="הערות מרצה" maxLength={3000} value={slide.notes} onChange={e=>edit({notes:e.target.value})} placeholder="הערות מרצה" className="mk-input min-h-24"/></label>
-   <button disabled={deck.slides.length===1} onClick={()=>{setIndex(Math.max(0,index-1));setDeck({...deck,slides:deck.slides.filter((_,i)=>i!==index)});}} className="mk-btn mk-btn-danger mk-btn-sm -ms-2"><Trash2 size={14}/>הסרת שקופית</button>
+   <button disabled={deck.slides.length===1} onClick={()=>{setWarnings([]);setIndex(Math.max(0,index-1));setDeck({...deck,slides:deck.slides.filter((_,i)=>i!==index)});}} className="mk-btn mk-btn-danger mk-btn-sm -ms-2"><Trash2 size={14}/>הסרת שקופית</button>
   </section>
   <section className="min-w-0">
    <h2 className="mb-3 text-[15px] text-mk-fg">תצוגה מקדימה</h2>

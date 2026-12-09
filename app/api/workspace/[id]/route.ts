@@ -3,12 +3,10 @@ import { CONVERSATION_LIST_COLUMNS, loadMessages, logChatError, runChatTurn } fr
 import { isFail, isUuid, readBody } from "@/lib/documents/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { loadOwnedProject } from "@/lib/projects/context";
-import type { SupabaseClient } from "@supabase/supabase-js";
 import { projectSystemPrompt } from "@/lib/ai/assistants";
 import { copilotContext } from "@/lib/ai/context";
 import { workProfile } from "@/lib/ai/work-profiles";
-import { EMPTY_BRIEF, type ProjectBrief } from "@/lib/projects/brief";
-import { loadProjectBrief } from "@/lib/projects/brief-db";
+import { briefOrEmpty } from "@/lib/projects/brief-db";
 import { loadAddressForm } from "@/lib/profile/address";
 
 export const runtime = "nodejs";
@@ -20,20 +18,6 @@ export const runtime = "nodejs";
  */
 
 type Ctx = { params: Promise<{ id: string }> };
-
-/**
- * הבריף בשביל השיחה. **כשל בקריאה לא מפיל את השיחה:** נרשם בלוג, והעוזר עונה בלי הבריף (עם הכותרת והתיאור). הבריף
- * הוא הקשר שמשפר את התשובה, ותקלה בו (למשל לפני שהעמודות נוספו במסד) לא צריכה לעצור את העוזר. בעמוד עצמו הבריף
- * נטען בנתיב משלו (app/api/projects/[id]/brief), ושם כשל הוא שגיאה גלויה.
- */
-async function briefForChat(db: SupabaseClient, userId: string, projectId: string): Promise<ProjectBrief> {
-  try {
-    return (await loadProjectBrief(db, userId, projectId))?.brief ?? EMPTY_BRIEF;
-  } catch (err) {
-    logChatError("project brief", err);
-    return EMPTY_BRIEF;
-  }
-}
 
 async function context(ctx: Ctx) {
   const db = await createSupabaseServerClient();
@@ -92,7 +76,7 @@ export async function POST(req: NextRequest, ctx: Ctx) {
       conversationId: conv.id,
       prompt: body.prompt,
       system: projectSystemPrompt(workProfile(body.profile)).text,
-      context: copilotContext({ addressForm, project: { title: project.title, description: project.description, brief: await briefForChat(db, user.id, project.id) } }),
+      context: copilotContext({ addressForm, project: { title: project.title, description: project.description, brief: await briefOrEmpty(db, user.id, project.id, (err) => logChatError("project brief", err)) } }),
       // ניתוק של הדפדפן מבטל את הקריאה למודל גם לפני שהזרם התחיל (lib/ai/chat.ts)
       requestSignal: req.signal,
     });

@@ -32,7 +32,7 @@ test("storyboardMessages: הקשר הפרויקט כנתון בהודעת המש
   const [system, user] = storyboardMessages({ idea: "דייג וגל", count: 4, genre: "דרמה", project });
   assert.deepEqual(system, { role: "system", content: STORYBOARD_SYSTEM.text });
   assert.equal(system.content, [BASE.text, VOICE.text, STORYBOARD_ROLE.text].join("\n\n"));
-  assert.deepEqual(STORYBOARD_SYSTEM.versions, ["base@1", "voice@1", "storyboard@2"]);
+  assert.deepEqual(STORYBOARD_SYSTEM.versions, ["base@1", "voice@1", "storyboard@3"]);
   assert.deepEqual(JSON.parse(user.content), { idea: "דייג וגל", count: 4, genre: "דרמה", project });
   assert.doesNotMatch(system.content, /סרט קצר/);
   const [, plain] = storyboardMessages({ idea: "ים", count: 3, genre: "", project: null });

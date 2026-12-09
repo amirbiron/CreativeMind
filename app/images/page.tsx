@@ -2,17 +2,20 @@
 import {useEffect,useState} from "react";
 import Link from "next/link";
 import {Download, ImageIcon, RefreshCw, Repeat, Sparkles} from "lucide-react";
-import {EmptyState, Loading, Notice, PageIntro, SectionTitle, Spinner, StudioHeader, catStyle} from "@/components/ui";
-type Asset={id:string;url:string|null;file_name:string;metadata:{prompt?:string;style?:string;ratio?:string};project_id:string|null};
+import {AiWarnings, EmptyState, Loading, Notice, PageIntro, SectionTitle, Spinner, StudioHeader, catStyle, warningsFrom} from "@/components/ui";
+// engineered_prompt: ההנחיה באנגלית שמוח התמונות בנה ושנשלחה למחולל (משלב 5; בתמונות ישנות, או כשהמוח נכשל, אין)
+type Asset={id:string;url:string|null;file_name:string;metadata:{prompt?:string;style?:string;ratio?:string;engineered_prompt?:string};project_id:string|null};
 type Project={id:string;title:string};
 // אפשרויות הבחירה, משותפות לטופס ולתגים שעל כל תמונה בגלריה
 const styles:Record<string,string>={natural:"טבעי",photo:"צילום מציאותי",illustration:"איור",minimal:"מינימליסטי",watercolor:"צבעי מים"};
 const ratios:Record<string,string>={square:"ריבוע 1:1",landscape:"רוחב 3:2",portrait:"גובה 2:3"};
 export default function ImageStudio(){
  const [prompt,setPrompt]=useState("");const [style,setStyle]=useState("natural");const [ratio,setRatio]=useState("square");const [projectId,setProjectId]=useState("");const [projects,setProjects]=useState<Project[]>([]);const [images,setImages]=useState<Asset[]>([]);const [busy,setBusy]=useState(false);const [error,setError]=useState("");const [loading,setLoading]=useState(true);
+ // הערות על התמונה האחרונה שנוצרה — למשל כשההנחיה המשופרת לא נבנתה והתמונה נוצרה מהתיאור (app/api/images)
+ const [warnings,setWarnings]=useState<string[]>([]);
  async function load(){const res=await fetch("/api/images",{cache:"no-store"});const d=await res.json();if(!res.ok)throw Error(d.error);setImages(d.images);}
  useEffect(()=>{load().catch(e=>setError(e.message)).finally(()=>setLoading(false));fetch("/api/projects").then(r=>r.json()).then(d=>setProjects(d.projects||[])).catch(()=>{});},[]);
- async function generate(){setBusy(true);setError("");try{const res=await fetch("/api/images",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt,style,ratio,projectId})});const d=await res.json();if(!res.ok)throw Error(d.error);await load();}catch(e){setError(e instanceof Error?e.message:"שגיאה");}finally{setBusy(false);}}
+ async function generate(){setBusy(true);setError("");setWarnings([]);try{const res=await fetch("/api/images",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt,style,ratio,projectId})});const d=await res.json();if(!res.ok)throw Error(d.error);setWarnings(warningsFrom(d.warnings));await load();}catch(e){setError(e instanceof Error?e.message:"שגיאה");}finally{setBusy(false);}}
  async function download(a:Asset){try{if(!a.url)return;const res=await fetch(a.url);if(!res.ok)throw Error();const url=URL.createObjectURL(await res.blob());const link=document.createElement("a");link.href=url;link.download=a.file_name;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch{setError("ההורדה נכשלה. רעננו את הגלריה ונסו שוב.");}}
  return <>
  <StudioHeader><Link href="/login" className="mk-btn mk-btn-ghost mk-btn-sm">כניסה לחשבון</Link></StudioHeader>
@@ -31,6 +34,7 @@ export default function ImageStudio(){
   </div>
  </form>
  {error&&<Notice tone="error" role="alert" className="mb-4">{error}</Notice>}
+ <AiWarnings warnings={warnings} className="mb-4"/>
  <div className="mb-5 flex items-end justify-between gap-3">
   <SectionTitle>גלריית היצירות שלי {!loading&&<span className="font-mono text-sm text-mk-muted-ink">({images.length})</span>}</SectionTitle>
   <button onClick={()=>load().catch(e=>setError(e.message))} className="mk-btn mk-btn-secondary mk-btn-sm"><RefreshCw size={14}/>רענון</button>
@@ -40,6 +44,7 @@ export default function ImageStudio(){
   <div className="flex flex-1 flex-col p-4">
    <p dir="auto" className="line-clamp-3 break-words text-sm leading-6 text-mk-fg-body">{a.metadata.prompt}</p>
    {(a.metadata.style||a.metadata.ratio)&&<div className="mt-3 flex flex-wrap gap-1.5">{a.metadata.style&&<span className="mk-chip text-[11.5px] text-mk-muted-ink">{styles[a.metadata.style]||a.metadata.style}</span>}{a.metadata.ratio&&<span className="mk-chip text-[11.5px] text-mk-muted-ink">{ratios[a.metadata.ratio]||a.metadata.ratio}</span>}</div>}
+   {a.metadata.engineered_prompt&&<details className="mt-3 text-xs"><summary className="cursor-pointer select-none text-mk-muted-ink hover:text-mk-fg">ההנחיה שנשלחה למחולל</summary><p dir="ltr" className="mk-unfold mt-2 whitespace-pre-wrap break-words rounded-lg border border-mk-border bg-mk-panel p-2.5 text-left font-mono text-[12px] leading-5 text-mk-fg-body">{a.metadata.engineered_prompt}</p></details>}
    <div className="-mx-2 mt-auto flex flex-wrap gap-1 pt-3">
     <button onClick={()=>download(a)} className="mk-btn mk-btn-ghost mk-btn-sm"><Download size={14}/>הורדה</button>
     <button onClick={()=>{setPrompt(a.metadata.prompt||"");setStyle(a.metadata.style||"natural");setRatio(a.metadata.ratio||"square");setProjectId(a.project_id||"");window.scrollTo({top:0,behavior:"smooth"});}} className="mk-btn mk-btn-ghost mk-btn-sm"><Repeat size={14}/>שימוש חוזר בהנחיה</button>

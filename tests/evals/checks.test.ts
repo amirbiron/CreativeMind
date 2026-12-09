@@ -204,8 +204,8 @@ test("visual_standalone: כל סצנה מזכירה עוגן; סצנה ריקה 
 });
 
 test("size_supported / prompt_within_limit: לפי פרופיל הספק; מודל בלי פרופיל מאומת נכשל עם הסבר ולא עובר בשקט", () => {
-  const IMG: FixtureInput = { suite: "image", value: { prompt: "חתול", style: "natural", ratio: "landscape" } };
-  const body = imageGenerationBody({ prompt: "חתול", style: "natural", ratio: "landscape" });
+  const IMG: FixtureInput = { suite: "image", value: { prompt: "חתול", style: "natural", ratio: "landscape", project: null } };
+  const body = imageGenerationBody({ prompt: "A cat", ratio: "landscape" });
   const out = (model: string, prompt: string = body.prompt, size: string = body.size) => ({ kind: "image", body: { model, prompt, size }, text: prompt }) as const;
   assert.equal(run("size_supported", ctx(IMG, out("gpt-image-1")), true).pass, true);
   assert.equal(run("size_supported", ctx(IMG, out("gpt-image-1", body.prompt, "1792x1024")), true).pass, false);

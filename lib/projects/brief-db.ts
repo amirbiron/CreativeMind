@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { isUuid } from "../uuid.ts";
-import { BRIEF_COLUMNS, BRIEF_FIELDS, briefFromRow, type ProjectBrief } from "./brief.ts";
+import { BRIEF_COLUMNS, BRIEF_FIELDS, EMPTY_BRIEF, briefFromRow, type ProjectBrief } from "./brief.ts";
 
 /**
  * קריאה ושמירה של בריף הפרויקט במסד (supabase/schema.sql: העמודות brief_* והפונקציה save_project_brief). קוד שרת.
@@ -22,6 +22,22 @@ export async function loadProjectBrief(db: SupabaseClient, userId: string, proje
   const version = row.brief_version;
   if (typeof version !== "number" || !Number.isInteger(version)) throw new Error("brief_version לא תקין במסד");
   return { brief: briefFromRow(row), version };
+}
+
+/**
+ * הבריף בשביל נתיב AI (ה-Copilot של הפרויקט, הסטודיו, מוח התמונות והעורך). **כשל בקריאה לא מפיל את הנתיב:** הוא עובר
+ * ל-onError (הלוג של הנתיב), והנתיב ממשיך בלי הבריף — עם הכותרת והתיאור. הבריף הוא הקשר שמשפר את התוצר, ותקלה בו (למשל
+ * לפני שהעמודות נוספו במסד) לא צריכה לעצור את העבודה. בעמוד הפרויקט הבריף נטען בנתיב משלו (app/api/projects/[id]/brief),
+ * ושם כשל הוא שגיאה גלויה. הבעלות כבר נבדקה אצל הקורא (loadOwnedProject), ונבדקת כאן שוב בשאילתה (K12): פרויקט שלא נמצא
+ * מחזיר בריף ריק.
+ */
+export async function briefOrEmpty(db: SupabaseClient, userId: string, projectId: string, onError: (err: unknown) => void): Promise<ProjectBrief> {
+  try {
+    return (await loadProjectBrief(db, userId, projectId))?.brief ?? EMPTY_BRIEF;
+  } catch (err) {
+    onError(err);
+    return EMPTY_BRIEF;
+  }
 }
 
 export type SaveBriefResult = { kind: "saved"; version: number } | { kind: "conflict"; version: number } | { kind: "not_found" };

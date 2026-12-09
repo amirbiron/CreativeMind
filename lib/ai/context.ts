@@ -1,4 +1,5 @@
-import { BRIEF_FIELDS, type ProjectBrief } from "../projects/brief.ts";
+import type { ProjectBrief } from "../projects/brief.ts";
+import { projectForModel } from "../projects/context.ts";
 
 /**
  * הודעת ההקשר של ה-Copilot (שלב 4 במפרט V2; ספריית הפרומפטים 7.1, Context Pack): מה שהשרת יודע על הבקשה — מה מחובר,
@@ -42,16 +43,6 @@ function safeJson(value: unknown): string {
 
 const GENDER: Record<AddressForm, string> = { male: "masculine", female: "feminine" };
 
-/** שמות השדות כפי שהמודל רואה אותם. "message" לבד היה דו-משמעי (הודעה?), ולכן key_message */
-const BRIEF_KEYS: Record<(typeof BRIEF_FIELDS)[number], string> = {
-  goal: "goal", audience: "audience", message: "key_message", tone: "tone", constraints: "constraints", rejected: "rejected",
-};
-
-/** הבריף כפי שהמודל מקבל אותו: רק השדות שמולאו */
-function filledBrief(brief: ProjectBrief): Record<string, string> {
-  return Object.fromEntries(BRIEF_FIELDS.filter((f) => brief[f].trim()).map((f) => [BRIEF_KEYS[f], brief[f]]));
-}
-
 export function copilotContext(input: CopilotContextInput): string {
   const parts = [
     `<capabilities>\n${CAPABILITIES_TEXT}\n</capabilities>`,
@@ -59,10 +50,8 @@ export function copilotContext(input: CopilotContextInput): string {
     `<user_profile trust="verified">\n${safeJson({ grammatical_gender: input.addressForm ? GENDER[input.addressForm] : "unknown" })}\n</user_profile>`,
   ];
   if (input.project) {
-    const { title, description, brief } = input.project;
-    const filled = filledBrief(brief);
-    const project = { title, ...(description.trim() ? { description } : {}), ...(Object.keys(filled).length ? { brief: filled } : {}) };
-    parts.push(`<project trust="verified">\n${safeJson(project)}\n</project>`);
+    // אותה צורה של הפרויקט בכל נתיב: כותרת, תיאור אם יש, ושדות הבריף שמולאו (lib/projects/context.ts)
+    parts.push(`<project trust="verified">\n${safeJson(projectForModel(input.project, input.project.brief))}\n</project>`);
   }
   return `<context>\n${parts.join("\n")}\n</context>`;
 }

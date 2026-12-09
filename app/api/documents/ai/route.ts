@@ -3,7 +3,12 @@ import OpenAI from "openai";
 import { MAX_AI_INSTRUCTION_CHARS, MAX_AI_TEXT_CHARS, charCount } from "@/lib/documents/limits";
 import { fail, isFail, readBody, requireUser } from "@/lib/documents/server";
 import { logAiError, logAiUsage, textRequest } from "@/lib/ai/model";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { DOCUMENT_ACTIONS, customInstruction, documentActionMessages, documentAnswerTokens, isDocumentAction, unwrapFence } from "@/lib/documents/ai-actions";
+import { documentWarnings } from "@/lib/documents/ai-checks";
+import { briefOrEmpty } from "@/lib/projects/brief-db";
+import { briefForModel } from "@/lib/projects/brief";
+import { isUuid } from "@/lib/uuid";
 
 export const runtime = "nodejs";
 
@@ -12,13 +17,37 @@ export const runtime = "nodejs";
  * אחרי, או לבטל, ולפני החלפה העורך שומר את הטקסט הקודם כגרסה. עובר דרך המכסה הכללית (reserve_global_ai), כמו כל
  * נתיבי ה-AI באתר. הוראות המערכת, ההוראות של הפעולות ובניית ההודעה נמצאות ב-lib/documents/ai-actions.ts — אותו מקור
  * שה-runner של ערכת הבדיקות בונה ממנו. כאן: בדיקת הבקשה, המכסה, הקריאה למודל והטיפול בתשובה.
+ *
+ * משלב 5: כשהמסמך שייך לפרויקט, הבריף שלו נשלח כהקשר (documentBrief), ולצד ההצעה חוזרות הערות מהבדיקות בזמן ריצה
+ * (lib/documents/ai-checks.ts) — ההצעה מוצגת גם כשבדיקה נכשלה, וההערה עוזרת למשתמש להחליט.
  */
+
+/**
+ * השדות שמולאו בבריף של הפרויקט שהמסמך שייך אליו, או אובייקט ריק. הפרויקט נקרא מהמסמך במסד ולא מהדפדפן: שינוי פרויקט
+ * בעמוד נשמר מיד (lib/documents/use-document.ts, setProject), ולכן המסד הוא המקור. הבעלות נבדקת בשאילתה (K12) — מזהה של
+ * מסמך שלא שייך למשתמש, או שאינו מזהה תקין, פשוט לא מוסיף בריף: הבריף הוא הקשר, והפעולה עצמה לא תלויה במסמך.
+ * **כשל בקריאה לא מפיל את הפעולה:** נרשם בלוג, והפעולה רצה בלי הבריף (כמו briefOrEmpty בשאר הנתיבים).
+ */
+async function documentBrief(db: SupabaseClient, userId: string, documentId: unknown): Promise<Record<string, string>> {
+  if (!isUuid(documentId)) return {};
+  const onError = (err: unknown) => logAiError("brief", "POST /api/documents/ai", err);
+  try {
+    const { data, error } = await db.from("documents").select("project_id").eq("id", documentId).eq("user_id", userId).maybeSingle();
+    if (error) throw error;
+    const projectId = (data as { project_id?: unknown } | null)?.project_id;
+    if (typeof projectId !== "string") return {};
+    return briefForModel(await briefOrEmpty(db, userId, projectId, onError));
+  } catch (err) {
+    onError(err);
+    return {};
+  }
+}
 
 export async function POST(req: NextRequest) {
   try {
     const auth = await requireUser();
     if (isFail(auth)) return auth.response;
-    const { db } = auth;
+    const { db, user } = auth;
     const body = await readBody(req);
     if (isFail(body)) return body.response;
 
@@ -52,7 +81,7 @@ export async function POST(req: NextRequest) {
     // בלי temperature: gpt-6.2-sol לא מקבל אותו (lib/ai/model.ts). עד עכשיו "תיקון" נשלח ב-0.2 והשאר ב-0.6
     const result = await ai.chat.completions.create({
       ...textRequest(documentAnswerTokens(action)),
-      messages: documentActionMessages({ instruction, text, title: body.title, before: body.before, after: body.after }),
+      messages: documentActionMessages({ instruction, text, title: body.title, before: body.before, after: body.after, brief: await documentBrief(db, user.id, body.documentId) }),
     });
     logAiUsage("POST /api/documents/ai", result);
     const choice = result.choices[0];
@@ -60,7 +89,9 @@ export async function POST(req: NextRequest) {
     if (!answer || !answer.trim()) throw new Error("empty response");
     // תשובה שנקטעה באמצע (נגמרה תקרת האורך, שכוללת גם את החשיבה) היא לא הצעה שאפשר להחליף בה טקסט
     if (choice.finish_reason === "length") return fail(502, "התשובה של ה-AI נקטעה באמצע. נסו לסמן קטע קצר יותר.").response;
-    return NextResponse.json({ suggestion: unwrapFence(answer, text) });
+    const suggestion = unwrapFence(answer, text);
+    // בדיקה שנכשלת היא הערה ליד ההצעה, לא שגיאה. לבקשה חופשית אין בדיקות: המשתמש יכול לבקש כל שינוי
+    return NextResponse.json({ suggestion, warnings: isDocumentAction(action) ? documentWarnings(action, text, suggestion) : [] });
   } catch (err) {
     logAiError("ai", "POST /api/documents/ai", err);
     return NextResponse.json({ error: "פעולת ה-AI נכשלה. נסו שוב." }, { status: 500 });
