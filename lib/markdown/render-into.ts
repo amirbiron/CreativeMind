@@ -1,4 +1,4 @@
-import { renderMarkdown } from "./renderer.ts";
+import { renderMarkdown, type MarkdownProfile } from "./renderer.ts";
 import { applyRtlIfHebrew, wrapInnerFences } from "./rtl-code.ts";
 import { highlightAllBlocks } from "./safe-highlight.ts";
 import { sanitizeHtml } from "./sanitize.ts";
@@ -26,6 +26,10 @@ export type RenderIntoOptions = {
   copyButtons?: boolean;
   /** מחזיר true כשהרינדור הזה כבר לא רלוונטי (נכנס רינדור חדש), כדי שהחלק האסינכרוני לא יכתוב לתוצאה ישנה. */
   isStale?: () => boolean;
+  /** הפרופיל של markdown-it: `document` (ברירת המחדל) או `chat` לתשובות העוזר (renderer.ts). */
+  profile?: MarkdownProfile;
+  /** מזהה המסמך בתוך העמוד, לקידומת של מזהי הערות השוליים (renderer.ts, RenderOptions). */
+  docId?: string;
 };
 
 // משך הסימון "הועתק" / "נכשל" על הכפתור, כמו ב-md-code-blocks.js של CodeBot
@@ -123,10 +127,10 @@ function frameCodeBlocks(container: HTMLElement, copyButtons: boolean) {
  * האסינכרוני — Mermaid — מסתיים כשה-Promise נפתר.
  */
 export function renderInto(container: HTMLElement, source: string, options: RenderIntoOptions = {}): Promise<void> {
-  const { interactiveTasks = false, copyButtons = true, isStale } = options;
+  const { interactiveTasks = false, copyButtons = true, isStale, profile, docId } = options;
 
   // השמה אחת: ה-HTML של markdown-it עובר DOMPurify באותה שורה (K4)
-  container.innerHTML = sanitizeHtml(renderMarkdown(source));
+  container.innerHTML = sanitizeHtml(renderMarkdown(source, { profile, docId }));
 
   if (!interactiveTasks) {
     container.querySelectorAll<HTMLInputElement>("input.task-list-item-checkbox").forEach((box) => { box.disabled = true; });
