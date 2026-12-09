@@ -8,6 +8,7 @@
  * כל בקשה נרשמת ב-log, והבדיקה קוראת ממנו מה הנתיב שלח בפועל.
  */
 import { createServer } from "node:http";
+import { RpcError, createRunsStore } from "./fake-runs.mjs";
 
 export const USER_ID = "11111111-1111-4111-8111-111111111111";
 export const PROJECT_ID = "22222222-2222-4222-8222-222222222222";
@@ -40,7 +41,8 @@ export const ENGINEERED_PROMPT = "A fox cub in a red scarf on a tiled roof, full
 export const ENGINEER_FAILS = "תקלה-במוח";
 // תמונה של פיקסל אחד (PNG), בשביל תשובת המחולל המדומה
 const PIXEL_PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
-const DOCUMENTS = [{ id: DOCUMENT_ID, user_id: USER_ID, project_id: PROJECT_ID }];
+// title ו-content — בשביל התבנית "מצגת ממסמך" (שלב 7): ה-Director רואה את השם, ושלב המצגת את התוכן
+const DOCUMENTS = [{ id: DOCUMENT_ID, user_id: USER_ID, project_id: PROJECT_ID, title: "תוכנית עסקית", content: "בית קפה ברחוב הרצל, 40 מקומות ישיבה.", updated_at: "2026-12-09T00:00:00Z" }];
 
 /**
  * שלב 6: תרחישי כלים. הודעה שמכילה את אחד המפתחות מקבלת בסבב הראשון קריאה לכלי (function_call) במקום טקסט, ואחרי שהתוצאה
@@ -56,7 +58,40 @@ export const TOOL_SCENARIOS = {
   "הצעת-סטודיו": { name: "open_studio", args: { studio: "presentations", text: "השקת בית הקפה", count: 5, audience: "תושבי השכונה", genre: null, style: null, ratio: null } },
   "שיטת-שמות": { name: "use_playbook", args: { name: "naming" } },
   "הצעה-שבורה": { name: "save_document", args: { title: "", content: "תוכן" } },
+  // שלב 7: הצעה להכין תוכנית. המטרה קובעת מה ה-Director המדומה מחזיר (directorReply): השקה, מצגת ממסמך, או חסר מידע
+  "הצעת-תוכנית": { name: "propose_plan", args: { goal: "השקה של בית קפה שכונתי" } },
+  "תוכנית-ממסמך": { name: "propose_plan", args: { goal: "מצגת ממסמך התוכנית העסקית" } },
+  "תוכנית-חסרה": { name: "propose_plan", args: { goal: "חסר-מידע" } },
+  "תוכנית-מחמירה": { name: "propose_plan", args: { goal: "השקה של בית קפה, ביקורת-מחמירה" } },
 };
+
+/**
+ * ה-Creative Director המדומה (שלב 7): לפי המטרה בבקשה — "חסר-מידע" מחזיר blocked; "ממסמך" — מצגת מהמסמך "תוכנית עסקית" שברשימה;
+ * כל השאר — השקה. "ביקורת-מחמירה" במטרה גורם ל-Reviewer המדומה לבקש תיקון בביקורת הראשונה (reviewerReply)
+ */
+export const PLAN_BRIEF = { objective: "להשיק בית קפה", audience: "תושבי השכונה", message: "המקום הקבוע שלך", tone: "חם", constraints: "", success: "100 לקוחות בחודש" };
+function directorReply(data) {
+  if (data.goal.includes("חסר-מידע")) return { status: "blocked", questions: ["מי הקהל של ההשקה?"] };
+  if (data.goal.includes("ממסמך")) {
+    // המסמך לפי השם — הרשימה ממוינת מהחדש לישן, ומסמכי שמות מריצות קודמות בבדיקה חדשים ממנו
+    const doc = data.documents.find((d) => d.title === "תוכנית עסקית");
+    return { status: "ok", template: "deck_from_document", brief: PLAN_BRIEF, document_id: doc?.id, deck: { count: 3, audience: "משקיעים" }, acceptance: { deck: ["נאמן למסמך", "קריאה לפעולה"] } };
+  }
+  return {
+    status: "ok", template: "launch", brief: PLAN_BRIEF, names: { count: 4 }, deck: { count: 3, audience: "משקיעים" },
+    images: [{ description: "כוס קפה על שולחן עץ", style: "photo", ratio: "landscape" }, { description: "חזית בית הקפה", style: "illustration", ratio: "square" }],
+    acceptance: { names: ["קל להגייה", "בעברית"], deck: ["כותרות טענה", "קריאה לפעולה"], images: ["בלי טקסט", "אור טבעי"] },
+    assumptions: [{ text: "הקהל מקומי", impact: "טון חם" }],
+  };
+}
+// המצגת של סבב התיקון — כדי שהביקורת השנייה תראה שהמצגת השתנתה
+export const FIXED_DECK_TITLE = "מצגת מתוקנת";
+function reviewerReply(data) {
+  const strict = String(data.request?.goal ?? "").includes("ביקורת-מחמירה") && data.artifact?.deck?.title !== FIXED_DECK_TITLE;
+  return strict
+    ? { verdict: "revise", criteria: [{ criterion: "קריאה לפעולה", pass: false, evidence: "אין שקופית סיום" }], issues: [{ severity: "major", location: "שקופית 3", evidence: "ג", why: "אין קריאה לפעולה", fix: "להוסיף קריאה לפעולה בסוף" }] }
+    : { verdict: "pass", criteria: [{ criterion: "כותרות טענה", pass: true, evidence: "כל הכותרות טענות" }], issues: [] };
+}
 export const TOOL_LOOP = "לולאת-כלים";
 export const TOOL_ANSWER = "הכנתי הצעה, והיא מחכה לאישור שלכם בכרטיס.";
 
@@ -95,9 +130,17 @@ function completion(body) {
   const system = body.messages?.[0]?.content || "";
   const user = body.messages?.[1]?.content || "";
   let content = "תשובה מהמודל המדומה";
+  const data = (() => { try { return JSON.parse(user); } catch { return {}; } })();
   if (body.response_format?.type === "json_object" && system.includes("# Role: Presentation Architect")) {
     const slide = (title) => ({ title, bullets: ["נקודה"], notes: "" });
-    content = JSON.stringify({ title: "מצגת", slides: [slide("א"), slide("ב"), slide("ג")] });
+    content = JSON.stringify({ title: data.revise ? FIXED_DECK_TITLE : "מצגת", slides: [slide("א"), slide("ב"), slide("ג")] });
+  } else if (body.response_format?.type === "json_object" && system.includes("# Role: Creative Director")) {
+    content = JSON.stringify(directorReply(data));
+  } else if (body.response_format?.type === "json_object" && system.includes("# Role: Flow Writer")) {
+    const count = Number(/Propose (\d+) name options/.exec(String(data.task?.instruction ?? ""))?.[1] ?? 4);
+    content = JSON.stringify({ names: ["אורן", "פינה", "הבית", "שחר", "בוקר", "גפן"].slice(0, count).map((name) => ({ name, method: "תיאורי", why: "פשוט וחם", risk: "נפוץ" })), assumptions: [] });
+  } else if (body.response_format?.type === "json_object" && system.includes("# Role: Quality Reviewer")) {
+    content = JSON.stringify(reviewerReply(data));
   } else if (body.response_format?.type === "json_object" && system.includes("# Role: Image Prompt Engineer")) {
     content = JSON.stringify(user.includes(ENGINEER_FAILS) ? { text: "בלי prompt" } : { prompt: ENGINEERED_PROMPT });
   } else if (body.response_format?.type === "json_object") {
@@ -250,6 +293,10 @@ export function startFakeBackend(port) {
   // שעלולה להיגמר לפני שהבדיקה הספיקה לראות את המצב (מכונה איטית) או לבזבז זמן סתם (מהירה)
   // budgetRefusal — "user" או "global": התקציב היומי מסרב (lib/ai/budget.ts); null — מאשר
   const state = { imageQuota: true, imageRemaining: 5, holdImages: false, budgetRefusal: null };
+  // המסמכים והתמונות של השרת הזה (שלב 7: שלב השמות יוצר מסמך, שלב התמונה — שורה ב-assets), והריצות (tests/e2e/fake-runs.mjs)
+  const documents = DOCUMENTS.map((d) => ({ ...d }));
+  const assets = [];
+  const runsStore = createRunsStore({ userId: USER_ID, proposals, documents, assets });
   const budget = { reserved: [], settled: [] };
   const heldImages = [];
   const releaseImages = () => {
@@ -306,6 +353,7 @@ export function startFakeBackend(port) {
       budget.settled.push({ id: p_id, actual: p_actual });
       return true;
     },
+    ...runsStore.rpc,
   };
   const server = createServer((req, res) => {
     let raw = "";
@@ -329,7 +377,15 @@ export function startFakeBackend(port) {
         return send(res, 200, { conflict: false, version: briefVersion });
       }
       const rpcName = url.pathname.startsWith("/rest/v1/rpc/") ? url.pathname.slice("/rest/v1/rpc/".length) : null;
-      if (rpcName && Object.hasOwn(rpcHandlers, rpcName)) return send(res, 200, rpcHandlers[rpcName](body ?? {}));
+      if (rpcName && Object.hasOwn(rpcHandlers, rpcName)) {
+        // שגיאה של פונקציה במסד (raise exception) — כמו PostgREST: 400 עם ההודעה
+        try {
+          return send(res, 200, rpcHandlers[rpcName](body ?? {}));
+        } catch (err) {
+          if (err instanceof RpcError) return send(res, 400, { message: err.message, code: "P0001" });
+          throw err;
+        }
+      }
       if (rpcName) return send(res, 200, true);
       if (url.pathname === "/v1/chat/completions") {
         const bad = REJECTED_PARAMS.filter((p) => p in body);
@@ -370,6 +426,10 @@ export function startFakeBackend(port) {
           server_context: {}, ...body, created_at: new Date(Date.UTC(2026, 11, 9, 0, 0, ++proposalClock)).toISOString(),
         };
         if (row.user_id !== USER_ID) return send(res, 403, { message: "new row violates row-level security policy" });
+        // הצעה שנוצרת כבר מקושרת (שלב 7) — רק להודעת עוזר מאותה שיחה, כמו המדיניות במסד
+        if (row.message_id !== null && !messages.some((m) => m.id === row.message_id && m.role === "assistant" && m.conversation_id === row.conversation_id)) {
+          return send(res, 403, { message: "new row violates row-level security policy" });
+        }
         proposals.push(row);
         return send(res, 201, single ? pick(row, url) : [pick(row, url)]);
       }
@@ -395,10 +455,15 @@ export function startFakeBackend(port) {
           return send(res, 200, single ? row : [row]);
         }
         if (table === "documents") {
-          // מסנן לפי הפילטרים שהגיעו (id, ‏user_id) — נתיב שלא מסנן לפי המשתמש היה מקבל מסמך של מישהו אחר
-          const rows = DOCUMENTS.filter((row) => [...url.searchParams].every(([key, value]) => key === "select" || (value.startsWith("eq.") && String(row[key]) === value.slice(3))));
-          const columns = (url.searchParams.get("select") || "*").split(",");
-          return send(res, 200, rows.map((row) => Object.fromEntries(columns.map((c) => [c, row[c]]))));
+          // מסנן לפי הפילטרים שהגיעו (id, ‏user_id, ‏project_id) — נתיב שלא מסנן לפי המשתמש היה מקבל מסמך של מישהו אחר
+          const rows = pgrstOrder(pgrstFilter(documents, url), url).map((r) => pick(r, url));
+          if (single) return rows.length === 1 ? send(res, 200, rows[0]) : send(res, 406, { message: "JSON object requested, multiple (or no) rows returned" });
+          return send(res, 200, rows);
+        }
+        if (Object.hasOwn(runsStore.tables, table)) {
+          const rows = pgrstOrder(pgrstFilter(runsStore.tables[table](), url), url).map((r) => pick(r, url));
+          if (single) return rows.length === 1 ? send(res, 200, rows[0]) : send(res, 406, { message: "JSON object requested, multiple (or no) rows returned" });
+          return send(res, 200, rows);
         }
         if (table === "projects") {
           const rows = queryProjects(url);
@@ -416,13 +481,15 @@ export function startFakeBackend(port) {
         return send(res, 201, rows.map(({ id, role, content, created_at, seq: n }) => ({ id, role, content, created_at, seq: n })));
       }
       if (req.method === "POST" && table === "assets") {
-        // createImageAsset מבקש את המזהה של השורה (select("id").single()); בקשה בלי single מקבלת מערך ריק, כמו קודם
+        // createImageAsset מבקש את המזהה של השורה (select("id").single()); בקשה בלי single מקבלת מערך ריק, כמו קודם.
+        // השורה נשמרת — הסיום של שלב תמונה בריצה בודק שהיא קיימת ושל המשתמש (finish_workflow_step)
         const row = { id: crypto.randomUUID() };
+        assets.push({ ...body, ...row });
         return send(res, 201, single ? row : []);
       }
       if (req.method === "PATCH") return send(res, 204);
       return send(res, 404, { message: `not mocked: ${req.method} ${url.pathname}` });
     });
   });
-  return new Promise((resolve) => server.listen(port, "127.0.0.1", () => resolve({ log, proposals, state, budget, heldImages: () => heldImages.length, releaseImages, close: () => { releaseImages(); server.close(); } })));
+  return new Promise((resolve) => server.listen(port, "127.0.0.1", () => resolve({ log, proposals, state, budget, documents, assets, runs: runsStore, heldImages: () => heldImages.length, releaseImages, close: () => { releaseImages(); server.close(); } })));
 }

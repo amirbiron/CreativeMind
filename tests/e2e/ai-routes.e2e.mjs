@@ -75,7 +75,6 @@ const ROUTES = [
     messages: documentActionMessages({ instruction: DOCUMENT_ACTIONS.expand, text: "שלום עולם" }) },
   { label: "מצגות", path: "/api/presentations", body: { action: "generate", topic: "ים", count: 3 }, answer: 4000, check: (d) => d.deck?.slides?.length === 3 },
   { label: "לוחות סיפור", path: "/api/storyboards", body: { action: "generate", idea: "ים", count: 3 }, answer: 5000, check: (d) => d.story?.scenes?.length === 1 },
-  { label: "סוכני יצירה", path: "/api/workflows", body: { action: "step", agent: "writer", goal: "ים", previous: "" }, answer: 1800, check: (d) => typeof d.output === "string" },
   { label: "עוזר עמוד הבית", path: `/api/conversations/${CONVERSATION_ID}`, body: { prompt: "שלום", task: "writing", profile: "deep" }, answer: 2000, saves: true, stream: true, check: completed,
     input: chatTurnInput(homeSystemPrompt("writing", "deep").text, copilotContext({ addressForm: ADDRESS_FORM, project: null, tools: "home" }), [], "שלום"), tools: copilotTools("home") },
   { label: "עוזר הפרויקט", path: `/api/workspace/${PROJECT_ID}`, body: { action: "send", conversationId: CONVERSATION_ID, prompt: "שלום" }, answer: 2000, saves: true, stream: true, check: completed,

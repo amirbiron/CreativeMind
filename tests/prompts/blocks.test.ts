@@ -12,6 +12,9 @@ import { BASE } from "../../lib/prompts/layers/base.ts";
 import { lockProblems, withNewBlocks, type VersionLock } from "../../lib/prompts/lock.ts";
 import { PROMPT_BLOCKS } from "../../lib/prompts/registry.ts";
 import { LAYER_ORDER, LAYERS, ROLE_LAYERS, layersFor, systemPrompt, type LayerName, type LayerSet } from "../../lib/prompts/roles.ts";
+import { DIRECTOR_SYSTEM } from "../../lib/runs/director-prompt.ts";
+import { REVIEWER_SYSTEM } from "../../lib/runs/reviewer-prompt.ts";
+import { NAMES_SYSTEM } from "../../lib/runs/writer-prompt.ts";
 import { ASSISTANT_ROLE_BLOCKS, homeSystemPrompt, projectSystemPrompt } from "../../lib/ai/assistants.ts";
 import { WORK_PROFILES } from "../../lib/ai/work-profiles.ts";
 import { COPILOT } from "../../lib/prompts/copilot.ts";
@@ -60,8 +63,13 @@ test("compose: שורה ריקה בין בלוקים, tail צמוד לסוף, ו
  * העוזרים הוחלפו לגמרי ב-Copilot v2 בשלב 4; מה שנשאר מהם הוא המשפט של הכלי בעמוד הבית, מילה במילה (החלטה של אמיר).
  */
 test("כרטיסי הסטודיו (שלב 5): מספריית הפרומפטים, עם השינויים שמתועדים בקוד — ולא יותר", () => {
-  // מצגות — 9.9. התקרה של הנקודות נגזרת מהקבוע של השרת והעורך, וכלל האמת של התחום בפנים
-  assert.equal(PRESENTATION_ROLE.version, 2);
+  // מצגות — 9.9. התקרה של הנקודות נגזרת מהקבוע של השרת והעורך, וכלל האמת של התחום בפנים. גרסה 3 (שלב 7): שני משפטים
+  // לריצות — מצגת ממסמך, וסבב תיקון — ממש לפני השורה האחרונה, ושום דבר אחר לא זז
+  assert.equal(PRESENTATION_ROLE.version, 3);
+  const lines = PRESENTATION_ROLE.text.split("\n");
+  assert.match(lines.at(-3)!, /^When source_document is present/);
+  assert.match(lines.at(-2)!, /^When revise is present/);
+  assert.equal(lines.at(-1), "Never claim a file was created; the Presentation Studio renders it.");
   assert.ok(PRESENTATION_ROLE.text.startsWith("# Role: Presentation Architect\n"));
   assert.ok(PRESENTATION_ROLE.text.includes(`Up to ${MAX_BULLETS_PER_SLIDE} short bullets per slide.`));
   assert.ok(PRESENTATION_ROLE.text.includes("Data without sources in context → placeholder [נתון: ...], never invented numbers or charts."));
@@ -99,9 +107,10 @@ const EXPECTED_TABLE: Record<string, LayerName[]> = {
   image: ["base"],
   "creative-director": ["base", "voice"],
   "quality-reviewer": ["base"],
+  // שלב 7: הכותב בזרימה (אמיר, 9.12.2026) — שורה חדשה גם בטבלה במפרט
+  "flow-writer": ["base", "voice"],
   "visual-language": ["base", "voice"],
   "document-actions": [],
-  workflows: [],
 };
 
 test("הטבלה בקוד היא הטבלה שהוחלטה", () => {
@@ -126,10 +135,14 @@ const ROUTES = [
   { name: "עוזר הבית — פרופיל ביקורת", role: "copilot", system: homeSystemPrompt("writing", "critique"), cards: ["copilot@1", "home-focus-writing@1", "profile-critique@1"] },
   { name: "עוזר הפרויקט", role: "copilot", system: projectSystemPrompt(), cards: ["copilot@1"] },
   { name: "עוזר הפרויקט — פרופיל עבודה עמוקה", role: "copilot", system: projectSystemPrompt("deep"), cards: ["copilot@1", "profile-deep@1"] },
-  { name: "מצגות", role: "presentation", system: PRESENTATION_SYSTEM, cards: ["presentation@2"] },
+  { name: "מצגות", role: "presentation", system: PRESENTATION_SYSTEM, cards: ["presentation@3"] },
   { name: "לוחות סיפור", role: "storyboard", system: STORYBOARD_SYSTEM, cards: ["storyboard@3"] },
   { name: "מוח התמונות", role: "image", system: IMAGE_ENGINEER_SYSTEM, cards: ["image-prompt-engineer@1"] },
   { name: "פעולות העורך", role: "document-actions", system: DOCUMENT_SYSTEM, cards: ["document-editor@3"] },
+  // שלב 7: התפקידים של הריצות
+  { name: "Creative Director", role: "creative-director", system: DIRECTOR_SYSTEM, cards: ["creative-director@1"] },
+  { name: "כותב בזרימה — שמות", role: "flow-writer", system: NAMES_SYSTEM, cards: ["flow-writer@1", "playbook-naming@1"] },
+  { name: "Quality Reviewer", role: "quality-reviewer", system: REVIEWER_SYSTEM, cards: ["quality-reviewer@1"] },
 ] as const;
 
 test("כל נתיב מקבל בדיוק את השכבות שלו, בסדר Base, ‏Voice, ‏Conversation, ואחריהן הכרטיס ומה שמשתנה", () => {

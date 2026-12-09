@@ -83,7 +83,7 @@ test("כל הקריאות למודל הטקסט עוברות דרך textRequest 
     if (/\breserveBudget\(/.test(code) && !/\bsettleBudget\(/.test(code) && !name.endsWith("lib/ai/budget.ts")) problems.push(`${name}: reserveBudget בלי settleBudget`);
   }
   assert.deepEqual(problems, []);
-  // מנוע השיחה, עורך המסמכים, מצגות, לוחות סיפור וסוכני יצירה — אם המספר ירד, החיפוש כנראה הפסיק למצוא קריאות
+  // מנוע השיחה, עורך המסמכים, מצגות, לוחות סיפור, מוח התמונות והריצות — אם המספר ירד, החיפוש כנראה הפסיק למצוא קריאות
   assert.ok(calls >= 5, `נמצאו רק ${calls} קריאות למודל`);
 });
 

@@ -11,6 +11,7 @@ import {isProposalView, type ProposalView} from "@/lib/ai/chat-events";
 import {ProfileTag} from "@/components/chat/ProfileTag";
 import {isAbort, useStreamingReply} from "@/components/chat/useStreamingReply";
 import {ProjectBrief} from "@/components/projects/ProjectBrief";
+import {RunsList} from "@/components/runs/RunsList";
 import type {WorkProfile} from "@/lib/ai/work-profiles";
 type Conversation={id:string;title:string};
 export default function Workspace(){
@@ -23,6 +24,8 @@ export default function Workspace(){
  // הצעות הפעולה של השיחה (שלב 6), מתחת להודעת העוזר שהציעה אותן; briefRevision — עולה כשהצעה לעדכן את הבריף בוצעה
  const [proposals,setProposals]=useState<ProposalView[]>([]);
  const [briefRevision,setBriefRevision]=useState(0);
+ // רשימת הריצות של הפרויקט (שלב 7) נטענת שוב כשריצה נוצרה מהשיחה (הצעת run_workflow שבוצעה)
+ const [runsRevision,setRunsRevision]=useState(0);
  const [prompt,setPrompt]=useState("");
  const [draft,setDraft]=useState("");
  const [error,setError]=useState("");
@@ -40,7 +43,9 @@ export default function Workspace(){
  async function select(cid:string){await run(async()=>{const d=await request({action:"load",conversationId:cid});setActive(cid);setMessages(d.messages);setProposals(Array.isArray(d.proposals)?d.proposals.filter(isProposalView):[]);});}
  async function create(){await run(async()=>{const d=await request({action:"new"});setActive(d.conversation.id);setMessages([]);setProposals([]);await refresh();});}
  function updateProposal(next:ProposalView){setProposals(list=>list.map(p=>p.id===next.id?next:p));}
- function proposalDone(p:ProposalView){if(p.tool==="update_brief")setBriefRevision(n=>n+1);}
+ // הצעת המשך (שלב 7: תוכנית מוכנה ← הצעת run_workflow): מתווספת לפי מזהה — אם כבר ברשימה (נטענה עם השיחה), מתעדכנת ולא מוכפלת
+ function addProposal(next:ProposalView){setProposals(list=>list.some(p=>p.id===next.id)?list.map(p=>p.id===next.id?next:p):[...list,next]);}
+ function proposalDone(p:ProposalView){if(p.tool==="update_brief")setBriefRevision(n=>n+1);if(p.tool==="run_workflow")setRunsRevision(n=>n+1);}
  // התשובה בזמן אמת (components/chat/useStreamingReply.ts); השיחה מתעדכנת בהודעות שנשמרו, אחרי שהתור הושלם
  async function send(){if(!prompt.trim()||!active)return;const sent=prompt;await run(async()=>{const saved=await sendTurn(url,{action:"send",conversationId:active,prompt:sent,profile},sent);setMessages(m=>[...m,...saved.messages]);setProposals(p=>[...p,...saved.proposals]);if(saved.unattachedProposals>0)setError("התשובה נשמרה, אבל ההצעות שהעוזר הכין בה לא נשמרו בשיחה, ולכן הן לא מוצגות. אפשר לבקש מהעוזר שוב.");setPrompt(p=>p===sent?"":p);await refresh();});}
  return <>
@@ -55,6 +60,8 @@ export default function Workspace(){
   <p className="mb-1.5 px-2 text-xs text-mk-muted-ink">שיחות</p>
   {conversations.length===0&&<p className="px-2 py-3 text-sm text-mk-muted-ink">עדיין אין שיחות בפרויקט.</p>}
   {conversations.map(c=><button disabled={busy} key={c.id} onClick={()=>select(c.id)} aria-current={active===c.id?"true":undefined} className={"mb-1 flex min-h-11 w-full items-center gap-2.5 break-words rounded-[10px] px-3 py-2 text-start text-sm transition-colors disabled:opacity-60 "+(active===c.id?"bg-mk-card text-mk-fg shadow-[var(--shadow-mk-card),0_0_0_1px_var(--color-mk-border)]":"text-mk-fg-body hover:bg-mk-hover")}><MessageCircle size={15} className={"shrink-0 "+(active===c.id?"text-mk-primary":"text-mk-muted")}/><span dir="auto" className="min-w-0">{c.title}</span></button>)}
+  <p className="mb-1.5 mt-4 px-2 text-xs text-mk-muted-ink">ריצות</p>
+  <RunsList key={id} projectId={id} revision={runsRevision} empty={<p className="px-2 py-1 text-sm text-mk-muted-ink">עדיין אין ריצות. בקשו מהעוזר להכין תוכנית.</p>}/>
  </aside>
 
  <section className="mk-card flex min-w-0 flex-col p-4 md:p-5">
@@ -62,7 +69,7 @@ export default function Workspace(){
   <div className="min-h-64 flex-1 space-y-3">
    {!active&&<p className="mk-empty px-4 py-8 text-center text-sm text-mk-muted-ink">בחרו שיחה או התחילו שיחה חדשה.</p>}
    {messages.map(m=><ChatMessage key={m.id} message={m}>
-    {proposals.filter(p=>p.messageId===m.id).map(p=><ProposalCard key={p.id} proposal={p} onChange={updateProposal} onDone={proposalDone}/>)}
+    {proposals.filter(p=>p.messageId===m.id).map(p=><ProposalCard key={p.id} proposal={p} onChange={updateProposal} onDone={proposalDone} onAdd={addProposal}/>)}
     {m.role==="assistant"&&<button onClick={()=>setDraft(d=>d?d+"\n\n"+m.content:m.content)} className="mk-btn mk-btn-ghost mk-btn-sm -ms-2 mt-2"><Plus size={14}/>הוספה למשטח היצירה</button>}
    </ChatMessage>)}
    <PendingReply pending={pending}/>
