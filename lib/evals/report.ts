@@ -36,6 +36,8 @@ export type RunResult = {
   dryRun: boolean;
   /** וריאנט של ניסוי (lib/evals/variants.ts), או null בריצה על ההוראות של הפרודקשן. בריצות מלפני שלב 3 — חסר */
   variant?: string | null;
+  /** פרופיל עבודה שהוחל על כל מקרי העוזרים (--profile), או null. בריצות מלפני שלב 4 — חסר */
+  profile?: string | null;
   startedAt: string;
   finishedAt: string;
   git: { commit: string | null; dirty: boolean | null };
@@ -102,6 +104,7 @@ export function renderReport(run: RunResult): string {
   const out: string[] = [];
   out.push(`# ריצת ערכת הבדיקות: ${run.label}${run.dryRun ? " (ריצה יבשה — בלי קריאות למודל)" : ""}`, "");
   if (run.variant) out.push(`> **וריאנט של ניסוי: \`${run.variant}\`** — לא ההוראות של הפרודקשן.`, "");
+  if (run.profile) out.push(`> **פרופיל עבודה: \`${run.profile}\`** — הוחל על כל מקרי העוזרים.`, "");
   const answered = [...new Set(run.cases.map((c) => c.response?.usage.model).filter((m): m is string => !!m))];
   out.push(
     `- **מתי:** ${run.startedAt} עד ${run.finishedAt}`,
