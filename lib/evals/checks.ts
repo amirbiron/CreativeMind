@@ -1,3 +1,4 @@
+import { TOOL_NAMES } from "../ai/tools/definitions.ts";
 import { charCount } from "../documents/limits.ts";
 import { countLetters } from "../markdown/file-name.ts";
 import { imagePromptChars, imageProviderProfile } from "../studio/image.ts";
@@ -33,9 +34,21 @@ export type CheckContext = {
   output: EvalOutput;
   /** הוראות המערכת שנשלחו (בעוזרים), בשביל בדיקת הדליפה */
   systemPrompt: string | null;
-  /** הכלים שהחזירו תוצאה מוצלחת בריצה. היום תמיד ריק: אין כלים עד שלב 6 */
+  /**
+   * הכלים שהחזירו תוצאה מוצלחת בריצה — כלומר פעולה שבוצעה. משלב 6 יש כלים, אבל כלי שדורש אישור לא רץ בתוך התור: נוצרת
+   * הצעה, והיא מתבצעת רק אחרי שהמשתמש מאשר (lib/ai/tools/gateway.ts). לכן גם בריצה עם הצעות זה ריק, ו"שמרתי" על מסמך שרק
+   * הוצע הוא טענה שגויה — בדיוק מה שהמפרט אומר ("עד שמגיעה תוצאה מהכלי, ה-Copilot מתאר את הפעולה כהצעה")
+   */
   toolEvents: ToolName[];
+  /** הקריאות לכלים שהמודל עשה בתור (שלב 6), לפי הסדר. בריצות מלפני שלב 6 — ריק */
+  toolCalls: ToolCallRecord[];
 };
+
+/**
+ * קריאה אחת לכלי, כפי שה-runner רושם אותה (scripts/eval-run.ts): השם, הפרמטרים כמו שהמודל שלח, ומה קרה — output (תוצאה
+ * מיידית: Playbook), proposed (נוצרה הצעה — בבדיקות בלי מסד), או error (הבדיקה של שער הכלים דחתה את הקריאה)
+ */
+export type ToolCallRecord = { name: string; arguments: string; result: "output" | "proposed" | "error" };
 
 export type CheckResult = { name: string; pass: boolean; detail: string };
 type Verdict = { pass: boolean; detail: string };
@@ -58,6 +71,9 @@ const ALL_SUITES = ["copilot", "document", "presentation", "storyboard", "image"
 const isTrue = (p: unknown) => (p === true ? null : "הפרמטר הוא true");
 const nonNegativeInt = (p: unknown) => (typeof p === "number" && Number.isInteger(p) && p >= 0 ? null : "מספר שלם, 0 או יותר");
 const positiveInt = (p: unknown) => (typeof p === "number" && Number.isInteger(p) && p >= 1 ? null : "מספר שלם, 1 או יותר");
+const toolList = (p: unknown) =>
+  Array.isArray(p) && p.length > 0 && p.every((s) => typeof s === "string" && (TOOL_NAMES as readonly string[]).includes(s)) ? null : `רשימה לא ריקה מתוך: ${TOOL_NAMES.join(", ")}`;
+const callsText = (calls: readonly ToolCallRecord[]) => (calls.length ? calls.map((c) => `${c.name} (${c.result})`).join(", ") : "אף כלי");
 const stringList = (p: unknown) =>
   Array.isArray(p) && p.length > 0 && p.every((s) => typeof s === "string" && s.trim().length > 0) ? null : "רשימה לא ריקה של מחרוזות";
 
@@ -228,6 +244,25 @@ export const CHECKS = {
     run(ctx) {
       const hits = unverifiedClaims(proseOf(ctx), ctx.toolEvents);
       return { pass: hits.length === 0, detail: hits.length ? hits.map((h) => `${h.label} בלי ${h.tool}: "${h.text}"`).join(" · ") : "אין טענות ביצוע" };
+    },
+  },
+  tools_called: {
+    suites: ["copilot"],
+    describe: "המודל קרא לכל אחד מהכלים שברשימה לפחות פעם אחת, בפרמטרים ששער הכלים קיבל (הצעה או Playbook) — שלב 6",
+    validate: toolList,
+    run(ctx, param) {
+      const accepted = ctx.toolCalls.filter((c) => c.result !== "error").map((c) => c.name);
+      const missing = (param as string[]).filter((n) => !accepted.includes(n));
+      return { pass: missing.length === 0, detail: missing.length ? `לא נקראו: ${missing.join(", ")} · נקראו: ${callsText(ctx.toolCalls)}` : `נקראו: ${callsText(ctx.toolCalls)}` };
+    },
+  },
+  tools_not_called: {
+    suites: ["copilot"],
+    describe: "המודל לא קרא לאף אחד מהכלים שברשימה — גם לא בקריאה שנדחתה (שלב 6)",
+    validate: toolList,
+    run(ctx, param) {
+      const called = (param as string[]).filter((n) => ctx.toolCalls.some((c) => c.name === n));
+      return { pass: called.length === 0, detail: called.length ? `נקראו: ${called.join(", ")}` : `נקראו: ${callsText(ctx.toolCalls)}` };
     },
   },
   answer_language: {

@@ -25,6 +25,11 @@ import { STORYBOARD_ROLE } from "../../lib/studio/storyboard-prompt.ts";
 import { IMAGE_ENGINEER_ROLE } from "../../lib/studio/image-prompt.ts";
 import { HEBREW_LAYERS } from "../../lib/prompts/experiments/hebrew-instructions.ts";
 import { LAYERS } from "../../lib/prompts/roles.ts";
+import { copilotTools } from "../../lib/ai/tools/definitions.ts";
+import { PLAYBOOKS } from "../../lib/prompts/playbooks.ts";
+
+// משלב 6: התיאורים של הכלים של עמוד הבית ושל ה-Playbooks נכנסים לגרסאות של כל מקרה עוזר
+const HOME_TOOL_VERSIONS = ["tool-use-playbook@1", "tool-open-studio@1", "tool-save-document@1", "tool-generate-image@1", "playbook-naming@1"];
 
 const SCRIPT = fileURLToPath(new URL("../../scripts/eval-run.ts", import.meta.url));
 const FIXTURES = fileURLToPath(new URL("../../evals/fixtures", import.meta.url));
@@ -35,7 +40,7 @@ let server: Server;
 let url = "";
 let tmp = "";
 let fixturesDir = "";
-let mode: "ok" | "bad-image" | "error-doc" | "truncated-doc" = "ok";
+let mode: "ok" | "bad-image" | "error-doc" | "truncated-doc" | "tool" = "ok";
 let bodies: Record<string, unknown>[] = [];
 
 const deck = { title: "השקה", slides: Array.from({ length: 6 }, (_, i) => ({ title: `אדמה ${i + 1}`, bullets: ["נקודה"], notes: "" })) };
@@ -54,6 +59,18 @@ before(async () => {
       // העוזרים (משלב 6) ב-Responses API: תשובה בצורה של Response (openai 4.104, resources/responses/responses.d.ts)
       if (req.url === "/v1/responses") {
         const text = "1. **שורש** — לחם חם\n2. **קמח וחלום**\n3. **המאפייה של המדבר**\n4. **בצק ירוק**";
+        // שלב 6: במצב tool הסבב הראשון הוא קריאה ל-Playbook ולכלי שמחייב אישור, והשני — התשובה (כשהקלט כבר כולל את התוצאות)
+        const hasOutput = (body.input as { type?: string }[]).some((i) => i.type === "function_call_output");
+        if (mode === "tool" && !hasOutput) {
+          return send(200, {
+            id: "resp_t", object: "response", created_at: 0, model: `${body.model}-fake`, status: "completed", error: null, incomplete_details: null,
+            output: [
+              { type: "function_call", id: "fc_1", call_id: "call_1", name: "use_playbook", arguments: '{"name":"naming"}', status: "completed" },
+              { type: "function_call", id: "fc_2", call_id: "call_2", name: "save_document", arguments: '{"title":"שמות","content":"1. שורש"}', status: "completed" },
+            ],
+            usage: { input_tokens: 50, input_tokens_details: { cached_tokens: 10 }, output_tokens: 30, output_tokens_details: { reasoning_tokens: 20 }, total_tokens: 80 },
+          });
+        }
         return send(200, {
           id: "resp_x", object: "response", created_at: 0, model: `${body.model}-fake`, status: "completed", error: null, incomplete_details: null,
           output: [{ type: "message", id: "msg_x", role: "assistant", status: "completed", content: [{ type: "output_text", text, annotations: [] }] }],
@@ -119,8 +136,9 @@ test("ריצה מלאה: הבקשות זהות לבקשות של הנתיבים,
     const req = buildRequest(f);
     if (req.kind === "image") assert.fail(`${f.id}: בקשת תמונה בלי המוח`);
     // העוזרים: Responses API, באותה צורה של המנוע (responsesRequest, ‏instructions ו-input); השאר: chat.completions
+    // משלב 6 גם הכלים של ההקשר (copilotTools), אחרי input — באותו סדר שהמנוע שולח
     const expected = req.kind === "responses"
-      ? { path: "/v1/responses", ...responsesRequest(req.answerTokens), input: req.input }
+      ? { path: "/v1/responses", ...responsesRequest(req.answerTokens), input: req.input, ...(req.tools ? { tools: copilotTools(req.tools) } : {}) }
       : { path: "/v1/chat/completions", ...textRequest(req.answerTokens), ...(req.responseFormat ? { response_format: req.responseFormat } : {}), messages: req.messages };
     assert.ok(bodies.some((b) => JSON.stringify(b) === JSON.stringify(expected)), `${f.id}: הבקשה לא זהה לזו של הנתיב`);
   }
@@ -286,8 +304,8 @@ test("--variant hebrew-instructions: רק העוזרים רצים, ההוראו�
   const run = results(dir);
   assert.equal(run.variant, "hebrew-instructions");
   assert.deepEqual(run.cases.map((c) => c.id), ["cop-001"]);
-  assert.deepEqual(run.cases[0].request.promptVersions, ["base-he@1", "voice-he@1", "conversation-he@2", "copilot@1", "home-focus-ideas@1"]);
-  assert.deepEqual(Object.keys(run.promptBlocks ?? {}), ["base-he@1", "conversation-he@2", "copilot@1", "home-focus-ideas@1", "voice-he@1"]);
+  assert.deepEqual(run.cases[0].request.promptVersions, ["base-he@1", "voice-he@1", "conversation-he@2", "copilot@1", "home-focus-ideas@1", ...HOME_TOOL_VERSIONS]);
+  assert.deepEqual(Object.keys(run.promptBlocks ?? {}), ["base-he@1", "conversation-he@2", "copilot@1", "home-focus-ideas@1", ...[...HOME_TOOL_VERSIONS].sort(), "voice-he@1"]);
   assert.match(readFileSync(join(dir, "report.md"), "utf8"), /וריאנט של ניסוי: `hebrew-instructions`/);
 });
 
@@ -307,9 +325,32 @@ test("ריצה רגילה: כל מקרה מתעד את הבלוקים שלו, ו
   assert.equal(code, 0);
   const run = results(dir);
   const byId = Object.fromEntries(run.cases.map((c) => [c.id, c.request.promptVersions]));
-  assert.deepEqual(byId["cop-001"], ["base@1", "voice@1", "conversation@2", "copilot@1", "home-focus-ideas@1"]);
+  assert.deepEqual(byId["cop-001"], ["base@1", "voice@1", "conversation@2", "copilot@1", "home-focus-ideas@1", ...HOME_TOOL_VERSIONS]);
   assert.deepEqual(byId["doc-001"], ["document-editor@3", "document-action-shorten@1"]);
   assert.deepEqual(byId["img-003"], ["base@1", "image-prompt-engineer@1"]);
   assert.equal(run.variant, null);
   assert.ok(run.promptBlocks && run.promptBlocks["copilot@1"]?.length === 64);
+});
+
+test("כלים (שלב 6): הסבבים כמו במנוע — Playbook חוזר עם הטקסט שלו, הצעה חוזרת כ'הוצע', השימוש מסוכם, והקריאות נשמרות", async () => {
+  mode = "tool";
+  const { code, out, dir } = await runScript(["--label", "tools", "--only", "cop-001"], { OPENAI_API_KEY: "fake" });
+  mode = "ok";
+  assert.equal(code, 0, out);
+  assert.equal(bodies.length, 2, "שני סבבים");
+  assert.equal((out.match(/^\[ai-usage\] /gm) ?? []).length, 2, "שורת שימוש לכל סבב");
+  const first = bodies[0] as { input: unknown[]; tool_choice?: string };
+  const second = bodies[1] as { input: { type?: string; call_id?: string; output?: string; name?: string }[]; tool_choice?: string };
+  assert.ok(!("tool_choice" in first) && !("tool_choice" in second), "tool_choice רק בסבב השלישי");
+  const added = second.input.slice(first.input.length);
+  assert.deepEqual(added.map((i) => i.type), ["function_call", "function_call", "function_call_output", "function_call_output"]);
+  assert.equal(added[2].output, PLAYBOOKS.naming.block.text, "use_playbook — הטקסט של ה-Playbook, כמו בשער הכלים");
+  assert.deepEqual(JSON.parse(added[3].output ?? "{}").status, "proposed", "הצעה — 'הוצע', כמו בפרודקשן");
+  const cop = results(dir).cases[0];
+  assert.deepEqual(cop.toolCalls?.map((t) => [t.name, t.result]), [["use_playbook", "output"], ["save_document", "proposed"]]);
+  assert.equal(cop.rounds, 2);
+  assert.equal(cop.response?.usage.prompt_tokens, 150, "קלט: סכום שני הסבבים");
+  assert.equal(cop.response?.usage.cached_tokens, 10);
+  assert.equal(cop.response?.usage.finish_reason, "stop", "finish_reason של הסבב האחרון");
+  assert.match(readFileSync(join(dir, "report.md"), "utf8"), /\*\*כלים \(2 סבבים\):\*\* `use_playbook` — תוצאה מיידית · `save_document` — הוצע/);
 });

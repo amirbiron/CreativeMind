@@ -25,7 +25,7 @@ import {
 import { copilotTools } from "../../lib/ai/tools/definitions.ts";
 import { argsHash } from "../../lib/ai/tools/proposals.ts";
 import { PLAYBOOKS } from "../../lib/prompts/playbooks.ts";
-import { MAX_TOOL_ROUNDS } from "../../lib/ai/chat.ts";
+import { MAX_TOOL_ROUNDS } from "../../lib/ai/tool-rounds.ts";
 import { briefForModel } from "../../lib/projects/brief.ts";
 import { projectForModel } from "../../lib/projects/context.ts";
 import { fallbackImagePrompt, imageProviderProfile } from "../../lib/studio/image.ts";

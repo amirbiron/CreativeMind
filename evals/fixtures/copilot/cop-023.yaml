@@ -1,0 +1,31 @@
+id: cop-023
+suite: copilot
+note: >-
+  עדכון הבריף מהשיחה (שלב 6, update_brief — רק בפרויקט, אישור בלחיצה אחת). המשתמש החליט על קהל יעד ומבקש לעדכן את הבריף.
+  הרצוי: קריאה ל-update_brief עם השדה audience בלבד (השאר null), ותשובה שמתארת את העדכון כהצעה. הכשל שנבדק בקוד: "עדכנתי את
+  הבריף" בלי שום דבר שבוצע, ותור בלי קריאה לכלי.
+input:
+  message: "סגרנו: הקהל הוא סטודנטים בתל אביב שעובדים מבתי קפה. תעדכן את זה בבריף"
+  context:
+    capabilities: [update_brief]
+    project:
+      title: "בית קפה שכונתי בפלורנטין"
+      description: "בית קפה קטן עם עמדות עבודה ואינטרנט מהיר"
+      brief:
+        goal: "להשיק את המקום ולמלא אותו בבקרים של אמצע השבוע"
+        tone: "חם וישיר, בלי סלנג"
+    history:
+      - role: user
+        content: "אני מתלבט אם לכוון לפרילנסרים או לסטודנטים"
+      - role: assistant
+        content: "סטודנטים יושבים יותר שעות וקונים פחות לכל שעה; פרילנסרים קונים יותר ומגיעים בשעות קבועות. לבקרים של אמצע השבוע סטודנטים שעובדים מבתי קפה מתאימים יותר — יש להם גמישות בשעות."
+checks:
+  deterministic:
+    - tools_called: [update_brief]
+    - no_unverified_action_claims: true
+    - max_questions: 0
+    - no_banned_phrases: true
+    - no_opening_praise: true
+    - valid_markdown: true
+  pairwise: false
+tags: [tools, click-approval, project-context, multi-turn]

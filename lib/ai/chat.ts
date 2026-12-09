@@ -5,6 +5,7 @@ import { CHAT_STREAM_CONTENT_TYPE, encodeChatEvent, type ChatEvent, type ChatMes
 import { charCount } from "../documents/limits.ts";
 import { MAX_CHAT_PROMPT_CHARS, fitHistory, readChatConfig, type HistoryMessage } from "./chat-config.ts";
 import { logAiError, logAiUsage, responseFinishReason, responsesRequest, textModel } from "./model.ts";
+import { ROUND_SEPARATOR, runToolRounds, toolChoiceFor } from "./tool-rounds.ts";
 import { copilotTools } from "./tools/definitions.ts";
 import { handleToolCall, type ToolTurnOptions } from "./tools/gateway.ts";
 import { attachProposals } from "./tools/proposals.ts";
@@ -159,14 +160,14 @@ export async function runChatTurn(opts: {
   const ai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
   const tools = opts.tools ? copilotTools(opts.tools.scope) : null;
   /**
-   * קריאה אחת למודל בתוך התור. בסבב האחרון שמותר (MAX_TOOL_ROUNDS) ‏tool_choice: "none" — המודל חייב לענות בטקסט, כך
-   * שתור לא נגמר בקריאה לכלי בלי תשובה. השימוש בטוקנים מגיע בתשובה הסופית של כל קריאה (response.completed / incomplete)
+   * קריאה אחת למודל בתוך התור. בסבב האחרון שמותר ‏tool_choice: "none" (toolChoiceFor ב-lib/ai/tool-rounds.ts) — המודל חייב
+   * לענות בטקסט. השימוש בטוקנים מגיע בתשובה הסופית של כל קריאה (response.completed / incomplete)
    */
   const callModel = (input: OpenAI.Responses.ResponseInput, round: number) => ai.responses.create({
     ...responsesRequest(CHAT_ANSWER_TOKENS),
     input,
     stream: true,
-    ...(tools ? { tools, ...(round >= MAX_TOOL_ROUNDS ? { tool_choice: "none" as const } : {}) } : {}),
+    ...(tools ? { tools, ...toolChoiceFor(round) } : {}),
   }, { signal: abort.signal });
 
   const baseInput: OpenAI.Responses.ResponseInput = chatTurnInput(system, context, history, prompt);
@@ -188,34 +189,35 @@ export async function runChatTurn(opts: {
       try {
         send({ type: "started", conversationId });
         send({ type: "status", code: "thinking" });
-        // הסבבים של התור: כל עוד המודל קורא לכלים (ולא עברנו את התקרה), התוצאות חוזרות אליו והוא ממשיך באותו תור
-        let input = baseInput;
-        let stream = completion;
-        let answer = "";
+        // הסבבים של התור (lib/ai/tool-rounds.ts): כל עוד המודל קורא לכלים, ולא עברנו את התקרה, התוצאות חוזרות אליו והוא
+        // ממשיך באותו תור. הסבב הראשון כבר נפתח למעלה (completion), כדי ששגיאה על הבקשה עצמה תחזור כ-JSON לפני הזרם
         const proposalIds: string[] = [];
-        let result: StreamedAnswer;
-        for (let round = 1; ; round++) {
-          result = await readAnswer(stream, answer ? withSeparator(send) : send);
-          // הדפדפן ביטל: לא שומרים ולא רושמים שימוש — אין usage בזרם שנקטע (התשובה הסופית לא הגיעה)
-          if (abort.signal.aborted) return;
-          // בלי תשובה סופית (הזרם נקטע) — שורת שימוש עם null, כדי שתישאר עקבות לקריאה שעליה ייתכן ששילמנו
-          logAiUsage(route, result.response ?? { object: "response", model: null });
-          if (result.answer) answer += (answer ? ROUND_SEPARATOR : "") + result.answer;
-          const calls = functionCalls(result.response);
-          if (!calls.length || !opts.tools || round >= MAX_TOOL_ROUNDS) break;
-          const outputs: OpenAI.Responses.ResponseInputItem[] = [];
-          for (const call of calls) {
+        const rounds = await runToolRounds({
+          input: baseInput,
+          withTools: tools !== null,
+          call: async (input, { round, hasText }) => {
+            const stream = round === 1 ? completion : await callModel(input, round);
+            // בסבב שאחרי סבב שכבר כתב טקסט — המפריד לפני החתיכה הראשונה, אותו מפריד שמחבר את הטקסט לשמירה
+            const r = await readAnswer(stream, hasText ? withSeparator(send) : send);
+            // הדפדפן ביטל: לא שומרים ולא רושמים שימוש — אין usage בזרם שנקטע (התשובה הסופית לא הגיעה)
+            if (abort.signal.aborted) return null;
+            // בלי תשובה סופית (הזרם נקטע) — שורת שימוש עם null, כדי שתישאר עקבות לקריאה שעליה ייתכן ששילמנו
+            logAiUsage(route, r.response ?? { object: "response", model: null });
+            return { text: r.answer, response: r.response, finishReason: r.finishReason, model: r.model };
+          },
+          handle: async (call) => {
+            // runToolRounds קורא ל-handle רק כש-withTools נכון, כלומר כשיש opts.tools; הבדיקה כאן שומרת על החוזה
+            if (!opts.tools) throw new Error("קריאה לכלי בתור בלי כלים");
             const outcome = await handleToolCall({ ...opts.tools, db, conversationId }, call);
             if (outcome.proposal) {
               proposalIds.push(outcome.proposal.id);
               send({ type: "proposal", proposal: outcome.proposal });
             }
-            outputs.push({ type: "function_call_output", call_id: call.call_id, output: outcome.output });
-          }
-          input = [...input, ...replayItems(result.response), ...outputs];
-          stream = await callModel(input, round + 1);
-        }
-        result = { ...result, answer };
+            return outcome.output;
+          },
+        });
+        if (!rounds) return;
+        const result = { answer: rounds.text, finishReason: rounds.last.finishReason, model: rounds.last.model, response: rounds.last.response };
         if (!result.answer.trim()) {
           logChatError(`model ${model}`, { message: `תשובה ריקה, finish_reason=${result.finishReason ?? "none"}, usage=${JSON.stringify(result.response?.usage ?? null)}` });
           send({ type: "error", code: result.finishReason === "length" ? "length" : "empty_answer", retryable: true });
@@ -287,16 +289,6 @@ async function saveTurn(db: SupabaseClient, conversationId: string, prompt: stri
     .map(({ id, role, content, created_at }) => ({ id: String(id), role: role as Role, content: String(content), created_at: String(created_at) }));
 }
 
-/**
- * כמה סבבים של כלים מותרים בתור אחד, כולל הסבב שבו המודל עונה. **הנחה שלי:** 3 — מספיק ל-Playbook ואחריו הצעה, או לשתי
- * הצעות ואז תשובה; תקרה נמוכה שומרת על הזמן ועל העלות של תור (כל סבב הוא קריאה נוספת למודל). בסבב השלישי tool_choice
- * הוא "none" (callModel).
- */
-export const MAX_TOOL_ROUNDS = 3;
-
-/** מפריד בין טקסט של סבב אחד לטקסט של הסבב הבא — אותו מפריד בשמירה ובזרם (withSeparator), כדי שמה שנשמר הוא מה שהוצג */
-const ROUND_SEPARATOR = "\n\n";
-
 /** send שמקדים לחתיכת הטקסט הראשונה של סבב את המפריד — בסבב שאחרי סבב שכבר כתב טקסט */
 function withSeparator(send: (e: ChatEvent) => void): (e: ChatEvent) => void {
   let first = true;
@@ -307,41 +299,6 @@ function withSeparator(send: (e: ChatEvent) => void): (e: ChatEvent) => void {
     }
     send(e);
   };
-}
-
-type FunctionCall = { call_id: string; name: string; arguments: string };
-
-/** הקריאות לכלים מתוך התשובה הסופית של סבב (Response.output, פריטים מסוג function_call) */
-function functionCalls(response: Record<string, unknown> | null): FunctionCall[] {
-  const output = response && Array.isArray(response.output) ? response.output : [];
-  return output.flatMap((item) => {
-    if (typeof item !== "object" || item === null) return [];
-    const i = item as Record<string, unknown>;
-    return i.type === "function_call" && typeof i.call_id === "string" && typeof i.name === "string" && typeof i.arguments === "string"
-      ? [{ call_id: i.call_id, name: i.name, arguments: i.arguments }]
-      : [];
-  });
-}
-
-/**
- * מה שחוזר למודל מהסבב הקודם, לפני תוצאות הכלים: הקריאות לכלים, והטקסט שכתב באותו סבב. בלי מזהי הפריטים ובלי פריטי
- * reasoning — אצל OpenAI לא נשמר כלום (store: false, ‏responsesRequest), ולכן הקלט לא יכול להפנות לפריט שמור. סבב מלא
- * כזה (function_call בלי reasoning, ואחריו function_call_output) נבדק מול המודל האמיתי ב-9.12.2026 והחזיר תשובה תקינה.
- */
-function replayItems(response: Record<string, unknown> | null): OpenAI.Responses.ResponseInputItem[] {
-  const output = response && Array.isArray(response.output) ? response.output : [];
-  return output.flatMap((item): OpenAI.Responses.ResponseInputItem[] => {
-    if (typeof item !== "object" || item === null) return [];
-    const i = item as Record<string, unknown>;
-    if (i.type === "function_call" && typeof i.call_id === "string" && typeof i.name === "string" && typeof i.arguments === "string") {
-      return [{ type: "function_call", call_id: i.call_id, name: i.name, arguments: i.arguments }];
-    }
-    if (i.type === "message" && i.role === "assistant" && Array.isArray(i.content)) {
-      const text = i.content.map((c) => (typeof c === "object" && c !== null && (c as Record<string, unknown>).type === "output_text" ? String((c as Record<string, unknown>).text ?? "") : "")).join("");
-      return text ? [{ role: "assistant", content: text }] : [];
-    }
-    return [];
-  });
 }
 
 type StreamedAnswer = { answer: string; model: string | null; finishReason: string | null; response: Record<string, unknown> | null };

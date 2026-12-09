@@ -40,7 +40,7 @@ export type CopilotContextInput = {
  * ‏toolsFor — אותה רשימה שנשלחת לו כ-tools), ואיך כל אחד עובד — אוטומטי, או הצעה שהמשתמש מאשר. הבריף: "לא מציגים
  * למשתמש כלי או יכולת שעוד לא מחוברים ונבדקו" — ולכן הרשימה נגזרת מהכלים שנשלחים, ולא כתובה בנפרד. propose_plan,
  * שכרטיס ה-Copilot מזכיר, לא כאן: הוא שייך לשלב 7. סוכני היצירה (/workflows) לא ברשימה: הם מוחלפים בשלב 7.
- * בלי scope (ערכת הבדיקות במקרים בלי כלים) — "tools: none", כמו בשלב 4.
+ * בלי scope — "tools: none", כמו בשלב 4. היום שני הנתיבים וערכת הבדיקות תמיד שולחים כלים; המצב הזה נשאר לתור בלי כלים.
  */
 export function capabilitiesText(scope: ToolScope | null): string {
   const tools = scope ? toolsFor(scope) : [];

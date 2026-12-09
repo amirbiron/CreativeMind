@@ -12,10 +12,10 @@ import { buildRequest } from "../../lib/evals/requests.ts";
 
 const FIXTURES = fileURLToPath(new URL("../../evals/fixtures", import.meta.url));
 
-test("כל המקרים נטענים: 20 ל-Copilot, 5 לכל מוח סטודיו (המפרט V2, \"מדידה\") ו-8 לעורך — 5 ועוד אחד לכל פעולה של שלב 5 — מזהים ייחודיים, ולכל אחד נבנית בקשה", () => {
+test("כל המקרים נטענים: 25 ל-Copilot — 20 ועוד חמישה לכלים של שלב 6 — 5 לכל מוח סטודיו (המפרט V2, \"מדידה\") ו-8 לעורך — 5 ועוד אחד לכל פעולה של שלב 5 — מזהים ייחודיים, ולכל אחד נבנית בקשה", () => {
   const fixtures = loadFixtures(FIXTURES);
   const bySuite = Object.fromEntries(SUITES.map((s) => [s, fixtures.filter((f) => f.suite === s).length]));
-  assert.deepEqual(bySuite, { copilot: 20, presentation: 5, storyboard: 5, image: 5, document: 8 });
+  assert.deepEqual(bySuite, { copilot: 25, presentation: 5, storyboard: 5, image: 5, document: 8 });
   assert.equal(new Set(fixtures.map((f) => f.id)).size, fixtures.length);
   for (const f of fixtures) {
     const request = buildRequest(f);

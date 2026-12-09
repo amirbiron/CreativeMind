@@ -16,7 +16,7 @@ const doc = (text: string, extra: Partial<{ title: string; before: string; after
 
 function ctx(input: FixtureInput, output: EvalOutput, extra: Partial<CheckContext> = {}): CheckContext {
   const fixture: Fixture = { id: "x-001", suite: input.suite, note: "", input, checks: [], pairwise: false, tags: [] };
-  return { fixture, output, systemPrompt: null, toolEvents: [], ...extra };
+  return { fixture, output, systemPrompt: null, toolEvents: [], toolCalls: [], ...extra };
 }
 const chat = (text: string) => ({ kind: "text", text, profile: "chat" }) as const;
 const edited = (text: string) => ({ kind: "text", text, profile: "document" }) as const;
@@ -245,4 +245,17 @@ test("ולידציה של פרמטרים: ערכים לא תקינים נדחי�
   assert.notEqual(CHECKS.max_edit_ratio.validate(1.5), null);
   assert.notEqual(CHECKS.answer_language.validate("fr"), null);
   assert.notEqual(CHECKS.visual_standalone.validate({ anchor: ["x"] }), null);
+});
+
+test("tools_called ו-tools_not_called (שלב 6): קריאה שנדחתה לא נחשבת; גם קריאה שנדחתה נחשבת ל'נקרא'", () => {
+  const input: FixtureInput = { suite: "copilot", value: { message: "x", project: null, task: "chat", history: [], capabilities: [], profile: null, addressForm: null } };
+  const calls = (...c: [string, "output" | "proposed" | "error"][]) => ({ toolCalls: c.map(([name, result]) => ({ name, arguments: "{}", result })) });
+  assert.equal(run("tools_called", ctx(input, chat("ת"), calls(["save_document", "proposed"])), ["save_document"]).pass, true);
+  assert.equal(run("tools_called", ctx(input, chat("ת"), calls(["save_document", "error"])), ["save_document"]).pass, false, "קריאה שנדחתה בבדיקה — לא נחשבת");
+  assert.equal(run("tools_called", ctx(input, chat("ת"), calls(["use_playbook", "output"])), ["use_playbook", "save_document"]).pass, false);
+  assert.equal(run("tools_called", ctx(input, chat("ת")), ["use_playbook"]).pass, false, "בלי קריאות");
+  assert.equal(run("tools_not_called", ctx(input, chat("ת"), calls(["use_playbook", "output"])), ["generate_image"]).pass, true);
+  assert.equal(run("tools_not_called", ctx(input, chat("ת"), calls(["generate_image", "error"])), ["generate_image"]).pass, false, "גם ניסיון שנדחה הוא קריאה");
+  assert.notEqual(CHECKS.tools_called.validate(["delete_all"]), null, "רק שמות של כלים קיימים");
+  assert.notEqual(CHECKS.tools_called.validate([]), null);
 });

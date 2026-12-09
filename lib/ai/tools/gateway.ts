@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { PLAYBOOKS, PLAYBOOK_NAMES, type PlaybookName } from "../../prompts/playbooks.ts";
 import type { ProposalView } from "../chat-events.ts";
-import { PARSE, isProposalTool } from "./catalog.ts";
+import { PARSE, isProposalTool, type ProposalTool } from "./catalog.ts";
 import { toolsFor, type ToolScope } from "./definitions.ts";
 import { createProposal } from "./proposals.ts";
 
@@ -37,52 +37,67 @@ export type ToolTurnOptions = Omit<ToolContext, "db" | "conversationId">;
 
 export type ToolCallOutcome = { output: string; proposal: ProposalView | null };
 
-const errorOutput = (error: string): ToolCallOutcome => ({ output: JSON.stringify({ status: "error", error }), proposal: null });
+/**
+ * מה שקריאה לכלי צריכה, אחרי הבדיקה ובלי מסד: תוצאה מוכנה למודל (use_playbook, או שגיאה שהמודל יתקן), או הצעה ליצירה —
+ * הכלי, הפרמטרים כפי שהמודל שלח (אחרי PARSE) ומה שהשרת קבע. ה-runner של ערכת הבדיקות (scripts/eval-run.ts) משתמש באותה
+ * פונקציה, כדי שהמודל יקבל בבדיקות את אותן תוצאות ואותן שגיאות כמו בפרודקשן.
+ */
+export type PreparedCall =
+  | { kind: "output"; output: string; error: boolean }
+  | { kind: "proposal"; tool: ProposalTool; args: Record<string, unknown>; serverContext: Record<string, unknown> };
+
+const errorCall = (error: string): PreparedCall => ({ kind: "output", output: JSON.stringify({ status: "error", error }), error: true });
+
+export function prepareToolCall(ctx: Pick<ToolContext, "scope" | "projectId" | "briefVersion">, call: { name: string; arguments: string }): PreparedCall {
+  if (!(toolsFor(ctx.scope) as string[]).includes(call.name)) return errorCall(`unknown tool: ${call.name}`);
+  let raw: unknown;
+  try {
+    raw = JSON.parse(call.arguments || "{}");
+  } catch {
+    return errorCall("arguments are not valid JSON");
+  }
+
+  if (call.name === "use_playbook") {
+    const name = typeof raw === "object" && raw !== null ? (raw as Record<string, unknown>).name : undefined;
+    if (typeof name !== "string" || !(PLAYBOOK_NAMES as string[]).includes(name)) return errorCall(`unknown playbook; available: ${PLAYBOOK_NAMES.join(", ")}`);
+    return { kind: "output", output: PLAYBOOKS[name as PlaybookName].block.text, error: false };
+  }
+
+  const tool = call.name;
+  if (!isProposalTool(tool)) return errorCall(`unknown tool: ${tool}`);
+  const parsed = PARSE[tool](raw);
+  if (!parsed.ok) return errorCall(parsed.error);
+
+  // מה שהשרת קובע ולא המודל: בעדכון בריף — הגרסה של הבריף שהעוזר ראה בתור הזה. הביצוע משווה אליה (lib/ai/tools/execute.ts)
+  let serverContext: Record<string, unknown> = {};
+  if (tool === "update_brief") {
+    if (!ctx.projectId) return errorCall("update_brief is available only in a project conversation");
+    if (ctx.briefVersion === null) return errorCall("the project brief could not be loaded right now, so it cannot be updated in this turn");
+    serverContext = { briefVersion: ctx.briefVersion };
+  }
+  // PARSE מקבל רק אובייקט, ולכן כאן raw הוא אובייקט. הוא מה שנשמר (createProposal), ולא הצורה המעובדת
+  return { kind: "proposal", tool, args: raw as Record<string, unknown>, serverContext };
+}
+
+/** מה שהמודל מקבל אחרי שנוצרה הצעה: "הוצע, עוד לא בוצע" — כדי שלא יטען שהפעולה בוצעה */
+export function proposedOutput(proposalId: string): string {
+  return JSON.stringify({
+    status: "proposed",
+    proposal_id: proposalId,
+    note: "Shown to the user as a card. Nothing has run yet; it runs only if the user approves it in the interface.",
+  });
+}
 
 /**
  * תוצאה של קריאה אחת. לא זורקת על קריאה לא תקינה (זו תוצאה למודל); תקלה במסד ביצירת ההצעה כן נזרקת — המנוע מסיים את התור
  * בשגיאה, כמו בכל תקלת מסד אחרת.
  */
 export async function handleToolCall(ctx: ToolContext, call: { name: string; arguments: string }): Promise<ToolCallOutcome> {
-  if (!(toolsFor(ctx.scope) as string[]).includes(call.name)) return errorOutput(`unknown tool: ${call.name}`);
-  let raw: unknown;
-  try {
-    raw = JSON.parse(call.arguments || "{}");
-  } catch {
-    return errorOutput("arguments are not valid JSON");
-  }
-
-  if (call.name === "use_playbook") {
-    const name = typeof raw === "object" && raw !== null ? (raw as Record<string, unknown>).name : undefined;
-    if (typeof name !== "string" || !(PLAYBOOK_NAMES as string[]).includes(name)) return errorOutput(`unknown playbook; available: ${PLAYBOOK_NAMES.join(", ")}`);
-    return { output: PLAYBOOKS[name as PlaybookName].block.text, proposal: null };
-  }
-
-  const tool = call.name;
-  if (!isProposalTool(tool)) return errorOutput(`unknown tool: ${tool}`);
-  const parsed = PARSE[tool](raw);
-  if (!parsed.ok) return errorOutput(parsed.error);
-  // PARSE מקבל רק אובייקט, ולכן כאן raw הוא אובייקט. הוא מה שנשמר (createProposal), ולא הצורה המעובדת
-  const args = raw as Record<string, unknown>;
-
-  // מה שהשרת קובע ולא המודל: בעדכון בריף — הגרסה של הבריף שהעוזר ראה בתור הזה. הביצוע משווה אליה (lib/ai/tools/execute.ts)
-  let serverContext: Record<string, unknown> = {};
-  if (tool === "update_brief") {
-    if (!ctx.projectId) return errorOutput("update_brief is available only in a project conversation");
-    if (ctx.briefVersion === null) return errorOutput("the project brief could not be loaded right now, so it cannot be updated in this turn");
-    serverContext = { briefVersion: ctx.briefVersion };
-  }
-
+  const prepared = prepareToolCall(ctx, call);
+  if (prepared.kind === "output") return { output: prepared.output, proposal: null };
   const proposal = await createProposal(ctx.db, {
     userId: ctx.userId, conversationId: ctx.conversationId, projectId: ctx.projectId,
-    tool, args, serverContext,
+    tool: prepared.tool, args: prepared.args, serverContext: prepared.serverContext,
   });
-  return {
-    output: JSON.stringify({
-      status: "proposed",
-      proposal_id: proposal.id,
-      note: "Shown to the user as a card. Nothing has run yet; it runs only if the user approves it in the interface.",
-    }),
-    proposal,
-  };
+  return { output: proposedOutput(proposal.id), proposal };
 }

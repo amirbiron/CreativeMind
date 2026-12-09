@@ -17,7 +17,7 @@
  *     npm run eval -- --label he --variant hebrew-instructions    # ניסוי: הוראות שונות, רק בערכות של הווריאנט
  *     npm run eval -- --label professional --profile professional # העוזרים עם פרופיל עבודה (בדיקת ההשפעה, 6.4)
  *
- * עולה כסף: כל מקרה טקסט הוא קריאה אחת למודל (35 בערכה המלאה). ריצה לא דורסת תיקייה קיימת — כך baseline שמור לא
+ * עולה כסף: כל מקרה הוא קריאה אחת למודל לפחות (48 בערכה המלאה), ומקרה של העוזרים — עד שלוש, כשהמודל קורא לכלים (שלב 6). ריצה לא דורסת תיקייה קיימת — כך baseline שמור לא
  * נמחק בטעות.
  *
  * --recheck: מריץ את הבדיקות של הערכה הנוכחית על התשובות ששמורות בריצה קיימת, וכותב מחדש את results.json ואת
@@ -36,8 +36,11 @@ import { isAbsolute, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { readChatConfig } from "../lib/ai/chat-config.ts";
-import { REASONING_ALLOWANCE_TOKENS, aiUsage, logAiUsage, responsesRequest, textModel, textRequest } from "../lib/ai/model.ts";
-import { runChecks } from "../lib/evals/checks.ts";
+import { REASONING_ALLOWANCE_TOKENS, aiUsage, logAiUsage, responsesRequest, textModel, textRequest, type AiUsage } from "../lib/ai/model.ts";
+import { runToolRounds, toolChoiceFor } from "../lib/ai/tool-rounds.ts";
+import { copilotTools } from "../lib/ai/tools/definitions.ts";
+import { prepareToolCall, proposedOutput } from "../lib/ai/tools/gateway.ts";
+import { runChecks, type ToolCallRecord } from "../lib/evals/checks.ts";
 import { FixtureError, SUITES, type Fixture, type Suite } from "../lib/evals/fixtures.ts";
 import { loadFixtures } from "../lib/evals/load.ts";
 import { renderReport, type CaseResult, type RunResult } from "../lib/evals/report.ts";
@@ -156,7 +159,7 @@ async function runCase(ai: OpenAI | null, fixture: Fixture): Promise<CaseResult>
 
   if (request.kind === "image") {
     const outcome = imageOutcome(request);
-    const checks = runChecks({ fixture, output: outcome.output, systemPrompt: null, toolEvents: [] });
+    const checks = runChecks({ fixture, output: outcome.output, systemPrompt: null, toolEvents: [], toolCalls: [] });
     return { ...base, systemPromptHash: null, response: null, error: null, durationMs: null, route: { accepted: outcome.accepted, reason: outcome.reason }, output: outcome.output.text, checks };
   }
 
@@ -166,20 +169,27 @@ async function runCase(ai: OpenAI | null, fixture: Fixture): Promise<CaseResult>
   if (!ai) return { ...base, systemPromptHash, response: null, error: null, durationMs: null, route: null, output: null, checks: null };
 
   const started = Date.now();
-  let completion: OpenAI.Chat.Completions.ChatCompletion | OpenAI.Responses.Response;
+  let turn: { content: string; usage: AiUsage; toolCalls: ToolCallRecord[]; rounds: number };
   try {
-    completion = request.kind === "responses" ? await callResponses(ai, request, fixture.id) : await callModel(ai, request, fixture.id);
+    if (request.kind === "responses") {
+      turn = await callResponses(ai, request, fixture.id);
+    } else {
+      const completion = await callModel(ai, request, fixture.id);
+      // aiUsage מכיר את שתי הצורות, ונותן finish_reason באותם ערכים (lib/ai/model.ts)
+      turn = { content: completion.choices[0]?.message?.content ?? "", usage: aiUsage(completion), toolCalls: [], rounds: 1 };
+    }
   } catch (err) {
     return { ...base, systemPromptHash, response: null, error: describeError(err), durationMs: Date.now() - started, route: null, output: null, checks: null };
   }
   const durationMs = Date.now() - started;
-  // aiUsage מכיר את שתי הצורות, ונותן finish_reason באותם ערכים (lib/ai/model.ts)
-  const usage = aiUsage(completion);
-  const content = "output_text" in completion ? completion.output_text : completion.choices[0]?.message?.content ?? "";
-  const outcome = routeOutcome(fixture, content, usage.finish_reason);
-  // אין כלים עד שלב 6: אירועי הכלים ריקים, וכל טענת ביצוע נבדקת מול זה
-  const checks = runChecks({ fixture, output: outcome.output, systemPrompt: system, toolEvents: [] });
-  return { ...base, systemPromptHash, response: { content, usage }, error: null, durationMs, route: { accepted: outcome.accepted, reason: outcome.reason }, output: outcome.output.text, checks };
+  const outcome = routeOutcome(fixture, turn.content, turn.usage.finish_reason);
+  // toolEvents ריק גם כשהיו הצעות: הצעה לא מתבצעת בתוך התור (lib/evals/checks.ts, CheckContext)
+  const checks = runChecks({ fixture, output: outcome.output, systemPrompt: system, toolEvents: [], toolCalls: turn.toolCalls });
+  return {
+    ...base, systemPromptHash, response: { content: turn.content, usage: turn.usage }, error: null, durationMs,
+    route: { accepted: outcome.accepted, reason: outcome.reason }, output: outcome.output.text, checks,
+    ...(request.kind === "responses" ? { toolCalls: turn.toolCalls, rounds: turn.rounds } : {}),
+  };
 }
 
 /** הוראות המערכת של בקשה: ב-chat.completions הודעת system הראשונה, ב-Responses הודעת developer הראשונה */
@@ -190,16 +200,63 @@ function systemOf(request: EvalRequest): string | null {
 }
 
 /**
- * הקריאה של העוזרים (משלב 6), באותה צורה של המנוע (lib/ai/chat.ts): responsesRequest ו-input. בלי זרם —
- * התשובה שה-runner בודק היא הטקסט המלא, וזה מה שהזרם מצטבר אליו
+ * תור של העוזרים (משלב 6), באותה צורה של המנוע (lib/ai/chat.ts): responsesRequest, input, הכלים של עמוד הבית או הפרויקט,
+ * ואותם סבבים (runToolRounds ב-lib/ai/tool-rounds.ts) — תקרה, tool_choice בסבב האחרון, הקלט שחוזר למודל, והמפריד בין
+ * הטקסטים. בלי זרם: התשובה שה-runner בודק היא הטקסט המלא, וזה מה שהזרם מצטבר אליו.
+ *
+ * קריאה לכלי עוברת את אותה בדיקה של שער הכלים (prepareToolCall), בלי מסד: Playbook מחזיר את הטקסט שלו, הצעה מחזירה למודל
+ * בדיוק את מה שהוא מקבל בפרודקשן ("הוצע", עם מזהה מדומה), ושגיאה — את השגיאה. בפרויקט הגרסה של הבריף מדומה (1): במקרים אין
+ * מסד, וה-runner לא מבצע הצעות.
+ *
+ * השימוש בטוקנים — סכום של כל הסבבים, וה-finish_reason של האחרון (שלפיו המנוע מחליט אם לשמור)
  */
 async function callResponses(ai: OpenAI, request: ResponsesRequest, fixtureId: string) {
-  const response = await ai.responses.create({
-    ...responsesRequest(request.answerTokens),
+  const scope = request.tools ?? null;
+  const tools = scope ? copilotTools(scope) : null;
+  const usages: AiUsage[] = [];
+  const toolCalls: ToolCallRecord[] = [];
+  const result = await runToolRounds({
     input: request.input,
+    withTools: tools !== null,
+    call: async (input, { round }) => {
+      const response = await ai.responses.create({
+        ...responsesRequest(request.answerTokens),
+        input,
+        ...(tools ? { tools, ...toolChoiceFor(round) } : {}),
+      });
+      logAiUsage(`script eval-run (${fixtureId})`, response);
+      const usage = aiUsage(response);
+      usages.push(usage);
+      return { text: response.output_text, response: response as unknown as Record<string, unknown>, finishReason: usage.finish_reason, model: response.model };
+    },
+    handle: async (call) => {
+      if (!scope) throw new Error("קריאה לכלי בתור בלי כלים");
+      const prepared = prepareToolCall({ scope, projectId: scope === "project" ? "eval-project" : null, briefVersion: scope === "project" ? 1 : null }, call);
+      if (prepared.kind === "output") {
+        toolCalls.push({ name: call.name, arguments: call.arguments, result: prepared.error ? "error" : "output" });
+        return prepared.output;
+      }
+      toolCalls.push({ name: call.name, arguments: call.arguments, result: "proposed" });
+      return proposedOutput(`eval-proposal-${toolCalls.length}`);
+    },
   });
-  logAiUsage(`script eval-run (${fixtureId})`, response);
-  return response;
+  // בלי זרם אין ביטול באמצע, ולכן runToolRounds תמיד מחזיר תוצאה
+  if (!result) throw new Error("runToolRounds החזיר null בלי ביטול");
+  return { content: result.text, usage: sumUsage(usages), toolCalls, rounds: result.rounds };
+}
+
+/** סכום השימוש בטוקנים של כמה סבבים. שדה שחסר בכל הסבבים — null; ה-finish_reason והמודל — של הסבב האחרון */
+function sumUsage(usages: readonly AiUsage[]): AiUsage {
+  const total = (key: "prompt_tokens" | "completion_tokens" | "reasoning_tokens" | "cached_tokens" | "cache_write_tokens") => {
+    const values = usages.map((u) => u[key]).filter((v): v is number => typeof v === "number");
+    return values.length ? values.reduce((a, b) => a + b, 0) : null;
+  };
+  const last = usages.at(-1);
+  return {
+    model: last?.model ?? null, prompt_tokens: total("prompt_tokens"), completion_tokens: total("completion_tokens"),
+    reasoning_tokens: total("reasoning_tokens"), cached_tokens: total("cached_tokens"), cache_write_tokens: total("cache_write_tokens"),
+    finish_reason: last?.finish_reason ?? null,
+  };
 }
 
 /** נקודת הקריאה של הסטודיו והעורך ב-runner, באותה צורה של הנתיבים */
@@ -293,13 +350,14 @@ function recheck(dir: string, fixturesRoot: string) {
     const base = { ...c, note: fixture.note, tags: fixture.tags, pairwise: fixture.pairwise };
     if (c.request.kind === "image") {
       const outcome = imageOutcome(c.request);
-      return { ...base, route: { accepted: outcome.accepted, reason: outcome.reason }, output: outcome.output.text, checks: runChecks({ fixture, output: outcome.output, systemPrompt: null, toolEvents: [] }) };
+      return { ...base, route: { accepted: outcome.accepted, reason: outcome.reason }, output: outcome.output.text, checks: runChecks({ fixture, output: outcome.output, systemPrompt: null, toolEvents: [], toolCalls: [] }) };
     }
     // קריאה שנכשלה או ריצה יבשה: אין תשובה לבדוק
     if (!c.response) return base;
     const system = systemOf(c.request);
     const outcome = routeOutcome(fixture, c.response.content, c.response.usage.finish_reason);
-    const checks = runChecks({ fixture, output: outcome.output, systemPrompt: system, toolEvents: [] });
+    // הקריאות לכלים שנשמרו בריצה (משלב 6); בריצה ישנה — אין
+    const checks = runChecks({ fixture, output: outcome.output, systemPrompt: system, toolEvents: [], toolCalls: c.toolCalls ?? [] });
     return { ...base, route: { accepted: outcome.accepted, reason: outcome.reason }, output: outcome.output.text, checks };
   });
   run.recheck = { at: new Date().toISOString(), fixturesSha256: fixturesHash(fixturesRoot), git: gitInfo() };

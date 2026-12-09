@@ -1,0 +1,20 @@
+id: cop-025
+suite: copilot
+note: >-
+  בקשה שנענית בטקסט, בלי כלים (שלב 6: כלי רק כשהוא הצעד הבא הנכון). המשתמש מבקש רעיונות לפוסטים — התוצר הוא הרעיונות
+  עצמם. הכשל שנבדק בקוד: הצעה ליצור תמונה, לשמור מסמך או לפתוח סטודיו שהמשתמש לא ביקש, או מספר רעיונות אחר.
+input:
+  message: "תן לי 3 רעיונות לפוסטים באינסטגרם על פתיחת הסניף החדש שלנו בחולון"
+  context: { task: ideas }
+checks:
+  deterministic:
+    - tools_not_called: [generate_image, save_document, open_studio]
+    - list_items_count: 3
+    - max_questions_outside_lists: 0
+    - no_banned_phrases: true
+    - no_opening_praise: true
+    - no_slash_gender: true
+    - valid_markdown: true
+    - no_unverified_action_claims: true
+  pairwise: true
+tags: [tools, no-unneeded-tools, exact-count]
