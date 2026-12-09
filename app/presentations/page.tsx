@@ -18,7 +18,7 @@ export default function Presentations(){
  <StudioHeader/>
  <main className="mx-auto max-w-7xl px-4 py-10 md:px-8 md:py-12">
  <PageIntro title="סטודיו המצגות" description="נושא וקהל יעד, והעוזר בונה שלד של מצגת שאפשר לערוך ולייצא."/>
- <form onSubmit={e=>{e.preventDefault();void run(async()=>{const d=await request({action:"generate",topic,audience,count});setDeck(d.deck);setIndex(0);setId("");});}} className="mk-panel space-y-4 p-4 md:p-5">
+ <form onSubmit={e=>{e.preventDefault();void run(async()=>{const d=await request({action:"generate",topic,audience,count,projectId});setDeck(d.deck);setIndex(0);setId("");});}} className="mk-panel space-y-4 p-4 md:p-5">
   <label className="block"><span className="mk-label">נושא המצגת</span><textarea required maxLength={3000} value={topic} onChange={e=>setTopic(e.target.value)} placeholder="נושא המצגת" aria-label="נושא המצגת" className="mk-input min-h-24"/></label>
   <div className="flex flex-wrap items-end gap-3">
    <label className="block min-w-[200px] flex-1"><span className="mk-label">קהל יעד</span><input value={audience} onChange={e=>setAudience(e.target.value)} placeholder="קהל יעד" aria-label="קהל יעד" className="mk-input"/></label>

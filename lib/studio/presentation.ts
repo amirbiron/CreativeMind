@@ -1,3 +1,5 @@
+import type { ProjectForModel } from "../projects/context.ts";
+
 /**
  * המבנה של מצגת והחוקים שלה — מקום אחד לשרת (app/api/presentations), לעורך (app/presentations/page.tsx), ולכל מה
  * שבודק את הפלט של המודל. קוד טהור בלי תלויות, ולכן אפשר לייבא אותו גם מהדפדפן וגם מבדיקות.
@@ -49,4 +51,18 @@ export function isDeck(d: unknown): d is Deck {
  */
 export function bulletsFromText(text: string): string[] {
   return text.split("\n").slice(0, MAX_BULLETS_PER_SLIDE).map((x) => x.slice(0, MAX_BULLET_CHARS));
+}
+
+/**
+ * ההודעות של בקשת יצירה. כל מה שהמשתמש מסר — הנושא, מספר השקופיות, הקהל, והקשר הפרויקט אם נבחר — נכנס כנתונים
+ * בהודעת המשתמש, ב-JSON, ולא כחלק מהוראות המערכת. בלי פרויקט אין שדה `project` בכלל, כך שהבקשה זהה למה שנשלח
+ * לפני שהקשר הפרויקט נוסף. הנתיב (app/api/presentations) בונה את ההודעות כאן.
+ */
+export function presentationMessages(input: { topic: string; count: number; audience: string; project: ProjectForModel | null }) {
+  const { topic, count, audience, project } = input;
+  const data = project ? { topic, count, audience, project } : { topic, count, audience };
+  return [
+    { role: "system" as const, content: PRESENTATION_SYSTEM_PROMPT },
+    { role: "user" as const, content: JSON.stringify(data) },
+  ];
 }

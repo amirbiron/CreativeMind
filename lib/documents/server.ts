@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { MAX_CONTENT_CHARS, MAX_TITLE_CHARS, charCount } from "./limits.ts";
+import { isUuid } from "../uuid.ts";
 
 /**
  * עזרים משותפים לנתיבי ה-API של המסמכים: זיהוי משתמש, קריאת גוף הבקשה ובדיקת השדות.
@@ -44,10 +45,8 @@ export function isFail(value: unknown): value is Fail {
   return typeof value === "object" && value !== null && "response" in value;
 }
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-export function isUuid(value: unknown): value is string {
-  return typeof value === "string" && UUID_RE.test(value);
-}
+// הבדיקה עצמה ב-lib/uuid.ts (קוד טהור, בלי Next); מיוצאת גם מכאן בשביל הנתיבים שכבר מייבאים אותה מכאן
+export { isUuid };
 
 /** כותרת: מחרוזת שאחרי trim יש בה 1–200 תווים. מעל התקרה — סירוב, לא חיתוך. */
 export function parseTitle(value: unknown): string | Fail {

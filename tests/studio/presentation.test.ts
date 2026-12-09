@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import {
-  MAX_BULLETS_PER_SLIDE, PRESENTATION_SYSTEM_PROMPT, bulletsFromText, isDeck, isSlide,
+  MAX_BULLETS_PER_SLIDE, PRESENTATION_SYSTEM_PROMPT, bulletsFromText, isDeck, isSlide, presentationMessages,
 } from "../../lib/studio/presentation.ts";
 
 const slide = (n: number) => ({ title: "כותרת", bullets: Array.from({ length: n }, (_, i) => `נקודה ${i + 1}`), notes: "" });
@@ -54,4 +54,18 @@ test("אף קובץ לא מחזיק עוד תקרה משלו: הנתיב והע�
   for (const [name, code] of [["route", route], ["page", page]]) {
     assert.doesNotMatch(code, /עד 8|slice\(0,\s*8\)|length\s*<=\s*8/, name);
   }
+});
+
+test("presentationMessages: הקשר הפרויקט נכנס כנתון בהודעת המשתמש, לא בהוראות המערכת", () => {
+  const project = { title: "בית קפה בחיפה", description: "השקה של בית קפה שכונתי" };
+  const [system, user] = presentationMessages({ topic: "תוכנית שיווק", count: 6, audience: "תושבי השכונה", project });
+  assert.deepEqual(system, { role: "system", content: PRESENTATION_SYSTEM_PROMPT });
+  assert.equal(user.role, "user");
+  assert.deepEqual(JSON.parse(user.content), { topic: "תוכנית שיווק", count: 6, audience: "תושבי השכונה", project });
+  assert.doesNotMatch(system.content, /בית קפה/);
+});
+
+test("presentationMessages: בלי פרויקט אין שדה project — הבקשה זהה למה שנשלח קודם", () => {
+  const [, user] = presentationMessages({ topic: "ים", count: 3, audience: "", project: null });
+  assert.equal(user.content, JSON.stringify({ topic: "ים", count: 3, audience: "" }));
 });
