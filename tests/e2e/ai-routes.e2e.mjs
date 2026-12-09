@@ -12,10 +12,18 @@
  *     OPENAI_BASE_URL=http://127.0.0.1:54399/v1 OPENAI_API_KEY=e2e npx next start -p 3100
  *     npm run test:e2e            # או BASE=http://127.0.0.1:PORT; המודל שמצופה: OPENAI_TEXT_MODEL, אם הוגדר לשרת
  *
+ * הקשר הפרויקט: במצגות ובלוחות הסיפור הכותרת והתיאור מגיעים למודל כשדה project בהודעת המשתמש, ופרויקט של משתמש אחר,
+ * מחוק או מזהה לא תקין מחזיר 404 בלי קריאה למודל ובלי מכסה. השרת המדומה מסנן את טבלת הפרויקטים לפי הפילטרים
+ * שהגיעו בפועל, ולכן נתיב שלא מסנן לפי user_id נכשל כאן (ריצת בקרה: הסרת הסינון הפילה את חמש הבדיקות האלה).
+ *
  * מה שלא נבדק כאן: Supabase ו-OpenAI האמיתיים (סכמה, RLS ותשובות אמיתיות של המודל).
  */
-import { CONVERSATION_ID, PROJECT_ID, REJECTED_PARAMS, USER_ID, startFakeBackend } from "./fake-backend.mjs";
+import {
+  CONVERSATION_ID, DELETED_PROJECT_ID, OTHER_PROJECT_ID, PROJECT, PROJECT_ID, REJECTED_PARAMS, USER_ID, startFakeBackend,
+} from "./fake-backend.mjs";
 import { DEFAULT_TEXT_MODEL, REASONING_ALLOWANCE_TOKENS } from "../../lib/ai/model.ts";
+import { PRESENTATION_SYSTEM_PROMPT } from "../../lib/studio/presentation.ts";
+import { STORYBOARD_SYSTEM_PROMPT } from "../../lib/studio/storyboard.ts";
 
 const BASE = process.env.BASE || "http://127.0.0.1:3100";
 const FAKE_PORT = Number(process.env.FAKE_PORT || 54399);
@@ -44,8 +52,49 @@ const ROUTES = [
   { label: "עוזר הפרויקט", path: `/api/workspace/${PROJECT_ID}`, body: { action: "send", conversationId: CONVERSATION_ID, prompt: "שלום" }, answer: 2000, saves: true, check: (d) => d.messages?.length === 2 },
 ];
 
+const post = (path, body) => fetch(BASE + path, { method: "POST", headers: { "content-type": "application/json", cookie }, body: JSON.stringify(body) });
+
+// הקשר הפרויקט ביצירה של מצגת ולוח סיפור: מה הגיע למודל, ומה קורה עם פרויקט שאינו של המשתמש
+const STUDIOS = [
+  { label: "מצגות", path: "/api/presentations", body: { action: "generate", topic: "ים", count: 3 }, system: PRESENTATION_SYSTEM_PROMPT, save: { action: "save", deck: { title: "מצגת", slides: [{ title: "א", bullets: [], notes: "" }] } } },
+  { label: "לוחות סיפור", path: "/api/storyboards", body: { action: "generate", idea: "ים", count: 3 }, system: STORYBOARD_SYSTEM_PROMPT, save: { action: "save", story: { title: "סיפור", characters: "", scenes: [{ title: "ס", description: "", dialogue: "", visual: "" }] } } },
+];
+
+async function projectContextChecks(fake) {
+  for (const studio of STUDIOS) {
+    const sent = async (body) => {
+      const from = fake.log.length;
+      const res = await post(studio.path, body);
+      const calls = fake.log.slice(from);
+      return { status: res.status, ai: calls.filter((c) => c.path === "/v1/chat/completions").map((c) => c.body), rpc: calls.filter((c) => c.path.startsWith("/rest/v1/rpc/")) };
+    };
+
+    const withProject = await sent({ ...studio.body, projectId: PROJECT_ID });
+    const messages = withProject.ai[0]?.messages ?? [];
+    const data = JSON.parse(messages[1]?.content ?? "{}");
+    ok(withProject.status === 200 && withProject.ai.length === 1, `${studio.label}: יצירה עם פרויקט מחזירה 200 (${withProject.status})`);
+    ok(messages[0]?.content === studio.system, `${studio.label}: הוראות המערכת לא השתנו — הפרויקט לא בתוכן`);
+    ok(JSON.stringify(data.project) === JSON.stringify({ title: PROJECT.title, description: PROJECT.description }),
+      `${studio.label}: הכותרת והתיאור של הפרויקט הגיעו למודל, כשדה project בהודעת המשתמש (${JSON.stringify(data.project)})`);
+
+    // "ללא פרויקט" בבורר נשלח כמחרוזת ריקה
+    const none = await sent({ ...studio.body, projectId: "" });
+    ok(none.status === 200 && !("project" in JSON.parse(none.ai[0]?.messages?.[1]?.content ?? "{}")), `${studio.label}: בלי פרויקט אין שדה project`);
+
+    for (const [what, projectId] of [["של משתמש אחר", OTHER_PROJECT_ID], ["מחוק", DELETED_PROJECT_ID], ["מזהה לא תקין", "abc"]]) {
+      const r = await sent({ ...studio.body, projectId });
+      ok(r.status === 404 && r.ai.length === 0 && r.rpc.length === 0, `${studio.label}: יצירה עם פרויקט ${what} — 404, בלי קריאה למודל ובלי מכסה (${r.status}, ${r.ai.length}, ${r.rpc.length})`);
+      const saved = await post(studio.path, { ...studio.save, projectId });
+      ok(saved.status === 404, `${studio.label}: שמירה עם פרויקט ${what} — 404 (${saved.status})`);
+    }
+  }
+  const other = await post(`/api/workspace/${OTHER_PROJECT_ID}`, { action: "send", conversationId: CONVERSATION_ID, prompt: "שלום" });
+  ok(other.status === 403, `עוזר הפרויקט: פרויקט של משתמש אחר — 403, כמו קודם (${other.status})`);
+}
+
 const fake = await startFakeBackend(FAKE_PORT);
 try {
+  await projectContextChecks(fake);
   for (const route of ROUTES) {
     const from = fake.log.length;
     const res = await fetch(BASE + route.path, { method: "POST", headers: { "content-type": "application/json", cookie }, body: JSON.stringify(route.body) });

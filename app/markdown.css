@@ -644,6 +644,104 @@
   text-anchor: end;
 }
 
+/*
+ * ---------- תשובת העוזר בבועת שיחה (.md-chat) ----------
+ *
+ * אותם כללים כמו במסמך, מוקטנים לבועה. כל כלל כאן תחת .md-content.md-chat, ולכן העורך, הייצוא וההדפסה לא משתנים.
+ * גודל הגוף והריווח כמו שהיו בבועה לפני ה-Markdown (14.5px, שורה של 28px), כדי שתשובה בלי עיצוב תיראה בדיוק כמו
+ * קודם. הכותרות לפי הכותרות של AI Summary ב-Mark_Design (‏## ‏20px, ‏### ‏18px, שורה של 28px).
+ */
+.md-content.md-chat {
+  font-size: 14.5px;
+  line-height: 1.75rem;
+}
+
+.md-content.md-chat p {
+  margin: 0.5rem 0;
+}
+
+.md-content.md-chat :is(h1, h2, h3, h4, h5, h6) {
+  margin: 1rem 0 0.35rem;
+  line-height: 1.4;
+}
+
+.md-content.md-chat h1 {
+  font-size: 22px;
+}
+
+.md-content.md-chat h2 {
+  font-size: 20px;
+}
+
+.md-content.md-chat h3 {
+  font-size: 18px;
+}
+
+.md-content.md-chat :is(h4, h5, h6) {
+  font-size: 15.5px;
+}
+
+.md-content.md-chat :is(ul, ol) {
+  margin-block: 0.25rem 0.6rem;
+}
+
+.md-content.md-chat li {
+  margin: 0.15rem 0;
+}
+
+/*
+ * פריט שהכיוון שלו הפוך לזה של הרשימה (למשל פריט שכולו באנגלית ברשימה עברית). ההזחה של הרשימה היא
+ * padding-inline-start שלה, כלומר בצד ההתחלה של הרשימה (בעברית: ימין), אבל התבליט של פריט LTR מצויר בצד ההתחלה של
+ * הפריט (שמאל) — ובלי מקום שם הוא נדבק לקצה הבועה (נמדד בדסקטופ: 15px מקצה הבועה, מול 35px עם הכלל). margin-inline-start נפתר
+ * לפי הכיוון של הפריט עצמו, ולכן נותן את המקום בצד הנכון בשני הכיוונים.
+ * li[dir] הוא בדיוק הקבוצה הזו: block-dir.ts כותב dir על פריט רק כשהכיוון שלו שונה ממה שהיה יורש מהרשימה.
+ * בפריט משימה אין תבליט, ולכן הוא לא כאן.
+ */
+.md-content.md-chat li[dir]:not(.task-list-item) {
+  margin-inline-start: 1.25rem;
+}
+
+.md-content.md-chat blockquote,
+.md-content.md-chat details.markdown-details,
+.md-content.md-chat .admonition {
+  margin: 0.6rem 0;
+}
+
+.md-content.md-chat hr {
+  margin: 1.1rem 0;
+}
+
+.md-content.md-chat .code-block {
+  margin: 0.75rem 0;
+  box-shadow: none;
+}
+
+.md-content.md-chat .md-code-header {
+  min-height: 34px;
+  padding-block: 0.2rem;
+}
+
+.md-content.md-chat pre {
+  padding: 0.75rem 0.9rem 0.85rem;
+}
+
+.md-content.md-chat pre code {
+  font-size: 13px;
+}
+
+.md-content.md-chat table {
+  margin: 0.6rem 0;
+  font-size: 13.5px;
+}
+
+.md-content.md-chat :is(th, td) {
+  padding: 0.4rem 0.6rem;
+}
+
+.md-content.md-chat .md-mermaid {
+  margin: 0.75rem 0;
+}
+
 /* ---------- הדפסה ---------- */
 
 @media print {

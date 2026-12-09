@@ -55,6 +55,7 @@ export async function POST(req: NextRequest, ctx: Ctx) {
     // Object.hasOwn ולא in: ‏"toString" in {} הוא true, ואז היה נכנס להוראות טקסט של פונקציה
     const task = typeof body.task === "string" && Object.hasOwn(TASK_PROMPTS, body.task) ? body.task : "chat";
     const result = await runChatTurn({
+      route: "POST /api/conversations/[id]",
       db,
       conversationId: conversation.id,
       prompt: body.prompt,

@@ -23,7 +23,7 @@ export default function Storyboards(){
  <StudioHeader/>
  <main className="mx-auto max-w-6xl px-4 py-10 md:px-8 md:py-12">
  <PageIntro title="סטודיו הסיפורים" description="רעיון אחד, והעוזר בונה דמויות, סצנות ודיאלוגים שאפשר לערוך ולסדר."/>
- <form onSubmit={e=>{e.preventDefault();void run(async()=>{const d=await request({action:"generate",idea,genre,count});setStory(d.story);setId("");});}} className="mk-panel space-y-4 p-4 md:p-5">
+ <form onSubmit={e=>{e.preventDefault();void run(async()=>{const d=await request({action:"generate",idea,genre,count,projectId});setStory(d.story);setId("");});}} className="mk-panel space-y-4 p-4 md:p-5">
   <label className="block"><span className="mk-label">רעיון לסיפור או סרט</span><textarea required maxLength={4000} value={idea} onChange={e=>setIdea(e.target.value)} placeholder="רעיון לסיפור או סרט" aria-label="רעיון" className="mk-input min-h-24"/></label>
   <div className="flex flex-wrap items-end gap-3">
    <label className="block"><span className="mk-label">ז׳אנר</span><select aria-label="ז׳אנר" value={genre} onChange={e=>setGenre(e.target.value)} className="mk-input w-auto min-w-[150px]">{["דרמה","קומדיה","מדע בדיוני","פנטזיה","הרפתקה","פרסומת","סרט תיעודי"].map(g=><option key={g}>{g}</option>)}</select></label>

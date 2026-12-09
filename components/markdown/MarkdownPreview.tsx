@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import type { MarkdownProfile } from "@/lib/markdown/renderer";
 
 /**
  * תצוגה של מסמך Markdown מרונדר. הרינדור קורה רק בדפדפן (DOMPurify צריך DOM), אחרי כל שינוי במקור, עם השהיה
@@ -9,6 +10,8 @@ import { useEffect, useRef } from "react";
  *
  * - `onToggleTask(line, checked)` — סימון משימה בתצוגה. בלעדיו תיבות הסימון מושבתות.
  * - `onRendered()` — נקרא כשהרינדור, כולל דיאגרמות, הסתיים. משמש להדפסה.
+ * - `profile` — `document` (ברירת המחדל) או `chat` לתשובות העוזר; `docId` — מזהה המסמך בתוך העמוד, כשיש בו כמה
+ *   מסמכים מרונדרים (lib/markdown/renderer.ts).
  */
 export function MarkdownPreview({
   source,
@@ -17,6 +20,8 @@ export function MarkdownPreview({
   delay = 120,
   className = "",
   label = "תצוגה מקדימה של המסמך",
+  profile = "document",
+  docId,
 }: {
   source: string;
   onToggleTask?: (line: number, checked: boolean) => void;
@@ -24,6 +29,8 @@ export function MarkdownPreview({
   delay?: number;
   className?: string;
   label?: string;
+  profile?: MarkdownProfile;
+  docId?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   // הפונקציות האחרונות שהתקבלו, כדי שהמאזין והרינדור לא ייקשרו לסגירה ישנה
@@ -47,7 +54,7 @@ export function MarkdownPreview({
       try {
         const { renderInto } = await import("@/lib/markdown/render-into");
         if (isStale()) return;
-        await renderInto(el, source, { interactiveTasks: interactive, isStale });
+        await renderInto(el, source, { interactiveTasks: interactive, isStale, profile, docId });
         if (!isStale()) renderedRef.current?.();
       } catch (err) {
         // חריגה בצינור עצמו (לא בבלוק בודד — אלה נתפסים בתוכו), או מנוע שלא נטען: מציגים את המקור כטקסט, ולא עמוד ריק
@@ -61,7 +68,7 @@ export function MarkdownPreview({
       cancelled = true;
       if (timer !== null) window.clearTimeout(timer);
     };
-  }, [source, interactive, delay]);
+  }, [source, interactive, delay, profile, docId]);
 
   // סימון משימה: מאזין אחד על המכל, כי התוכן מתחלף בכל רינדור
   useEffect(() => {

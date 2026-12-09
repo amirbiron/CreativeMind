@@ -5,6 +5,7 @@ import markdownItMark from "markdown-it-mark";
 import { full as markdownItEmoji } from "markdown-it-emoji";
 import markdownItTocDoneRight from "markdown-it-toc-done-right";
 import { autoDirPlugin } from "./plugins/auto-dir.ts";
+import { blockDirPlugin } from "./plugins/block-dir.ts";
 import { containersPlugin } from "./plugins/containers.ts";
 import { linkTargetPlugin } from "./plugins/link-target.ts";
 import { taskListPlugin } from "./plugins/task-list.ts";
@@ -24,9 +25,22 @@ import { slugifyHeadingId } from "./slugify.ts";
  * הסדר של התוספים כמו ב-CodeBot. התוספים מ-npm, בגרסאות שב-package.json; ה-API של כל אחד נקרא מהקוד שלו.
  */
 
-let instance: MarkdownIt | null = null;
+/**
+ * שני פרופילים של אותו צינור:
+ * - `document` — עורך המסמכים, משטח היצירה, ייצוא והדפסה. בדיוק כמו שהיה.
+ * - `chat` — תשובות העוזר בשיחה. אותם תוספים, ועוד שני הבדלים:
+ *   1. `blockDirPlugin` — כיוון לכל בלוק לפי האותיות שבו (plugins/block-dir.ts). בעורך הוא לא מותקן עדיין: זו
+ *      החלטה נפרדת, כי היא משנה את התצוגה של מסמכים קיימים.
+ *   2. בלי עוגנים לכותרות ובלי `[[toc]]`. בשיחה יש הרבה תשובות באותו עמוד (ובעמוד הפרויקט גם העורך), ולכל
+ *      כותרת היה נוצר id לפי הטקסט שלה. שתי תשובות עם אותה כותרת היו מקבלות id זהה, והסמל ¶ ותוכן העניינים היו
+ *      קופצים לתשובה אחרת. ל-markdown-it-toc-done-right אין דרך לתת קידומת לכל מסמך (אין בו גישה ל-env), ולכן
+ *      בפרופיל הזה שניהם לא מותקנים. בהערות שוליים יש קידומת: `env.docId` (ראו renderMarkdown).
+ */
+export type MarkdownProfile = "document" | "chat";
 
-function build(): MarkdownIt {
+const instances: Partial<Record<MarkdownProfile, MarkdownIt>> = {};
+
+function build(profile: MarkdownProfile): MarkdownIt {
   // ב-markdown-it 15 הייצוא הראשי הוא מחלקה עטופה, והטיפוס של המופע מיוצא בנפרד בשם MarkdownIt (dist/markdown-it.d.mts)
   const md = new markdownit({
     html: false,
@@ -41,34 +55,54 @@ function build(): MarkdownIt {
   md.use(autoDirPlugin);
   md.use(markdownItEmoji);
   md.use(taskListPlugin);
-  // הסמל ¶ אחרי הטקסט של הכותרת, עם רווח לפניו, ומוסתר מקוראי מסך (`permalink.ariaHidden` הוא linkInsideHeader
-  // עם aria-hidden — markdown-it-anchor 10.1.0, dist/markdownItAnchor.mjs). בעמוד עברי "אחרי" הוא משמאל.
-  md.use(anchor, {
-    slugify: slugifyHeadingId,
-    permalink: anchor.permalink.ariaHidden({ symbol: "¶", placement: "after", space: true }),
-  });
+  if (profile === "document") {
+    // הסמל ¶ אחרי הטקסט של הכותרת, עם רווח לפניו, ומוסתר מקוראי מסך (`permalink.ariaHidden` הוא linkInsideHeader
+    // עם aria-hidden — markdown-it-anchor 10.1.0, dist/markdownItAnchor.mjs). בעמוד עברי "אחרי" הוא משמאל.
+    md.use(anchor, {
+      slugify: slugifyHeadingId,
+      permalink: anchor.permalink.ariaHidden({ symbol: "¶", placement: "after", space: true }),
+    });
+  }
   md.use(markdownItFootnote);
   md.use(containersPlugin);
-  // [[toc]] — תוכן עניינים. אותו slugify, ואותו מונה לעוגנים כפולים (uniqueSlugStartIndex: 1, כמו ב-anchor),
-  // כדי שהקישורים יפנו לאותם עוגנים בדיוק.
-  md.use(markdownItTocDoneRight, { slugify: slugifyHeadingId, uniqueSlugStartIndex: 1, containerClass: "table-of-contents" });
+  if (profile === "document") {
+    // [[toc]] — תוכן עניינים. אותו slugify, ואותו מונה לעוגנים כפולים (uniqueSlugStartIndex: 1, כמו ב-anchor),
+    // כדי שהקישורים יפנו לאותם עוגנים בדיוק.
+    md.use(markdownItTocDoneRight, { slugify: slugifyHeadingId, uniqueSlugStartIndex: 1, containerClass: "table-of-contents" });
+  } else {
+    // אחרון, כדי שכלל הליבה שלו ירוץ אחרי כל השאר (כולל footnote_tail)
+    md.use(blockDirPlugin);
+  }
   return md;
 }
 
 /**
- * המופע המשותף. נבנה במשתנה מקומי ומתפרסם רק כשהוא מוכן, כך שחריגה בבנייה לא משאירה מופע חצי-בנוי, וקריאה
- * חוזרת תנסה שוב.
+ * המופע המשותף של כל פרופיל. נבנה במשתנה מקומי ומתפרסם רק כשהוא מוכן, כך שחריגה בבנייה לא משאירה מופע
+ * חצי-בנוי, וקריאה חוזרת תנסה שוב.
  */
-export function getMarkdownRenderer(): MarkdownIt {
-  if (instance) return instance;
-  const md = build();
+export function getMarkdownRenderer(profile: MarkdownProfile = "document"): MarkdownIt {
+  const existing = instances[profile];
+  if (existing) return existing;
+  const md = build(profile);
   // קריאת חימום אחת דרך אותו מסלול שהשימוש האמיתי עובר בו: markdown-it מקמפל את שרשראות הכללים בשימוש הראשון
-  md.render("# חימום\n\n- [ ] משימה\n\n`code`");
-  instance = md;
+  md.render("# חימום\n\n- [ ] משימה\n\n`code`", {});
+  instances[profile] = md;
   return md;
 }
 
+export type RenderOptions = {
+  profile?: MarkdownProfile;
+  /**
+   * מזהה של המסמך בתוך העמוד, כשיש כמה מסמכים מרונדרים באותו עמוד (תשובות בשיחה). markdown-it-footnote מוסיף אותו
+   * למזהים של הערות השוליים (`env.docId`, index.mjs: render_footnote_anchor_name), כדי שהקישור [1] בתשובה אחת לא
+   * יקפוץ להערה של תשובה אחרת.
+   */
+  docId?: string;
+};
+
 /** מרנדר Markdown ל-HTML. env חדש בכל קריאה, כך שהמונה של עוגנים כפולים מתחיל מאפס בכל מסמך. */
-export function renderMarkdown(source: string): string {
-  return getMarkdownRenderer().render(source, {});
+export function renderMarkdown(source: string, options: RenderOptions = {}): string {
+  const env: { docId?: string } = {};
+  if (options.docId) env.docId = options.docId;
+  return getMarkdownRenderer(options.profile).render(source, env);
 }
