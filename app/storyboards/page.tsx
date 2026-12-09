@@ -3,14 +3,15 @@ import {Suspense,useEffect,useState} from "react";
 import {Download, FilePlus2, ImageIcon, ImagePlus, Plus, Save, Sparkles, Trash2} from "lucide-react";
 import {AiWarnings, Loading, Notice, PageIntro, Spinner, StudioHeader, catStyle, warningsFrom} from "@/components/ui";
 import {useProposalPrefill} from "@/components/studio/useProposalPrefill";
-import {DEFAULT_STORY_GENRE, STORY_GENRES} from "@/lib/studio/storyboard";
-type Scene={title:string;description:string;dialogue:string;visual:string};
-type Story={title:string;characters:string;scenes:Scene[]};
-type Saved=Story&{id:string;project_id:string|null};
+import {DEFAULT_STORY_GENRE, STORY_GENRES, withSceneIds, type Scene, type Story, type StoryInput} from "@/lib/studio/storyboard";
+// סיפור שמור כפי שהוא מגיע מהשרת — סיפורים מלפני D1 בלי מזהי סצנות; העורך מצמיד אותם כשהסיפור נפתח
+type Saved=StoryInput&{id:string;project_id:string|null};
 type Asset={id:string;url:string|null;metadata:{prompt?:string}};
-const blank=():Scene=>({title:"סצנה חדשה",description:"",dialogue:"",visual:""});
+// סצנה חדשה שנוצרת בעורך מקבלת מזהה כבר כאן (D1); השרת מקבל אותו בשמירה, כי הוא תקין
+const blank=():Scene=>({id:crypto.randomUUID(),title:"סצנה חדשה",description:"",dialogue:"",visual:""});
+const newStory=():Story=>({title:"סיפור חדש",characters:"",scenes:[blank()]});
 function StoryboardsStudio(){
- const [story,setStory]=useState<Story>({title:"סיפור חדש",characters:"",scenes:[blank()]});
+ const [story,setStory]=useState<Story>(newStory);
  const [idea,setIdea]=useState("");const [genre,setGenre]=useState<string>(DEFAULT_STORY_GENRE);const [count,setCount]=useState(6);const [id,setId]=useState("");const [projectId,setProjectId]=useState("");const [saved,setSaved]=useState<Saved[]>([]);const [projects,setProjects]=useState<{id:string;title:string}[]>([]);const [assets,setAssets]=useState<Asset[]>([]);const [busy,setBusy]=useState(false);const [message,setMessage]=useState("");
  // הערות מהבדיקות בשרת על לוח הסיפור שנוצר (lib/studio/checks.ts). מתאפסות כשהסצנות מוזזות, נוספות או מוסרות (מספרי
  // הסצנות בהערה כבר לא נכונים), או כשנטען סיפור אחר
@@ -23,7 +24,7 @@ function StoryboardsStudio(){
  async function gallery(){const res=await fetch("/api/images");const d=await res.json();if(res.ok)setAssets(d.images);}
  useEffect(()=>{refresh().catch(e=>setMessage(e.message));void gallery().catch(()=>{});fetch("/api/projects").then(r=>r.json()).then(d=>setProjects(d.projects||[])).catch(()=>{});},[]);
  async function run(fn:()=>Promise<void>){setBusy(true);setMessage("");try{await fn();}catch(e){setMessage(e instanceof Error?e.message:"שגיאה");}finally{setBusy(false);}}
- function edit(i:number,k:keyof Scene,v:string){setStory(s=>({...s,scenes:s.scenes.map((x,j)=>i===j?{...x,[k]:v}:x)}));}
+ function edit(i:number,k:Exclude<keyof Scene,"id">,v:string){setStory(s=>({...s,scenes:s.scenes.map((x,j)=>i===j?{...x,[k]:v}:x)}));}
  function move(i:number,d:number){setWarnings([]);setStory(s=>{const a=[...s.scenes];[a[i],a[i+d]]=[a[i+d],a[i]];return {...s,scenes:a};});}
  async function image(s:Scene){const res=await fetch("/api/images",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt:s.visual,style:"illustration",ratio:"landscape",projectId})});const d=await res.json();if(!res.ok)throw Error(d.error);await gallery();setMessage(["התמונה נשמרה בגלריה.",...warningsFrom(d.warnings)].join(" "));}
  function exportStory(){const text="# "+story.title+"\n\n## דמויות\n"+story.characters+"\n\n"+story.scenes.map((s,i)=>"## "+(i+1)+". "+s.title+"\n\n"+s.description+"\n\n### דיאלוג\n"+s.dialogue+"\n\n### הנחיה חזותית\n"+s.visual).join("\n\n");const url=URL.createObjectURL(new Blob([text],{type:"text/markdown;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="storyboard.md";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
@@ -31,7 +32,7 @@ function StoryboardsStudio(){
  <StudioHeader/>
  <main className="mx-auto max-w-6xl px-4 py-10 md:px-8 md:py-12">
  <PageIntro title="סטודיו הסיפורים" description="רעיון אחד, והעוזר בונה דמויות, סצנות ודיאלוגים שאפשר לערוך ולסדר."/>
- <form onSubmit={e=>{e.preventDefault();void run(async()=>{setWarnings([]);const d=await request({action:"generate",idea,genre,count,projectId});setStory(d.story);setWarnings(warningsFrom(d.warnings));setId("");});}} className="mk-panel space-y-4 p-4 md:p-5">
+ <form onSubmit={e=>{e.preventDefault();void run(async()=>{setWarnings([]);const d=await request({action:"generate",idea,genre,count,projectId});setStory(withSceneIds(d.story));setWarnings(warningsFrom(d.warnings));setId("");});}} className="mk-panel space-y-4 p-4 md:p-5">
   <label className="block"><span className="mk-label">רעיון לסיפור או סרט</span><textarea required disabled={prefilling} maxLength={4000} value={idea} onChange={e=>setIdea(e.target.value)} placeholder="רעיון לסיפור או סרט" aria-label="רעיון" className="mk-input min-h-24"/></label>
   <div className="flex flex-wrap items-end gap-3">
    <label className="block"><span className="mk-label">ז׳אנר</span><select aria-label="ז׳אנר" disabled={prefilling} value={genre} onChange={e=>setGenre(e.target.value)} className="mk-input w-auto min-w-[150px]">{STORY_GENRES.map(g=><option key={g}>{g}</option>)}</select></label>
@@ -44,12 +45,12 @@ function StoryboardsStudio(){
  <AiWarnings warnings={warnings} className="mt-4"/>
 
  <div className="mk-card my-5 flex flex-wrap items-center gap-2 p-3">
-  <select aria-label="סיפורים שמורים" disabled={prefilling} value={id} onChange={e=>{const s=saved.find(x=>x.id===e.target.value);if(s){setWarnings([]);setStory({title:s.title,characters:s.characters,scenes:s.scenes});setId(s.id);setProjectId(s.project_id||"");}}} className="mk-input w-auto min-w-[170px]"><option value="">סיפורים שמורים</option>{saved.map(s=><option key={s.id} value={s.id}>{s.title}</option>)}</select>
-  <button disabled={busy} onClick={()=>{setWarnings([]);setId("");setStory({title:"סיפור חדש",characters:"",scenes:[blank()]});}} className="mk-btn mk-btn-ghost"><FilePlus2 size={15}/>חדש</button>
+  <select aria-label="סיפורים שמורים" disabled={prefilling} value={id} onChange={e=>{const s=saved.find(x=>x.id===e.target.value);if(s){setWarnings([]);setStory(withSceneIds({title:s.title,characters:s.characters,scenes:s.scenes}));setId(s.id);setProjectId(s.project_id||"");}}} className="mk-input w-auto min-w-[170px]"><option value="">סיפורים שמורים</option>{saved.map(s=><option key={s.id} value={s.id}>{s.title}</option>)}</select>
+  <button disabled={busy} onClick={()=>{setWarnings([]);setId("");setStory(newStory());}} className="mk-btn mk-btn-ghost"><FilePlus2 size={15}/>חדש</button>
   <span className="mx-1 hidden h-6 w-px bg-mk-border sm:block" aria-hidden/>
   <select aria-label="פרויקט" disabled={prefilling} value={projectId} onChange={e=>setProjectId(e.target.value)} className="mk-input w-auto min-w-[150px]"><option value="">ללא פרויקט</option>{projects.map(p=><option key={p.id} value={p.id}>{p.title}</option>)}</select>
   <div className="ms-auto flex flex-wrap gap-2">
-   <button disabled={!id||busy} onClick={()=>{if(confirm("למחוק את הסיפור?"))void run(async()=>{await request({action:"delete",id});setWarnings([]);setId("");setStory({title:"סיפור חדש",characters:"",scenes:[blank()]});await refresh();});}} className="mk-btn mk-btn-danger"><Trash2 size={15}/>מחיקה</button>
+   <button disabled={!id||busy} onClick={()=>{if(confirm("למחוק את הסיפור?"))void run(async()=>{await request({action:"delete",id});setWarnings([]);setId("");setStory(newStory());await refresh();});}} className="mk-btn mk-btn-danger"><Trash2 size={15}/>מחיקה</button>
    <button onClick={exportStory} className="mk-btn mk-btn-secondary"><Download size={15}/>ייצוא Markdown</button>
    <button disabled={busy} onClick={()=>run(async()=>{const d=await request({action:"save",id,story,projectId});setId(d.story.id);await refresh();setMessage("הסיפור נשמר");})} className="mk-btn mk-btn-primary"><Save size={15}/>שמירה</button>
   </div>
@@ -58,7 +59,7 @@ function StoryboardsStudio(){
  <label className="mb-4 block"><span className="mk-label">שם הסיפור</span><input aria-label="שם הסיפור" maxLength={200} value={story.title} onChange={e=>setStory({...story,title:e.target.value})} className="mk-input text-xl md:text-xl"/></label>
  <label className="mb-6 block"><span className="mk-label">דמויות</span><textarea maxLength={8000} value={story.characters} onChange={e=>setStory({...story,characters:e.target.value})} className="mk-input min-h-24"/></label>
 
- <div className="grid gap-4 md:grid-cols-2">{story.scenes.map((s,i)=>{const a=assets.find(a=>a.metadata.prompt===s.visual);return <article key={i} className="mk-card space-y-3 p-4">
+ <div className="grid gap-4 md:grid-cols-2">{story.scenes.map((s,i)=>{const a=assets.find(a=>a.metadata.prompt===s.visual);return <article key={s.id} className="mk-card space-y-3 p-4">
   <div className="flex flex-wrap items-center justify-between gap-2">
    <strong className="flex items-center gap-2 font-normal text-[15px] text-mk-fg"><span className="flex h-7 min-w-7 items-center justify-center rounded-lg bg-mk-primary/10 px-1.5 font-mono text-xs text-mk-primary-ink">{i+1}</span>סצנה {i+1}</strong>
    <div className="-me-2 flex gap-0.5">

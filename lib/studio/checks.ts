@@ -1,5 +1,5 @@
-import type { Deck } from "./presentation.ts";
-import type { Story } from "./storyboard.ts";
+import type { DeckInput } from "./presentation.ts";
+import type { StoryInput } from "./storyboard.ts";
 
 /**
  * הבדיקות בזמן ריצה של הסטודיו (המפרט V2, הטבלה "מוחות הסטודיו": "מספר השקופיות שהתבקש", "מספר הסצנות", "הנחיה
@@ -12,13 +12,13 @@ import type { Story } from "./storyboard.ts";
  */
 
 /** ההערות על מצגת שנוצרה: מספר השקופיות מול מה שהתבקש */
-export function deckWarnings(deck: Deck, requested: number): string[] {
+export function deckWarnings(deck: DeckInput, requested: number): string[] {
   const n = deck.slides.length;
   return n === requested ? [] : [`התבקשו ${requested} שקופיות, והמצגת כוללת ${n}.`];
 }
 
 /** ההערות על לוח סיפור שנוצר: מספר הסצנות מול מה שהתבקש, וסצנות בלי הנחיה חזותית */
-export function storyWarnings(story: Story, requested: number): string[] {
+export function storyWarnings(story: StoryInput, requested: number): string[] {
   const warnings: string[] = [];
   const n = story.scenes.length;
   if (n !== requested) warnings.push(`התבקשו ${requested} סצנות, ולוח הסיפור כולל ${n}.`);

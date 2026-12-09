@@ -2,7 +2,7 @@ import {NextRequest,NextResponse} from "next/server";
 import {createSupabaseServerClient} from "@/lib/supabase/server";
 import {logAiError} from "@/lib/ai/model";
 import {BUDGET_MESSAGES} from "@/lib/ai/budget";
-import {isDeck} from "@/lib/studio/presentation";
+import {isDeck,withSlideIds} from "@/lib/studio/presentation";
 import {generatePresentation} from "@/lib/studio/presentation-service";
 import {loadOwnedProject} from "@/lib/projects/context";
 export const runtime="nodejs";
@@ -34,7 +34,9 @@ export async function POST(req:NextRequest){
  if(b.action!=="save"||!isDeck(b.deck))return NextResponse.json({error:"מצגת לא תקינה"},{status:400});
  let project_id=null;
  if(b.projectId){const project=await loadOwnedProject(db,user.id,b.projectId);if(!project)return NextResponse.json({error:"פרויקט לא נמצא"},{status:404});project_id=project.id;}
- const values={title:b.deck.title,slides:b.deck.slides,theme:["light","dark","warm"].includes(b.theme)?b.theme:"light",project_id,updated_at:new Date().toISOString()};
+ // מזהה יציב לכל שקופית (D1): מזהה תקין מהדפדפן נשמר, חסר או כפול מקבל חדש, ושדות לא מוכרים לא נשמרים
+ const deck=withSlideIds(b.deck);
+ const values={title:deck.title,slides:deck.slides,theme:["light","dark","warm"].includes(b.theme)?b.theme:"light",project_id,updated_at:new Date().toISOString()};
  const q=b.id?db.from("presentations").update(values).eq("id",b.id).eq("user_id",user.id):db.from("presentations").insert({...values,user_id:user.id});
  const {data,error}=await q.select().single();if(error)throw error;return NextResponse.json({presentation:data});
  }catch(err){logAiError("ai","POST /api/presentations",err);return NextResponse.json({error:"פעולת המצגת נכשלה"},{status:500});}

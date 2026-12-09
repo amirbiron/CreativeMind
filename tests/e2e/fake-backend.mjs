@@ -296,6 +296,7 @@ export function startFakeBackend(port) {
   // המסמכים והתמונות של השרת הזה (שלב 7: שלב השמות יוצר מסמך, שלב התמונה — שורה ב-assets), והריצות (tests/e2e/fake-runs.mjs)
   const documents = DOCUMENTS.map((d) => ({ ...d }));
   const assets = [];
+  const storyboards = [];
   const runsStore = createRunsStore({ userId: USER_ID, proposals, documents, assets });
   const budget = { reserved: [], settled: [] };
   const heldImages = [];
@@ -480,6 +481,13 @@ export function startFakeBackend(port) {
         messages.push(...rows);
         return send(res, 201, rows.map(({ id, role, content, created_at, seq: n }) => ({ id, role, content, created_at, seq: n })));
       }
+      // שמירה של מצגת או לוח סיפור מהסטודיו (insert … select().single()): השורה נשמרת ומוחזרת כמו ש-PostgREST מחזיר אותה.
+      // המצגות באותה רשימה של הריצות (fake-runs.mjs), כדי שקריאה אחת תראה את כולן
+      if (req.method === "POST" && (table === "presentations" || table === "storyboards")) {
+        const row = { id: crypto.randomUUID(), created_at: "2026-12-09T00:00:00Z", ...body };
+        (table === "presentations" ? runsStore.presentations : storyboards).push(row);
+        return send(res, 201, single ? pick(row, url) : [pick(row, url)]);
+      }
       if (req.method === "POST" && table === "assets") {
         // createImageAsset מבקש את המזהה של השורה (select("id").single()); בקשה בלי single מקבלת מערך ריק, כמו קודם.
         // השורה נשמרת — הסיום של שלב תמונה בריצה בודק שהיא קיימת ושל המשתמש (finish_workflow_step)
@@ -491,5 +499,5 @@ export function startFakeBackend(port) {
       return send(res, 404, { message: `not mocked: ${req.method} ${url.pathname}` });
     });
   });
-  return new Promise((resolve) => server.listen(port, "127.0.0.1", () => resolve({ log, proposals, state, budget, documents, assets, runs: runsStore, heldImages: () => heldImages.length, releaseImages, close: () => { releaseImages(); server.close(); } })));
+  return new Promise((resolve) => server.listen(port, "127.0.0.1", () => resolve({ log, proposals, state, budget, documents, assets, storyboards, runs: runsStore, heldImages: () => heldImages.length, releaseImages, close: () => { releaseImages(); server.close(); } })));
 }

@@ -1,7 +1,7 @@
 import { charCount } from "../documents/limits.ts";
 import type { ComposedPrompt, PromptBlock } from "../prompts/compose.ts";
 import { systemPrompt } from "../prompts/roles.ts";
-import type { Deck } from "../studio/presentation.ts";
+import { deckForModel, type DeckInput } from "../studio/presentation.ts";
 import type { CreativeBrief } from "./plan.ts";
 import type { ReviewIssue, ReviewReport } from "./steps.ts";
 
@@ -77,12 +77,13 @@ export const REVIEWER_SYSTEM: ComposedPrompt = systemPrompt("quality-reviewer", 
 export type { ReviewIssue, ReviewReport };
 
 /** ההודעות: הקשר נקי — הבקשה, הקריטריונים, הבריף, המצגת, ותוצאות הבדיקות בקוד (deckWarnings) */
-export function reviewerMessages(input: { goal: string; task: string; acceptance: readonly string[]; brief: CreativeBrief; deck: Deck; checks: readonly string[] }) {
+export function reviewerMessages(input: { goal: string; task: string; acceptance: readonly string[]; brief: CreativeBrief; deck: DeckInput; checks: readonly string[] }) {
   const data = {
     request: { goal: input.goal, task: input.task },
     acceptance_criteria: input.acceptance,
     brief: input.brief,
-    artifact: { kind: "presentation", deck: input.deck },
+    // בלי מזהי השקופיות (D1) — הם של השרת
+    artifact: { kind: "presentation", deck: deckForModel(input.deck) },
     automated_checks: input.checks,
   };
   return [
