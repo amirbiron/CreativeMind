@@ -19,9 +19,13 @@
  * מה שלא נבדק כאן: Supabase ו-OpenAI האמיתיים (סכמה, RLS ותשובות אמיתיות של המודל).
  */
 import {
-  ADDRESS_FORM, BRIEF_VERSION, CONVERSATION_ID, DELETED_PROJECT_ID, OTHER_PROJECT_ID, PROJECT, PROJECT_BRIEF, PROJECT_ID,
-  REJECTED_PARAMS, STREAM_GAP_MS, USER_ID, startFakeBackend,
+  ADDRESS_FORM, BRIEF_VERSION, CONVERSATION_ID, DELETED_PROJECT_ID, DOCUMENT_ID, ENGINEER_FAILS, ENGINEERED_PROMPT, OTHER_PROJECT_ID,
+  PROJECT, PROJECT_BRIEF, PROJECT_ID, REJECTED_PARAMS, STREAM_GAP_MS, USER_ID, startFakeBackend,
 } from "./fake-backend.mjs";
+import { briefForModel } from "../../lib/projects/brief.ts";
+import { projectForModel } from "../../lib/projects/context.ts";
+import { fallbackImagePrompt, imageProviderProfile } from "../../lib/studio/image.ts";
+import { IMAGE_ENGINEER_ANSWER_TOKENS, IMAGE_FALLBACK_NOTE, imageEngineerMessages } from "../../lib/studio/image-prompt.ts";
 import { copilotContext } from "../../lib/ai/context.ts";
 import { parseChatEvent } from "../../lib/ai/chat-events.ts";
 import { DEFAULT_TEXT_MODEL, REASONING_ALLOWANCE_TOKENS } from "../../lib/ai/model.ts";
@@ -93,8 +97,9 @@ async function projectContextChecks(fake) {
     const data = JSON.parse(messages[1]?.content ?? "{}");
     ok(withProject.status === 200 && withProject.ai.length === 1, `${studio.label}: יצירה עם פרויקט מחזירה 200 (${withProject.status})`);
     ok(messages[0]?.content === studio.system, `${studio.label}: הוראות המערכת לא השתנו — הפרויקט לא בתוכן`);
-    ok(JSON.stringify(data.project) === JSON.stringify({ title: PROJECT.title, description: PROJECT.description }),
-      `${studio.label}: הכותרת והתיאור של הפרויקט הגיעו למודל, כשדה project בהודעת המשתמש (${JSON.stringify(data.project)})`);
+    // משלב 5 גם הבריף, באותה צורה של ה-Copilot (lib/projects/context.ts, projectForModel)
+    ok(JSON.stringify(data.project) === JSON.stringify(projectForModel(PROJECT, PROJECT_BRIEF)),
+      `${studio.label}: הכותרת, התיאור והבריף של הפרויקט הגיעו למודל, כשדה project בהודעת המשתמש (${JSON.stringify(data.project)})`);
 
     // "ללא פרויקט" בבורר נשלח כמחרוזת ריקה
     const none = await sent({ ...studio.body, projectId: "" });
@@ -109,6 +114,71 @@ async function projectContextChecks(fake) {
   }
   const other = await post(`/api/workspace/${OTHER_PROJECT_ID}`, { action: "send", conversationId: CONVERSATION_ID, prompt: "שלום" });
   ok(other.status === 403, `עוזר הפרויקט: פרויקט של משתמש אחר — 403, כמו קודם (${other.status})`);
+}
+
+/**
+ * שלב 5: ההערות של הבדיקות בזמן ריצה, מוח התמונות (כולל החזרה לתיאור כשהוא נכשל), והבריף בעורך. מה שנבדק הוא מה שהגיע
+ * בפועל ל-OpenAI המדומה ולמסד המדומה, ומה שחזר לדפדפן.
+ */
+async function studioBrainChecks(fake) {
+  const sent = async (path, body) => {
+    const from = fake.log.length;
+    const res = await post(path, body);
+    const data = await res.json().catch(() => ({}));
+    return { status: res.status, data, calls: fake.log.slice(from) };
+  };
+
+  // הערות: OpenAI המדומה מחזיר לוח סיפור עם סצנה אחת, ומצגת עם שלוש שקופיות
+  const story = await sent("/api/storyboards", { action: "generate", idea: "ים", count: 3 });
+  ok(story.status === 200 && JSON.stringify(story.data.warnings) === JSON.stringify(["התבקשו 3 סצנות, ולוח הסיפור כולל 1."]),
+    `לוחות סיפור: מספר סצנות שונה — התוצר חוזר, ולצידו הערה (${JSON.stringify(story.data.warnings)})`);
+  const deck = await sent("/api/presentations", { action: "generate", topic: "ים", count: 3 });
+  ok(deck.status === 200 && Array.isArray(deck.data.warnings) && deck.data.warnings.length === 0, "מצגות: בדיוק המספר שהתבקש — בלי הערות");
+
+  // מוח התמונות: קריאה אחת למודל הטקסט לפני המחולל, עם הפרויקט והבריף; ההנחיה שלו נשלחת למחולל ונשמרת עם התמונה
+  const profile = imageProviderProfile("gpt-image-1");
+  const description = "גור שועלים עם צעיף אדום על גג רעפים";
+  const img = await sent("/api/images", { prompt: description, style: "illustration", ratio: "landscape", projectId: PROJECT_ID });
+  const brain = img.calls.filter((c) => c.path === "/v1/chat/completions").map((c) => c.body);
+  const generations = img.calls.filter((c) => c.path === "/v1/images/generations").map((c) => c.body);
+  const asset = img.calls.find((c) => c.method === "POST" && c.path === "/rest/v1/assets")?.body;
+  const row = Array.isArray(asset) ? asset[0] : asset;
+  ok(img.status === 200 && img.data.ok === true && JSON.stringify(img.data.warnings) === "[]", `תמונות: 200 בלי הערות (${img.status})`);
+  ok(brain.length === 1 && generations.length === 1 && img.calls.indexOf(img.calls.find((c) => c.path === "/v1/chat/completions")) < img.calls.indexOf(img.calls.find((c) => c.path === "/v1/images/generations")),
+    "תמונות: קריאה אחת למוח, ואחריה קריאה אחת למחולל");
+  // הבריף כפי שנשמר בבדיקת הבריף (SAVED_BRIEF) — השרת המדומה שומר אותו כמו המסד
+  const expected = imageEngineerMessages({ description, style: "illustration", ratio: "landscape", project: projectForModel(PROJECT, SAVED_BRIEF), model: "gpt-image-1", profile });
+  ok(JSON.stringify(brain[0]?.messages) === JSON.stringify(expected), "תמונות: ההודעות למוח זהות למה שה-runner של ערכת הבדיקות שולח (פרופיל הספק, התיאור, הפרויקט והבריף)");
+  ok(brain[0]?.response_format?.type === "json_object" && brain[0]?.max_completion_tokens === IMAGE_ENGINEER_ANSWER_TOKENS + REASONING_ALLOWANCE_TOKENS && brain[0]?.model === EXPECTED_MODEL,
+    `תמונות: המוח רץ על מודל הטקסט, ב-JSON ועם תקרת התשובה שלו (${brain[0]?.max_completion_tokens})`);
+  ok(generations[0]?.prompt === ENGINEERED_PROMPT && generations[0]?.size === "1536x1024", `תמונות: המחולל מקבל את ההנחיה של המוח, בגודל שנבחר (${generations[0]?.size})`);
+  ok(row?.metadata?.prompt === description && row.metadata.engineered_prompt === ENGINEERED_PROMPT && row.project_id === PROJECT_ID,
+    "תמונות: התיאור המקורי נשמר כמו קודם, וההנחיה של המוח נשמרת לידו (metadata.engineered_prompt)");
+
+  // המוח נכשל: התמונה נוצרת מהתיאור, כמו לפני שלב 5, והתשובה כוללת הערה
+  const failing = `${ENGINEER_FAILS} חתול`;
+  const fb = await sent("/api/images", { prompt: failing, style: "watercolor", ratio: "square" });
+  const fbGen = fb.calls.find((c) => c.path === "/v1/images/generations")?.body;
+  const fbAsset = fb.calls.find((c) => c.method === "POST" && c.path === "/rest/v1/assets")?.body;
+  const fbRow = Array.isArray(fbAsset) ? fbAsset[0] : fbAsset;
+  ok(fb.status === 200 && JSON.stringify(fb.data.warnings) === JSON.stringify([IMAGE_FALLBACK_NOTE]), `תמונות: המוח נכשל — 200 עם הערה, לא שגיאה (${fb.status})`);
+  ok(fbGen?.prompt === fallbackImagePrompt(failing, "watercolor") && fbRow && !("engineered_prompt" in fbRow.metadata),
+    "תמונות: המוח נכשל — המחולל מקבל את התיאור ושורת הסגנון, ואין הנחיה שמורה");
+
+  // העורך: הבריף של הפרויקט שהמסמך שייך אליו, וההערות ליד ההצעה
+  const text = "א".repeat(100);
+  const doc = await sent("/api/documents/ai", { action: "summarize", text, documentId: DOCUMENT_ID });
+  const docAi = doc.calls.find((c) => c.path === "/v1/chat/completions")?.body;
+  ok(doc.status === 200 && JSON.stringify(docAi?.messages) === JSON.stringify(documentActionMessages({ instruction: DOCUMENT_ACTIONS.summarize, text, brief: briefForModel(SAVED_BRIEF) })),
+    "עורך: מסמך ששייך לפרויקט — הבריף שלו נשלח, באותה הודעה שה-runner בונה");
+  ok(doc.data.suggestion === "תשובה מהמודל המדומה" && JSON.stringify(doc.data.warnings) === "[]", "עורך: סיכום קצר מהמקור — בלי הערות");
+  const other = await sent("/api/documents/ai", { action: "summarize", text, documentId: "77777777-7777-4777-8777-777777777777" });
+  ok(other.status === 200 && !String(other.calls.find((c) => c.path === "/v1/chat/completions")?.body?.messages?.[1]?.content).includes("project_brief"),
+    "עורך: מסמך שלא שייך למשתמש — בלי בריף, והפעולה עצמה עובדת");
+  const short = await sent("/api/documents/ai", { action: "shorten", text: "שלום עולם" });
+  ok(short.status === 200 && short.data.warnings?.[0]?.startsWith("הקיצור כמעט לא קיצר"), `עורך: "קיצור" שהאריך — ההצעה חוזרת עם הערה (${JSON.stringify(short.data.warnings)})`);
+  const custom = await sent("/api/documents/ai", { action: "custom", instruction: "קצר", text: "שלום עולם" });
+  ok(custom.status === 200 && JSON.stringify(custom.data.warnings) === "[]", "עורך: בקשה חופשית — בלי בדיקות, ולכן בלי הערות");
 }
 
 /** קורא זרם NDJSON עד הסוף: האירועים, ומתי הגיעו החתיכה הראשונה ו-completed */
@@ -189,6 +259,7 @@ const fake = await startFakeBackend(FAKE_PORT);
 try {
   await projectContextChecks(fake);
   await briefAndAccountChecks(fake);
+  await studioBrainChecks(fake);
   for (const route of ROUTES) {
     const from = fake.log.length;
     const res = await fetch(BASE + route.path, { method: "POST", headers: { "content-type": "application/json", cookie }, body: JSON.stringify(route.body) });

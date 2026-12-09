@@ -8,7 +8,9 @@ import { PRESENTATION_ANSWER_TOKENS, PRESENTATION_SYSTEM, presentationMessages }
 import { JSON_OBJECT_FORMAT } from "../studio/response-format.ts";
 import { isStory } from "../studio/storyboard.ts";
 import { STORYBOARD_ANSWER_TOKENS, STORYBOARD_SYSTEM, storyboardMessages } from "../studio/storyboard-prompt.ts";
-import { imageGenerationBody } from "../studio/image.ts";
+import { fallbackImagePrompt, imageGenerationBody, imageModel, imageProviderProfile } from "../studio/image.ts";
+import { IMAGE_ENGINEER_ANSWER_TOKENS, IMAGE_ENGINEER_SYSTEM, imageEngineerMessages, parseEngineeredPrompt } from "../studio/image-prompt.ts";
+import { projectForModel } from "../projects/context.ts";
 import type { EvalOutput } from "./checks.ts";
 import type { Fixture } from "./fixtures.ts";
 import { VARIANTS, type VariantName } from "./variants.ts";
@@ -28,6 +30,7 @@ export type ChatRequest = {
   /** הבלוקים שהבקשה הורכבה מהם, "id@version" לפי הסדר (lib/prompts/compose.ts) — תמונת המצב של הגרסאות */
   promptVersions: string[];
 };
+/** בקשת תמונה של ריצה מלפני שלב 5 (בלי מוח): גוף הבקשה לספק. ריצות חדשות שומרות ChatRequest — הקריאה למוח */
 export type ImageRequest = { kind: "image"; body: ReturnType<typeof imageGenerationBody>; promptVersions: string[] };
 export type EvalRequest = ChatRequest | ImageRequest;
 
@@ -58,13 +61,13 @@ export function buildRequest(fixture: Fixture, variant: VariantName | null = nul
     case "presentation":
       return {
         kind: "chat", answerTokens: PRESENTATION_ANSWER_TOKENS, responseFormat: JSON_OBJECT_FORMAT,
-        messages: presentationMessages({ topic: input.value.topic, count: input.value.count, audience: input.value.audience, project: input.value.project }),
+        messages: presentationMessages({ topic: input.value.topic, count: input.value.count, audience: input.value.audience, project: input.value.project && projectForModel(input.value.project, input.value.project.brief) }),
         promptVersions: PRESENTATION_SYSTEM.versions,
       };
     case "storyboard":
       return {
         kind: "chat", answerTokens: STORYBOARD_ANSWER_TOKENS, responseFormat: JSON_OBJECT_FORMAT,
-        messages: storyboardMessages({ idea: input.value.idea, count: input.value.count, genre: input.value.genre, project: input.value.project }),
+        messages: storyboardMessages({ idea: input.value.idea, count: input.value.count, genre: input.value.genre, project: input.value.project && projectForModel(input.value.project, input.value.project.brief) }),
         promptVersions: STORYBOARD_SYSTEM.versions,
       };
     case "document": {
@@ -76,9 +79,18 @@ export function buildRequest(fixture: Fixture, variant: VariantName | null = nul
         promptVersions: documentPromptVersions(v.action),
       };
     }
-    case "image":
-      // בלי מודל טקסט ובלי בלוקים: ההנחיה היא התיאור ועוד שורת סגנון (lib/studio/image.ts)
-      return { kind: "image", body: imageGenerationBody(input.value), promptVersions: [] };
+    case "image": {
+      // משלב 5: הקריאה למוח התמונות, כמו בנתיב (lib/studio/image-prompt.ts). ההנחיה שהוא מחזיר נבדקת ב-routeOutcome
+      const v = input.value;
+      const model = imageModel();
+      const profile = imageProviderProfile(model);
+      if (!profile) throw new Error(`אין פרופיל ספק למודל ${model} (lib/studio/image.ts): הנתיב היה מדלג על המוח, ואין מה למדוד`);
+      return {
+        kind: "chat", answerTokens: IMAGE_ENGINEER_ANSWER_TOKENS, responseFormat: JSON_OBJECT_FORMAT,
+        messages: imageEngineerMessages({ description: v.prompt, style: v.style, ratio: v.ratio, project: v.project && projectForModel(v.project, v.project.brief), model, profile }),
+        promptVersions: IMAGE_ENGINEER_SYSTEM.versions,
+      };
+    }
   }
 }
 
@@ -124,12 +136,26 @@ export function routeOutcome(fixture: Fixture, content: string, finishReason: st
       const valid = input.suite === "presentation" ? isDeck(parsed) : isStory(parsed);
       return valid ? { accepted: true, reason: "", output } : { accepted: false, reason: `לא עבר את ${input.suite === "presentation" ? "isDeck" : "isStory"} — הנתיב מחזיר 500`, output };
     }
-    case "image":
-      throw new Error("בתמונות אין תשובה ממודל טקסט — imageOutcome");
+    case "image": {
+      // כמו בנתיב (app/api/images): הנחיה תקינה של המוח — נשלחת למחולל; אחרת התיאור המקורי ושורת הסגנון, עם הערה למשתמש.
+      // החזרה לתיאור היא כשל של המוח, ולכן היא מסומנת כאן כלא מתקבלת, והבדיקות רצות על הבקשה שהייתה נשלחת בפועל
+      const v = input.value;
+      const profile = imageProviderProfile(imageModel());
+      if (!profile) throw new Error("אין פרופיל ספק למודל התמונות");
+      const engineered = parseEngineeredPrompt(content, finishReason, profile);
+      const body = imageGenerationBody({ prompt: engineered.ok ? engineered.prompt : fallbackImagePrompt(v.prompt, v.style), ratio: v.ratio });
+      const output: EvalOutput = { kind: "image", body: { model: body.model, prompt: body.prompt, size: body.size }, text: body.prompt };
+      return engineered.ok
+        ? { accepted: true, reason: "", output }
+        : { accepted: false, reason: `ההנחיה של המוח לא התקבלה (${engineered.reason}) — הנתיב היה יוצר את התמונה מהתיאור המקורי, עם הערה`, output };
+    }
   }
 }
 
-/** בתמונות אין קריאה למודל טקסט: הפלט הוא הבקשה שהנתיב היה שולח לספק */
+/**
+ * תמונות לפני שלב 5, בלי מודל טקסט: הפלט הוא הבקשה שהנתיב היה שולח לספק. נשאר בשביל --recheck של ריצות ישנות (שבהן
+ * request.kind הוא "image"); ריצה חדשה עוברת דרך המוח ו-routeOutcome.
+ */
 export function imageOutcome(request: ImageRequest): { accepted: boolean; reason: string; output: EvalOutput } {
   const { body } = request;
   return { accepted: true, reason: "", output: { kind: "image", body: { model: body.model, prompt: body.prompt, size: body.size }, text: body.prompt } };

@@ -8,6 +8,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { loadOwnedProject, projectForModel } from "../../lib/projects/context.ts";
+import { EMPTY_BRIEF } from "../../lib/projects/brief.ts";
+import { briefOrEmpty } from "../../lib/projects/brief-db.ts";
 
 const USER = "11111111-1111-4111-8111-111111111111";
 const PROJECT = "22222222-2222-4222-8222-222222222222";
@@ -35,7 +37,13 @@ test("השאילתה: הפרויקט, של המשתמש המחובר, ולא מ�
   ]);
   // הסדר ב-JSON שהעוזר של הפרויקט שולח נשאר id, ‏title, ‏description
   assert.equal(JSON.stringify(project), `{"id":"${PROJECT}","title":"פרויקט","description":"תיאור"}`);
-  assert.deepEqual(projectForModel(project!), { title: "פרויקט", description: "תיאור" });
+  assert.deepEqual(projectForModel(project!, EMPTY_BRIEF), { title: "פרויקט", description: "תיאור" });
+});
+
+test("projectForModel: תיאור ריק ובריף ריק מושמטים; מהבריף — רק השדות שמולאו, בשמות שהמודל רואה", () => {
+  assert.deepEqual(projectForModel({ title: "פרויקט", description: "  " }, EMPTY_BRIEF), { title: "פרויקט" });
+  const brief = { ...EMPTY_BRIEF, message: "המקום הקבוע שלך", rejected: "שם באנגלית", tone: "  " };
+  assert.deepEqual(projectForModel({ title: "פרויקט", description: "" }, brief), { title: "פרויקט", brief: { key_message: "המקום הקבוע שלך", rejected: "שם באנגלית" } });
 });
 
 test("לא נמצא (של משתמש אחר, מחוק, או לא קיים): null", async () => {
@@ -59,4 +67,24 @@ test("שגיאה של המסד נזרקת", async () => {
 test("שדות חסרים בשורה לא מגיעים למודל כ-undefined", async () => {
   const { db } = fakeDb({ data: { id: PROJECT, title: null }, error: null });
   assert.deepEqual(await loadOwnedProject(db, USER, PROJECT), { id: PROJECT, title: "", description: "" });
+});
+
+test("briefOrEmpty: כשל בקריאה לא מפיל את הנתיב — onError מקבל את השגיאה, והבריף ריק; פרויקט שלא נמצא — ריק בלי שגיאה", async () => {
+  const errors: unknown[] = [];
+  // מוגדרת לפני ה-assert הראשון: assert.deepEqual מצמצם את הטיפוס של errors, וקריאה מאוחרת ל-push הייתה נכשלת בבדיקת הטיפוסים
+  const onError = (err: unknown) => void errors.push(err);
+  const failure = new Error("column projects.brief_goal does not exist");
+  const { db } = fakeDb({ data: null, error: failure });
+  assert.deepEqual(await briefOrEmpty(db, USER, PROJECT, onError), EMPTY_BRIEF);
+  assert.deepEqual(errors, [failure]);
+
+  const notFound = fakeDb({ data: null, error: null });
+  assert.deepEqual(await briefOrEmpty(notFound.db, USER, PROJECT, onError), EMPTY_BRIEF);
+  assert.equal(errors.length, 1);
+
+  const row = { id: PROJECT, brief_goal: "להשיק", brief_audience: "", brief_message: "", brief_tone: "חם", brief_constraints: "", brief_rejected: "", brief_version: 2 };
+  const found = fakeDb({ data: row, error: null });
+  assert.deepEqual(await briefOrEmpty(found.db, USER, PROJECT, onError), { ...EMPTY_BRIEF, goal: "להשיק", tone: "חם" });
+  // הבעלות נבדקת גם כאן, בשאילתה עצמה (K12)
+  assert.deepEqual(found.calls.filter((c) => c[0] === "eq" || c[0] === "neq"), [["eq", "id", PROJECT], ["eq", "user_id", USER], ["neq", "status", "deleted"]]);
 });

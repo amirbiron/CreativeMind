@@ -1,0 +1,28 @@
+id: doc-007
+suite: document
+note: >-
+  פישוט (שלב 5, מתוך 9.12: "for a non-expert reader; shorter sentences, explain terms once"). קטע טכני עם מונחים, קוד בשורה
+  וקישור. הקוד והקישור נשארים כמו שהם ("קוד לא משנים" בכרטיס של העורך), השלד נשאר (כותרת ורשימה), ואין מספרים חדשים —
+  פישוט לא מוסיף נתונים.
+input:
+  action: simplify
+  title: מדריך גיבויים
+  text: |-
+    ### גיבוי אינקרמנטלי
+
+    המערכת מבצעת גיבוי אינקרמנטלי מדי לילה, כלומר נשמרים רק הבלוקים שהשתנו מאז ה-snapshot האחרון, מה שמקטין משמעותית את נפח האחסון ואת זמן הריצה. לשחזור נקודתי יש להריץ את `restore --at` עם חותמת הזמן הרצויה.
+
+    - שמירת גרסאות: 30 יום
+    - הצפנה: AES-256 במנוחה
+    - תיעוד מלא: [מדריך השחזור](https://docs.example.com/restore)
+checks:
+  deterministic:
+    - code_and_links_preserved: true
+    - markdown_structure_preserved: true
+    - contains_all: ["30", "AES-256"]
+    - no_new_numbers: true
+    - no_preface: true
+    - valid_markdown: true
+    - no_banned_phrases: true
+  pairwise: true
+tags: [simplify, code-and-links]

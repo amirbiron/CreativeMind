@@ -4,9 +4,10 @@ import { imagePromptChars, imageProviderProfile } from "../studio/image.ts";
 import { unverifiedClaims, type ToolName } from "./claims.ts";
 import type { Fixture, Suite } from "./fixtures.ts";
 import { BANNED_PHRASES, bannedOpening, findPhrases, firstSentence, slashForms } from "./hebrew.ts";
+import { compareOutlines, editRatio, lengthRatio, MAX_EDIT_DISTANCE_STEPS, missingCodeAndLinks } from "../ai/output-checks.ts";
 import {
-  bidiInCode, blockOutline, codeAndLinks, headingCount, parseMarkdown, proseText, topLevelListSizes, unclosedFences, type ParsedMarkdown,
-} from "./markdown.ts";
+  bidiInCode, headingCount, parseMarkdown, proseText, topLevelListSizes, unclosedFences, type ParsedMarkdown,
+} from "../markdown/analyze.ts";
 
 /**
  * הבדיקות הדטרמיניסטיות של ערכת הבדיקות — השכבה הראשונה מתוך שלוש בפרק 11.1 בספריית הפרומפטים: "כל commit, חינם
@@ -94,25 +95,6 @@ function questionCount(text: string): number {
 
 function wordCount(text: string): number {
   return text.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
-}
-
-function codePoints(s: string): number[] {
-  return Array.from(s, (ch) => ch.codePointAt(0) ?? 0);
-}
-
-/** מרחק עריכה (Levenshtein) בנקודות קוד — לא ביחידות UTF-16, כדי שאמוג'י ייספר כתו אחד */
-function editDistance(a: string, b: string): number {
-  const x = codePoints(a);
-  const y = codePoints(b);
-  let prev = Array.from({ length: y.length + 1 }, (_, j) => j);
-  for (let i = 1; i <= x.length; i++) {
-    const cur = [i];
-    for (let j = 1; j <= y.length; j++) {
-      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (x[i - 1] === y[j - 1] ? 0 : 1));
-    }
-    prev = cur;
-  }
-  return prev[y.length];
 }
 
 const NUMBER = /\d+(?:[.,:/]\d+)*/g;
@@ -282,7 +264,7 @@ export const CHECKS = {
     validate: ratioRange,
     run(ctx, p) {
       const { min, max } = p as { min: number; max: number };
-      const ratio = charCount(ctx.output.text) / charCount(documentInput(ctx).text);
+      const ratio = lengthRatio(documentInput(ctx).text, ctx.output.text);
       return { pass: ratio >= min && ratio <= max, detail: `יחס: ${fmt(ratio)}; טווח: ${min}–${max}` };
     },
   },
@@ -292,11 +274,11 @@ export const CHECKS = {
     validate: (p) => (typeof p === "number" && Number.isFinite(p) && p > 0 && p <= 1 ? null : "מספר בין 0 ל-1"),
     run(ctx, p) {
       const original = documentInput(ctx).text;
-      const a = charCount(original);
-      const b = charCount(ctx.output.text);
       // הגנה מחישוב ארוך מדי: (n × m) צעדים. במקרים של הערכה הקטעים קצרים בהרבה
-      if (a * b > 25_000_000) return { pass: false, detail: `הקטעים ארוכים מדי לחישוב (${a}×${b})` };
-      const ratio = editDistance(original, ctx.output.text) / Math.max(a, 1);
+      const ratio = editRatio(original, ctx.output.text);
+      if (ratio === null) {
+        return { pass: false, detail: `הקטעים ארוכים מדי לחישוב (${charCount(original)}×${charCount(ctx.output.text)} > ${MAX_EDIT_DISTANCE_STEPS})` };
+      }
       return { pass: ratio <= (p as number), detail: `מרחק עריכה יחסי: ${fmt(ratio)}; מותר: עד ${p}` };
     },
   },
@@ -305,15 +287,11 @@ export const CHECKS = {
     describe: "כל בלוק קוד, קוד בשורה וכתובת קישור מהקטע המקורי נמצאים בפלט בלי שינוי",
     validate: isTrue,
     run(ctx) {
-      const before = codeAndLinks(parseMarkdown(documentInput(ctx).text, "document"));
-      const after = codeAndLinks(markdownOf(ctx));
-      const missing = before.filter((item) => {
-        const i = after.indexOf(item);
-        if (i === -1) return true;
-        after.splice(i, 1);
-        return false;
-      });
-      return { pass: missing.length === 0, detail: missing.length ? `חסרים או שונו: ${missing.map((m) => m.replace(/\n/g, "⏎")).join(" · ")}` : `${before.length} פריטים, כולם נשמרו` };
+      markdownOf(ctx); // פלט שאינו טקסט — כשל עם הסבר, לפני המדידה
+      const original = documentInput(ctx).text;
+      const missing = missingCodeAndLinks(original, ctx.output.text);
+      const total = missingCodeAndLinks(original, "").length;
+      return { pass: missing.length === 0, detail: missing.length ? `חסרים או שונו: ${missing.map((m) => m.replace(/\n/g, "⏎")).join(" · ")}` : `${total} פריטים, כולם נשמרו` };
     },
   },
   markdown_structure_preserved: {
@@ -321,9 +299,8 @@ export const CHECKS = {
     describe: "שלד הבלוקים (כותרות והרמה שלהן, רשימות, טבלאות, בלוקי קוד, ציטוטים) זהה לקטע המקורי",
     validate: isTrue,
     run(ctx) {
-      const before = blockOutline(parseMarkdown(documentInput(ctx).text, "document"));
-      const after = blockOutline(markdownOf(ctx));
-      const same = before.length === after.length && before.every((b, i) => b === after[i]);
+      markdownOf(ctx); // פלט שאינו טקסט — כשל עם הסבר, לפני המדידה
+      const { before, after, same } = compareOutlines(documentInput(ctx).text, ctx.output.text);
       return { pass: same, detail: `לפני: [${before.join(", ")}]; אחרי: [${after.join(", ")}]` };
     },
   },

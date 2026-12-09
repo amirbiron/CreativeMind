@@ -184,6 +184,26 @@ export function Notice({
   );
 }
 
+/**
+ * הערות על תוצר של AI (שלב 5): מה שהבדיקות בשרת מצאו — מספר שקופיות שונה ממה שהתבקש, קוד שהשתנה, הנחיה שלא נבנתה.
+ * **החלטה של אמיר (9.12.2026):** בדיקה שנכשלת לא מפילה את התוצר; הוא מוצג, וההערות לידו. רכיב אחד לכל הסטודיו
+ * ולעורך, כדי שההערות ייראו אותו דבר בכל מקום. ‏div ולא p (כמו ב-Notice), כי בתוכו רשימה. בלי הערות — לא מוצג כלום.
+ */
+export function AiWarnings({ warnings, title = "שווה לבדוק:", className = "" }: { warnings: readonly string[]; title?: string; className?: string }) {
+  if (!warnings.length) return null;
+  return (
+    <div role="status" className={`mk-fade-in rounded-[10px] border border-mk-border bg-mk-panel px-4 py-3 text-sm leading-6 text-mk-fg-body ${className}`}>
+      <p className="font-semibold text-mk-fg">{title}</p>
+      <ul className="mt-1 list-disc space-y-0.5 ps-5">{warnings.map((w) => <li key={w}>{w}</li>)}</ul>
+    </div>
+  );
+}
+
+/** ההערות מתשובה של השרת: רק מחרוזות שאינן ריקות. תשובה בלי השדה, או בצורה אחרת — בלי הערות */
+export function warningsFrom(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((w): w is string => typeof w === "string" && w.trim().length > 0) : [];
+}
+
 /** כותרת של בלוק AI: ניצוץ סגול ומרקר rose מאחורי הטקסט */
 export function AiHeading({ children, as: Tag = "p" }: { children: ReactNode; as?: "p" | "h2" | "h3" }) {
   return (

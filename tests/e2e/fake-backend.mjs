@@ -32,6 +32,14 @@ const briefColumns = (b, version) => ({
   brief_constraints: b.constraints, brief_rejected: b.rejected, brief_version: version,
 });
 export const REJECTED_PARAMS = ["temperature", "top_p", "logprobs", "top_logprobs", "max_tokens"];
+// מסמך של המשתמש ששייך לפרויקט (שלב 5): עורך המסמכים קורא ממנו את הפרויקט, ושולח את הבריף שלו
+export const DOCUMENT_ID = "66666666-6666-4666-8666-666666666666";
+// ההנחיה שמוח התמונות המדומה מחזיר. תיאור שמכיל ENGINEER_FAILS — המוח מחזיר JSON בלי prompt, והנתיב חוזר לתיאור
+export const ENGINEERED_PROMPT = "A fox cub in a red scarf on a tiled roof, full moon, soft illustration";
+export const ENGINEER_FAILS = "תקלה-במוח";
+// תמונה של פיקסל אחד (PNG), בשביל תשובת המחולל המדומה
+const PIXEL_PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+const DOCUMENTS = [{ id: DOCUMENT_ID, user_id: USER_ID, project_id: PROJECT_ID }];
 
 const USER = { id: USER_ID, aud: "authenticated", role: "authenticated", email: "e2e@example.com", app_metadata: {}, user_metadata: {}, created_at: "2026-01-01T00:00:00Z" };
 
@@ -62,13 +70,17 @@ const send = (res, status, body) => {
   res.end(body === undefined ? "" : JSON.stringify(body));
 };
 
-// תשובת המודל: JSON תקין למצגת או ללוח סיפור (response_format json_object), וטקסט לכל השאר
+// תשובת המודל: JSON תקין למצגת, למוח התמונות או ללוח סיפור (response_format json_object), וטקסט לכל השאר. הזיהוי לפי
+// הכותרת של כרטיס התפקיד, שנמצא בתוך הוראות המערכת
 function completion(body) {
   const system = body.messages?.[0]?.content || "";
+  const user = body.messages?.[1]?.content || "";
   let content = "תשובה מהמודל המדומה";
-  if (body.response_format?.type === "json_object" && system.includes("מצגת")) {
+  if (body.response_format?.type === "json_object" && system.includes("# Role: Presentation Architect")) {
     const slide = (title) => ({ title, bullets: ["נקודה"], notes: "" });
     content = JSON.stringify({ title: "מצגת", slides: [slide("א"), slide("ב"), slide("ג")] });
+  } else if (body.response_format?.type === "json_object" && system.includes("# Role: Image Prompt Engineer")) {
+    content = JSON.stringify(user.includes(ENGINEER_FAILS) ? { text: "בלי prompt" } : { prompt: ENGINEERED_PROMPT });
   } else if (body.response_format?.type === "json_object") {
     content = JSON.stringify({ title: "סיפור", characters: "דמות", scenes: [{ title: "סצנה", description: "תיאור", dialogue: "שלום", visual: "תמונה" }] });
   }
@@ -116,7 +128,9 @@ export function startFakeBackend(port) {
     req.on("data", (c) => { raw += c; });
     req.on("end", () => {
       const url = new URL(req.url, "http://fake");
-      const body = raw ? JSON.parse(raw) : null;
+      // גוף JSON נפרס; גוף אחר (העלאת התמונה ל-Storage, ‏image/png) נרשם רק לפי הגודל
+      const json = (req.headers["content-type"] || "").includes("json");
+      const body = !raw ? null : json ? JSON.parse(raw) : { bytes: raw.length };
       log.push({ method: req.method, path: url.pathname, query: url.search, body });
 
       if (url.pathname === "/auth/v1/user") return send(res, 200, USER);
@@ -139,6 +153,12 @@ export function startFakeBackend(port) {
         if (body.stream === true) return void streamCompletion(res, body);
         return send(res, 200, completion(body));
       }
+      // המחולל: התשובה של images/generations עם b64_json, כמו ש-gpt-image-1 מחזיר
+      if (url.pathname === "/v1/images/generations") return send(res, 200, { created: 0, data: [{ b64_json: PIXEL_PNG }] });
+      // העלאה ל-Storage (supabase-js: ‏POST /storage/v1/object/<bucket>/<path>)
+      if (url.pathname.startsWith("/storage/v1/object/") && req.method === "POST") {
+        return send(res, 200, { Id: "e2e", Key: url.pathname.replace("/storage/v1/object/", "") });
+      }
 
       // PostgREST: ‏single() מבקש אובייקט (Accept: vnd.pgrst.object), ו-maybeSingle() ושאר הבקשות מקבלים מערך
       const table = url.pathname.replace("/rest/v1/", "");
@@ -148,6 +168,12 @@ export function startFakeBackend(port) {
         if (table === "profiles") {
           const row = { display_name: "בודקת", address_form: ADDRESS_FORM };
           return send(res, 200, single ? row : [row]);
+        }
+        if (table === "documents") {
+          // מסנן לפי הפילטרים שהגיעו (id, ‏user_id) — נתיב שלא מסנן לפי המשתמש היה מקבל מסמך של מישהו אחר
+          const rows = DOCUMENTS.filter((row) => [...url.searchParams].every(([key, value]) => key === "select" || (value.startsWith("eq.") && String(row[key]) === value.slice(3))));
+          const columns = (url.searchParams.get("select") || "*").split(",");
+          return send(res, 200, rows.map((row) => Object.fromEntries(columns.map((c) => [c, row[c]]))));
         }
         if (table === "projects") {
           const rows = queryProjects(url);
@@ -162,6 +188,7 @@ export function startFakeBackend(port) {
       if (req.method === "POST" && table === "messages") {
         return send(res, 201, body.map((r) => ({ id: `m${++seq}`, role: r.role, content: r.content, created_at: "2026-12-08T00:00:00Z", seq })));
       }
+      if (req.method === "POST" && table === "assets") return send(res, 201, []);
       if (req.method === "PATCH") return send(res, 204);
       return send(res, 404, { message: `not mocked: ${req.method} ${url.pathname}` });
     });

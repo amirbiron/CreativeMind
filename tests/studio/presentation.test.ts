@@ -35,7 +35,7 @@ test("isSlide: מבנה לא תקין נדחה, בלי לזרוק", () => {
 });
 
 test("הפרומפט מבקש את אותה תקרה", () => {
-  assert.match(PRESENTATION_ROLE.text, new RegExp(`עד ${MAX_BULLETS_PER_SLIDE} נקודות קצרות בכל שקופית\\.$`));
+  assert.ok(PRESENTATION_ROLE.text.includes(`Up to ${MAX_BULLETS_PER_SLIDE} short bullets per slide.`));
 });
 
 test("bulletsFromText: הדבקה של 7 שורות משאירה 5, וכל נקודה עד 500 תווים", () => {
@@ -64,7 +64,7 @@ test("presentationMessages: הקשר הפרויקט נכנס כנתון בהוד
   assert.deepEqual(system, { role: "system", content: PRESENTATION_SYSTEM.text });
   // הסדר: Base, ‏Voice, ואז כרטיס התפקיד (הקבוע ראשון, בשביל המטמון). בלי Conversation — המצגות לא מדברות עם המשתמש
   assert.equal(system.content, [BASE.text, VOICE.text, PRESENTATION_ROLE.text].join("\n\n"));
-  assert.deepEqual(PRESENTATION_SYSTEM.versions, ["base@1", "voice@1", "presentation@1"]);
+  assert.deepEqual(PRESENTATION_SYSTEM.versions, ["base@1", "voice@1", "presentation@2"]);
   assert.equal(user.role, "user");
   assert.deepEqual(JSON.parse(user.content), { topic: "תוכנית שיווק", count: 6, audience: "תושבי השכונה", project });
   assert.doesNotMatch(system.content, /בית קפה/);

@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { isUuid } from "../uuid.ts";
+import { briefForModel, type ProjectBrief } from "./brief.ts";
 
 /**
  * הקשר הפרויקט שנתיבי ה-AI שולחים למודל: כותרת ותיאור. פונקציה אחת לכל מי שעובד בתוך פרויקט — העוזר של הפרויקט
@@ -33,9 +34,18 @@ export async function loadOwnedProject(db: SupabaseClient, userId: string, proje
   };
 }
 
-/** הקשר הפרויקט כפי שהוא נשלח לסטודיו, כנתון בהודעת המשתמש: בלי המזהה, שלא אומר למודל כלום */
-export type ProjectForModel = { title: string; description: string };
+/**
+ * הפרויקט כפי שנתיבי ה-AI שולחים אותו למודל, כנתון: הכותרת, התיאור אם יש, והשדות של הבריף שמולאו (briefForModel). בלי
+ * המזהה, שלא אומר למודל כלום. מקום אחד ל-Copilot (lib/ai/context.ts), לסטודיו ולמוח התמונות, כדי שכל נתיב יראה את
+ * הפרויקט באותה צורה. עד שלב 5 הסטודיו קיבלו רק כותרת ותיאור, גם כשהתיאור ריק.
+ */
+export type ProjectForModel = { title: string; description?: string; brief?: Record<string, string> };
 
-export function projectForModel(project: ProjectContext): ProjectForModel {
-  return { title: project.title, description: project.description };
+export function projectForModel(project: { title: string; description: string }, brief: ProjectBrief): ProjectForModel {
+  const filled = briefForModel(brief);
+  return {
+    title: project.title,
+    ...(project.description.trim() ? { description: project.description } : {}),
+    ...(Object.keys(filled).length ? { brief: filled } : {}),
+  };
 }

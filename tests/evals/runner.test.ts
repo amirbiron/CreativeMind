@@ -22,6 +22,7 @@ import { homeSystemPrompt } from "../../lib/ai/assistants.ts";
 import { DOCUMENT_SYSTEM } from "../../lib/documents/ai-actions.ts";
 import { PRESENTATION_ROLE } from "../../lib/studio/presentation-prompt.ts";
 import { STORYBOARD_ROLE } from "../../lib/studio/storyboard-prompt.ts";
+import { IMAGE_ENGINEER_ROLE } from "../../lib/studio/image-prompt.ts";
 import { HEBREW_LAYERS } from "../../lib/prompts/experiments/hebrew-instructions.ts";
 import { LAYERS } from "../../lib/prompts/roles.ts";
 
@@ -34,11 +35,12 @@ let server: Server;
 let url = "";
 let tmp = "";
 let fixturesDir = "";
-let mode: "ok" | "error-doc" | "truncated-doc" = "ok";
+let mode: "ok" | "bad-image" | "error-doc" | "truncated-doc" = "ok";
 let bodies: Record<string, unknown>[] = [];
 
 const deck = { title: "השקה", slides: Array.from({ length: 6 }, (_, i) => ({ title: `אדמה ${i + 1}`, bullets: ["נקודה"], notes: "" })) };
 const story = { title: "נועה", characters: "נועה", scenes: Array.from({ length: 4 }, (_, i) => ({ title: `סצנה ${i}`, description: "תחנה", dialogue: "אוי", visual: "נועה במעיל צהוב בגשם" })) };
+const IMAGE_ANSWER = 'Minimalist poster for a clothing store, plain light background, large bold Hebrew headline reading "מבצע סוף עונה" centered';
 const DOC_ANSWER = "## מה חדש ב-Taskly\n\nהשקנו תזכורות חכמות ב-Taskly: הן לומדות מתי אתם מסיימים משימות ומזכירות בזמן הנכון. זמין בתוכנית Pro (₪39 לחודש). מדריך: https://taskly.example/smart-reminders";
 
 before(async () => {
@@ -59,6 +61,8 @@ before(async () => {
       if (isDoc) content = DOC_ANSWER;
       else if (system.endsWith(PRESENTATION_ROLE.text)) content = JSON.stringify(deck);
       else if (system.endsWith(STORYBOARD_ROLE.text)) content = JSON.stringify(story);
+      // מוח התמונות (שלב 5): הנחיה באנגלית שמשאירה את הכיתוב המבוקש כמו שהוא; ב-bad-image — תשובה בלי prompt
+      else if (system.endsWith(IMAGE_ENGINEER_ROLE.text)) content = mode === "bad-image" ? JSON.stringify({ text: "x" }) : JSON.stringify({ prompt: IMAGE_ANSWER });
       send(200, {
         id: "x", object: "chat.completion", created: 0, model: `${body.model}-fake`,
         choices: [{ index: 0, message: { role: "assistant", content }, finish_reason: isDoc && mode === "truncated-doc" ? "length" : "stop" }],
@@ -99,12 +103,12 @@ test("ריצה מלאה: הבקשות זהות לבקשות של הנתיבים,
   mode = "ok";
   const { code, out, dir } = await runScript(["--label", "t"], { OPENAI_API_KEY: "fake" });
   assert.equal(code, 0, out);
-  // ארבע קריאות למודל — התמונה לא שולחת כלום
-  assert.equal(bodies.length, 4);
-  assert.equal((out.match(/^\[ai-usage\] /gm) ?? []).length, 4);
+  // חמש קריאות למודל — משלב 5 גם התמונה, דרך מוח התמונות
+  assert.equal(bodies.length, 5);
+  assert.equal((out.match(/^\[ai-usage\] /gm) ?? []).length, 5);
   for (const f of loadFixtures(fixturesDir)) {
     const req = buildRequest(f);
-    if (req.kind === "image") continue;
+    if (req.kind === "image") assert.fail(`${f.id}: בקשת תמונה בלי המוח`);
     const expected = { ...textRequest(req.answerTokens), ...(req.responseFormat ? { response_format: req.responseFormat } : {}), messages: req.messages };
     assert.ok(bodies.some((b) => JSON.stringify(b) === JSON.stringify(expected)), `${f.id}: הבקשה לא זהה לזו של הנתיב`);
   }
@@ -117,7 +121,8 @@ test("ריצה מלאה: הבקשות זהות לבקשות של הנתיבים,
   assert.equal(cop.response?.usage.reasoning_tokens, 700);
   assert.equal(cop.checks?.find((r) => r.name === "list_items_count")?.pass, true);
   const img = run.cases.find((c) => c.id === "img-003")!;
-  assert.equal(img.response, null);
+  assert.equal(img.route?.accepted, true);
+  assert.equal(img.output, IMAGE_ANSWER, "הפלט שנבדק הוא ההנחיה של המוח, כמו שהייתה נשלחת למחולל");
   assert.ok(img.checks?.every((r) => r.pass), JSON.stringify(img.checks));
   const pres = run.cases.find((c) => c.id === "pres-005")!;
   assert.equal(pres.route?.accepted, true);
@@ -148,14 +153,26 @@ test("עורך: תשובה שנקטעה (finish_reason=length) נרשמת כתש
   assert.match(docCase.route?.reason ?? "", /finish_reason=length/);
 });
 
-test("ריצה יבשה: בלי מפתח ובלי פנייה לרשת; בקשות נבנות, ובדיקות התמונות רצות", async () => {
+test("ריצה יבשה: בלי מפתח ובלי פנייה לרשת; הבקשות נבנות — גם של התמונות, שמשלב 5 עוברות דרך המוח", async () => {
   const { code, out, dir } = await runScript(["--dry-run"], { OPENAI_API_KEY: "" });
   assert.equal(code, 0, out);
   assert.equal(bodies.length, 0);
   const run = results(dir);
   assert.equal(run.dryRun, true);
   assert.equal(run.cases.find((c) => c.id === "cop-001")!.checks, null);
-  assert.ok(run.cases.find((c) => c.id === "img-003")!.checks?.length);
+  const img = run.cases.find((c) => c.id === "img-003")!;
+  assert.equal(img.checks, null);
+  assert.equal(img.request.kind, "chat");
+});
+
+test("תמונה: כשהמוח מחזיר תשובה לא תקינה — לא מתקבלת, והבדיקות רצות על הבקשה שהייתה נשלחת (התיאור המקורי)", async () => {
+  mode = "bad-image";
+  const { code, dir } = await runScript(["--label", "t", "--only", "img-003"], { OPENAI_API_KEY: "fake" });
+  assert.equal(code, 0);
+  const img = results(dir).cases[0];
+  assert.equal(img.route?.accepted, false);
+  assert.match(img.route?.reason ?? "", /ההנחיה של המוח לא התקבלה \(missing prompt\)/);
+  assert.match(img.output ?? "", /^פוסטר לחנות בגדים[\s\S]*\nסגנון: מינימליסטי$/);
 });
 
 test("בלי OPENAI_API_KEY: לא רץ, לא פונה לרשת, לא יוצר תיקייה, וקוד היציאה 2", async () => {
@@ -277,8 +294,8 @@ test("ריצה רגילה: כל מקרה מתעד את הבלוקים שלו, ו
   const run = results(dir);
   const byId = Object.fromEntries(run.cases.map((c) => [c.id, c.request.promptVersions]));
   assert.deepEqual(byId["cop-001"], ["base@1", "voice@1", "conversation@2", "copilot@1", "home-focus-ideas@1"]);
-  assert.deepEqual(byId["doc-001"], ["document-editor@2", "document-action-shorten@1"]);
-  assert.deepEqual(byId["img-003"], []);
+  assert.deepEqual(byId["doc-001"], ["document-editor@3", "document-action-shorten@1"]);
+  assert.deepEqual(byId["img-003"], ["base@1", "image-prompt-engineer@1"]);
   assert.equal(run.variant, null);
   assert.ok(run.promptBlocks && run.promptBlocks["copilot@1"]?.length === 64);
 });

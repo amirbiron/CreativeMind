@@ -84,3 +84,17 @@ export function briefFromRow(row: Record<string, unknown>): ProjectBrief {
   }
   return brief;
 }
+
+/**
+ * שמות השדות כפי שהמודל רואה אותם. "message" לבד היה דו-משמעי (הודעה?), ולכן key_message. עד שלב 5 ההגדרה ישבה בהודעת
+ * ההקשר של ה-Copilot (lib/ai/context.ts); היא עברה לכאן כשגם הסטודיו והעורך התחילו לקבל את הבריף, כדי שכל נתיב יקרא לשדה
+ * באותו שם.
+ */
+export const BRIEF_MODEL_KEYS: Readonly<Record<BriefField, string>> = {
+  goal: "goal", audience: "audience", message: "key_message", tone: "tone", constraints: "constraints", rejected: "rejected",
+};
+
+/** הבריף כפי שהמודל מקבל אותו: רק השדות שמולאו, בשמות של BRIEF_MODEL_KEYS. בריף ריק — אובייקט ריק */
+export function briefForModel(brief: ProjectBrief): Record<string, string> {
+  return Object.fromEntries(BRIEF_FIELDS.filter((f) => brief[f].trim()).map((f) => [BRIEF_MODEL_KEYS[f], brief[f]]));
+}

@@ -35,7 +35,8 @@ before(async () => {
       if (mode === "reject") {
         return send(400, { error: { message: "Invalid parameter: 'response_format' of type 'json_object' is not supported with this model.", type: "invalid_request_error", param: "response_format", code: "unsupported_parameter" } });
       }
-      const isDeck = String(body.messages[0].content).includes("מצגת");
+      // הכרטיס של המצגות (lib/studio/presentation-prompt.ts) — לפי הכותרת שלו, בלי תלות בניסוח
+      const isDeck = String(body.messages[0].content).includes("# Role: Presentation Architect");
       let content = JSON.stringify(isDeck ? deck(mode === "overcap" ? 7 : 4) : story);
       let finish = "stop";
       if (mode === "truncated") { content = content.slice(0, 120); finish = "length"; }

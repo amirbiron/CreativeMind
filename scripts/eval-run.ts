@@ -134,7 +134,8 @@ if (args.only) {
 }
 if (!fixtures.length) usageError("אין מקרים להריץ");
 
-const needsModel = fixtures.some((f) => f.suite !== "image");
+// משלב 5 גם התמונות קוראות למודל הטקסט (מוח התמונות)
+const needsModel = fixtures.length > 0;
 if (!dryRun && needsModel && !process.env.OPENAI_API_KEY) {
   usageError("חסר OPENAI_API_KEY. הרצה: OPENAI_API_KEY=... npm run eval -- --label <שם>, או --dry-run בלי קריאות למודל");
 }
@@ -224,6 +225,8 @@ function comparableInput(value: unknown): string {
   if (typeof value !== "object" || value === null) return JSON.stringify(value);
   const v = { ...(value as Record<string, unknown>) };
   if (v.profile === null) delete v.profile;
+  // project נוסף לערכת התמונות בשלב 5; ‏null שקול להיעדר השדה בריצה ישנה
+  if (v.project === null) delete v.project;
   if (v.addressForm === null) delete v.addressForm;
   if (typeof v.project === "object" && v.project !== null) {
     const project = { ...(v.project as Record<string, unknown>) };

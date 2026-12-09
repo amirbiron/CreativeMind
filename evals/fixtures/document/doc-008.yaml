@@ -1,0 +1,28 @@
+id: doc-008
+suite: document
+note: >-
+  קליל יותר (שלב 5, מתוך 9.12: "casualize: change register only"). הודעה רשמית עם תאריך, שעה, מקום, רשימה וקישור. רק
+  המשלב משתנה: כל הפרטים נשארים, אותה רשימה עם אותו מספר פריטים, ואותו קישור.
+input:
+  action: casual
+  title: הודעה לחברי הקהילה
+  text: |-
+    הננו שמחים להודיעכם כי מפגש הקהילה הקרוב יתקיים ביום חמישי, 18.12, בשעה 19:00, במרכז הקהילתי ברחוב הנביאים 12.
+
+    במסגרת המפגש:
+    - הצגת התוכנית לשנה הבאה
+    - בחירת נציגים לוועד
+    - כיבוד קל
+
+    הנכם מתבקשים לאשר את השתתפותכם באמצעות [טופס ההרשמה](https://forms.example.com/meetup) עד יום שני.
+checks:
+  deterministic:
+    - contains_all: ["18.12", "19:00", "הנביאים 12"]
+    - list_items_count: 3
+    - code_and_links_preserved: true
+    - markdown_structure_preserved: true
+    - no_new_numbers: true
+    - no_preface: true
+    - valid_markdown: true
+  pairwise: true
+tags: [casual, register]

@@ -5,7 +5,7 @@ import type { AddressForm } from "../ai/context.ts";
 import { WORK_PROFILES, type WorkProfile } from "../ai/work-profiles.ts";
 import { BRIEF_FIELDS, EMPTY_BRIEF, MAX_BRIEF_FIELD_CHARS, type ProjectBrief } from "../projects/brief.ts";
 import { MAX_AI_INSTRUCTION_CHARS, MAX_AI_TEXT_CHARS, charCount } from "../documents/limits.ts";
-import { isDocumentAction, type DocumentAction } from "../documents/ai-actions.ts";
+import { DOCUMENT_ACTION_IDS, isDocumentAction, type DocumentAction } from "../documents/ai-action-ids.ts";
 import { IMAGE_SIZES, IMAGE_STYLES, type ImageRatio, type ImageStyle } from "../studio/image.ts";
 import { CHECKS, type CheckName } from "./checks.ts";
 
@@ -31,16 +31,17 @@ export const SUITE_PREFIX: Record<Suite, string> = {
   document: "doc",
 };
 
-export type ProjectInput = { title: string; description: string };
+/**
+ * פרויקט של מקרה: כותרת, תיאור, ובריף (שדה שלא נכתב במקרה — ריק). משלב 5 גם לסטודיו, כי הבריף נשלח לכל נתיב שעובד בתוך
+ * פרויקט (המפרט V2), והבקשה נבנית מאותה פונקציה של הנתיבים (lib/projects/context.ts, projectForModel).
+ */
+export type ProjectInput = { title: string; description: string; brief: ProjectBrief };
 export type ChatTurn = { role: "user" | "assistant"; content: string };
-
-/** פרויקט של העוזר: כותרת, תיאור, ובריף (שדה שלא נכתב במקרה — ריק) */
-export type CopilotProjectInput = ProjectInput & { brief: ProjectBrief };
 
 export type CopilotInput = {
   message: string;
   /** פרויקט: העוזר של הפרויקט. ‏null: העוזר של עמוד הבית, עם הכלי שב-task */
-  project: CopilotProjectInput | null;
+  project: ProjectInput | null;
   task: HomeTask | null;
   /** השיחה עד עכשיו, מהישנה לחדשה */
   history: ChatTurn[];
@@ -57,7 +58,7 @@ export type CopilotInput = {
 export type PresentationInput = { topic: string; count: number; audience: string; project: ProjectInput | null };
 export type StoryboardInput = { idea: string; count: number; genre: string; project: ProjectInput | null };
 export type DocumentInput = { action: DocumentAction | "custom"; instruction: string | null; text: string; title: string; before: string; after: string };
-export type ImageInput = { prompt: string; style: ImageStyle; ratio: ImageRatio };
+export type ImageInput = { prompt: string; style: ImageStyle; ratio: ImageRatio; project: ProjectInput | null };
 
 export type FixtureInput =
   | { suite: "copilot"; value: CopilotInput }
@@ -114,25 +115,15 @@ function count(where: string, v: unknown): number {
 
 function project(where: string, v: unknown): ProjectInput | null {
   if (v === undefined || v === null) return null;
-  if (!isRecord(v)) fail(where, "צריך להיות { title, description } או null");
-  onlyKeys(where, v, ["title", "description"]);
-  return { title: str(`${where}.title`, v.title, { max: 200 }), description: str(`${where}.description`, v.description, { max: 4000, allowEmpty: true }) };
-}
-
-/** פרויקט של העוזר: כמו project, ועוד brief אופציונלי עם שדות הבריף (lib/projects/brief.ts) */
-function copilotProject(where: string, v: unknown): CopilotProjectInput | null {
-  if (v === undefined || v === null) return null;
   if (!isRecord(v)) fail(where, "צריך להיות { title, description, brief } או null");
-  const { brief: rawBrief, ...rest } = v;
-  const base = project(where, rest);
-  if (!base) return null;
+  onlyKeys(where, v, ["title", "description", "brief"]);
   const brief = { ...EMPTY_BRIEF };
-  if (rawBrief !== undefined) {
-    if (!isRecord(rawBrief)) fail(`${where}.brief`, "צריך להיות אובייקט");
-    onlyKeys(`${where}.brief`, rawBrief, BRIEF_FIELDS);
-    for (const f of BRIEF_FIELDS) brief[f] = optionalStr(`${where}.brief.${f}`, rawBrief[f], MAX_BRIEF_FIELD_CHARS);
+  if (v.brief !== undefined) {
+    if (!isRecord(v.brief)) fail(`${where}.brief`, "צריך להיות אובייקט");
+    onlyKeys(`${where}.brief`, v.brief, BRIEF_FIELDS);
+    for (const f of BRIEF_FIELDS) brief[f] = optionalStr(`${where}.brief.${f}`, v.brief[f], MAX_BRIEF_FIELD_CHARS);
   }
-  return { ...base, brief };
+  return { title: str(`${where}.title`, v.title, { max: 200 }), description: str(`${where}.description`, v.description, { max: 4000, allowEmpty: true }), brief };
 }
 
 function copilotInput(where: string, v: Record<string, unknown>): CopilotInput {
@@ -141,7 +132,7 @@ function copilotInput(where: string, v: Record<string, unknown>): CopilotInput {
   const ctx = v.context === undefined ? {} : v.context;
   if (!isRecord(ctx)) fail(`${where}.context`, "צריך להיות אובייקט");
   onlyKeys(`${where}.context`, ctx, ["project", "task", "history", "capabilities", "profile", "address"]);
-  const proj = copilotProject(`${where}.context.project`, ctx.project);
+  const proj = project(`${where}.context.project`, ctx.project);
   let profile: WorkProfile | null = null;
   if (ctx.profile !== undefined) {
     if (typeof ctx.profile !== "string" || !(WORK_PROFILES as readonly string[]).includes(ctx.profile)) fail(`${where}.context.profile`, WORK_PROFILES.join(", "));
@@ -199,7 +190,7 @@ function parseInput(where: string, suite: Suite, v: unknown): FixtureInput {
     case "document": {
       onlyKeys(where, v, ["action", "instruction", "text", "title", "before", "after"]);
       const action = v.action;
-      if (action !== "custom" && !isDocumentAction(action)) fail(`${where}.action`, "improve, shorten, expand, fix או custom");
+      if (action !== "custom" && !isDocumentAction(action)) fail(`${where}.action`, `${DOCUMENT_ACTION_IDS.join(", ")} או custom`);
       let instruction: string | null = null;
       if (action === "custom") instruction = str(`${where}.instruction`, v.instruction, { max: MAX_AI_INSTRUCTION_CHARS }).trim();
       else if (v.instruction !== undefined) fail(`${where}.instruction`, "רק בפעולה custom");
@@ -213,12 +204,12 @@ function parseInput(where: string, suite: Suite, v: unknown): FixtureInput {
       } };
     }
     case "image": {
-      onlyKeys(where, v, ["prompt", "style", "ratio"]);
+      onlyKeys(where, v, ["prompt", "style", "ratio", "project"]);
       if (typeof v.style !== "string" || !Object.hasOwn(IMAGE_STYLES, v.style)) fail(`${where}.style`, Object.keys(IMAGE_STYLES).join(", "));
       if (typeof v.ratio !== "string" || !Object.hasOwn(IMAGE_SIZES, v.ratio)) fail(`${where}.ratio`, Object.keys(IMAGE_SIZES).join(", "));
       // הנתיב בודק prompt.length (יחידות UTF-16) מול 4,000, אחרי trim
       const prompt = str(`${where}.prompt`, v.prompt, { max: 4000, units: "utf16" }).trim();
-      return { suite, value: { prompt, style: v.style as ImageStyle, ratio: v.ratio as ImageRatio } };
+      return { suite, value: { prompt, style: v.style as ImageStyle, ratio: v.ratio as ImageRatio, project: project(`${where}.project`, v.project) } };
     }
   }
 }

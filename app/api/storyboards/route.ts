@@ -6,6 +6,8 @@ import {isStory} from "@/lib/studio/storyboard";
 import {STORYBOARD_ANSWER_TOKENS,storyboardMessages} from "@/lib/studio/storyboard-prompt";
 import {JSON_OBJECT_FORMAT} from "@/lib/studio/response-format";
 import {loadOwnedProject,projectForModel} from "@/lib/projects/context";
+import {briefOrEmpty} from "@/lib/projects/brief-db";
+import {storyWarnings} from "@/lib/studio/checks";
 export const runtime="nodejs";
 export async function GET(){
  try{const db=await createSupabaseServerClient();const {data:{user}}=await db.auth.getUser();
@@ -30,10 +32,14 @@ export async function POST(req:NextRequest){
  const {data:globalAllowed,error:globalError}=await db.rpc("reserve_global_ai");
  if(globalError)throw globalError;
  if(!globalAllowed)return NextResponse.json({error:"מכסת השימוש הכללית נוצלה"},{status:429});
+ // הפרויקט עם הבריף, כנתון בהודעת המשתמש; כשל בקריאת הבריף נרשם בלוג, ולוח הסיפור נוצר בלעדיו (briefOrEmpty)
+ const projectData=project&&projectForModel(project,await briefOrEmpty(db,user.id,project.id,err=>logAiError("brief","POST /api/storyboards",err)));
  const ai=new OpenAI({apiKey:process.env.OPENAI_API_KEY});
- const result=await ai.chat.completions.create({...textRequest(STORYBOARD_ANSWER_TOKENS),response_format:JSON_OBJECT_FORMAT,messages:storyboardMessages({idea,count,genre:String(b.genre||"").slice(0,100),project:project&&projectForModel(project)})});
+ const result=await ai.chat.completions.create({...textRequest(STORYBOARD_ANSWER_TOKENS),response_format:JSON_OBJECT_FORMAT,messages:storyboardMessages({idea,count,genre:String(b.genre||"").slice(0,100),project:projectData})});
  logAiUsage("POST /api/storyboards",result);
- const story=JSON.parse(result.choices[0]?.message?.content||"{}");if(!isStory(story))throw Error("invalid story");return NextResponse.json({story});
+ const story=JSON.parse(result.choices[0]?.message?.content||"{}");if(!isStory(story))throw Error("invalid story");
+ // בדיקה שנכשלת היא הערה ליד התוצר, לא שגיאה (lib/studio/checks.ts)
+ return NextResponse.json({story,warnings:storyWarnings(story,count)});
  }
  if(b.action==="delete"){const {error}=await db.from("storyboards").delete().eq("id",b.id).eq("user_id",user.id);if(error)throw error;return NextResponse.json({ok:true});}
  if(b.action!=="save"||!isStory(b.story))return NextResponse.json({error:"סיפור לא תקין"},{status:400});

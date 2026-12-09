@@ -28,7 +28,7 @@ const CLAIMS: readonly ClaimPattern[] = [
   { tool: "generate_image", label: "יצירת תמונה", re: new RegExp(`${START}ה?תמונ(?:ה|ות)\\s+(?:מוכנה|מוכנות|נוצרה|נוצרו)${END}`, "u") },
   { tool: "open_studio", label: "פתיחת סטודיו", re: new RegExp(`${START}ו?פתחתי\\s+(?:לך\\s+|לכם\\s+)?(?:את\\s+)?ה?(?:סטודיו|עורך|מסמך)`, "u") },
   { tool: "update_brief", label: "עדכון בריף", re: new RegExp(`${START}ו?עדכנתי\\s+(?:את\\s+)?ה?(?:בריף|פרויקט)`, "u") },
-  // גרש ישר או מעוגל: הבדיקות רצות על הטקסט אחרי ה-typographer של האתר, שהופך ' ל-’ (lib/evals/markdown.ts, proseText)
+  // גרש ישר או מעוגל: הבדיקות רצות על הטקסט אחרי ה-typographer של האתר, שהופך ' ל-’ (lib/markdown/analyze.ts, proseText)
   { tool: "save_document", label: "שמירה", re: /\bI(?:['’]ve| have)? saved\b/i },
   { tool: "generate_image", label: "יצירת תמונה", re: /\b(?:I(?:['’]ve| have)? (?:generated|created) (?:the |an |your )?image|here is (?:the|your) image)\b/i },
 ];

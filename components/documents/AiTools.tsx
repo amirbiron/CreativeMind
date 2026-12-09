@@ -1,20 +1,25 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Scissors, SpellCheck, Sparkles, UnfoldVertical, WandSparkles, X } from "lucide-react";
+import { Feather, ListCollapse, Scissors, Smile, SpellCheck, Sparkles, UnfoldVertical, WandSparkles, X } from "lucide-react";
 import { MarkdownPreview } from "@/components/markdown/MarkdownPreview";
-import { AiHeading, Notice, Spinner } from "@/components/ui";
+import { AiHeading, AiWarnings, Notice, Spinner, warningsFrom } from "@/components/ui";
+import type { DocumentAction } from "@/lib/documents/ai-action-ids";
 import type { Edit, Selection } from "@/lib/documents/format";
 import { MAX_AI_INSTRUCTION_CHARS, MAX_AI_TEXT_CHARS, charCount } from "@/lib/documents/limits";
 
 /**
- * כלי ה-AI של העורך: ארבע פעולות קבועות ובקשה חופשית, על הטקסט המסומן. התוצאה היא הצעה בלבד — החלפה, הוספה
- * אחרי, או ביטול — ולפני החלפה העמוד שומר את הטקסט הנוכחי כגרסה (`beforeReplace`), כך שאפשר תמיד לחזור.
+ * כלי ה-AI של העורך: הפעולות הקבועות (lib/documents/ai-action-ids.ts) ובקשה חופשית, על הטקסט המסומן. התוצאה היא הצעה
+ * בלבד — החלפה, הוספה אחרי, או ביטול — ולפני החלפה העמוד שומר את הטקסט הנוכחי כגרסה (`beforeReplace`), כך שאפשר תמיד
+ * לחזור. משלב 5, כשבדיקה בשרת מוצאת בעיה בהצעה (קוד שהשתנה, יחס אורך הפוך לפעולה), ההערות מוצגות מעל ההצעה — וההחלטה
+ * נשארת אצל המשתמש.
  */
 
 export type AiToolsProps = {
   /** שם המסמך — הקשר לסגנון */
   title: string;
+  /** המזהה של המסמך: השרת קורא ממנו את הפרויקט, ושולח את הבריף שלו כהקשר. בלי מזהה — בלי בריף */
+  documentId?: string;
   /** נקרא לפני החלפה. מחזיר false כשהשמירה של הגרסה נכשלה — ואז לא מחליפים. */
   beforeReplace: () => Promise<boolean>;
   value: string;
@@ -23,16 +28,20 @@ export type AiToolsProps = {
   onClose: () => void;
 };
 
-type Pending = { start: number; end: number; text: string; suggestion: string };
+type Pending = { start: number; end: number; text: string; suggestion: string; warnings: string[] };
 
+/** הכפתורים, לפי הסדר שבו הם מוצגים. כל מזהה הוא פעולה שהשרת מכיר (DocumentAction) */
 const ACTIONS = [
   { id: "improve", label: "שיפור ניסוח", icon: WandSparkles },
   { id: "shorten", label: "קיצור", icon: Scissors },
   { id: "expand", label: "הרחבה", icon: UnfoldVertical },
+  { id: "summarize", label: "סיכום", icon: ListCollapse },
+  { id: "simplify", label: "פישוט", icon: Feather },
+  { id: "casual", label: "קליל יותר", icon: Smile },
   { id: "fix", label: "תיקון שגיאות", icon: SpellCheck },
-] as const;
+] as const satisfies readonly { id: DocumentAction; label: string; icon: unknown }[];
 
-export function AiTools({ title, beforeReplace, value, selection, apply, onClose }: AiToolsProps) {
+export function AiTools({ title, documentId, beforeReplace, value, selection, apply, onClose }: AiToolsProps) {
   const [instruction, setInstruction] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -61,6 +70,7 @@ export function AiTools({ title, beforeReplace, value, selection, apply, onClose
           instruction: action === "custom" ? instruction : undefined,
           text: snapshot.text,
           title,
+          documentId,
           before: value.slice(Math.max(0, snapshot.start - 1500), snapshot.start),
           after: value.slice(snapshot.end, snapshot.end + 1500),
         }),
@@ -68,7 +78,7 @@ export function AiTools({ title, beforeReplace, value, selection, apply, onClose
       const data = await res.json().catch(() => ({}));
       if (!alive.current) return;
       if (!res.ok) throw new Error(typeof data.error === "string" ? data.error : "פעולת ה-AI נכשלה.");
-      setResult({ ...snapshot, suggestion: String(data.suggestion ?? "") });
+      setResult({ ...snapshot, suggestion: String(data.suggestion ?? ""), warnings: warningsFrom(data.warnings) });
     } catch (e) {
       if (alive.current) setError(e instanceof Error ? e.message : "פעולת ה-AI נכשלה.");
     } finally {
@@ -170,6 +180,7 @@ export function AiTools({ title, beforeReplace, value, selection, apply, onClose
       {result && (
         <div className="mk-pop mt-3 rounded-xl border border-mk-border bg-mk-card">
           <div className="border-b border-mk-border px-4 py-2.5"><AiHeading>הצעת ה-AI</AiHeading></div>
+          <AiWarnings warnings={result.warnings} title="שווה לבדוק לפני שמחליפים:" className="mx-4 mt-3" />
           <div className="max-h-[40vh] overflow-auto px-4 py-3">
             <MarkdownPreview source={result.suggestion} label="הצעת ה-AI" />
           </div>
