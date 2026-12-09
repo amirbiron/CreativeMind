@@ -3,7 +3,8 @@
  * (lib/prompts). כל קוד שבונה הוראות מערכת מייבא משם — ולכן מה שלא מגיע לשם, לא מכניס פרומפט ל-JavaScript של הדף.
  *     npm test        (או: node --test "tests/prompts/*.test.ts")
  *
- * למה: משלב 3 הוראות המערכת כוללות את ה-Core, והמפרט הקודם (סעיף 9) קובע שלא חושפים אותו למשתמש רגיל. הדף של המצגות
+ * למה: משלב 3 הוראות המערכת כוללות את השכבות המשותפות (lib/prompts/layers), והמפרט הקודם (סעיף 9) קובע שלא חושפים
+ * אותן למשתמש רגיל. הדף של המצגות
  * מייבא את lib/studio/presentation.ts, ועד שלב 3 ישבה שם הוראת המערכת; היא לא הגיעה ל-JavaScript של הדף רק כי ה-bundler
  * השמיט קבוע שלא בשימוש (נבדק בבנייה של 9.12.2026). הבדיקה הזו לא נשענת על ההשמטה: מה שהדפדפן מייבא לא מגיע לשכבת
  * הפרומפטים בכלל. ובבנייה בודקים גם את התוצאה עצמה — שהטקסט לא נמצא ב-.next/static.
@@ -84,7 +85,17 @@ test("אף קובץ דפדפן לא מגיע לשכבת הפרומפטים (lib/
   assert.deepEqual(leaks, []);
 });
 
-test("הבדיקה עצמה תופסת דליפה: קובץ שרת שמייבא את הבסיס כן מגיע ל-lib/prompts", () => {
+test("הבדיקה עצמה תופסת דליפה: קובץ שרת שמייבא את השכבות כן מגיע ל-lib/prompts", () => {
   const route = join(ROOT, "app", "api", "presentations", "route.ts");
-  assert.ok([...reachable(route).keys()].some((t) => t.startsWith(FORBIDDEN)), "הנתיב של המצגות אמור להגיע לבסיס דרך presentation-prompt.ts");
+  assert.ok([...reachable(route).keys()].some((t) => t.startsWith(FORBIDDEN)), "הנתיב של המצגות אמור להגיע לשכבות דרך presentation-prompt.ts");
+});
+
+/**
+ * סוכני היצירה (app/api/workflows) נשארים עם הפרומפטים שלהם, בלי שכבה משותפת, עד שלב 7 — השורה workflows בטבלה
+ * (lib/prompts/roles.ts). **מחכה לאישור של אמיר**; אם יוחלט לחבר אותם, הבדיקה הזו נמחקת יחד עם ההחלטה.
+ */
+test("סוכני היצירה לא מגיעים לשכבת הפרומפטים", () => {
+  const route = join(ROOT, "app", "api", "workflows", "route.ts");
+  const reached = [...reachable(route).keys()].filter((t) => t.startsWith(FORBIDDEN)).map((t) => relative(ROOT, t));
+  assert.deepEqual(reached, []);
 });

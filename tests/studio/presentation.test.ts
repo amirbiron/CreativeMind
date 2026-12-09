@@ -1,6 +1,6 @@
 /*
  * בדיקות למבנה המצגת (lib/studio/presentation.ts) ולהוראות שלה (lib/studio/presentation-prompt.ts): תקרת הנקודות אחת
- * לפרומפט, לשרת ולעורך, וההודעות נבנות מהבסיס המשותף ומכרטיס התפקיד.
+ * לפרומפט, לשרת ולעורך, וההודעות נבנות מהשכבות המשותפות של המצגות (Base ו-Voice) ומכרטיס התפקיד.
  *     npm test        (או: node --test "tests/studio/*.test.ts")
  * העורך עצמו (הדבקה ותווית) נמדד בדפדפן: tests/browser/presentations.browser.mjs.
  */
@@ -10,7 +10,8 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { MAX_BULLETS_PER_SLIDE, bulletsFromText, isDeck, isSlide } from "../../lib/studio/presentation.ts";
 import { PRESENTATION_ROLE, PRESENTATION_SYSTEM, presentationMessages } from "../../lib/studio/presentation-prompt.ts";
-import { CORE, HEBREW_STYLE } from "../../lib/prompts/foundation.ts";
+import { BASE } from "../../lib/prompts/layers/base.ts";
+import { VOICE } from "../../lib/prompts/layers/voice.ts";
 
 const slide = (n: number) => ({ title: "כותרת", bullets: Array.from({ length: n }, (_, i) => `נקודה ${i + 1}`), notes: "" });
 
@@ -61,9 +62,9 @@ test("presentationMessages: הקשר הפרויקט נכנס כנתון בהוד
   const project = { title: "בית קפה בחיפה", description: "השקה של בית קפה שכונתי" };
   const [system, user] = presentationMessages({ topic: "תוכנית שיווק", count: 6, audience: "תושבי השכונה", project });
   assert.deepEqual(system, { role: "system", content: PRESENTATION_SYSTEM.text });
-  // הסדר: Core, מדריך העברית, ואז כרטיס התפקיד (הקבוע ראשון, בשביל המטמון)
-  assert.equal(system.content, [CORE.text, HEBREW_STYLE.text, PRESENTATION_ROLE.text].join("\n\n"));
-  assert.deepEqual(PRESENTATION_SYSTEM.versions, ["core@1", "hebrew-style@1", "presentation@1"]);
+  // הסדר: Base, ‏Voice, ואז כרטיס התפקיד (הקבוע ראשון, בשביל המטמון). בלי Conversation — המצגות לא מדברות עם המשתמש
+  assert.equal(system.content, [BASE.text, VOICE.text, PRESENTATION_ROLE.text].join("\n\n"));
+  assert.deepEqual(PRESENTATION_SYSTEM.versions, ["base@1", "voice@1", "presentation@1"]);
   assert.equal(user.role, "user");
   assert.deepEqual(JSON.parse(user.content), { topic: "תוכנית שיווק", count: 6, audience: "תושבי השכונה", project });
   assert.doesNotMatch(system.content, /בית קפה/);

@@ -1,15 +1,16 @@
 import type { ProjectForModel } from "../projects/context.ts";
-import { compose, type ComposedPrompt, type PromptBlock } from "../prompts/compose.ts";
-import { FOUNDATION } from "../prompts/foundation.ts";
+import type { ComposedPrompt, PromptBlock } from "../prompts/compose.ts";
+import { systemPrompt } from "../prompts/roles.ts";
 import { MAX_BULLETS_PER_SLIDE } from "./presentation.ts";
 
 /**
  * הוראות המערכת וההודעות של יצירת מצגת — **רק לשרת**: הנתיב (app/api/presentations), ה-runner של ערכת הבדיקות
- * והסקריפט scripts/check-json-object.ts. הדף בדפדפן מייבא את presentation.ts ולא את הקובץ הזה, כדי שה-Core לא
- * יגיע ל-JavaScript של הדף (tests/prompts/client-boundary.test.ts שומרת על זה).
+ * והסקריפט scripts/check-json-object.ts. הדף בדפדפן מייבא את presentation.ts ולא את הקובץ הזה, כדי שהשכבות
+ * המשותפות לא יגיעו ל-JavaScript של הדף (tests/prompts/client-boundary.test.ts שומרת על זה).
  *
- * מבנה (שלב 3 במפרט V2): הבסיס המשותף (lib/prompts/foundation.ts) ואחריו כרטיס התפקיד של המצגות. גרסה 1 של הכרטיס
- * היא ההוראה שהייתה כאן, בלי שינוי, כדי ששלב 3 ימדוד את הבסיס בלבד; ‏Presentation Architect (9.9) יחליף אותה בשלב 5.
+ * מבנה (שלב 3 במפרט V2): השכבות Base ו-Voice — בלי Conversation, כי המצגות מחזירות JSON ולא מדברות עם המשתמש (הטבלה
+ * ב-lib/prompts/roles.ts) — ואחריהן כרטיס התפקיד. גרסה 1 של הכרטיס היא ההוראה שהייתה כאן, בלי שינוי, כדי ששלב 3 ימדוד
+ * את השכבות בלבד; ‏Presentation Architect (9.9) יחליף אותה בשלב 5, ושם ייכנסו גם כללי האמת של התחום.
  */
 
 /**
@@ -30,7 +31,7 @@ export const PRESENTATION_ROLE: PromptBlock = {
     `עד ${MAX_BULLETS_PER_SLIDE} נקודות קצרות בכל שקופית.`,
 };
 
-export const PRESENTATION_SYSTEM: ComposedPrompt = compose([...FOUNDATION, PRESENTATION_ROLE]);
+export const PRESENTATION_SYSTEM: ComposedPrompt = systemPrompt("presentation", PRESENTATION_ROLE);
 
 /**
  * ההודעות של בקשת יצירה. כל מה שהמשתמש מסר — הנושא, מספר השקופיות, הקהל, והקשר הפרויקט אם נבחר — נכנס כנתונים

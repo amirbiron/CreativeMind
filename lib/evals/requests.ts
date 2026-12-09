@@ -34,7 +34,7 @@ export type ImageRequest = { kind: "image"; body: ReturnType<typeof imageGenerat
 export type EvalRequest = ChatRequest | ImageRequest;
 
 /**
- * הבקשה של מקרה. variant — ניסוי (lib/evals/variants.ts): מחליף את הבסיס רק בערכות שלו; בשאר הערכות ה-runner לא
+ * הבקשה של מקרה. variant — ניסוי (lib/evals/variants.ts): מחליף את סט השכבות רק בערכות שלו; בשאר הערכות ה-runner לא
  * מריץ אותו בכלל, ולכן כאן הוא נדחה בערכה שאינה שלו, כדי שלא תיווצר בשקט בקשה של פרודקשן שמסומנת כניסוי.
  */
 export function buildRequest(fixture: Fixture, variant: VariantName | null = null): EvalRequest {
@@ -45,10 +45,10 @@ export function buildRequest(fixture: Fixture, variant: VariantName | null = nul
   switch (input.suite) {
     case "copilot": {
       const v = input.value;
-      const foundation = variant ? VARIANTS[variant].foundation : undefined;
+      const layers = variant ? VARIANTS[variant].layers : undefined;
       const system = v.project
-        ? projectSystemPrompt({ id: EVAL_PROJECT_ID, title: v.project.title, description: v.project.description }, foundation)
-        : homeSystemPrompt(v.task ?? "chat", foundation);
+        ? projectSystemPrompt({ id: EVAL_PROJECT_ID, title: v.project.title, description: v.project.description }, layers)
+        : homeSystemPrompt(v.task ?? "chat", layers);
       // אותה בחירת היסטוריה כמו במנוע (lib/ai/chat.ts): מהחדשה לישנה, לפי ההגדרות ממשתני הסביבה
       const config = readChatConfig(process.env);
       const history = fitHistory([...v.history].reverse(), config.historyMessages, config.historyMaxChars);

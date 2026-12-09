@@ -1,7 +1,7 @@
 /**
  * המבנה של לוח סיפור והחוקים שלו — מקום אחד לשרת (app/api/storyboards) ולכל מה שבודק את הפלט של המודל. קוד טהור
  * בלי תלויות. הוראות המערכת וההודעות נמצאות ב-storyboard-prompt.ts, שרק השרת מייבא — כמו במצגות (ההסבר ב-presentation.ts):
- * קובץ של מבנה ובדיקות יכול להיטען בדפדפן, והפרומפט כולל את ה-Core.
+ * קובץ של מבנה ובדיקות יכול להיטען בדפדפן, והפרומפט כולל את השכבות המשותפות.
  */
 export type Scene = { title: string; description: string; dialogue: string; visual: string };
 export type Story = { title: string; characters: string; scenes: Scene[] };

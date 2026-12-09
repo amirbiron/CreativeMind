@@ -22,8 +22,8 @@ import { homeSystemPrompt } from "../../lib/ai/assistants.ts";
 import { DOCUMENT_SYSTEM } from "../../lib/documents/ai-actions.ts";
 import { PRESENTATION_ROLE } from "../../lib/studio/presentation-prompt.ts";
 import { STORYBOARD_ROLE } from "../../lib/studio/storyboard-prompt.ts";
-import { CORE_HE } from "../../lib/prompts/experiments/hebrew-instructions.ts";
-import { CORE } from "../../lib/prompts/foundation.ts";
+import { HEBREW_LAYERS } from "../../lib/prompts/experiments/hebrew-instructions.ts";
+import { LAYERS } from "../../lib/prompts/roles.ts";
 
 const SCRIPT = fileURLToPath(new URL("../../scripts/eval-run.ts", import.meta.url));
 const FIXTURES = fileURLToPath(new URL("../../evals/fixtures", import.meta.url));
@@ -50,7 +50,7 @@ before(async () => {
       bodies.push(body);
       const system = String(body.messages[0].content);
       const send = (status: number, b: unknown) => { res.writeHead(status, { "content-type": "application/json" }); res.end(JSON.stringify(b)); };
-      // הזיהוי לפי כרטיס התפקיד שבתוך ההוראות, ולא לפי תחילתן: משלב 3 רוב ההוראות מתחילות בבסיס המשותף
+      // הזיהוי לפי כרטיס התפקיד שבתוך ההוראות, ולא לפי תחילתן: משלב 3 רוב ההוראות מתחילות בשכבות המשותפות
       const isDoc = system === DOCUMENT_SYSTEM.text;
       if (isDoc && mode === "error-doc") {
         return send(400, { error: { message: "Bad request for test", type: "invalid_request_error", param: "messages", code: "bad_thing" } });
@@ -230,12 +230,13 @@ test("--variant hebrew-instructions: רק העוזרים רצים, ההוראו�
   assert.equal(code, 0, out);
   assert.equal(bodies.length, 1, "רק מקרה העוזר מתוך החמישה");
   const system = String((bodies[0].messages as { content: string }[])[0].content);
-  assert.ok(system.startsWith(CORE_HE.text) && !system.includes(CORE.text));
+  assert.ok(system.startsWith(HEBREW_LAYERS.base.text + "\n\n" + HEBREW_LAYERS.voice.text + "\n\n" + HEBREW_LAYERS.conversation.text + "\n\n"));
+  for (const layer of Object.values(LAYERS)) assert.ok(!system.includes(layer.text), layer.id);
   const run = results(dir);
   assert.equal(run.variant, "hebrew-instructions");
   assert.deepEqual(run.cases.map((c) => c.id), ["cop-001"]);
-  assert.deepEqual(run.cases[0].request.promptVersions, ["core-he@1", "hebrew-style-he@1", "assistant-home-ideas@1"]);
-  assert.deepEqual(Object.keys(run.promptBlocks ?? {}), ["assistant-home-ideas@1", "core-he@1", "hebrew-style-he@1"]);
+  assert.deepEqual(run.cases[0].request.promptVersions, ["base-he@1", "voice-he@1", "conversation-he@1", "assistant-home-ideas@1"]);
+  assert.deepEqual(Object.keys(run.promptBlocks ?? {}), ["assistant-home-ideas@1", "base-he@1", "conversation-he@1", "voice-he@1"]);
   assert.match(readFileSync(join(dir, "report.md"), "utf8"), /וריאנט של ניסוי: `hebrew-instructions`/);
 });
 
@@ -255,9 +256,9 @@ test("ריצה רגילה: כל מקרה מתעד את הבלוקים שלו, ו
   assert.equal(code, 0);
   const run = results(dir);
   const byId = Object.fromEntries(run.cases.map((c) => [c.id, c.request.promptVersions]));
-  assert.deepEqual(byId["cop-001"], ["core@1", "hebrew-style@1", "assistant-home-ideas@1"]);
-  assert.deepEqual(byId["doc-001"], ["document-editor@1", "document-action-shorten@1"]);
+  assert.deepEqual(byId["cop-001"], ["base@1", "voice@1", "conversation@1", "assistant-home-ideas@1"]);
+  assert.deepEqual(byId["doc-001"], ["document-editor@2", "document-action-shorten@1"]);
   assert.deepEqual(byId["img-003"], []);
   assert.equal(run.variant, null);
-  assert.ok(run.promptBlocks && run.promptBlocks["core@1"]?.length === 64);
+  assert.ok(run.promptBlocks && run.promptBlocks["conversation@1"]?.length === 64);
 });
