@@ -1,14 +1,17 @@
 "use client";
-import {useEffect,useState} from "react";
+import {Suspense,useEffect,useState} from "react";
 import {Download, FilePlus2, Plus, Save, Sparkles, Trash2} from "lucide-react";
-import {AiWarnings, Notice, PageIntro, Spinner, StudioHeader, warningsFrom} from "@/components/ui";
+import {AiWarnings, Loading, Notice, PageIntro, Spinner, StudioHeader, warningsFrom} from "@/components/ui";
+import {useProposalPrefill} from "@/components/studio/useProposalPrefill";
 import {MAX_BULLETS_PER_SLIDE, bulletsFromText, type Deck, type Slide} from "@/lib/studio/presentation";
 type Saved=Deck&{id:string;theme:string;project_id:string|null};
 const themes:Record<string,{bg:string;fg:string;accent:string}>={light:{bg:"FFFFFF",fg:"171717",accent:"737373"},dark:{bg:"171717",fg:"FFFFFF",accent:"BBBBBB"},warm:{bg:"F7F2E9",fg:"40352D",accent:"987653"}};
-export default function Presentations(){
+function PresentationsStudio(){
  const [topic,setTopic]=useState("");const [audience,setAudience]=useState("");const [count,setCount]=useState(6);const [deck,setDeck]=useState<Deck>({title:"מצגת חדשה",slides:[{title:"שקופית ראשונה",bullets:[],notes:""}]});const [index,setIndex]=useState(0);const [theme,setTheme]=useState("light");const [saved,setSaved]=useState<Saved[]>([]);const [id,setId]=useState("");const [projectId,setProjectId]=useState("");const [projects,setProjects]=useState<{id:string;title:string}[]>([]);const [busy,setBusy]=useState(false);const [message,setMessage]=useState("");
  // הערות מהבדיקות בשרת על המצגת שנוצרה (lib/studio/checks.ts). מתאפסות כשמספר השקופיות משתנה או כשנטענת מצגת אחרת
  const [warnings,setWarnings]=useState<string[]>([]);
+ // פתיחה מהצעה של העוזר (?proposal=): הנושא, מספר השקופיות, הקהל והפרויקט של השיחה נכנסים לטופס; "יצירה" נשארת לחיצה שלכם
+ useProposalPrefill("presentations",(p,project)=>{setTopic(p.topic);setCount(p.count);setAudience(p.audience);if(project)setProjectId(project);setMessage("הטופס מולא מההצעה של העוזר. בדקו את הפרטים ולחצו על יצירה.");},setMessage);
  const slide=deck.slides[index];const colors=themes[theme]||themes.light;
  async function refresh(){const res=await fetch("/api/presentations");const d=await res.json();if(!res.ok)throw Error(d.error);setSaved(d.presentations);}
  useEffect(()=>{refresh().catch(e=>setMessage(e.message));fetch("/api/projects").then(r=>r.json()).then(d=>setProjects(d.projects||[])).catch(()=>{});},[]);
@@ -63,4 +66,8 @@ export default function Presentations(){
  </div>
  </main>
  </>
+}
+// useSearchParams (מילוי הטופס מהצעה של העוזר — components/studio/useProposalPrefill.ts) דורש Suspense בעמוד שנבנה מראש
+export default function Presentations(){
+ return <Suspense fallback={<><StudioHeader/><main className="mx-auto max-w-7xl px-4 py-10 md:px-8"><Loading>טוען...</Loading></main></>}><PresentationsStudio/></Suspense>;
 }

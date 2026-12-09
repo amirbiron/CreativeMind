@@ -10,6 +10,8 @@ import {
 import { Bookmark, Logo, Notice, SectionTitle, Spinner, catStyle, type Category } from "@/components/ui";
 import { ChatMessage, type ChatMessageData } from "@/components/chat/ChatMessage";
 import { PendingReply } from "@/components/chat/PendingReply";
+import { ProposalCard } from "@/components/chat/ProposalCard";
+import { isProposalView, type ProposalView } from "@/lib/ai/chat-events";
 import { ProfileTag } from "@/components/chat/ProfileTag";
 import { isAbort, useStreamingReply } from "@/components/chat/useStreamingReply";
 import type { WorkProfile } from "@/lib/ai/work-profiles";
@@ -54,6 +56,8 @@ export default function HomePage() {
   const [conversations, setConversations] = useState<ConversationItem[]>([]);
   const [activeConversation, setActiveConversation] = useState("");
   const [messages, setMessages] = useState<ChatMessageData[]>([]);
+  // הצעות הפעולה של השיחה (שלב 6): כל כרטיס מוצג מתחת להודעת העוזר שהציעה אותו (messageId)
+  const [proposals, setProposals] = useState<ProposalView[]>([]);
   const [profile, setProfile] = useState<WorkProfile | null>(null);
   const { pending, send } = useStreamingReply();
 
@@ -75,6 +79,7 @@ export default function HomePage() {
   function newConversation() {
     setActiveConversation("");
     setMessages([]);
+    setProposals([]);
     setPrompt("");
     setNotice("");
     setActiveTool("כלי יצירה");
@@ -85,15 +90,22 @@ export default function HomePage() {
     setBusy("open");
     setNotice("");
     try {
-      const d = await api<{ messages: ChatMessageData[] }>("/api/conversations/" + id);
+      const d = await api<{ messages: ChatMessageData[]; proposals?: unknown }>("/api/conversations/" + id);
       setActiveConversation(id);
       setMessages(d.messages || []);
+      // רק הצעות בצורה הנכונה (U3) — הדף לא נשען על השרת
+      setProposals(Array.isArray(d.proposals) ? d.proposals.filter(isProposalView) : []);
       setMobileNav(false);
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "טעינת השיחה נכשלה.");
     } finally {
       setBusy("");
     }
+  }
+
+  // תשובה מהשרת על כרטיס (אישור, ביטול) מחליפה את ההצעה ברשימה — מקור אחד לסטטוס
+  function updateProposal(next: ProposalView) {
+    setProposals((list) => list.map((p) => (p.id === next.id ? next : p)));
   }
 
   async function startCreation() {
@@ -114,7 +126,8 @@ export default function HomePage() {
       }
       const task = activeTool === "כתיבה חכמה" ? "writing" : activeTool === "מעבדת רעיונות" ? "ideas" : "chat";
       const saved = await send("/api/conversations/" + id, { prompt: sent, task, profile }, sent);
-      setMessages((m) => [...m, ...saved]);
+      setMessages((m) => [...m, ...saved.messages]);
+      setProposals((p) => [...p, ...saved.proposals]);
       // התיבה פתוחה לכתיבה בזמן ההמתנה: מנקים רק אם עדיין יש בה בדיוק מה שנשלח, כדי לא למחוק טיוטה חדשה
       setPrompt((current) => (current === sent ? "" : current));
     } catch (error) {
@@ -194,7 +207,9 @@ export default function HomePage() {
               </div>
               {busy === "open" && <p className="mk-fade-in mb-3 flex items-center gap-2.5 text-sm text-mk-muted-ink"><Spinner/> פותחים את השיחה...</p>}
               {(messages.length > 0 || pending) && <div className="mb-4 space-y-3" aria-label="השיחה">
-                {messages.map((m) => <ChatMessage key={m.id} message={m}/>)}
+                {messages.map((m) => <ChatMessage key={m.id} message={m}>
+                  {proposals.filter((p) => p.messageId === m.id).map((p) => <ProposalCard key={p.id} proposal={p} onChange={updateProposal}/>)}
+                </ChatMessage>)}
                 <PendingReply pending={pending}/>
               </div>}
               <textarea aria-label="תיאור הרעיון" value={prompt} maxLength={MAX_PROMPT_CHARS} onChange={(e) => { setPrompt(e.target.value); setNotice(""); }} placeholder={messages.length ? "ממשיכים את השיחה..." : "תארו את הרעיון שלכם... למשל: כתבו ברכה מרגשת ליום הולדת בעיצוב אלגנטי"} className="min-h-[110px] w-full resize-y border-0 bg-transparent text-base leading-7 text-mk-fg outline-none placeholder:text-mk-muted md:text-[15px]"/>

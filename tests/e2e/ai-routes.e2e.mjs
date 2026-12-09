@@ -20,8 +20,12 @@
  */
 import {
   ADDRESS_FORM, BRIEF_VERSION, CONVERSATION_ID, DELETED_PROJECT_ID, DOCUMENT_ID, ENGINEER_FAILS, ENGINEERED_PROMPT, OTHER_PROJECT_ID,
-  PROJECT, PROJECT_BRIEF, PROJECT_ID, REJECTED_PARAMS, STREAM_GAP_MS, USER_ID, startFakeBackend,
+  PROJECT, PROJECT_BRIEF, PROJECT_ID, REJECTED_PARAMS, STREAM_GAP_MS, TOOL_ANSWER, TOOL_LOOP, TOOL_SCENARIOS, USER_ID, startFakeBackend,
 } from "./fake-backend.mjs";
+import { copilotTools } from "../../lib/ai/tools/definitions.ts";
+import { argsHash } from "../../lib/ai/tools/proposals.ts";
+import { PLAYBOOKS } from "../../lib/prompts/playbooks.ts";
+import { MAX_TOOL_ROUNDS } from "../../lib/ai/chat.ts";
 import { briefForModel } from "../../lib/projects/brief.ts";
 import { projectForModel } from "../../lib/projects/context.ts";
 import { fallbackImagePrompt, imageProviderProfile } from "../../lib/studio/image.ts";
@@ -59,7 +63,8 @@ const cookie = "sb-127-auth-token=base64-" + b64url(JSON.stringify(session));
 // בדיקת הבריף (briefAndAccountChecks) שומרת את הקהל לפני בדיקת הנתיבים, והשרת המדומה שומר אותו כמו המסד — ולכן העוזר של
 // הפרויקט צריך לקבל את הבריף שנשמר, ולא את הבריף ההתחלתי
 const SAVED_BRIEF = { ...PROJECT_BRIEF, audience: "תושבי השכונה" };
-const projectContext = copilotContext({ addressForm: ADDRESS_FORM, project: { title: PROJECT.title, description: PROJECT.description, brief: SAVED_BRIEF } });
+// משלב 6 ההקשר כולל את הכלים שמחוברים (capabilities לפי עמוד הבית או פרויקט). בשיחה בלי הצעות אין תגית recent_actions
+const projectContext = copilotContext({ addressForm: ADDRESS_FORM, project: { title: PROJECT.title, description: PROJECT.description, brief: SAVED_BRIEF }, tools: "project" });
 const completed = (d) => d.events?.at(-1)?.type === "completed" && d.events.at(-1).messages.length === 2;
 const ROUTES = [
   { label: "עורך המסמכים (תיקון)", path: "/api/documents/ai", body: { action: "fix", text: "שלום עולם", title: "מסמך", before: "לפני", after: "אחרי" }, answer: 2500, check: (d) => typeof d.suggestion === "string",
@@ -70,9 +75,9 @@ const ROUTES = [
   { label: "לוחות סיפור", path: "/api/storyboards", body: { action: "generate", idea: "ים", count: 3 }, answer: 5000, check: (d) => d.story?.scenes?.length === 1 },
   { label: "סוכני יצירה", path: "/api/workflows", body: { action: "step", agent: "writer", goal: "ים", previous: "" }, answer: 1800, check: (d) => typeof d.output === "string" },
   { label: "עוזר עמוד הבית", path: `/api/conversations/${CONVERSATION_ID}`, body: { prompt: "שלום", task: "writing", profile: "deep" }, answer: 2000, saves: true, stream: true, check: completed,
-    input: chatTurnInput(homeSystemPrompt("writing", "deep").text, copilotContext({ addressForm: ADDRESS_FORM, project: null }), [], "שלום") },
+    input: chatTurnInput(homeSystemPrompt("writing", "deep").text, copilotContext({ addressForm: ADDRESS_FORM, project: null, tools: "home" }), [], "שלום"), tools: copilotTools("home") },
   { label: "עוזר הפרויקט", path: `/api/workspace/${PROJECT_ID}`, body: { action: "send", conversationId: CONVERSATION_ID, prompt: "שלום" }, answer: 2000, saves: true, stream: true, check: completed,
-    input: chatTurnInput(projectSystemPrompt().text, projectContext, [], "שלום") },
+    input: chatTurnInput(projectSystemPrompt().text, projectContext, [], "שלום"), tools: copilotTools("project") },
 ];
 
 const post = (path, body) => fetch(BASE + path, { method: "POST", headers: { "content-type": "application/json", cookie }, body: JSON.stringify(body) });
@@ -255,6 +260,166 @@ async function briefAndAccountChecks(fake) {
   ok(row2 && !("address_form" in row2), "חשבון: בקשה בלי addressForm לא נוגעת בשדה");
 }
 
+/**
+ * שלב 6: כלים והצעות, מקצה לקצה. OpenAI המדומה קורא לכלי כשההודעה מכילה מפתח של תרחיש (TOOL_SCENARIOS), והמסד המדומה
+ * מחזיק את action_proposals עם אותם כללים של הפונקציות במסד. נבדק מה נשלח למודל בכל סבב, מה הדפדפן קיבל, מה נשמר, ומה
+ * קרה באישור, בדחייה ובאישור כפול. רץ אחרי בדיקת הנתיבים: כל השיחות המדומות הן אותה שיחה, ומכאן יש בה הצעות.
+ */
+async function toolChecks(fake) {
+  const turn = async (path, body) => {
+    const from = fake.log.length;
+    const res = await post(path, body);
+    const data = await readStream(res);
+    const calls = fake.log.slice(from);
+    return { status: res.status, ...data, calls, ai: calls.filter((c) => c.path === "/v1/responses").map((c) => c.body) };
+  };
+  const home = (prompt) => turn(`/api/conversations/${CONVERSATION_ID}`, { prompt, task: "chat" });
+  const inProject = (prompt) => turn(`/api/workspace/${PROJECT_ID}`, { action: "send", conversationId: CONVERSATION_ID, prompt });
+  const decide = async (id, body, headers = { cookie }) => {
+    const from = fake.log.length;
+    const res = await fetch(BASE + `/api/proposals/${id}`, { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(body) });
+    return { status: res.status, data: await res.json().catch(() => ({})), calls: fake.log.slice(from) };
+  };
+  const getProposal = async (id) => {
+    const res = await fetch(BASE + `/api/proposals/${id}`, { headers: { cookie } });
+    return { status: res.status, data: await res.json().catch(() => ({})) };
+  };
+  const proposalsOf = (t) => t.events.filter((e) => e.type === "proposal").map((e) => e.proposal);
+  const savedAnswer = (t) => t.calls.find((c) => c.method === "POST" && c.path === "/rest/v1/messages")?.body?.[1]?.content;
+  const reply = (t) => t.events.at(-1)?.messages?.find((m) => m.role === "assistant");
+  const types = (t) => t.events.map((e) => e.type);
+
+  // ---------- save_document בעמוד הבית: הסבבים, ההצעה, הקישור להודעה ----------
+  const save = await home("תכתוב לי מסמך הצעת-שמירה");
+  const [p] = proposalsOf(save);
+  const s = TOOL_SCENARIOS["הצעת-שמירה"];
+  ok(save.status === 200 && types(save).at(-1) === "completed", `save_document: התור הושלם (${types(save).join(",")})`);
+  ok(save.ai.length === 2, `save_document: שני סבבים מול המודל — קריאה לכלי, ואז תשובה (${save.ai.length})`);
+  ok(p && p.tool === "save_document" && p.level === "click" && p.status === "pending" && p.label === "שמירת מסמך חדש: מסמך מהעוזר" && p.messageId === null,
+    `save_document: הדפדפן קיבל אירוע proposal עם ההצעה (${JSON.stringify(p)?.slice(0, 120)})`);
+  ok(types(save).indexOf("proposal") < types(save).indexOf("completed"), "save_document: ההצעה הגיעה לפני completed");
+  const created = save.calls.find((c) => c.method === "POST" && c.path === "/rest/v1/action_proposals")?.body;
+  ok(created && created.user_id === USER_ID && created.conversation_id === CONVERSATION_ID && created.project_id === null
+    && JSON.stringify(created.args) === JSON.stringify(s.args) && created.args_hash === argsHash(s.args) && created.args_hash === p?.argsHash,
+    "save_document: ההצעה נשמרה במסד עם המשתמש, השיחה, בלי פרויקט, הפרמטרים כפי שהמודל שלח וה-hash שלהם");
+  const ttl = Date.parse(created?.expires_at) - Date.now();
+  ok(ttl > 23 * 3600_000 && ttl <= 24 * 3600_000, `save_document: תוקף של 24 שעות (${Math.round(ttl / 60000)} דקות)`);
+  const call = save.ai[0]?.input && save.ai[1]?.input?.slice(save.ai[0].input.length);
+  const output = call?.[1] ? JSON.parse(call[1].output) : {};
+  ok(JSON.stringify(save.ai[1]?.input?.slice(0, save.ai[0]?.input?.length)) === JSON.stringify(save.ai[0]?.input)
+    && call?.length === 2 && call[0].type === "function_call" && call[0].name === "save_document" && call[0].arguments === JSON.stringify(s.args)
+    && call[1].type === "function_call_output" && call[1].call_id === call[0].call_id && !("id" in call[0]),
+    "save_document: הסבב השני = הקלט של הראשון + הקריאה לכלי (בלי מזהה פריט) + התוצאה שלה");
+  ok(output.status === "proposed" && output.proposal_id === p?.id, `save_document: המודל קיבל "הוצע, עוד לא בוצע" (${output.status})`);
+  ok(savedAnswer(save) === TOOL_ANSWER, "save_document: התשובה שנשמרה היא הטקסט של הסבב השני");
+  const attach = save.calls.find((c) => c.path === "/rest/v1/rpc/attach_action_proposals")?.body;
+  ok(attach && JSON.stringify(attach.p_ids) === JSON.stringify([p?.id]) && attach.p_message_id === reply(save)?.id, "save_document: ההצעה קושרה להודעת העוזר שנשמרה");
+  const loaded = await (await fetch(BASE + `/api/conversations/${CONVERSATION_ID}`, { headers: { cookie } })).json();
+  ok(loaded.proposals?.some((x) => x.id === p?.id && x.messageId === reply(save)?.id && x.status === "pending"), "save_document: טעינת השיחה מחזירה את ההצעה, מקושרת להודעה");
+
+  // אישור: hash אחר נדחה; ה-hash הנכון מבצע פעם אחת; אישור חוזר לא מבצע שוב
+  const docInserts = (r) => r.calls.filter((c) => c.method === "POST" && c.path === "/rest/v1/documents");
+  const wrong = await decide(p.id, { action: "approve", argsHash: "0".repeat(64) });
+  ok(wrong.status === 409 && wrong.data.proposal?.status === "pending" && docInserts(wrong).length === 0, `אישור: hash אחר — 409, ההצעה ממתינה ושום דבר לא נוצר (${wrong.status})`);
+  const noAuth = await decide(p.id, { action: "approve", argsHash: p.argsHash }, {});
+  ok(noAuth.status === 401 && docInserts(noAuth).length === 0, `אישור: בלי התחברות — 401 (${noAuth.status})`);
+  const approved = await decide(p.id, { action: "approve", argsHash: p.argsHash });
+  const doc = docInserts(approved)[0]?.body;
+  ok(approved.status === 200 && approved.data.proposal?.status === "done" && /^\/documents\/[0-9a-f-]{36}$/.test(approved.data.proposal?.url ?? ""),
+    `אישור: 200, ההצעה בוצעה, והקישור מוביל למסמך (${approved.status}, ${approved.data.proposal?.url})`);
+  ok(docInserts(approved).length === 1 && doc.user_id === USER_ID && doc.project_id === null && doc.title === s.args.title && doc.content === s.args.content,
+    "אישור: מסמך אחד נוצר, של המשתמש, עם השם והתוכן שבהצעה");
+  const again = await decide(p.id, { action: "approve", argsHash: p.argsHash });
+  ok(again.status === 409 && again.data.error === "ההצעה כבר בוצעה." && docInserts(again).length === 0, `אישור חוזר: 409 ושום דבר לא נוצר שוב (${again.status})`);
+  ok((await getProposal(p.id)).data.proposal?.status === "done", "קריאה חוזרת: ההצעה בוצעה");
+
+  // שני אישורים במקביל להצעה חדשה: בדיוק אחד מבצע (דפוסי בדיקות 3 — מקביליות נבדקת במקביל)
+  const twin = proposalsOf(await home("עוד אחד הצעת-שמירה"))[0];
+  const from = fake.log.length;
+  const both = await Promise.all([decide(twin.id, { action: "approve", argsHash: twin.argsHash }), decide(twin.id, { action: "approve", argsHash: twin.argsHash })]);
+  const twinInserts = fake.log.slice(from).filter((c) => c.method === "POST" && c.path === "/rest/v1/documents").length;
+  ok(both.filter((r) => r.status === 200).length === 1 && both.filter((r) => r.status === 409).length === 1 && twinInserts === 1,
+    `אישור כפול במקביל: אחד מבצע ואחד נדחה, ומסמך אחד נוצר (${both.map((r) => r.status).join(",")}, ${twinInserts})`);
+
+  // דחייה
+  const toReject = proposalsOf(await home("ועוד הצעת-שמירה"))[0];
+  const rejected = await decide(toReject.id, { action: "reject" });
+  ok(rejected.status === 200 && rejected.data.proposal?.status === "rejected", `דחייה: 200 והסטטוס rejected (${rejected.status})`);
+  const afterReject = await decide(toReject.id, { action: "approve", argsHash: toReject.argsHash });
+  ok(afterReject.status === 409 && afterReject.data.error === "ההצעה בוטלה." && docInserts(afterReject).length === 0, "דחייה: אחריה אי אפשר לאשר");
+
+  // ---------- use_playbook: אוטומטי, בלי הצעה ----------
+  const playbook = await home("איך לבחור שם? שיטת-שמות");
+  const pbOut = playbook.ai[1]?.input?.at(-1);
+  ok(proposalsOf(playbook).length === 0 && playbook.ai.length === 2 && pbOut?.type === "function_call_output" && pbOut.output === PLAYBOOKS.naming.block.text,
+    "use_playbook: בלי כרטיס; הטקסט של ה-Playbook חוזר למודל כתוצאה, והוא עונה באותו תור");
+  ok(types(playbook).at(-1) === "completed" && savedAnswer(playbook) === TOOL_ANSWER, "use_playbook: התור הושלם ונשמר");
+
+  // ---------- פרמטרים לא תקינים: שגיאה למודל, בלי הצעה ----------
+  const broken = await home("הצעה-שבורה");
+  const brokenOut = JSON.parse(broken.ai[1]?.input?.at(-1)?.output ?? "{}");
+  ok(proposalsOf(broken).length === 0 && brokenOut.status === "error" && brokenOut.error === "title is required" && !broken.calls.some((c) => c.path === "/rest/v1/action_proposals" && c.method === "POST"),
+    `פרמטרים לא תקינים: המודל מקבל שגיאה לתיקון, ושום הצעה לא נוצרת (${brokenOut.error})`);
+
+  // ---------- תקרת הסבבים ----------
+  const loop = await home(TOOL_LOOP);
+  ok(loop.ai.length === MAX_TOOL_ROUNDS && loop.ai.slice(0, -1).every((b) => !("tool_choice" in b)) && loop.ai.at(-1)?.tool_choice === "none",
+    `תקרת סבבים: ${loop.ai.length} קריאות, ובאחרונה tool_choice: "none" (${loop.ai.map((b) => b.tool_choice ?? "-").join(",")})`);
+  ok(types(loop).at(-1) === "completed" && savedAnswer(loop) === TOOL_ANSWER, "תקרת סבבים: התור נגמר בתשובה ונשמר");
+
+  // ---------- open_studio: מילוי הטופס רק אחרי אישור ----------
+  const studio = proposalsOf(await home("בוא נעבור למצגת הצעת-סטודיו"))[0];
+  ok(studio?.tool === "open_studio" && studio.label === "פתיחת סטודיו המצגות עם הפרטים מהשיחה", `open_studio: הצעה (${studio?.label})`);
+  const before = await getProposal(studio.id);
+  ok(before.status === 200 && before.data.prefill === null, "open_studio: לפני אישור אין טופס ממולא");
+  const opened = await decide(studio.id, { action: "approve", argsHash: studio.argsHash });
+  ok(opened.status === 200 && opened.data.proposal?.url === `/presentations?proposal=${studio.id}`, `open_studio: האישור מחזיר את הכתובת של הסטודיו (${opened.data.proposal?.url})`);
+  const after = await getProposal(studio.id);
+  ok(JSON.stringify(after.data.prefill) === JSON.stringify({ studio: "presentations", topic: "השקת בית הקפה", count: 5, audience: "תושבי השכונה" }) && after.data.projectId === null,
+    `open_studio: אחרי אישור — הטופס הממולא (${JSON.stringify(after.data.prefill)})`);
+
+  // ---------- generate_image: אישור מפורש, מכסה, שחרור ----------
+  const image = proposalsOf(await home("תיצור תמונה הצעת-תמונה"))[0];
+  ok(image?.tool === "generate_image" && image.level === "explicit", `generate_image: הצעה עם אישור מפורש (${image?.level})`);
+  const quota = await (await fetch(BASE + "/api/images/quota", { headers: { cookie } })).json();
+  ok(quota.remaining === 5 && quota.busy === false, `generate_image: המכסה לכרטיס (${JSON.stringify(quota)})`);
+  fake.state.imageQuota = false;
+  const blocked = await decide(image.id, { action: "approve", argsHash: image.argsHash });
+  fake.state.imageQuota = true;
+  ok(blocked.status === 429 && blocked.data.proposal?.status === "pending" && blocked.calls.some((c) => c.path === "/rest/v1/rpc/release_action_proposal")
+    && !blocked.calls.some((c) => c.path === "/v1/images/generations"),
+    `generate_image: מכסה — 429, ההצעה חוזרת להמתין (release), והמחולל לא נקרא (${blocked.status}, ${blocked.data.proposal?.status})`);
+  const generated = await decide(image.id, { action: "approve", argsHash: image.argsHash });
+  const assetRow = generated.calls.find((c) => c.method === "POST" && c.path === "/rest/v1/assets")?.body;
+  ok(generated.status === 200 && generated.data.proposal?.status === "done" && generated.data.proposal?.url === "/images"
+    && generated.calls.filter((c) => c.path === "/v1/images/generations").length === 1 && assetRow?.metadata?.prompt === TOOL_SCENARIOS["הצעת-תמונה"].args.description,
+    `generate_image: אחרי שהמכסה התפנתה — תמונה אחת נוצרת מהתיאור שבהצעה (${generated.status})`);
+
+  // ---------- update_brief בפרויקט: הגרסה שהעוזר ראה, ושמירה מיושנת ----------
+  const briefTurn = await inProject("נעדכן את המטרה הצעת-בריף");
+  const brief = proposalsOf(briefTurn)[0];
+  const ctx = briefTurn.ai[0]?.input?.[1]?.content ?? "";
+  ok(JSON.stringify(briefTurn.ai[0]?.tools) === JSON.stringify(copilotTools("project")), "update_brief: בפרויקט נשלחים הכלים של הפרויקט (כולל update_brief)");
+  ok(ctx.includes('<recent_actions trust="verified">') && ctx.includes('"tool":"save_document","label":"שמירת מסמך חדש: מסמך מהעוזר","status":"done"'),
+    "הקשר: הפעולות האחרונות בשיחה (מה הוצע ומה קרה) נשלחות כנתון מאומת");
+  const currentVersion = (await (await fetch(BASE + `/api/projects/${PROJECT_ID}/brief`, { headers: { cookie } })).json()).version;
+  const briefRow = briefTurn.calls.find((c) => c.method === "POST" && c.path === "/rest/v1/action_proposals")?.body;
+  ok(brief?.tool === "update_brief" && briefRow?.project_id === PROJECT_ID && briefRow?.server_context?.briefVersion === currentVersion,
+    `update_brief: ההצעה נקשרת לגרסת הבריף שנשלחה בהקשר (${briefRow?.server_context?.briefVersion})`);
+  const briefDone = await decide(brief.id, { action: "approve", argsHash: brief.argsHash });
+  const saveCall = briefDone.calls.find((c) => c.path === "/rest/v1/rpc/save_project_brief")?.body;
+  ok(briefDone.status === 200 && briefDone.data.proposal?.status === "done" && saveCall?.p_base_version === currentVersion
+    && saveCall.p_goal === TOOL_SCENARIOS["הצעת-בריף"].args.goal && saveCall.p_audience === SAVED_BRIEF.audience,
+    "update_brief: האישור שומר את השדה החדש מעל הבריף הקיים, מהגרסה שההצעה נקשרה אליה");
+  const stale = proposalsOf(await inProject("ועוד פעם הצעת-בריף"))[0];
+  const latest = await (await fetch(BASE + `/api/projects/${PROJECT_ID}/brief`, { headers: { cookie } })).json();
+  await fetch(BASE + `/api/projects/${PROJECT_ID}/brief`, { method: "PUT", headers: { "content-type": "application/json", cookie }, body: JSON.stringify({ brief: { ...latest.brief, tone: "רשמי" }, version: latest.version }) });
+  const staleDone = await decide(stale.id, { action: "approve", argsHash: stale.argsHash });
+  ok(staleDone.status === 409 && staleDone.data.proposal?.status === "failed" && staleDone.data.proposal?.errorCode === "brief_changed"
+    && !staleDone.calls.some((c) => c.path === "/rest/v1/rpc/save_project_brief"),
+    `update_brief: הבריף נשמר בינתיים — האישור נכשל ב-brief_changed ולא דורס (${staleDone.status}, ${staleDone.data.proposal?.errorCode})`);
+}
+
 const fake = await startFakeBackend(FAKE_PORT);
 try {
   await projectContextChecks(fake);
@@ -290,6 +455,11 @@ try {
       ok(!("instructions" in sent) && JSON.stringify(sent.input) === JSON.stringify(route.input),
         `${route.label}: הקלט (הוראות כהודעת developer, הקשר, הודעה) זהה למה שהפונקציות ב-lib בונות (מה שה-runner של ערכת הבדיקות שולח)`);
     }
+    if (route.tools) {
+      // הכלים שנשלחים הם הכלים שההקשר מתאר (capabilitiesText) — אותה רשימה, מאותו מקור (lib/ai/tools/definitions.ts)
+      ok(JSON.stringify(sent.tools) === JSON.stringify(route.tools) && !("tool_choice" in sent),
+        `${route.label}: הכלים של ההקשר נשלחים (${sent.tools?.map((t) => t.name).join(", ")}), בלי tool_choice בסבב הראשון`);
+    }
     if (route.stream) {
       ok(sent.stream === true, `${route.label}: הבקשה ל-OpenAI בזרם`);
       ok((res.headers.get("content-type") ?? "").startsWith("application/x-ndjson"), `${route.label}: הדפדפן מקבל זרם NDJSON`);
@@ -310,6 +480,7 @@ try {
         `${route.label}: השאלה והתשובה נשמרות, עם המודל שענה`);
     }
   }
+  await toolChecks(fake);
 } finally {
   fake.close();
 }

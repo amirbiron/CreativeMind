@@ -30,6 +30,8 @@ type OpenAiReply =
 let server: Server;
 let requests: Record<string, unknown>[] = [];
 let reply: OpenAiReply;
+/** תשובות לסבבים הבאים של אותו תור (שלב 6, כלים): כל בקשה לוקחת את הראשונה בתור, ובלי תור — את reply */
+let replyQueue: OpenAiReply[] = [];
 /** האם השרת המדומה ראה את החיבור נסגר לפני שסיים לשלוח */
 let clientClosedEarly = false;
 
@@ -75,7 +77,7 @@ before(async () => {
     req.on("data", (c) => { raw += c; });
     req.on("end", () => {
       requests.push({ path: req.url, ...JSON.parse(raw || "{}") });
-      const r = reply;
+      const r = replyQueue.length ? replyQueue.shift()! : reply;
       if (r.kind === "http") {
         res.writeHead(r.status, { "content-type": "application/json" });
         res.end(JSON.stringify(r.body));
@@ -112,6 +114,7 @@ const deltas = (events: ChatEvent[]) => events.filter((e) => e.type === "text_de
 const CTX = "<context>הקשר</context>";
 /** דמה של לקוח Supabase: שרשרת שאילתות שרושמת מה התבקש, ומחזירה היסטוריה מהחדשה לישנה לפי limit */
 function fakeDb(opts: { history?: Row[]; allowed?: boolean; failInsert?: boolean } = {}) {
+  // הצעות שנוצרו (action_proposals, שלב 6): insert(...).select(...).single() מחזיר את השורה, כמו PostgREST
   const newestFirst = [...(opts.history ?? [])].reverse();
   const log = { historyQuery: null as null | Record<string, unknown>, inserts: [] as unknown[], updates: [] as unknown[], rpc: [] as string[] };
   let seq = 100;
@@ -126,8 +129,14 @@ function fakeDb(opts: { history?: Row[]; allowed?: boolean; failInsert?: boolean
         order(col: string, o: { ascending: boolean }) { q.order = [col, o.ascending]; return chain; },
         limit(n: number) { q.limit = n; return chain; },
         insert(rows: Record<string, unknown>[]) { q.insert = rows; return chain; },
+        single() { q.single = true; return chain; },
         update(values: unknown) { q.update = values; return chain; },
         then(resolve: (v: unknown) => void) {
+          if (q.insert && table === "action_proposals") {
+            log.inserts.push({ table, row: q.insert });
+            const row = { id: `00000000-0000-4000-8000-00000000000${++seq % 10}`, status: "pending", message_id: null, result: null, error_code: null, decided_at: null, ...(q.insert as unknown as Record<string, unknown>) };
+            return resolve({ data: row, error: null });
+          }
           if (q.insert) {
             log.inserts.push(q.insert);
             if (opts.failInsert) return resolve({ data: null, error: { message: "insert failed for test", code: "XX000" } });
@@ -148,6 +157,7 @@ function fakeDb(opts: { history?: Row[]; allowed?: boolean; failInsert?: boolean
 }
 
 function setEnv(env: Record<string, string | undefined>) {
+  replyQueue = [];
   for (const k of ["OPENAI_API_KEY", "OPENAI_TEXT_MODEL", "AI_CHAT_HISTORY_MESSAGES", "AI_CHAT_HISTORY_MAX_CHARS"]) delete process.env[k];
   Object.assign(process.env, { OPENAI_API_KEY: "test-key", OPENAI_TEXT_MODEL: "gpt-6.2-sol", ...env });
   requests = [];
@@ -351,7 +361,7 @@ test("הזרם נגמר בלי finish_reason (החיבור למודל נקטע):
   assert.deepEqual(value.events.at(-1), { type: "error", code: "model_failed", retryable: true });
   assert.ok(!value.events.some((e) => e.type === "completed"));
   assert.deepEqual(log.inserts, [], "טקסט חלקי לא נשמר כתשובה");
-  assert.ok(errors.some((e) => e.includes("בלי finish_reason")), errors.join(" | "));
+  assert.ok(errors.some((e) => e.includes("התור נגמר בלי סיום (finish_reason=none)")), errors.join(" | "));
 });
 
 test("סירובים לפני המודל: הודעה ריקה, ארוכה מדי, בלי מפתח, ומכסה שנגמרה", async () => {
@@ -397,4 +407,72 @@ test("שורת שימוש בטוקנים בלוג, מתוך חתיכת ה-usage 
     { route: "POST /api/conversations/[id]", model: MODEL, prompt_tokens: 10, completion_tokens: 5, reasoning_tokens: null, cached_tokens: null, cache_write_tokens: null, finish_reason: "length" },
   ]);
   assert.ok(lines.every((l) => !l.includes("שאלה") && !l.includes("תשובה")), "בלי תוכן ההודעות");
+});
+
+// ---------- שלב 6: לולאת הכלים ----------
+
+/** סבב שבו המודל קורא לכלי — ואולי כותב קודם טקסט — ובסוף response.completed שה-output שלו כולל את הקריאה */
+function toolRound(name: string, args: Record<string, unknown>, text = ""): OpenAiReply {
+  const call = { type: "function_call", id: "fc_1", call_id: "call_1", name, arguments: JSON.stringify(args), status: "completed" };
+  const output = [...(text ? [{ type: "message", id: "msg_0", role: "assistant", status: "completed", content: [{ type: "output_text", text, annotations: [] }] }] : []), call];
+  return {
+    kind: "sse",
+    events: [
+      { type: "response.created", response: { id: "resp_tool", object: "response", status: "in_progress", model: MODEL } },
+      ...(text ? [delta(text)] : []),
+      { type: "response.output_item.done", output_index: output.length - 1, item: call },
+      { type: "response.completed", response: { ...finalResponse("completed", "", { input_tokens: 4, output_tokens: 2, total_tokens: 6 }), output } },
+    ],
+  };
+}
+const TOOLS = { userId: "u1", projectId: null, scope: "home" as const, briefVersion: null };
+
+test("כלים: טקסט בסבב הראשון, קריאה לכלי, ותשובה בסבב השני — אותו מפריד בזרם ובשמירה", async () => {
+  setEnv({});
+  replyQueue = [toolRound("use_playbook", { name: "naming" }, "בודק שיטה."), answer("הנה שלושה שמות")];
+  const { db, log } = fakeDb();
+  const { events } = await run({ route: "test", db, conversationId: "c1", prompt: "שם לבית קפה", system: "ס", context: CTX, tools: TOOLS });
+  assert.equal(requests.length, 2, "שתי קריאות למודל באותו תור");
+  assert.ok(Array.isArray(requests[0].tools) && !("tool_choice" in requests[0]), "הכלים נשלחים, בלי tool_choice בסבב הראשון");
+  assert.equal(deltas(events), "בודק שיטה.\n\nהנה שלושה שמות", "בין הסבבים — שורה ריקה, בזרם");
+  const saved = (log.inserts.at(-1) as { content: string }[])[1];
+  assert.equal(saved.content, "בודק שיטה.\n\nהנה שלושה שמות", "ומה שנשמר הוא בדיוק מה שהוצג");
+  const replay = (requests[1].input as Record<string, unknown>[]).slice(-3);
+  assert.deepEqual(replay[0], { role: "assistant", content: "בודק שיטה." }, "הטקסט של הסבב הראשון חוזר למודל");
+  assert.deepEqual(replay[1], { type: "function_call", call_id: "call_1", name: "use_playbook", arguments: JSON.stringify({ name: "naming" }) }, "הקריאה חוזרת בלי id ובלי status");
+  assert.equal(replay[2].type, "function_call_output");
+  assert.ok(!events.some((e) => e.type === "proposal"), "use_playbook אוטומטי — בלי כרטיס");
+});
+
+test("כלים: תור בלי tools — הבקשה בלי tools, וקריאה לכלי לא מבוצעת", async () => {
+  setEnv({});
+  reply = answer("שלום");
+  const { db } = fakeDb();
+  await run({ route: "test", db, conversationId: "c1", prompt: "היי", system: "ס", context: CTX });
+  assert.ok(!("tools" in requests[0]) && !("tool_choice" in requests[0]));
+});
+
+test("כלים: ההצעה נוצרה, אבל הסבב השני נקטע — שגיאה, שום דבר לא נשמר, וההצעה לא מקושרת להודעה", async () => {
+  setEnv({});
+  replyQueue = [toolRound("save_document", { title: "מסמך", content: "תוכן" }), { ...answer("לא יגיע"), cutAfter: 2 } as OpenAiReply];
+  const { db, log } = fakeDb();
+  const { value, errors } = await captureErrors(() => run({ route: "test", db, conversationId: "c1", prompt: "שמור", system: "ס", context: CTX, tools: TOOLS }));
+  const proposal = value.events.find((e) => e.type === "proposal");
+  assert.ok(proposal, "הכרטיס נשלח בזמן התור");
+  assert.deepEqual(value.events.at(-1), { type: "error", code: "model_failed", retryable: true });
+  assert.ok(!log.inserts.some((i) => Array.isArray(i)), "השאלה והתשובה לא נשמרו");
+  assert.ok(!log.rpc.includes("attach_action_proposals"), "ההצעה לא קושרה — היא לא תופיע בשיחה");
+  assert.ok(errors.some((e) => e.includes("התור נגמר בלי סיום")), errors.join(" | "));
+});
+
+test("כלים: הצעה בתור שהושלם — מקושרת להודעת העוזר שנשמרה", async () => {
+  setEnv({});
+  replyQueue = [toolRound("save_document", { title: "מסמך", content: "תוכן" }), answer("הצעתי לשמור")];
+  const { db, log } = fakeDb();
+  const { events } = await run({ route: "test", db, conversationId: "c1", prompt: "שמור", system: "ס", context: CTX, tools: TOOLS });
+  const created = log.inserts.find((i) => (i as { table?: string }).table === "action_proposals") as { row: Record<string, unknown> } | undefined;
+  assert.deepEqual(created?.row.args, { title: "מסמך", content: "תוכן" }, "נשמרים הפרמטרים כפי שהמודל שלח");
+  assert.equal(created?.row.conversation_id, "c1");
+  assert.equal(events.at(-1)?.type, "completed");
+  assert.ok(log.rpc.includes("attach_action_proposals"));
 });

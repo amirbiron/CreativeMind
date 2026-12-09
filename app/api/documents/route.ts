@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
+import { createDocument } from "@/lib/documents/create";
 import {
-  DOCUMENT_COLUMNS, DOCUMENT_LIST_COLUMNS, isFail, isUuid, parseContent, parseProject, parseTitle, readBody, requireUser,
+  DOCUMENT_LIST_COLUMNS, isFail, isUuid, parseContent, parseProject, parseTitle, readBody, requireUser,
 } from "@/lib/documents/server";
 
 export const runtime = "nodejs";
@@ -40,11 +41,8 @@ export async function POST(req: NextRequest) {
     const projectId = await parseProject(db, user.id, body.projectId);
     if (isFail(projectId)) return projectId.response;
 
-    const { data, error } = await db.from("documents")
-      .insert({ user_id: user.id, project_id: projectId, title, content })
-      .select(DOCUMENT_COLUMNS)
-      .single();
-    if (error) throw error;
+    // היצירה עצמה — lib/documents/create.ts, אותה פונקציה של הכלי save_document של ה-Copilot
+    const data = await createDocument(db, user.id, { title, content, projectId });
     return NextResponse.json({ document: data }, { status: 201 });
   } catch {
     return NextResponse.json({ error: "יצירת המסמך נכשלה." }, { status: 500 });

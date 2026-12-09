@@ -6,6 +6,8 @@ import {Notice, StudioHeader, Spinner} from "@/components/ui";
 import {CreativeWorkspace} from "@/components/documents/CreativeWorkspace";
 import {ChatMessage, type ChatMessageData} from "@/components/chat/ChatMessage";
 import {PendingReply} from "@/components/chat/PendingReply";
+import {ProposalCard} from "@/components/chat/ProposalCard";
+import {isProposalView, type ProposalView} from "@/lib/ai/chat-events";
 import {ProfileTag} from "@/components/chat/ProfileTag";
 import {isAbort, useStreamingReply} from "@/components/chat/useStreamingReply";
 import {ProjectBrief} from "@/components/projects/ProjectBrief";
@@ -18,6 +20,9 @@ export default function Workspace(){
  const [conversations,setConversations]=useState<Conversation[]>([]);
  const [active,setActive]=useState("");
  const [messages,setMessages]=useState<ChatMessageData[]>([]);
+ // הצעות הפעולה של השיחה (שלב 6), מתחת להודעת העוזר שהציעה אותן; briefRevision — עולה כשהצעה לעדכן את הבריף בוצעה
+ const [proposals,setProposals]=useState<ProposalView[]>([]);
+ const [briefRevision,setBriefRevision]=useState(0);
  const [prompt,setPrompt]=useState("");
  const [draft,setDraft]=useState("");
  const [error,setError]=useState("");
@@ -32,15 +37,17 @@ export default function Workspace(){
  async function run(fn:()=>Promise<void>){setBusy(true);setError("");try{await fn();}catch(e){if(!isAbort(e))setError(e instanceof Error?e.message:"שגיאה");}finally{setBusy(false);}}
  async function refresh(){const d=await request();setTitle(d.project.title);setConversations(d.conversations);}
  useEffect(()=>{void run(refresh);},[id]);
- async function select(cid:string){await run(async()=>{const d=await request({action:"load",conversationId:cid});setActive(cid);setMessages(d.messages);});}
- async function create(){await run(async()=>{const d=await request({action:"new"});setActive(d.conversation.id);setMessages([]);await refresh();});}
+ async function select(cid:string){await run(async()=>{const d=await request({action:"load",conversationId:cid});setActive(cid);setMessages(d.messages);setProposals(Array.isArray(d.proposals)?d.proposals.filter(isProposalView):[]);});}
+ async function create(){await run(async()=>{const d=await request({action:"new"});setActive(d.conversation.id);setMessages([]);setProposals([]);await refresh();});}
+ function updateProposal(next:ProposalView){setProposals(list=>list.map(p=>p.id===next.id?next:p));}
+ function proposalDone(p:ProposalView){if(p.tool==="update_brief")setBriefRevision(n=>n+1);}
  // התשובה בזמן אמת (components/chat/useStreamingReply.ts); השיחה מתעדכנת בהודעות שנשמרו, אחרי שהתור הושלם
- async function send(){if(!prompt.trim()||!active)return;const sent=prompt;await run(async()=>{const saved=await sendTurn(url,{action:"send",conversationId:active,prompt:sent,profile},sent);setMessages(m=>[...m,...saved]);setPrompt(p=>p===sent?"":p);await refresh();});}
+ async function send(){if(!prompt.trim()||!active)return;const sent=prompt;await run(async()=>{const saved=await sendTurn(url,{action:"send",conversationId:active,prompt:sent,profile},sent);setMessages(m=>[...m,...saved.messages]);setProposals(p=>[...p,...saved.proposals]);setPrompt(p=>p===sent?"":p);await refresh();});}
  return <>
  <StudioHeader backHref="/projects" backLabel="חזרה לפרויקטים"/>
  <main className="mx-auto max-w-7xl px-4 py-8 md:px-8">
  <h1 dir="auto" className="mb-6 text-[26px] leading-tight text-mk-fg md:text-[30px]">{title||"סביבת עבודה"}</h1>
- <ProjectBrief key={id} projectId={id}/>
+ <ProjectBrief key={id} projectId={id} revision={briefRevision}/>
  {error&&<Notice tone="error" role="alert" className="mb-4">{error}</Notice>}
  <div className="grid gap-4 lg:grid-cols-[230px_minmax(0,1fr)_minmax(0,1fr)]">
  <aside className="mk-panel h-fit p-3">
@@ -55,6 +62,7 @@ export default function Workspace(){
   <div className="min-h-64 flex-1 space-y-3">
    {!active&&<p className="mk-empty px-4 py-8 text-center text-sm text-mk-muted-ink">בחרו שיחה או התחילו שיחה חדשה.</p>}
    {messages.map(m=><ChatMessage key={m.id} message={m}>
+    {proposals.filter(p=>p.messageId===m.id).map(p=><ProposalCard key={p.id} proposal={p} onChange={updateProposal} onDone={proposalDone}/>)}
     {m.role==="assistant"&&<button onClick={()=>setDraft(d=>d?d+"\n\n"+m.content:m.content)} className="mk-btn mk-btn-ghost mk-btn-sm -ms-2 mt-2"><Plus size={14}/>הוספה למשטח היצירה</button>}
    </ChatMessage>)}
    <PendingReply pending={pending}/>

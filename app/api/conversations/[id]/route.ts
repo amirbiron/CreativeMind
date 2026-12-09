@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { loadMessages, logChatError, runChatTurn } from "@/lib/ai/chat";
 import { homeSystemPrompt, homeTask } from "@/lib/ai/assistants";
 import { copilotContext } from "@/lib/ai/context";
+import { loadConversationProposals, recentActionsOrEmpty } from "@/lib/ai/tools/proposals";
 import { workProfile } from "@/lib/ai/work-profiles";
 import { loadAddressForm } from "@/lib/profile/address";
 import { isFail, isUuid, readBody } from "@/lib/documents/server";
@@ -30,9 +31,11 @@ function denied(status: 401 | 404) {
 
 export async function GET(_: NextRequest, ctx: Ctx) {
   try {
-    const { db, conversation, status } = await homeConversation(ctx);
-    if (!conversation) return denied(status as 401 | 404);
-    return NextResponse.json({ messages: await loadMessages(db, conversation.id) });
+    const { db, user, conversation, status } = await homeConversation(ctx);
+    if (!conversation || !user) return denied(status as 401 | 404);
+    // ההצעות שקושרו להודעות — הכרטיסים מוצגים מתחת להודעת העוזר שהציעה אותן (lib/ai/tools/proposals.ts)
+    const [messages, proposals] = await Promise.all([loadMessages(db, conversation.id), loadConversationProposals(db, user.id, conversation.id)]);
+    return NextResponse.json({ messages, proposals });
   } catch (err) {
     logChatError("GET /api/conversations/[id]", err);
     return NextResponse.json({ error: "טעינת השיחה נכשלה." }, { status: 500 });
@@ -45,7 +48,10 @@ export async function POST(req: NextRequest, ctx: Ctx) {
     if (!conversation || !user) return denied(status as 401 | 404);
     const body = await readBody(req);
     if (isFail(body)) return body.response;
-    const addressForm = await loadAddressForm(db, user.id, (err) => logChatError("address_form", err));
+    const [addressForm, recentActions] = await Promise.all([
+      loadAddressForm(db, user.id, (err) => logChatError("address_form", err)),
+      recentActionsOrEmpty(db, user.id, conversation.id, (err) => logChatError("recent actions", err)),
+    ]);
     const result = await runChatTurn({
       route: "POST /api/conversations/[id]",
       db,
@@ -53,9 +59,11 @@ export async function POST(req: NextRequest, ctx: Ctx) {
       prompt: body.prompt,
       // הוראות המערכת לפי הכלי והפרופיל שנבחרו, והקשר בלי פרויקט (lib/ai — אותו מקור שה-runner של ערכת הבדיקות בונה ממנו)
       system: homeSystemPrompt(homeTask(body.task), workProfile(body.profile)).text,
-      context: copilotContext({ addressForm, project: null }),
+      context: copilotContext({ addressForm, project: null, tools: "home", recentActions }),
       // ניתוק של הדפדפן מבטל את הקריאה למודל גם לפני שהזרם התחיל (lib/ai/chat.ts)
       requestSignal: req.signal,
+      // הכלים של עמוד הבית: בלי פרויקט, ולכן בלי update_brief (lib/ai/tools/definitions.ts)
+      tools: { userId: user.id, projectId: null, scope: "home", briefVersion: null },
     });
     // תשובה בזמן אמת (Response עם זרם), או שגיאה שקרתה לפני שהתחילה (JSON)
     return result instanceof Response ? result : NextResponse.json(result.body, { status: result.status });

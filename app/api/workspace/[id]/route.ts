@@ -6,7 +6,9 @@ import { loadOwnedProject } from "@/lib/projects/context";
 import { projectSystemPrompt } from "@/lib/ai/assistants";
 import { copilotContext } from "@/lib/ai/context";
 import { workProfile } from "@/lib/ai/work-profiles";
-import { briefOrEmpty } from "@/lib/projects/brief-db";
+import { storedBriefOrNull } from "@/lib/projects/brief-db";
+import { EMPTY_BRIEF } from "@/lib/projects/brief";
+import { loadConversationProposals, recentActionsOrEmpty } from "@/lib/ai/tools/proposals";
 import { loadAddressForm } from "@/lib/profile/address";
 
 export const runtime = "nodejs";
@@ -66,19 +68,34 @@ export async function POST(req: NextRequest, ctx: Ctx) {
     if (convError) throw convError;
     if (!conv) return NextResponse.json({ error: "השיחה לא נמצאה" }, { status: 404 });
 
-    if (body.action === "load") return NextResponse.json({ messages: await loadMessages(db, conv.id) });
+    if (body.action === "load") {
+      // ההצעות שקושרו להודעות — הכרטיסים מוצגים מתחת להודעת העוזר שהציעה אותן (lib/ai/tools/proposals.ts)
+      const [messages, proposals] = await Promise.all([loadMessages(db, conv.id), loadConversationProposals(db, user.id, conv.id)]);
+      return NextResponse.json({ messages, proposals });
+    }
     if (body.action !== "send") return NextResponse.json({ error: "בקשה לא תקינה" }, { status: 400 });
 
-    const addressForm = await loadAddressForm(db, user.id, (err) => logChatError("address_form", err));
+    const [addressForm, stored, recentActions] = await Promise.all([
+      loadAddressForm(db, user.id, (err) => logChatError("address_form", err)),
+      // הבריף עם הגרסה: הצעה לעדכן אותו נקשרת לגרסה שהעוזר ראה כאן (lib/ai/tools/gateway.ts)
+      storedBriefOrNull(db, user.id, project.id, (err) => logChatError("project brief", err)),
+      recentActionsOrEmpty(db, user.id, conv.id, (err) => logChatError("recent actions", err)),
+    ]);
     const result = await runChatTurn({
       route: "POST /api/workspace/[id]",
       db,
       conversationId: conv.id,
       prompt: body.prompt,
       system: projectSystemPrompt(workProfile(body.profile)).text,
-      context: copilotContext({ addressForm, project: { title: project.title, description: project.description, brief: await briefOrEmpty(db, user.id, project.id, (err) => logChatError("project brief", err)) } }),
+      context: copilotContext({
+        addressForm,
+        project: { title: project.title, description: project.description, brief: stored?.brief ?? EMPTY_BRIEF },
+        tools: "project",
+        recentActions,
+      }),
       // ניתוק של הדפדפן מבטל את הקריאה למודל גם לפני שהזרם התחיל (lib/ai/chat.ts)
       requestSignal: req.signal,
+      tools: { userId: user.id, projectId: project.id, scope: "project", briefVersion: stored?.version ?? null },
     });
     // תשובה בזמן אמת (Response עם זרם), או שגיאה שקרתה לפני שהתחילה (JSON)
     return result instanceof Response ? result : NextResponse.json(result.body, { status: result.status });

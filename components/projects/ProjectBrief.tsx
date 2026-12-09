@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ClipboardList, RotateCcw, Save } from "lucide-react";
 import { Notice, Spinner } from "@/components/ui";
 import { charCount } from "@/lib/documents/limits";
@@ -21,8 +21,11 @@ function storedFrom(data: unknown): { brief: Brief; version: number } | null {
  *
  * השמירה שולחת את כל השדות יחד עם הגרסה שנטענה. אם הבריף נשמר בינתיים בלשונית אחרת, השרת מסרב (409) — הטיוטה נשארת
  * בטופס, ואפשר לטעון את הגרסה העדכנית. הדף עוטף את הרכיב ב-key={projectId}, כך שמעבר לפרויקט אחר מתחיל מאפס.
+ *
+ * revision (שלב 6) — עולה כשהמשתמש אישר הצעה של העוזר לעדכן את הבריף. אז הבריף נטען מחדש — אלא אם יש בטופס שינויים שלא
+ * נשמרו: אותם לא מוחקים בשקט. במקום זה מוצג אותו מצב של שמירה בלשונית אחרת (conflict), עם הכפתור שטוען את הגרסה העדכנית.
  */
-export function ProjectBrief({ projectId }: { projectId: string }) {
+export function ProjectBrief({ projectId, revision = 0 }: { projectId: string; revision?: number }) {
   const url = `/api/projects/${projectId}/brief`;
   const [saved, setSaved] = useState<Brief | null>(null);
   const [draft, setDraft] = useState<Brief>(EMPTY_BRIEF);
@@ -54,6 +57,25 @@ export function ProjectBrief({ projectId }: { projectId: string }) {
     // load תלוי רק ב-url, שנגזר מ-projectId
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [url]);
+
+  // revision עלה: העוזר עדכן את הבריף. הטיוטה נבדקת דרך ref, כדי שה-effect ירוץ רק כשהגרסה עולה ולא בכל הקלדה
+  const dirtyRef = useRef(false);
+  useEffect(() => {
+    if (!revision) return;
+    if (dirtyRef.current) {
+      setConflict(true);
+      setNotice("");
+      setError("העוזר עדכן את הבריף, והשינויים שבטופס עוד לא נשמרו. אפשר לטעון את הגרסה העדכנית (הטיוטה תוחלף).");
+      return;
+    }
+    const signal = { cancelled: false };
+    load(signal)
+      .then(() => { if (!signal.cancelled) setNotice("הבריף עודכן לפי ההצעה שאישרתם."); })
+      .catch((e) => { if (!signal.cancelled) setError(e instanceof Error ? e.message : "טעינת הבריף נכשלה."); });
+    return () => { signal.cancelled = true; };
+    // load תלוי רק ב-url; הטריגר הוא revision בלבד
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [revision]);
 
   async function save() {
     // הטיוטה כפי שנשלחה: השדות פתוחים לעריכה בזמן השמירה, ומה שנכתב בינתיים לא נמחק כשהתשובה חוזרת
@@ -98,6 +120,7 @@ export function ProjectBrief({ projectId }: { projectId: string }) {
 
   const filled = saved ? BRIEF_FIELDS.filter((f) => saved[f].trim()).length : 0;
   const dirty = saved !== null && BRIEF_FIELDS.some((f) => draft[f] !== saved[f]);
+  useEffect(() => { dirtyRef.current = dirty; }, [dirty]);
   // התקרה נספרת כמו בשרת (parseBrief): בתווים, אחרי trim. לא maxLength — הוא סופר יחידות UTF-16, ואמוג'י נספר בו כשניים,
   // כך שהוא היה חוסם קלט תקין. מעל התקרה — הודעה ליד השדה, והשמירה מושבתת (סירוב, לא חיתוך)
   const tooLong = BRIEF_FIELDS.filter((f) => charCount(draft[f].trim()) > MAX_BRIEF_FIELD_CHARS);

@@ -7,12 +7,14 @@
  *   STREAM_GAP_MS בין החתיכות). בדיקה בשרת לא יכולה לראות את זה — רק הדפדפן מרנדר.
  * - בריף הפרויקט: הסיכום, הפתיחה, השמירה, ושמירה מלשונית ישנה (409) — הטיוטה נשארת והדף מציע לטעון מחדש.
  * - צורת הפנייה בהגדרות: מה שנטען מהפרופיל מסומן, ומה שנבחר נשלח בשמירה.
+ * - כרטיסי ההצעות (שלב 6): מושבתים בזמן שהתשובה נכתבת; אישור, ביטול, מכסת התמונות בכרטיס המפורש, פתיחת סטודיו עם טופס
+ *   ממולא, ועדכון בריף בעמוד הפרויקט — שנטען מחדש, או לא דורס טיוטה שלא נשמרה.
  *
  * הרצה: אותו build ואותו שרת כמו tests/e2e/ai-routes.e2e.mjs (ראו שם), ואז:
  *     node tests/e2e/copilot-ui.e2e.mjs            # או BASE=http://127.0.0.1:PORT
  */
 import { createRequire } from "node:module";
-import { CONVERSATION_ID, FAST_STREAM, FAST_STREAM_GAP_MS, FAST_STREAM_PARTS, PROJECT_ID, USER_ID, startFakeBackend } from "./fake-backend.mjs";
+import { CONVERSATION_ID, FAST_STREAM, FAST_STREAM_GAP_MS, FAST_STREAM_PARTS, PROJECT_ID, TOOL_ANSWER, USER_ID, startFakeBackend } from "./fake-backend.mjs";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
@@ -144,6 +146,79 @@ try {
   ok(await b.getByLabel("קהל").inputValue() === "תושבי השכונה", "הטעינה מחדש מביאה את מה שנשמר בלשונית האחרת");
   await a.close();
   await b.close();
+
+  // --- כרטיסי ההצעות (שלב 6) ---
+  const home = await context.newPage();
+  await home.route("**/api/conversations", (route) => route.request().method() === "POST"
+    ? route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ conversation: { id: CONVERSATION_ID, title: "שיחה חדשה" } }) })
+    : route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ conversations: [] }) }));
+  await home.goto(BASE + "/");
+  const sendHome = async (text) => {
+    await home.getByLabel("תיאור הרעיון").fill(text);
+    await home.getByRole("button", { name: /מתחילים ליצור|שליחה/ }).click();
+  };
+  // הכרטיס מופיע כבר בזמן שהתשובה נכתבת — אבל מושבת, עד שהתור נשמר
+  await sendHome("תכתוב מסמך הצעת-שמירה");
+  const saveBtn = home.getByRole("button", { name: "שמירת המסמך" });
+  await saveBtn.waitFor();
+  ok(await saveBtn.isDisabled() && await home.getByText("אפשר לאשר כשהתשובה תסתיים.").isVisible(), "בזמן הזרם: הכרטיס מוצג, והאישור מושבת עם הסבר");
+  await home.getByText(TOOL_ANSWER).waitFor();
+  await home.locator('[aria-busy="true"]').waitFor({ state: "detached" });
+  ok(await saveBtn.isEnabled(), "אחרי שהתור נשמר: הכרטיס מתחת לתשובה, והאישור פעיל");
+  ok(await home.getByRole("heading", { name: "שמירת מסמך חדש: מסמך מהעוזר" }).isVisible() && await home.getByText("# כותרת").isVisible(), "הכרטיס מציג את השם ואת תחילת התוכן");
+  await saveBtn.click();
+  await home.getByText("המסמך נשמר.").waitFor();
+  const docLink = await home.getByRole("link", { name: "פתיחת המסמך" }).getAttribute("href");
+  ok(/^\/documents\/[0-9a-f-]{36}$/.test(docLink ?? ""), `אישור בלחיצה אחת: "המסמך נשמר", עם קישור למסמך (${docLink})`);
+  ok(fake.log.filter((c) => c.method === "POST" && c.path === "/rest/v1/documents").length === 1, "נוצר מסמך אחד");
+
+  // אישור מפורש: הכרטיס של התמונה מציג כמה נשארו; ביטול סוגר בלי לייצר
+  await sendHome("תמונה הצעת-תמונה");
+  const imageBtn = home.getByRole("button", { name: "יצירת התמונה" });
+  await home.getByText(TOOL_ANSWER).nth(1).waitFor();
+  await home.getByText("נשארו 5 תמונות היום. היצירה משתמשת באחת מהן.").waitFor();
+  ok(await imageBtn.isEnabled() && await home.getByText("דורשת אישור מפורש").isVisible(), "אישור מפורש: הפרטים, ו\"נשארו 5 תמונות היום\"");
+  const generationsBefore = fake.log.filter((c) => c.path === "/v1/images/generations").length;
+  await home.locator("section", { has: imageBtn }).getByRole("button", { name: "ביטול" }).click();
+  await home.getByText("ההצעה בוטלה.").waitFor();
+  ok(fake.log.filter((c) => c.path === "/v1/images/generations").length === generationsBefore && await imageBtn.count() === 0, "ביטול: הכרטיס נסגר, והמחולל לא נקרא");
+
+  // פתיחת סטודיו: האישור מעביר לסטודיו, והטופס ממולא — "יצירה" נשארת לחיצה של המשתמש
+  await sendHome("למצגת הצעת-סטודיו");
+  const studioBtn = home.getByRole("button", { name: "פתיחת הסטודיו" });
+  await home.getByText(TOOL_ANSWER).nth(2).waitFor();
+  const aiCallsBefore = fake.log.filter((c) => c.path === "/v1/chat/completions").length;
+  await studioBtn.click();
+  await home.waitForURL(/\/presentations\?proposal=/);
+  await home.getByText("הטופס מולא מההצעה של העוזר").waitFor();
+  ok(await home.getByLabel("נושא המצגת").inputValue() === "השקת בית הקפה", "הסטודיו נפתח, ונושא המצגת ממולא מההצעה");
+  ok(fake.log.filter((c) => c.path === "/v1/chat/completions").length === aiCallsBefore, "המצגת לא נוצרה לבד: מילוי בלבד");
+  await home.close();
+
+  // עמוד הפרויקט: עדכון בריף מכרטיס — הבריף נטען מחדש; וטיוטה שלא נשמרה לא נדרסת
+  const proj = await context.newPage();
+  await proj.goto(BASE + `/projects/${PROJECT_ID}`);
+  await proj.getByText(/מתוך 6 שדות מולאו/).waitFor();
+  await proj.locator("aside button").nth(1).click();
+  const sendProject = async (text) => {
+    await proj.getByLabel("הודעה").fill(text);
+    await proj.getByRole("button", { name: /שליחה/ }).click();
+  };
+  await sendProject("נעדכן מטרה הצעת-בריף");
+  const briefBtn = proj.getByRole("button", { name: "עדכון הבריף" });
+  await proj.getByText(TOOL_ANSWER).waitFor();
+  await briefBtn.click();
+  await proj.getByText("הבריף עודכן לפי ההצעה שאישרתם.").waitFor();
+  await proj.getByRole("button", { name: "עריכת הבריף" }).click();
+  ok(await proj.getByRole("textbox", { name: "מטרה", exact: true }).inputValue() === "להשיק בית קפה שכונתי", "אחרי האישור: הבריף בעמוד נטען מחדש, עם המטרה החדשה");
+  await proj.getByRole("textbox", { name: "טון", exact: true }).fill("טיוטה שלא נשמרה");
+  await sendProject("שוב הצעת-בריף");
+  await proj.getByText(TOOL_ANSWER).nth(1).waitFor();
+  await proj.getByRole("button", { name: "עדכון הבריף" }).click();
+  await proj.getByText("העוזר עדכן את הבריף, והשינויים שבטופס עוד לא נשמרו").waitFor();
+  ok(await proj.getByRole("textbox", { name: "טון", exact: true }).inputValue() === "טיוטה שלא נשמרה" && await proj.getByRole("button", { name: /טעינת הגרסה העדכנית/ }).count() === 1,
+    "טיוטה שלא נשמרה: נשארת בטופס, ומוצע לטעון את הגרסה העדכנית");
+  await proj.close();
 
   // --- צורת הפנייה בהגדרות ---
   const s = await context.newPage();

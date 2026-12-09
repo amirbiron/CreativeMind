@@ -32,11 +32,20 @@ export async function loadProjectBrief(db: SupabaseClient, userId: string, proje
  * מחזיר בריף ריק.
  */
 export async function briefOrEmpty(db: SupabaseClient, userId: string, projectId: string, onError: (err: unknown) => void): Promise<ProjectBrief> {
+  return (await storedBriefOrNull(db, userId, projectId, onError))?.brief ?? EMPTY_BRIEF;
+}
+
+/**
+ * כמו briefOrEmpty, עם הגרסה — בשביל ה-Copilot של הפרויקט (שלב 6): הצעה לעדכן את הבריף נקשרת לגרסה שהעוזר ראה בהקשר של
+ * התור (lib/ai/tools/gateway.ts), ולא לגרסה שבמסד ברגע שהמודל קרא לכלי. null — כשל בקריאה (עבר ל-onError) או פרויקט שלא
+ * נמצא; אז העוזר עובד בלי הבריף, וקריאה שלו ל-update_brief מחזירה לו שגיאה במקום ליצור הצעה.
+ */
+export async function storedBriefOrNull(db: SupabaseClient, userId: string, projectId: string, onError: (err: unknown) => void): Promise<StoredBrief | null> {
   try {
-    return (await loadProjectBrief(db, userId, projectId))?.brief ?? EMPTY_BRIEF;
+    return await loadProjectBrief(db, userId, projectId);
   } catch (err) {
     onError(err);
-    return EMPTY_BRIEF;
+    return null;
   }
 }
 

@@ -93,7 +93,9 @@ test("שורה פגומה בזרם: שגיאה ברורה, לא דילוג בש�
 
 test("parseChatEvent: סוג לא מוכר וקוד status לא מוכר — מדלגים; אירוע מוכר בלי שדות — שגיאה", () => {
   assert.equal(parseChatEvent(""), null);
-  assert.equal(parseChatEvent(JSON.stringify({ type: "proposal", actionId: "x" })), null, "proposal שייך לשלב 6 — דף ישן מדלג");
+  // proposal הוא אירוע מוכר משלב 6: בלי השדות של ההצעה — שגיאה, ולא דילוג (כרטיס חסר הוא תקלה, לא גרסה חדשה של השרת)
+  assert.throws(() => parseChatEvent(JSON.stringify({ type: "proposal", actionId: "x" })), ChatStreamError);
+  assert.equal(parseChatEvent(JSON.stringify({ type: "artifact", id: "x" })), null, "סוג שהדף לא מכיר — מדלגים");
   assert.equal(parseChatEvent(JSON.stringify({ type: "status", code: "searching" })), null, "allowlist של קודי status");
   assert.deepEqual(parseChatEvent(JSON.stringify({ type: "error", code: "new_code", retryable: false })), { type: "error", code: "model_failed", retryable: false });
   assert.throws(() => parseChatEvent(JSON.stringify({ type: "text_delta" })), ChatStreamError);

@@ -3,6 +3,13 @@
  * בלי תלויות. הוראות המערכת וההודעות נמצאות ב-storyboard-prompt.ts, שרק השרת מייבא — כמו במצגות (ההסבר ב-presentation.ts):
  * קובץ של מבנה ובדיקות יכול להיטען בדפדפן, והפרומפט כולל את השכבות המשותפות.
  */
+/**
+ * הז'אנרים שהסטודיו מציע, וברירת המחדל — מקור אחד לבורר בעמוד (app/storyboards/page.tsx) ולכלי open_studio של ה-Copilot,
+ * שממלא את הטופס (lib/ai/tools/catalog.ts)
+ */
+export const STORY_GENRES = ["דרמה", "קומדיה", "מדע בדיוני", "פנטזיה", "הרפתקה", "פרסומת", "סרט תיעודי"] as const;
+export const DEFAULT_STORY_GENRE = "דרמה";
+
 export type Scene = { title: string; description: string; dialogue: string; visual: string };
 export type Story = { title: string; characters: string; scenes: Scene[] };
 

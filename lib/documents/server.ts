@@ -9,10 +9,8 @@ import { isUuid } from "../uuid.ts";
  * כל שאילתה מסוננת גם לפי user_id, ובנוסף ה-RLS במסד אוכף את אותו דבר.
  */
 
-// העמודות שיוצאות ללקוח — במפורש, ולא שורה שלמה מהמסד
-export const DOCUMENT_LIST_COLUMNS = "id, title, project_id, created_at, updated_at";
-export const DOCUMENT_COLUMNS = "id, title, content, project_id, revision, created_at, updated_at";
-export const VERSION_LIST_COLUMNS = "id, title, reason, created_at";
+// העמודות שיוצאות ללקוח — במפורש, ולא שורה שלמה מהמסד (lib/documents/columns.ts)
+export { DOCUMENT_COLUMNS, DOCUMENT_LIST_COLUMNS, VERSION_LIST_COLUMNS } from "./columns.ts";
 
 /**
  * תקרה לגוף הבקשה, לפני שקוראים אותו. תוכן מקסימלי של 200,000 תווים, כשכל תו עד 4 בייטים ב-UTF-8, הוא 800KB,

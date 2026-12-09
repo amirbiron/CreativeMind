@@ -3,7 +3,8 @@
  *
  * בצד OpenAI הוא קפדן כמו gpt-6.2-sol: בקשה עם פרמטר שמדריך המעבר של OpenAI אומר להשמיט (temperature, top_p,
  * logprobs, top_logprobs), או עם max_tokens, מקבלת 400 — כדי שבדיקה מול קוד ששולח אותם תיכשל כמו בפרודקשן.
- * בצד Supabase הוא מחזיר משתמש קבוע, true לכל פונקציית מכסה, ושורות מינימליות לטבלאות שהנתיבים קוראים.
+ * בצד Supabase הוא מחזיר משתמש קבוע, true לכל פונקציית מכסה, ושורות מינימליות לטבלאות שהנתיבים קוראים. הצעות הפעולה
+ * של שלב 6 (action_proposals והפונקציות שלה) מדומות עם אותם כללים של המסד, בזיכרון, כדי לבדוק אישור, דחייה וביצוע פעם אחת.
  * כל בקשה נרשמת ב-log, והבדיקה קוראת ממנו מה הנתיב שלח בפועל.
  */
 import { createServer } from "node:http";
@@ -40,6 +41,22 @@ export const ENGINEER_FAILS = "תקלה-במוח";
 // תמונה של פיקסל אחד (PNG), בשביל תשובת המחולל המדומה
 const PIXEL_PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
 const DOCUMENTS = [{ id: DOCUMENT_ID, user_id: USER_ID, project_id: PROJECT_ID }];
+
+/**
+ * שלב 6: תרחישי כלים. הודעה שמכילה את אחד המפתחות מקבלת בסבב הראשון קריאה לכלי (function_call) במקום טקסט, ואחרי שהתוצאה
+ * חוזרת (function_call_output בקלט) — את TOOL_ANSWER. ‏TOOL_LOOP קורא לכלי בכל סבב שבו מותר (עד tool_choice: "none"), כדי
+ * לבדוק את התקרה של הסבבים.
+ */
+export const TOOL_SCENARIOS = {
+  "הצעת-שמירה": { name: "save_document", args: { title: "מסמך מהעוזר", content: "# כותרת\n\nתוכן המסמך" } },
+  "הצעת-בריף": { name: "update_brief", args: { goal: "להשיק בית קפה שכונתי", audience: null, key_message: null, tone: null, constraints: null, rejected: null } },
+  "הצעת-תמונה": { name: "generate_image", args: { description: "כוס קפה על שולחן עץ", style: "photo", ratio: "landscape" } },
+  "הצעת-סטודיו": { name: "open_studio", args: { studio: "presentations", text: "השקת בית הקפה", count: 5, audience: "תושבי השכונה", genre: null, style: null, ratio: null } },
+  "שיטת-שמות": { name: "use_playbook", args: { name: "naming" } },
+  "הצעה-שבורה": { name: "save_document", args: { title: "", content: "תוכן" } },
+};
+export const TOOL_LOOP = "לולאת-כלים";
+export const TOOL_ANSWER = "הכנתי הצעה, והיא מחכה לאישור שלכם בכרטיס.";
 
 const USER = { id: USER_ID, aud: "authenticated", role: "authenticated", email: "e2e@example.com", app_metadata: {}, user_metadata: {}, created_at: "2026-01-01T00:00:00Z" };
 
@@ -126,9 +143,14 @@ export const RESPONSES_REJECTED_PARAMS = ["messages", "max_completion_tokens", "
  * streamCompletion — כולל הזרם המהיר — ובסוף response.completed עם התשובה וה-usage.
  */
 async function streamResponses(res, body) {
-  const lastUser = String(body.input?.at(-1)?.content ?? "");
+  // ההודעה האחרונה של המשתמש — בסבב שאחרי קריאה לכלי, הקלט נגמר בתוצאת הכלי ולא בהודעה
+  const lastUser = String([...(body.input ?? [])].reverse().find((i) => i.role === "user")?.content ?? "");
+  const hasToolOutput = (body.input ?? []).some((i) => i.type === "function_call_output");
+  const scenario = Object.entries(TOOL_SCENARIOS).find(([key]) => lastUser.includes(key))?.[1];
+  const loop = lastUser.includes(TOOL_LOOP) && body.tool_choice !== "none";
+  if ((scenario && !hasToolOutput) || loop) return streamFunctionCall(res, body, loop ? TOOL_SCENARIOS["שיטת-שמות"] : scenario);
   const fast = lastUser.includes(FAST_STREAM);
-  const text = fast ? FAST_STREAM_PARTS.join("") : "תשובה מהמודל המדומה";
+  const text = fast ? FAST_STREAM_PARTS.join("") : hasToolOutput ? TOOL_ANSWER : "תשובה מהמודל המדומה";
   const parts = fast ? FAST_STREAM_PARTS : [text.slice(0, 5), text.slice(5, 12), text.slice(12)].filter(Boolean);
   const gap = fast ? FAST_STREAM_GAP_MS : STREAM_GAP_MS;
   const model = `${body.model}-e2e`;
@@ -148,12 +170,114 @@ async function streamResponses(res, body) {
   res.end();
 }
 
+/**
+ * סבב שבו המודל קורא לכלי, בלי טקסט: האירועים של function_call לפי ResponseStreamEvent (output_item.added, ‏
+ * function_call_arguments.delta / done, ‏output_item.done), ובסוף response.completed שה-output שלו הוא הקריאה.
+ */
+let callSeq = 0;
+async function streamFunctionCall(res, body, call) {
+  const model = `${body.model}-e2e`;
+  const args = JSON.stringify(call.args);
+  const item = { type: "function_call", id: `fc_e2e_${++callSeq}`, call_id: `call_e2e_${callSeq}`, name: call.name, arguments: args, status: "completed" };
+  let seq = 0;
+  res.writeHead(200, { "content-type": "text/event-stream" });
+  const write = (event) => res.write(`event: ${event.type}\ndata: ${JSON.stringify({ ...event, sequence_number: seq++ })}\n\n`);
+  write({ type: "response.created", response: { id: "resp_e2e_tool", object: "response", status: "in_progress", model } });
+  write({ type: "response.output_item.added", output_index: 0, item: { ...item, arguments: "", status: "in_progress" } });
+  await new Promise((r) => setTimeout(r, 20));
+  write({ type: "response.function_call_arguments.delta", item_id: item.id, output_index: 0, delta: args });
+  write({ type: "response.function_call_arguments.done", item_id: item.id, output_index: 0, arguments: args });
+  write({ type: "response.output_item.done", output_index: 0, item });
+  write({ type: "response.completed", response: {
+    id: "resp_e2e_tool", object: "response", created_at: 0, model, status: "completed", error: null, incomplete_details: null, output: [item],
+    usage: { input_tokens: 1, input_tokens_details: { cached_tokens: 0 }, output_tokens: 2, output_tokens_details: { reasoning_tokens: 1 }, total_tokens: 3 },
+  } });
+  res.end();
+}
+
+/** סינון שורות לפי הפילטרים של PostgREST שהנתיבים שולחים: eq, ‏neq, ‏is.null ו-not.is.null; select, ‏order ו-limit אינם פילטרים */
+function pgrstFilter(rows, url) {
+  return rows.filter((row) => [...url.searchParams].every(([key, value]) => {
+    if (key === "select" || key === "order" || key === "limit") return true;
+    if (value.startsWith("eq.")) return String(row[key]) === value.slice(3);
+    if (value.startsWith("neq.")) return String(row[key]) !== value.slice(4);
+    if (value === "is.null") return row[key] === null || row[key] === undefined;
+    if (value === "not.is.null") return row[key] !== null && row[key] !== undefined;
+    throw new Error(`fake-backend: פילטר לא מוכר ${key}=${value}`);
+  }));
+}
+
+/** order=<עמודה>.<asc|desc>,... ואז limit — כמו PostgREST */
+function pgrstOrder(rows, url) {
+  const order = url.searchParams.get("order");
+  const sorted = [...rows];
+  if (order) {
+    const keys = order.split(",").map((k) => { const [col, dir] = k.split("."); return { col, desc: dir === "desc" }; });
+    sorted.sort((a, b) => {
+      for (const { col, desc } of keys) {
+        if (a[col] === b[col]) continue;
+        return (a[col] < b[col] ? -1 : 1) * (desc ? -1 : 1);
+      }
+      return 0;
+    });
+  }
+  const limit = Number(url.searchParams.get("limit"));
+  return Number.isInteger(limit) && limit > 0 ? sorted.slice(0, limit) : sorted;
+}
+
+const pick = (row, url) => {
+  const columns = (url.searchParams.get("select") || "*").split(",").map((c) => c.trim());
+  return columns[0] === "*" ? row : Object.fromEntries(columns.map((c) => [c, row[c] ?? null]));
+};
+
 export function startFakeBackend(port) {
   // הגרסה הנוכחית של הבריף — save_project_brief משווה אליה, כמו הפונקציה במסד. כל שרת מתחיל מהבריף ההתחלתי
   let briefVersion = BRIEF_VERSION;
   Object.assign(PROJECTS[0], briefColumns(PROJECT_BRIEF, BRIEF_VERSION));
   const log = [];
   let seq = 0;
+  // הצעות הפעולה (action_proposals) — בזיכרון, עם אותם כללים של הפונקציות במסד (claim / finish / reject / release / attach)
+  const proposals = [];
+  let proposalClock = 0;
+  // מכסת התמונות: הבדיקה משנה אותה (fake.imageQuota) כדי לבדוק חסימה
+  const state = { imageQuota: true, imageRemaining: 5 };
+  const rpcHandlers = {
+    claim_action_proposal: ({ p_id, p_args_hash }) => {
+      const cur = proposals.find((p) => p.id === p_id && p.user_id === USER_ID);
+      if (!cur) return null;
+      if (cur.status !== "pending") return { claimed: false, status: cur.status };
+      if (Date.parse(cur.expires_at) <= Date.now()) { cur.status = "expired"; cur.decided_at = new Date().toISOString(); return { claimed: false, status: "expired" }; }
+      if (cur.args_hash !== p_args_hash) return { claimed: false, status: "pending", mismatch: true };
+      cur.status = "executing"; cur.decided_at = new Date().toISOString();
+      return { claimed: true, tool: cur.tool, args: cur.args, server_context: cur.server_context, project_id: cur.project_id, conversation_id: cur.conversation_id };
+    },
+    finish_action_proposal: ({ p_id, p_ok, p_result, p_error_code }) => {
+      const cur = proposals.find((p) => p.id === p_id && p.user_id === USER_ID && p.status === "executing");
+      if (!cur) return false;
+      Object.assign(cur, { status: p_ok ? "done" : "failed", result: p_result, error_code: p_error_code, finished_at: new Date().toISOString() });
+      return true;
+    },
+    reject_action_proposal: ({ p_id }) => {
+      const cur = proposals.find((p) => p.id === p_id && p.user_id === USER_ID);
+      if (!cur) return null;
+      if (cur.status !== "pending") return cur.status;
+      cur.status = "rejected"; cur.decided_at = new Date().toISOString();
+      return "rejected";
+    },
+    release_action_proposal: ({ p_id }) => {
+      const cur = proposals.find((p) => p.id === p_id && p.user_id === USER_ID && p.status === "executing");
+      if (!cur) return false;
+      cur.status = "pending"; cur.decided_at = null;
+      return true;
+    },
+    attach_action_proposals: ({ p_ids, p_message_id }) => {
+      const rows = proposals.filter((p) => p_ids.includes(p.id) && p.user_id === USER_ID && p.message_id === null);
+      for (const r of rows) r.message_id = p_message_id;
+      return rows.length;
+    },
+    image_quota_remaining: () => ({ remaining: state.imageRemaining, busy: false }),
+    reserve_image_generation: () => state.imageQuota,
+  };
   const server = createServer((req, res) => {
     let raw = "";
     req.on("data", (c) => { raw += c; });
@@ -175,7 +299,9 @@ export function startFakeBackend(port) {
         }, briefVersion));
         return send(res, 200, { conflict: false, version: briefVersion });
       }
-      if (url.pathname.startsWith("/rest/v1/rpc/")) return send(res, 200, true);
+      const rpcName = url.pathname.startsWith("/rest/v1/rpc/") ? url.pathname.slice("/rest/v1/rpc/".length) : null;
+      if (rpcName && Object.hasOwn(rpcHandlers, rpcName)) return send(res, 200, rpcHandlers[rpcName](body ?? {}));
+      if (rpcName) return send(res, 200, true);
       if (url.pathname === "/v1/chat/completions") {
         const bad = REJECTED_PARAMS.filter((p) => p in body);
         if (bad.length) {
@@ -206,6 +332,24 @@ export function startFakeBackend(port) {
       // PostgREST: ‏single() מבקש אובייקט (Accept: vnd.pgrst.object), ו-maybeSingle() ושאר הבקשות מקבלים מערך
       const table = url.pathname.replace("/rest/v1/", "");
       const single = (req.headers.accept || "").includes("vnd.pgrst.object");
+      if (table === "action_proposals" && req.method === "POST") {
+        const row = {
+          id: crypto.randomUUID(), status: "pending", message_id: null, result: null, error_code: null, decided_at: null, finished_at: null,
+          server_context: {}, ...body, created_at: new Date(Date.UTC(2026, 11, 9, 0, 0, ++proposalClock)).toISOString(),
+        };
+        if (row.user_id !== USER_ID) return send(res, 403, { message: "new row violates row-level security policy" });
+        proposals.push(row);
+        return send(res, 201, single ? pick(row, url) : [pick(row, url)]);
+      }
+      if (table === "action_proposals" && req.method === "GET") {
+        const rows = pgrstOrder(pgrstFilter(proposals, url), url).map((r) => pick(r, url));
+        if (single) return rows.length === 1 ? send(res, 200, rows[0]) : send(res, 406, { message: "JSON object requested, multiple (or no) rows returned" });
+        return send(res, 200, rows);
+      }
+      if (table === "documents" && req.method === "POST") {
+        const row = { id: crypto.randomUUID(), revision: 1, created_at: "2026-12-09T00:00:00Z", updated_at: "2026-12-09T00:00:00Z", ...body };
+        return send(res, 201, single ? pick(row, url) : [pick(row, url)]);
+      }
       if (req.method === "GET") {
         if (table === "messages") return send(res, 200, []);
         if (table === "profiles") {
@@ -231,10 +375,14 @@ export function startFakeBackend(port) {
       if (req.method === "POST" && table === "messages") {
         return send(res, 201, body.map((r) => ({ id: `m${++seq}`, role: r.role, content: r.content, created_at: "2026-12-08T00:00:00Z", seq })));
       }
-      if (req.method === "POST" && table === "assets") return send(res, 201, []);
+      if (req.method === "POST" && table === "assets") {
+        // createImageAsset מבקש את המזהה של השורה (select("id").single()); בקשה בלי single מקבלת מערך ריק, כמו קודם
+        const row = { id: crypto.randomUUID() };
+        return send(res, 201, single ? row : []);
+      }
       if (req.method === "PATCH") return send(res, 204);
       return send(res, 404, { message: `not mocked: ${req.method} ${url.pathname}` });
     });
   });
-  return new Promise((resolve) => server.listen(port, "127.0.0.1", () => resolve({ log, close: () => server.close() })));
+  return new Promise((resolve) => server.listen(port, "127.0.0.1", () => resolve({ log, proposals, state, close: () => server.close() })));
 }
