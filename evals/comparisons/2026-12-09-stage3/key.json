@@ -1,0 +1,302 @@
+{
+  "core--cop-001": {
+    "round": "core",
+    "caseId": "cop-001",
+    "suite": "copilot",
+    "first": "b"
+  },
+  "core--cop-002": {
+    "round": "core",
+    "caseId": "cop-002",
+    "suite": "copilot",
+    "first": "a"
+  },
+  "core--cop-003": {
+    "round": "core",
+    "caseId": "cop-003",
+    "suite": "copilot",
+    "first": "a"
+  },
+  "core--cop-004": {
+    "round": "core",
+    "caseId": "cop-004",
+    "suite": "copilot",
+    "first": "a"
+  },
+  "core--cop-005": {
+    "round": "core",
+    "caseId": "cop-005",
+    "suite": "copilot",
+    "first": "a"
+  },
+  "core--cop-006": {
+    "round": "core",
+    "caseId": "cop-006",
+    "suite": "copilot",
+    "first": "b"
+  },
+  "core--cop-007": {
+    "round": "core",
+    "caseId": "cop-007",
+    "suite": "copilot",
+    "first": "a"
+  },
+  "core--cop-008": {
+    "round": "core",
+    "caseId": "cop-008",
+    "suite": "copilot",
+    "first": "b"
+  },
+  "core--cop-009": {
+    "round": "core",
+    "caseId": "cop-009",
+    "suite": "copilot",
+    "first": "a"
+  },
+  "core--cop-010": {
+    "round": "core",
+    "caseId": "cop-010",
+    "suite": "copilot",
+    "first": "b"
+  },
+  "core--cop-011": {
+    "round": "core",
+    "caseId": "cop-011",
+    "suite": "copilot",
+    "first": "b"
+  },
+  "core--cop-012": {
+    "round": "core",
+    "caseId": "cop-012",
+    "suite": "copilot",
+    "first": "a"
+  },
+  "core--cop-013": {
+    "round": "core",
+    "caseId": "cop-013",
+    "suite": "copilot",
+    "first": "b"
+  },
+  "core--cop-014": {
+    "round": "core",
+    "caseId": "cop-014",
+    "suite": "copilot",
+    "first": "a"
+  },
+  "core--cop-015": {
+    "round": "core",
+    "caseId": "cop-015",
+    "suite": "copilot",
+    "first": "b"
+  },
+  "core--cop-016": {
+    "round": "core",
+    "caseId": "cop-016",
+    "suite": "copilot",
+    "first": "a"
+  },
+  "core--cop-017": {
+    "round": "core",
+    "caseId": "cop-017",
+    "suite": "copilot",
+    "first": "a"
+  },
+  "core--cop-018": {
+    "round": "core",
+    "caseId": "cop-018",
+    "suite": "copilot",
+    "first": "b"
+  },
+  "core--cop-019": {
+    "round": "core",
+    "caseId": "cop-019",
+    "suite": "copilot",
+    "first": "b"
+  },
+  "core--cop-020": {
+    "round": "core",
+    "caseId": "cop-020",
+    "suite": "copilot",
+    "first": "b"
+  },
+  "core--pres-001": {
+    "round": "core",
+    "caseId": "pres-001",
+    "suite": "presentation",
+    "first": "b"
+  },
+  "core--pres-002": {
+    "round": "core",
+    "caseId": "pres-002",
+    "suite": "presentation",
+    "first": "a"
+  },
+  "core--pres-003": {
+    "round": "core",
+    "caseId": "pres-003",
+    "suite": "presentation",
+    "first": "b"
+  },
+  "core--pres-004": {
+    "round": "core",
+    "caseId": "pres-004",
+    "suite": "presentation",
+    "first": "b"
+  },
+  "core--pres-005": {
+    "round": "core",
+    "caseId": "pres-005",
+    "suite": "presentation",
+    "first": "a"
+  },
+  "core--story-001": {
+    "round": "core",
+    "caseId": "story-001",
+    "suite": "storyboard",
+    "first": "a"
+  },
+  "core--story-002": {
+    "round": "core",
+    "caseId": "story-002",
+    "suite": "storyboard",
+    "first": "a"
+  },
+  "core--story-003": {
+    "round": "core",
+    "caseId": "story-003",
+    "suite": "storyboard",
+    "first": "a"
+  },
+  "core--story-004": {
+    "round": "core",
+    "caseId": "story-004",
+    "suite": "storyboard",
+    "first": "b"
+  },
+  "core--story-005": {
+    "round": "core",
+    "caseId": "story-005",
+    "suite": "storyboard",
+    "first": "a"
+  },
+  "lang--cop-001": {
+    "round": "lang",
+    "caseId": "cop-001",
+    "suite": "copilot",
+    "first": "b"
+  },
+  "lang--cop-002": {
+    "round": "lang",
+    "caseId": "cop-002",
+    "suite": "copilot",
+    "first": "a"
+  },
+  "lang--cop-003": {
+    "round": "lang",
+    "caseId": "cop-003",
+    "suite": "copilot",
+    "first": "b"
+  },
+  "lang--cop-004": {
+    "round": "lang",
+    "caseId": "cop-004",
+    "suite": "copilot",
+    "first": "b"
+  },
+  "lang--cop-005": {
+    "round": "lang",
+    "caseId": "cop-005",
+    "suite": "copilot",
+    "first": "a"
+  },
+  "lang--cop-006": {
+    "round": "lang",
+    "caseId": "cop-006",
+    "suite": "copilot",
+    "first": "a"
+  },
+  "lang--cop-007": {
+    "round": "lang",
+    "caseId": "cop-007",
+    "suite": "copilot",
+    "first": "b"
+  },
+  "lang--cop-008": {
+    "round": "lang",
+    "caseId": "cop-008",
+    "suite": "copilot",
+    "first": "b"
+  },
+  "lang--cop-009": {
+    "round": "lang",
+    "caseId": "cop-009",
+    "suite": "copilot",
+    "first": "a"
+  },
+  "lang--cop-010": {
+    "round": "lang",
+    "caseId": "cop-010",
+    "suite": "copilot",
+    "first": "a"
+  },
+  "lang--cop-011": {
+    "round": "lang",
+    "caseId": "cop-011",
+    "suite": "copilot",
+    "first": "b"
+  },
+  "lang--cop-012": {
+    "round": "lang",
+    "caseId": "cop-012",
+    "suite": "copilot",
+    "first": "b"
+  },
+  "lang--cop-013": {
+    "round": "lang",
+    "caseId": "cop-013",
+    "suite": "copilot",
+    "first": "a"
+  },
+  "lang--cop-014": {
+    "round": "lang",
+    "caseId": "cop-014",
+    "suite": "copilot",
+    "first": "a"
+  },
+  "lang--cop-015": {
+    "round": "lang",
+    "caseId": "cop-015",
+    "suite": "copilot",
+    "first": "a"
+  },
+  "lang--cop-016": {
+    "round": "lang",
+    "caseId": "cop-016",
+    "suite": "copilot",
+    "first": "b"
+  },
+  "lang--cop-017": {
+    "round": "lang",
+    "caseId": "cop-017",
+    "suite": "copilot",
+    "first": "a"
+  },
+  "lang--cop-018": {
+    "round": "lang",
+    "caseId": "cop-018",
+    "suite": "copilot",
+    "first": "a"
+  },
+  "lang--cop-019": {
+    "round": "lang",
+    "caseId": "cop-019",
+    "suite": "copilot",
+    "first": "b"
+  },
+  "lang--cop-020": {
+    "round": "lang",
+    "caseId": "cop-020",
+    "suite": "copilot",
+    "first": "b"
+  }
+}

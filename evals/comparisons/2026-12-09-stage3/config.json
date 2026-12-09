@@ -1,0 +1,19 @@
+{
+  "title": "השוואה עיוורת — שלב 3",
+  "rounds": [
+    {
+      "id": "core",
+      "label": "סבב 1: ההוראות של היום מול Core ומדריך העברית",
+      "a": "evals/runs/2026-12-09-baseline",
+      "b": "evals/runs/2026-12-09-stage3-core",
+      "suites": ["copilot", "presentation", "storyboard"]
+    },
+    {
+      "id": "lang",
+      "label": "סבב 2: הוראות באנגלית מול הוראות בעברית",
+      "a": "evals/runs/2026-12-09-stage3-core",
+      "b": "evals/runs/2026-12-09-stage3-core-he",
+      "suites": ["copilot"]
+    }
+  ]
+}
