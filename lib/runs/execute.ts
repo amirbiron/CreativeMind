@@ -5,7 +5,7 @@ import { charCount } from "../documents/limits.ts";
 import { loadOwnedProject, type ProjectContext } from "../projects/context.ts";
 import { deckWarnings } from "../studio/checks.ts";
 import { createImageAsset } from "../studio/image-service.ts";
-import { isDeck, type Deck } from "../studio/presentation.ts";
+import { isDeck, type DeckInput } from "../studio/presentation.ts";
 import { generatePresentation } from "../studio/presentation-service.ts";
 import { isUuid } from "../uuid.ts";
 import { callJsonModel } from "./model-call.ts";
@@ -161,7 +161,7 @@ async function imageStep(db: SupabaseClient, userId: string, step: ClaimedStep, 
 }
 
 /** המצגת שהריצה יצרה (התוצר של שלב deck), של המשתמש ובפרויקט של הריצה. סבב התיקון מעדכן את אותה שורה, ולכן גם הביקורת השנייה קוראת ממנה */
-async function loadRunDeck(db: SupabaseClient, userId: string, ctx: StepContext): Promise<{ id: string; deck: Deck } | null> {
+async function loadRunDeck(db: SupabaseClient, userId: string, ctx: StepContext): Promise<{ id: string; deck: DeckInput } | null> {
   const deckStep = byKey(ctx.steps, "deck");
   if (!deckStep || deckStep.artifact_type !== "presentation" || !isUuid(deckStep.artifact_id)) return null;
   const { data, error } = await db.from("presentations").select("id, title, slides")

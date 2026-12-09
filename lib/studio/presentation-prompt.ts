@@ -1,7 +1,7 @@
 import type { ProjectForModel } from "../projects/context.ts";
 import type { ComposedPrompt, PromptBlock } from "../prompts/compose.ts";
 import { systemPrompt } from "../prompts/roles.ts";
-import { MAX_BULLETS_PER_SLIDE } from "./presentation.ts";
+import { MAX_BULLETS_PER_SLIDE, deckForModel, type DeckInput } from "./presentation.ts";
 
 /**
  * הוראות המערכת וההודעות של יצירת מצגת — **רק לשרת**: הנתיב (app/api/presentations), ה-runner של ערכת הבדיקות
@@ -87,14 +87,15 @@ export const PRESENTATION_SYSTEM: ComposedPrompt = systemPrompt("presentation", 
 export function presentationMessages(input: {
   topic: string; count: number; audience: string; project: ProjectForModel | null;
   source_document?: { title: string; content: string };
-  revise?: { deck: unknown; issues: readonly unknown[] };
+  revise?: { deck: DeckInput; issues: readonly unknown[] };
 }) {
   const { topic, count, audience, project, source_document, revise } = input;
   const data = {
     topic, count, audience,
     ...(project ? { project } : {}),
     ...(source_document ? { source_document } : {}),
-    ...(revise ? { revise } : {}),
+    // המצגת הנוכחית בלי מזהי השקופיות (D1): הם של השרת, והמודל לא אמור לראות אותם
+    ...(revise ? { revise: { deck: deckForModel(revise.deck), issues: revise.issues } } : {}),
   };
   return [
     { role: "system" as const, content: PRESENTATION_SYSTEM.text },

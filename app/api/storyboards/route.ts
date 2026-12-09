@@ -5,7 +5,7 @@ import {aiUsage,logAiError,logAiUsage,textRequest} from "@/lib/ai/model";
 import {isAdmin} from "@/lib/ai/admin";
 import {BUDGET_MESSAGES,reserveBudget,settleBudget} from "@/lib/ai/budget";
 import {textCostMicros} from "@/lib/ai/cost";
-import {isStory} from "@/lib/studio/storyboard";
+import {isStory,storyFromModel,withSceneIds} from "@/lib/studio/storyboard";
 import {STORYBOARD_ANSWER_TOKENS,storyboardMessages} from "@/lib/studio/storyboard-prompt";
 import {JSON_OBJECT_FORMAT} from "@/lib/studio/response-format";
 import {loadOwnedProject,projectForModel} from "@/lib/projects/context";
@@ -47,7 +47,9 @@ export async function POST(req:NextRequest){
   logAiUsage("POST /api/storyboards",result);
   cost=textCostMicros(aiUsage(result));content=result.choices[0]?.message?.content;
  }finally{await settleBudget(db,reserved.ticket,cost,"POST /api/storyboards");}
- const story=JSON.parse(content||"{}");if(!isStory(story))throw Error("invalid story");
+ const parsed=JSON.parse(content||"{}");if(!isStory(parsed))throw Error("invalid story");
+ // מזהה יציב לכל סצנה — מהשרת, לא מהמודל (D1): גם מזהה שהמודל החזיר, אם החזיר, מוחלף
+ const story=storyFromModel(parsed);
  // בדיקה שנכשלת היא הערה ליד התוצר, לא שגיאה (lib/studio/checks.ts)
  return NextResponse.json({story,warnings:storyWarnings(story,count)});
  }
@@ -55,8 +57,9 @@ export async function POST(req:NextRequest){
  if(b.action!=="save"||!isStory(b.story))return NextResponse.json({error:"סיפור לא תקין"},{status:400});
  let project_id=null;
  if(b.projectId){const project=await loadOwnedProject(db,user.id,b.projectId);if(!project)return NextResponse.json({error:"פרויקט לא נמצא"},{status:404});project_id=project.id;}
- const values={...b.story,project_id,updated_at:new Date().toISOString()};
- const safe={title:values.title,characters:values.characters,scenes:values.scenes,project_id,updated_at:values.updated_at};
+ // מזהה יציב לכל סצנה (D1): מזהה תקין מהדפדפן נשמר, חסר או כפול מקבל חדש, ושדות לא מוכרים לא נשמרים
+ const story=withSceneIds(b.story);
+ const safe={title:story.title,characters:story.characters,scenes:story.scenes,project_id,updated_at:new Date().toISOString()};
  const q=b.id?db.from("storyboards").update(safe).eq("id",b.id).eq("user_id",user.id):db.from("storyboards").insert({...safe,user_id:user.id});
  const {data,error}=await q.select().single();if(error)throw error;return NextResponse.json({story:data});
  }catch(err){logAiError("ai","POST /api/storyboards",err);return NextResponse.json({error:"פעולת הסיפור נכשלה"},{status:500});}

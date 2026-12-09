@@ -19,7 +19,7 @@
  * מה שלא נבדק כאן: Supabase ו-OpenAI האמיתיים (סכמה, RLS ותשובות אמיתיות של המודל).
  */
 import {
-  ADDRESS_FORM, BRIEF_VERSION, CONVERSATION_ID, DELETED_PROJECT_ID, DOCUMENT_ID, ENGINEER_FAILS, ENGINEERED_PROMPT, OTHER_PROJECT_ID,
+  ADDRESS_FORM, BRIEF_VERSION, CONVERSATION_ID, DELETED_PROJECT_ID, DOCUMENT_ID, ENGINEER_FAILS, ENGINEERED_PROMPT, MODEL_ID, MODEL_IDS, OTHER_PROJECT_ID,
   PROJECT, PROJECT_BRIEF, PROJECT_ID, REJECTED_PARAMS, STREAM_GAP_MS, TOOL_ANSWER, TOOL_LOOP, TOOL_SCENARIOS, USER_ID, startFakeBackend,
 } from "./fake-backend.mjs";
 import { copilotTools } from "../../lib/ai/tools/definitions.ts";
@@ -439,8 +439,55 @@ async function toolChecks(fake) {
     `update_brief: הבריף נשמר בינתיים — האישור נכשל ב-brief_changed ולא דורס (${staleDone.status}, ${staleDone.data.proposal?.errorCode})`);
 }
 
+/**
+ * D1 — מזהה יציב לכל שקופית וסצנה: היצירה מחזירה מזהה לכל אחת (השרת מצמיד, לא המודל — המודל המדומה מחזיר בלי מזהים), והשמירה
+ * שומרת מזהה תקין, מחליפה חסר, לא תקין או כפול (מההופעה השנייה), ולא שומרת שדות לא מוכרים
+ */
+async function idChecks(fake) {
+  const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const A = "aaaaaaaa-0000-4000-8000-000000000001";
+  const read = async (path, body) => { const res = await post(path, body); return { status: res.status, data: await res.json().catch(() => ({})) }; };
+
+  const deck = await read("/api/presentations", { action: "generate", topic: "ים", count: 3 });
+  const ids = deck.data.deck?.slides?.map((x) => x.id) ?? [];
+  ok(deck.status === 200 && ids.length === 3 && ids.every((x) => UUID.test(x)) && new Set(ids).size === 3, `D1 מצגת: היצירה מחזירה מזהה ייחודי לכל שקופית (${ids.length})`);
+  const slide = (title, extra = {}) => ({ title, bullets: [], notes: "", ...extra });
+  const saved = await read("/api/presentations", { action: "save", deck: { title: "מצגת", slides: [slide("א", { id: A }), slide("ב"), slide("ג", { id: A }), slide("ד", { id: "slide-4", junk: "x" })] } });
+  const out = saved.data.presentation?.slides ?? [];
+  ok(saved.status === 200 && out[0]?.id === A && out.slice(1).every((x) => UUID.test(x.id) && x.id !== A) && new Set(out.map((x) => x.id)).size === 4,
+    `D1 מצגת: בשמירה מזהה תקין נשמר, וחסר / כפול / לא תקין מקבל חדש (${out.map((x) => x.id?.slice(0, 8)).join(", ")})`);
+  ok(out.every((x) => Object.keys(x).sort().join(",") === "bullets,id,notes,title"), "D1 מצגת: שדה לא מוכר לא נשמר");
+  const stored = fake.runs.presentations.at(-1);
+  ok(JSON.stringify(stored?.slides) === JSON.stringify(out), "D1 מצגת: מה שחזר הוא מה שנשמר במסד");
+  const again = await read("/api/presentations", { action: "save", deck: { title: "מצגת", slides: out } });
+  ok(JSON.stringify(again.data.presentation?.slides?.map((x) => x.id)) === JSON.stringify(out.map((x) => x.id)), "D1 מצגת: שמירה חוזרת עם המזהים מחזירה את אותם מזהים");
+
+  const story = await read("/api/storyboards", { action: "generate", idea: "ים", count: 3 });
+  const sceneIds = story.data.story?.scenes?.map((x) => x.id) ?? [];
+  ok(story.status === 200 && sceneIds.length > 0 && sceneIds.every((x) => UUID.test(x)), `D1 לוח סיפור: היצירה מחזירה מזהה לכל סצנה (${sceneIds.length})`);
+  const scene = (title, extra = {}) => ({ title, description: "", dialogue: "", visual: "", ...extra });
+  const savedStory = await read("/api/storyboards", { action: "save", story: { title: "סיפור", characters: "", scenes: [scene("1", { id: A }), scene("2", { id: A }), scene("3")] } });
+  const scenes = savedStory.data.story?.scenes ?? [];
+  ok(savedStory.status === 200 && scenes[0]?.id === A && scenes.slice(1).every((x) => UUID.test(x.id) && x.id !== A) && JSON.stringify(fake.storyboards.at(-1)?.scenes) === JSON.stringify(scenes),
+    "D1 לוח סיפור: בשמירה מזהה תקין נשמר, כפול וחסר מקבלים חדש — ומה שחזר הוא מה שנשמר");
+
+  // מזהה שהמודל החזיר — גם UUID תקין — לא נשמר: השרת מחליף אותו (deckFromModel, ‏storyFromModel)
+  const ownDeck = await read("/api/presentations", { action: "generate", topic: `ים ${MODEL_IDS}`, count: 3 });
+  const ownIds = ownDeck.data.deck?.slides?.map((x) => x.id) ?? [];
+  ok(ownDeck.status === 200 && ownIds.length === 3 && ownIds.every((x) => UUID.test(x) && x !== MODEL_ID) && new Set(ownIds).size === 3,
+    `D1 מצגת: מזהה שהמודל החזיר לא נשמר — כל שקופית מקבלת מזהה מהשרת (${ownIds.map((x) => x?.slice(0, 8)).join(", ")})`);
+  const ownStory = await read("/api/storyboards", { action: "generate", idea: `ים ${MODEL_IDS}`, count: 3 });
+  const ownScene = ownStory.data.story?.scenes?.[0]?.id;
+  ok(ownStory.status === 200 && UUID.test(ownScene ?? "") && ownScene !== MODEL_ID, `D1 לוח סיפור: מזהה שהמודל החזיר לא נשמר (${ownScene?.slice(0, 8)})`);
+  // מצגת ישנה עם מזהה מטיפוס אחר (נשמרה לפני D1) — נשמרת, והמזהים מוחלפים, ולא 400
+  const legacy = await read("/api/presentations", { action: "save", deck: { title: "ישנה", slides: [slide("א", { id: 1 }), slide("ב", { id: null })] } });
+  const legacyIds = legacy.data.presentation?.slides?.map((x) => x.id) ?? [];
+  ok(legacy.status === 200 && legacyIds.length === 2 && legacyIds.every((x) => UUID.test(x)) && legacyIds[0] !== legacyIds[1], `D1 מצגת ישנה עם id: 1 / null: נשמרת עם מזהים חדשים (${legacy.status})`);
+}
+
 const fake = await startFakeBackend(FAKE_PORT);
 try {
+  await idChecks(fake);
   await projectContextChecks(fake);
   await briefAndAccountChecks(fake);
   await studioBrainChecks(fake);

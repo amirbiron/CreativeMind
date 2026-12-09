@@ -7,7 +7,7 @@ import { BRIEF_FIELDS, EMPTY_BRIEF, MAX_BRIEF_FIELD_CHARS, type ProjectBrief } f
 import { MAX_AI_INSTRUCTION_CHARS, MAX_AI_TEXT_CHARS, charCount } from "../documents/limits.ts";
 import { DOCUMENT_ACTION_IDS, isDocumentAction, type DocumentAction } from "../documents/ai-action-ids.ts";
 import { IMAGE_SIZES, IMAGE_STYLES, type ImageRatio, type ImageStyle } from "../studio/image.ts";
-import { isDeck, type Deck } from "../studio/presentation.ts";
+import { isDeck, type DeckInput } from "../studio/presentation.ts";
 import type { CreativeBrief } from "../runs/plan.ts";
 import { MAX_SOURCE_DOCUMENT_CHARS } from "../runs/steps.ts";
 import { CHECKS, type CheckName } from "./checks.ts";
@@ -70,7 +70,7 @@ export type CopilotInput = {
 export type PresentationInput = {
   topic: string; count: number; audience: string; project: ProjectInput | null;
   source_document?: { title: string; content: string };
-  revise?: { deck: Deck; issues: Record<string, string>[] };
+  revise?: { deck: DeckInput; issues: Record<string, string>[] };
 };
 export type StoryboardInput = { idea: string; count: number; genre: string; project: ProjectInput | null };
 export type DocumentInput = { action: DocumentAction | "custom"; instruction: string | null; text: string; title: string; before: string; after: string };
@@ -80,7 +80,7 @@ export type DirectorInput = { goal: string; project: ProjectInput; documents: st
 /** שלב השמות: המטרה, הבריף מה-Director, כמה שמות, קריטריוני הקבלה ושם הפרויקט */
 export type WriterInput = { goal: string; brief: CreativeBrief; count: number; acceptance: string[]; projectTitle: string };
 /** הביקורת: הבקשה, הקריטריונים, הבריף, המצגת, ומספר השקופיות שהתבקש (לבדיקות בקוד שה-Reviewer מקבל — deckWarnings) */
-export type ReviewerInput = { goal: string; task: string; acceptance: string[]; brief: CreativeBrief; deck: Deck; count: number };
+export type ReviewerInput = { goal: string; task: string; acceptance: string[]; brief: CreativeBrief; deck: DeckInput; count: number };
 
 export type FixtureInput =
   | { suite: "copilot"; value: CopilotInput }
@@ -171,7 +171,7 @@ function acceptance(where: string, v: unknown): string[] {
   return v.map((c, i) => str(`${where}[${i}]`, c, { max: 300 }));
 }
 
-function deck(where: string, v: unknown): Deck {
+function deck(where: string, v: unknown): DeckInput {
   if (!isDeck(v)) fail(where, "צריך להיות מצגת תקינה ({ title, slides: [{ title, bullets, notes }] }, כמו isDeck)");
   return v;
 }

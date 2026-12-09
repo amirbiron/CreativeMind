@@ -39,6 +39,10 @@ export const DOCUMENT_ID = "66666666-6666-4666-8666-666666666666";
 // ההנחיה שמוח התמונות המדומה מחזיר. תיאור שמכיל ENGINEER_FAILS — המוח מחזיר JSON בלי prompt, והנתיב חוזר לתיאור
 export const ENGINEERED_PROMPT = "A fox cub in a red scarf on a tiled roof, full moon, soft illustration";
 export const ENGINEER_FAILS = "תקלה-במוח";
+// D1: נושא של מצגת או רעיון של לוח סיפור שמכיל MODEL_IDS — המודל המדומה מחזיר שקופיות וסצנות עם מזהה משלו (MODEL_ID, UUID תקין),
+// כדי לבדוק שהשרת מחליף אותו במזהה שלו. מודל אמיתי לא מתבקש להחזיר מזהים, אבל הסכמה לא אוסרת שדה נוסף
+export const MODEL_IDS = "מזהים-מהמודל";
+export const MODEL_ID = "aaaaaaaa-0000-4000-8000-0000000000aa";
 // תמונה של פיקסל אחד (PNG), בשביל תשובת המחולל המדומה
 const PIXEL_PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
 // title ו-content — בשביל התבנית "מצגת ממסמך" (שלב 7): ה-Director רואה את השם, ושלב המצגת את התוכן
@@ -132,7 +136,8 @@ function completion(body) {
   let content = "תשובה מהמודל המדומה";
   const data = (() => { try { return JSON.parse(user); } catch { return {}; } })();
   if (body.response_format?.type === "json_object" && system.includes("# Role: Presentation Architect")) {
-    const slide = (title) => ({ title, bullets: ["נקודה"], notes: "" });
+    const own = String(data.topic ?? "").includes(MODEL_IDS) ? { id: MODEL_ID } : {};
+    const slide = (title) => ({ ...own, title, bullets: ["נקודה"], notes: "" });
     content = JSON.stringify({ title: data.revise ? FIXED_DECK_TITLE : "מצגת", slides: [slide("א"), slide("ב"), slide("ג")] });
   } else if (body.response_format?.type === "json_object" && system.includes("# Role: Creative Director")) {
     content = JSON.stringify(directorReply(data));
@@ -144,7 +149,8 @@ function completion(body) {
   } else if (body.response_format?.type === "json_object" && system.includes("# Role: Image Prompt Engineer")) {
     content = JSON.stringify(user.includes(ENGINEER_FAILS) ? { text: "בלי prompt" } : { prompt: ENGINEERED_PROMPT });
   } else if (body.response_format?.type === "json_object") {
-    content = JSON.stringify({ title: "סיפור", characters: "דמות", scenes: [{ title: "סצנה", description: "תיאור", dialogue: "שלום", visual: "תמונה" }] });
+    const own = String(data.idea ?? "").includes(MODEL_IDS) ? { id: MODEL_ID } : {};
+    content = JSON.stringify({ title: "סיפור", characters: "דמות", scenes: [{ ...own, title: "סצנה", description: "תיאור", dialogue: "שלום", visual: "תמונה" }] });
   }
   return {
     id: "chatcmpl-e2e", object: "chat.completion", created: 0, model: `${body.model}-e2e`,
@@ -296,6 +302,7 @@ export function startFakeBackend(port) {
   // המסמכים והתמונות של השרת הזה (שלב 7: שלב השמות יוצר מסמך, שלב התמונה — שורה ב-assets), והריצות (tests/e2e/fake-runs.mjs)
   const documents = DOCUMENTS.map((d) => ({ ...d }));
   const assets = [];
+  const storyboards = [];
   const runsStore = createRunsStore({ userId: USER_ID, proposals, documents, assets });
   const budget = { reserved: [], settled: [] };
   const heldImages = [];
@@ -480,6 +487,13 @@ export function startFakeBackend(port) {
         messages.push(...rows);
         return send(res, 201, rows.map(({ id, role, content, created_at, seq: n }) => ({ id, role, content, created_at, seq: n })));
       }
+      // שמירה של מצגת או לוח סיפור מהסטודיו (insert … select().single()): השורה נשמרת ומוחזרת כמו ש-PostgREST מחזיר אותה.
+      // המצגות באותה רשימה של הריצות (fake-runs.mjs), כדי שקריאה אחת תראה את כולן
+      if (req.method === "POST" && (table === "presentations" || table === "storyboards")) {
+        const row = { id: crypto.randomUUID(), created_at: "2026-12-09T00:00:00Z", ...body };
+        (table === "presentations" ? runsStore.presentations : storyboards).push(row);
+        return send(res, 201, single ? pick(row, url) : [pick(row, url)]);
+      }
       if (req.method === "POST" && table === "assets") {
         // createImageAsset מבקש את המזהה של השורה (select("id").single()); בקשה בלי single מקבלת מערך ריק, כמו קודם.
         // השורה נשמרת — הסיום של שלב תמונה בריצה בודק שהיא קיימת ושל המשתמש (finish_workflow_step)
@@ -491,5 +505,5 @@ export function startFakeBackend(port) {
       return send(res, 404, { message: `not mocked: ${req.method} ${url.pathname}` });
     });
   });
-  return new Promise((resolve) => server.listen(port, "127.0.0.1", () => resolve({ log, proposals, state, budget, documents, assets, runs: runsStore, heldImages: () => heldImages.length, releaseImages, close: () => { releaseImages(); server.close(); } })));
+  return new Promise((resolve) => server.listen(port, "127.0.0.1", () => resolve({ log, proposals, state, budget, documents, assets, storyboards, runs: runsStore, heldImages: () => heldImages.length, releaseImages, close: () => { releaseImages(); server.close(); } })));
 }

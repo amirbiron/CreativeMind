@@ -7,6 +7,7 @@ import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { executeNextStep } from "../../lib/runs/execute.ts";
 import type { WorkPlan } from "../../lib/runs/plan.ts";
+import { isUuid } from "../../lib/uuid.ts";
 import { DECK, DOC, PROJECT, REPLY_COST, RUN, STEP, USER, fakeDb, model, quietly, resetEnv, slides, type FakeDbOpts, type Row } from "./fakes.ts";
 
 const brief = { objective: "להשיק בית קפה", audience: "תושבי השכונה", message: "המקום הקבוע שלך", tone: "חם", constraints: "", success: "100 לקוחות בחודש" };
@@ -130,7 +131,10 @@ test("מצגת בהשקה: מהשם שנבחר ומהבריף; מכסת המצג
   assert.ok(!("source_document" in (req.data ?? {})) && !("revise" in (req.data ?? {})));
   assert.ok(r.events.indexOf("rpc:reserve_presentation_generation") < r.events.indexOf("rpc:reserve_ai_budget"));
   const f = r.finishes[0];
-  assert.deepEqual(f.p_artifact, { type: "presentation", title: "בית הקפה השכונתי", slides: slides(3) });
+  // המזהים מהשרת (D1): לכל שקופית UUID משלה, והתוכן כמו שהמודל החזיר
+  const art = f.p_artifact as { type: string; title: string; slides: { id: string }[] };
+  assert.deepEqual({ ...art, slides: art.slides.map(({ id: _, ...rest }) => rest) }, { type: "presentation", title: "בית הקפה השכונתי", slides: slides(3) });
+  assert.ok(art.slides.every((x) => isUuid(x.id)) && new Set(art.slides.map((x) => x.id)).size === 3, "מזהה ייחודי לכל שקופית");
   assert.deepEqual(f.p_output, { title: "בית הקפה השכונתי", slides: 3, warnings: [] });
   assert.equal(f.p_cost, REPLY_COST);
 });
@@ -209,7 +213,9 @@ test("תמונה: input לא תקין במסד — internal, בלי dispatched �
 
 // ---------- ביקורת ותיקון
 
-const deckRow = { id: DECK, user_id: USER, project_id: PROJECT, title: "בית הקפה השכונתי", slides: slides(2) };
+// המצגת השמורה של הריצה, עם מזהי שקופיות (D1)
+const DECK_SLIDE_IDS = ["d1d1d1d1-0000-4000-8000-000000000001", "d1d1d1d1-0000-4000-8000-000000000002"];
+const deckRow = { id: DECK, user_id: USER, project_id: PROJECT, title: "בית הקפה השכונתי", slides: slides(2).map((x, i) => ({ id: DECK_SLIDE_IDS[i], ...x })) };
 const reviewTables = (extra: Row[] = []) => ({
   workflow_runs: [runRow(LAUNCH)],
   workflow_steps: [stepRow("names", "names", { approval: { name: "פינה" } }), stepRow("deck", "presentation", { artifact_type: "presentation", artifact_id: DECK }), ...extra],
@@ -225,7 +231,8 @@ test("ביקורת: הקשר נקי — הבקשה, הקריטריונים, הב
   assert.equal(req.role, "reviewer");
   assert.deepEqual(req.data?.request, { goal: LAUNCH.goal, task: 'A launch presentation for "פינה".' });
   assert.deepEqual(req.data?.acceptance_criteria, ["כותרות טענה", "קריאה לפעולה"]);
-  assert.deepEqual((req.data?.artifact as Row).deck, { title: deckRow.title, slides: deckRow.slides });
+  // המצגת מגיעה ל-Reviewer בלי מזהי השקופיות (D1 — הם של השרת)
+  assert.deepEqual((req.data?.artifact as Row).deck, { title: deckRow.title, slides: slides(2) });
   // התבקשו 3 שקופיות ונמצאו 2 — הבדיקה בקוד מגיעה ל-Reviewer
   assert.equal((req.data?.automated_checks as string[]).length, 1);
   const f = r.finishes[0];
@@ -256,14 +263,56 @@ test("תיקון: הכותב מקבל את המצגת ואת הבעיות והק
   const r = await advance({ claim: claimed("fix", "fix"), tables: reviewTables([stepRow("review", "review", { output: report })]) });
   assert.deepEqual(r.outcome, { status: "ran", key: "fix", ok: true });
   const revise = model.requests[0].data?.revise as { deck: unknown; issues: unknown[] };
-  assert.deepEqual(revise.deck, { title: deckRow.title, slides: deckRow.slides });
+  assert.deepEqual(revise.deck, { title: deckRow.title, slides: slides(2) }, "בלי מזהי השקופיות");
   assert.deepEqual(revise.issues, [
     { severity: "major", location: "שקופית 1", evidence: "שוק", why: "כותרת נושא", fix: "לנסח כטענה" },
     { failed_criterion: "קריאה לפעולה", evidence: "אין שקופית סיום" },
   ]);
   const f = r.finishes[0];
-  assert.deepEqual(f.p_artifact, { type: "presentation", id: DECK, title: "בית הקפה השכונתי", slides: slides(3) });
+  const art = f.p_artifact as { type: string; id: string; title: string; slides: { id: string }[] };
+  assert.deepEqual({ ...art, slides: art.slides.map(({ id: _, ...rest }) => rest) }, { type: "presentation", id: DECK, title: "בית הקפה השכונתי", slides: slides(3) });
+  // היו 2 שקופיות ועכשיו 3 — הזהות לא ברורה, וכל השקופיות מקבלות מזהים חדשים (החלטה של אמיר)
+  assert.ok(art.slides.every((x) => isUuid(x.id) && !DECK_SLIDE_IDS.includes(x.id)));
   assert.equal((f.p_output as { fixed: number }).fixed, 2);
+});
+
+test("תיקון שלא שינה את מספר השקופיות: כל שקופית שומרת את המזהה שלה לפי מקום (D1)", async () => {
+  model.replies.presentation = JSON.stringify({ title: "בית הקפה השכונתי", slides: [{ title: "טענה מתוקנת", bullets: ["נקודה"], notes: "" }, { title: "טענה 2", bullets: ["נקודה"], notes: "הערה" }] });
+  const report = { verdict: "revise", criteria: [], issues: [{ severity: "major", location: "שקופית 1", fix: "לנסח כטענה" }] };
+  const r = await advance({ claim: claimed("fix", "fix"), tables: reviewTables([stepRow("review", "review", { output: report })]) });
+  const art = r.finishes[0].p_artifact as { slides: { id: string; title: string }[] };
+  assert.deepEqual(art.slides.map((x) => x.id), DECK_SLIDE_IDS);
+  assert.equal(art.slides[0].title, "טענה מתוקנת");
+});
+
+test("מזהים שהמודל החזיר לא נשמרים (D1): ביצירת המצגת, ובתיקון שבו מספר השקופיות השתנה — כל שקופית מקבלת מזהה מהשרת", async () => {
+  const MODEL_ID = "aaaaaaaa-0000-4000-8000-000000000001";
+  const withIds = (n: number) => JSON.stringify({ title: "בית הקפה השכונתי", slides: slides(n).map((x, i) => ({ id: i ? `aaaaaaaa-0000-4000-8000-00000000000${i + 1}` : MODEL_ID, ...x })) });
+  model.replies.presentation = withIds(3);
+  const made = await advance({
+    claim: claimed("deck", "presentation"),
+    tables: { workflow_runs: [runRow(LAUNCH)], workflow_steps: [stepRow("names", "names", { approval: { name: "פינה" } }), stepRow("deck", "presentation", { status: "running" })] },
+  });
+  const created = (made.finishes[0].p_artifact as { slides: { id: string }[] }).slides;
+  assert.ok(created.length === 3 && created.every((x) => isUuid(x.id) && !x.id.startsWith("aaaaaaaa-")), JSON.stringify(created));
+  // תיקון: היו 2, המודל מחזיר 3 עם מזהים משלו
+  const report = { verdict: "revise", criteria: [], issues: [{ severity: "major", fix: "להוסיף שקופית סיום" }] };
+  const fixed = await advance({ claim: claimed("fix", "fix"), tables: reviewTables([stepRow("review", "review", { output: report })]) });
+  const after = (fixed.finishes[0].p_artifact as { slides: { id: string }[] }).slides;
+  assert.ok(after.length === 3 && after.every((x) => isUuid(x.id) && !x.id.startsWith("aaaaaaaa-") && !DECK_SLIDE_IDS.includes(x.id)), JSON.stringify(after));
+});
+
+test("מצגת ישנה עם מזהה מטיפוס אחר (id: 1, id: null — נשמרה לפני D1): הביקורת והתיקון עובדים, ולא deck_missing; התיקון נותן מזהים תקינים", async () => {
+  const legacy = { ...deckRow, slides: slides(2).map((x, i) => ({ id: i ? null : 1, ...x })) };
+  model.replies.reviewer = JSON.stringify({ verdict: "pass", criteria: [], issues: [] });
+  const reviewed = await advance({ claim: claimed("review", "review"), tables: { ...reviewTables(), presentations: [legacy] } });
+  assert.deepEqual(reviewed.outcome, { status: "ran", key: "review", ok: true });
+  assert.deepEqual((model.requests[0].data?.artifact as Row).deck, { title: deckRow.title, slides: slides(2) }, "בלי המזהים הישנים");
+  model.replies.presentation = JSON.stringify({ title: "בית הקפה השכונתי", slides: slides(2) });
+  const report = { verdict: "revise", criteria: [], issues: [{ severity: "major", fix: "לנסח כטענה" }] };
+  const fixed = await advance({ claim: claimed("fix", "fix"), tables: { ...reviewTables([stepRow("review", "review", { output: report })]), presentations: [legacy] } });
+  const after = (fixed.finishes[0].p_artifact as { slides: { id: string }[] }).slides;
+  assert.ok(after.length === 2 && after.every((x) => isUuid(x.id)) && after[0].id !== after[1].id, JSON.stringify(after));
 });
 
 // ---------- כשלים כלליים
