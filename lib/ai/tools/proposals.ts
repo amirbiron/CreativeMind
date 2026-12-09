@@ -83,7 +83,24 @@ export function toDto(row: Record<string, unknown>, now = Date.now()): ProposalD
     warnings: Array.isArray(result.warnings) ? result.warnings.filter((w): w is string => typeof w === "string") : [],
     errorCode: typeof row.error_code === "string" ? row.error_code : null,
     expiresAt,
+    ...planOutcome(tool, status, result),
   };
+}
+
+/**
+ * התוצאה של propose_plan שבוצע, מתוך result (execute.ts): הסטטוס, השאלות או הסיבה, ומזהה הצעת run_workflow. ערך בצורה לא צפויה
+ * מושמט, ולא מוצג (U3) — השורה נכתבת דרך finish_action_proposal, שמשתמש יכול לקרוא לה בעצמו על הצעה שהוא תפס
+ */
+function planOutcome(tool: ProposalTool, status: ProposalStatus, result: Record<string, unknown>): Pick<ProposalDto, "planStatus" | "notes" | "nextProposalId"> {
+  const none = { planStatus: null, notes: [], nextProposalId: null };
+  if (tool !== "propose_plan" || status !== "done") return none;
+  const strings = (v: unknown) => (Array.isArray(v) ? v : [v]).filter((s): s is string => typeof s === "string" && s.trim() !== "");
+  switch (result.plan_status) {
+    case "ready": return { planStatus: "ready", notes: [], nextProposalId: isUuid(result.next_proposal_id) ? result.next_proposal_id : null };
+    case "blocked": return { planStatus: "blocked", notes: strings(result.questions), nextProposalId: null };
+    case "no_template": return { planStatus: "no_template", notes: strings(result.reason), nextProposalId: null };
+    default: return none;
+  }
 }
 
 /**
@@ -91,10 +108,13 @@ export function toDto(row: Record<string, unknown>, now = Date.now()): ProposalD
  * (התצוגה ב-toDto, הביצוע ב-execute.ts, הטופס הממולא של open_studio) גוזר ממנה את הצורה המעובדת דרך אותו PARSE. כך יש
  * בודק אחד ולא שניים: בצורה המעובדת השמות שונים (text ← topic, ‏key_message ← message), והיא לא עוברת את PARSE שוב.
  * ה-hash של האישור מחושב מאותם פרמטרים שמורים. serverContext — מה שהשרת קבע ולא המודל (למשל הגרסה של הבריף שהעוזר ראה).
- * הבעלות, השיחה והפרויקט נבדקים במדיניות של הטבלה; שגיאת מסד נזרקת.
+ * messageId — רק להצעת המשך שנוצרת אחרי שהתור כבר נשמר (run_workflow מאישור של propose_plan): ההצעה נוצרת כבר מקושרת להודעה,
+ * בכתיבה אחת. הצעה מאמצע תור נוצרת בלי הודעה ומקושרת כשהתור נשמר (attachProposals).
+ * הבעלות, השיחה, הפרויקט וההודעה נבדקים במדיניות של הטבלה; שגיאת מסד נזרקת.
  */
 export async function createProposal(db: SupabaseClient, input: {
   userId: string; conversationId: string; projectId: string | null; tool: ProposalTool; args: Record<string, unknown>; serverContext?: Record<string, unknown>;
+  messageId?: string | null;
 }): Promise<ProposalDto> {
   // הגנה על החוזה: מה שנשמר חייב לעבור PARSE, אחרת ההצעה לא תוצג ולא תבוצע
   if (!PARSE[input.tool](input.args).ok) throw new Error("createProposal: הפרמטרים לא עוברים בדיקה");
@@ -107,6 +127,7 @@ export async function createProposal(db: SupabaseClient, input: {
     args_hash: argsHash(input.args),
     server_context: input.serverContext ?? {},
     expires_at: new Date(Date.now() + PROPOSAL_TTL_MS).toISOString(),
+    message_id: input.messageId ?? null,
   }).select(COLUMNS).single();
   if (error) throw error;
   const dto = toDto(data as Record<string, unknown>);

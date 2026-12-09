@@ -82,3 +82,15 @@ test("ADMIN_USER_IDS: מזהים מופרדים בפסיקים, רווחים ו�
   assert.equal(isAdmin(A, { ADMIN_USER_IDS: "" }), false, "משתנה ריק — אין אדמינים");
   assert.equal(isAdmin("toString", { ADMIN_USER_IDS: A }), false);
 });
+
+test("התקציב: התקרה והסוגים בקוד זהים למה שהפונקציה במסד אוכפת (supabase/schema.sql)", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { BUDGET_KINDS, DAILY_BUDGET_MICROS } = await import("../../lib/ai/budget-estimates.ts");
+  const sql = readFileSync(new URL("../../supabase/schema.sql", import.meta.url), "utf8");
+  const fn = sql.slice(sql.indexOf("create or replace function public.reserve_ai_budget"), sql.indexOf("revoke all on function public.reserve_ai_budget"));
+  assert.ok(fn.includes(`spent + p_estimate > ${DAILY_BUDGET_MICROS}`), "התקרה של המשתמש בפונקציה שונה מ-DAILY_BUDGET_MICROS");
+  const kinds = [...fn.matchAll(/p_kind not in \(([^)]*)\)/g)][0]?.[1].split(",").map((k) => k.trim().replace(/'/g, ""));
+  assert.deepEqual(kinds, [...BUDGET_KINDS]);
+  const check = [...sql.matchAll(/kind text not null check \(kind in \(([^)]*)\)\)/g)].map((m) => m[1].split(",").map((k) => k.trim().replace(/'/g, "")));
+  assert.ok(check.some((list) => JSON.stringify(list) === JSON.stringify([...BUDGET_KINDS])), "ה-check של ai_cost_events.kind שונה מ-BUDGET_KINDS");
+});

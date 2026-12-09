@@ -2,7 +2,7 @@ import { blockKey, type PromptBlock } from "../../prompts/compose.ts";
 import { PLAYBOOKS, PLAYBOOK_NAMES } from "../../prompts/playbooks.ts";
 import { IMAGE_SIZES, IMAGE_STYLES } from "../../studio/image.ts";
 import { STORY_GENRES } from "../../studio/storyboard.ts";
-import { STUDIOS, type ProposalTool } from "./catalog.ts";
+import { STUDIOS, type ModelProposalTool } from "./catalog.ts";
 
 /**
  * הכלים כפי שהמודל רואה אותם — רישום מרכזי אחד (Project-Vision: "יכולות וכלים הרשומים באופן מרכזי"; Prompt-Engineering-
@@ -17,7 +17,8 @@ import { STUDIOS, type ProposalTool } from "./catalog.ts";
  */
 
 export type ToolScope = "home" | "project";
-export type CopilotToolName = "use_playbook" | ProposalTool;
+/** הכלים שהמודל רואה. run_workflow לא כאן: השרת יוצר אותו אחרי ש-propose_plan אושר (lib/ai/tools/catalog.ts) */
+export type CopilotToolName = "use_playbook" | ModelProposalTool;
 
 const nullableString = { type: ["string", "null"] } as const;
 const nullableEnum = (values: readonly string[]) => ({ type: ["string", "null"], enum: [...values, null] });
@@ -100,6 +101,21 @@ export const TOOL_DEFS: Readonly<Record<CopilotToolName, ToolDef>> = {
       additionalProperties: false,
     },
     scopes: ["home", "project"],
+  },
+  // שלב 7: תוכנית רב-שלבית מה-Creative Director. רק בשיחה של פרויקט (החלטה של אמיר, 9.12.2026): הבריף בא מהפרויקט, התוצרים
+  // נשמרים אליו, והתבנית "מצגת ממסמך" בוחרת ממסמכי הפרויקט
+  propose_plan: {
+    block: {
+      id: "tool-propose-plan", version: 1,
+      text: "Propose a multi-step plan for a goal that needs two or more deliverables with dependencies — for example a launch (name options, a presentation and images), or a presentation built from one of the project's documents. The user approves with one click; then the Creative Director builds the plan from the project brief, and the user sees it with its estimated cost before anything runs. Put the goal in `goal`, in the user's words, with every detail they gave. For a single deliverable use open_studio or generate_image instead.",
+    },
+    parameters: {
+      type: "object",
+      properties: { goal: { type: "string" } },
+      required: ["goal"],
+      additionalProperties: false,
+    },
+    scopes: ["project"],
   },
 };
 

@@ -19,6 +19,14 @@ const RAW: Record<ProposalTool, Record<string, unknown>> = {
   save_document: { title: " מסמך ", content: "# כותרת\n\nתוכן" },
   update_brief: { goal: null, audience: "  סטודנטים ", key_message: "המקום שלך", tone: null, constraints: null, rejected: null },
   generate_image: { description: "כוס קפה", style: "photo", ratio: "portrait" },
+  propose_plan: { goal: "  השקה של בית קפה  " },
+  // run_workflow לא נשלח מהמודל: השרת יוצר אותו מתוכנית של ה-Director (lib/runs/plan.ts)
+  run_workflow: {
+    template: "deck_from_document", goal: "מצגת מהתוכנית",
+    brief: { objective: "גיוס", audience: "משקיעים", message: "שוק גדול", tone: "", constraints: "", success: "פגישה שנייה" },
+    document: { id: "dddddddd-dddd-4ddd-8ddd-dddddddddddd", title: "תוכנית עסקית" },
+    deck: { count: 5, audience: "" }, acceptance: { deck: ["כותרות טענה", "קריאה לפעולה"] },
+  },
 };
 
 test("PARSE: ברירות מחדל, trim, ומיפוי שמות השדות לצורה של הבריף והסטודיו", () => {
@@ -153,7 +161,7 @@ test("שער הכלים: update_brief נקשר לגרסת הבריף שבהקש�
 
 test("הקשר: היכולות נגזרות מהכלים שנשלחים, לפי עמוד הבית או פרויקט; recent_actions רק כשיש", () => {
   assert.deepEqual(toolsFor("home"), ["use_playbook", "open_studio", "save_document", "generate_image"]);
-  assert.deepEqual(toolsFor("project"), ["use_playbook", "open_studio", "save_document", "update_brief", "generate_image"]);
+  assert.deepEqual(toolsFor("project"), ["use_playbook", "open_studio", "save_document", "update_brief", "generate_image", "propose_plan"]);
   assert.deepEqual(copilotTools("project").map((t) => t.name), toolsFor("project"));
   assert.ok(copilotTools("home").every((t) => t.strict === true && t.type === "function"));
   const home = capabilitiesText("home");
@@ -161,6 +169,8 @@ test("הקשר: היכולות נגזרות מהכלים שנשלחים, לפי 
   assert.match(home, /generate_image \(creates a proposal; runs only after the user approves it\)/);
   assert.ok(!home.includes("update_brief"), "בעמוד הבית אין בריף");
   assert.ok(capabilitiesText("project").includes("update_brief (creates a proposal"));
+  assert.ok(capabilitiesText("project").includes("propose_plan (creates a proposal; runs only after the user approves it)"));
+  assert.ok(!home.includes("propose_plan"), "תוכנית עבודה רק בשיחת פרויקט");
   assert.match(capabilitiesText(null), /^tools: none$/m);
 
   assert.ok(!copilotContext({ addressForm: null, project: null, tools: "home" }).includes("recent_actions"));

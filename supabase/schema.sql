@@ -504,10 +504,15 @@ create index if not exists action_proposals_message_idx on public.action_proposa
 alter table public.action_proposals enable row level security;
 drop policy if exists "Own proposals read" on public.action_proposals;
 create policy "Own proposals read" on public.action_proposals for select using (auth.uid() = user_id);
--- יצירה בשרת, בסשן של המשתמש: רק בשבילו, רק בשיחה שלו, עם הפרויקט של השיחה, וכהצעה פתוחה בלי תוצאה
+-- יצירה בשרת, בסשן של המשתמש: רק בשבילו, רק בשיחה שלו, עם הפרויקט של השיחה, וכהצעה פתוחה בלי תוצאה.
+-- message_id ביצירה — רק הודעת עוזר מאותה שיחה (אותם תנאים של attach_action_proposals). הצעה שנוצרת באמצע תור נוצרת בלי הודעה
+-- ומקושרת כשהתור נשמר; הצעת המשך (run_workflow שנוצרת מאישור של propose_plan, שלב 7) נוצרת כבר מקושרת להודעה של ההצעה שיצרה
+-- אותה — בכתיבה אחת, כדי שלא תישאר הצעה בלי הודעה (שלא מוצגת) אם הקישור נכשל אחרי היצירה
 drop policy if exists "Own proposals create" on public.action_proposals;
 create policy "Own proposals create" on public.action_proposals for insert with check (
- auth.uid() = user_id and status = 'pending' and result is null and error_code is null and message_id is null
+ auth.uid() = user_id and status = 'pending' and result is null and error_code is null
+ and (message_id is null or exists (select 1 from public.messages m
+  where m.id = message_id and m.role = 'assistant' and m.conversation_id = action_proposals.conversation_id))
  and decided_at is null and finished_at is null and exec_token_hash is null
  and expires_at > now() and expires_at <= now() + interval '7 days'
  and exists (select 1 from public.conversations c where c.id = conversation_id and c.user_id = auth.uid()

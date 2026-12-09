@@ -47,7 +47,17 @@ export type ProposalView = {
   warnings: string[];
   errorCode: string | null;
   expiresAt: string;
+  /**
+   * תוצאה של propose_plan שבוצע (שלב 7): ready — התוכנית מוכנה, והצעת run_workflow (nextProposalId) מחכה לאישור; blocked — חסר
+   * מידע, ו-notes הן השאלות; no_template — אף תבנית לא מתאימה, ו-notes היא הסיבה. בשאר הכלים: null, ‏[] ו-null
+   */
+  planStatus: PlanStatus | null;
+  notes: string[];
+  nextProposalId: string | null;
 };
+
+export const PLAN_STATUSES = ["ready", "blocked", "no_template"] as const;
+export type PlanStatus = (typeof PLAN_STATUSES)[number];
 
 export type ChatMessageWire = { id: string; role: "user" | "assistant"; content: string; created_at: string };
 
@@ -91,7 +101,10 @@ export function isProposalView(v: unknown): v is ProposalView {
     && typeof v.argsHash === "string" && (PROPOSAL_STATUSES as readonly string[]).includes(String(v.status))
     && (v.messageId === null || typeof v.messageId === "string") && (v.url === null || typeof v.url === "string")
     && Array.isArray(v.warnings) && v.warnings.every((w) => typeof w === "string")
-    && (v.errorCode === null || typeof v.errorCode === "string") && typeof v.expiresAt === "string";
+    && (v.errorCode === null || typeof v.errorCode === "string") && typeof v.expiresAt === "string"
+    && (v.planStatus === null || (PLAN_STATUSES as readonly string[]).includes(String(v.planStatus)))
+    && Array.isArray(v.notes) && v.notes.every((n) => typeof n === "string")
+    && (v.nextProposalId === null || typeof v.nextProposalId === "string");
 }
 
 export class ChatStreamError extends Error {}

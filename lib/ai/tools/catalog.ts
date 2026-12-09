@@ -2,19 +2,24 @@ import { BRIEF_FIELDS, BRIEF_LABELS, MAX_BRIEF_FIELD_CHARS, type BriefField } fr
 import { MAX_CONTENT_CHARS, MAX_TITLE_CHARS, charCount } from "../../documents/limits.ts";
 import { IMAGE_FAILURE_MESSAGES, IMAGE_RATIO_LABELS, IMAGE_SIZES, IMAGE_STYLES, type ImageRatio, type ImageStyle } from "../../studio/image.ts";
 import { DEFAULT_STORY_GENRE, STORY_GENRES } from "../../studio/storyboard.ts";
+import { TEMPLATE_LABELS, parsePlan, planDetails, type WorkPlan } from "../../runs/plan.ts";
+import { MAX_SOURCE_DOCUMENT_CHARS } from "../../runs/steps.ts";
 
 /**
  * הכלים של ה-Copilot שדורשים אישור — החלק שמשותף לשרת ולדפדפן: השמות, רמת האישור, בדיקת הפרמטרים שהמודל שלח, והתצוגה
  * בכרטיס. קוד טהור בלי תלויות שרת, כי כרטיס ההצעה (components/chat/ProposalCard.tsx) מציג את אותם פרטים שהשרת בדק.
  * ההגדרות שהמודל רואה (תיאורים וסכמות באנגלית) — רק בשרת: lib/ai/tools/definitions.ts. הביצוע — lib/ai/tools/execute.ts.
  *
- * רמות האישור לפי הטבלה במפרט V2 ("כלים ואישורים"): לחיצה אחת — open_studio, ‏save_document, ‏update_brief; אישור מפורש —
- * generate_image (עולה מכסה). use_playbook הוא אוטומטי ולא נוצרת לו הצעה, ולכן הוא לא כאן.
+ * רמות האישור לפי הטבלה במפרט V2 ("כלים ואישורים"): לחיצה אחת — open_studio, ‏save_document, ‏update_brief, ‏propose_plan; אישור
+ * מפורש — generate_image (עולה מכסה) ו-run_workflow (ריצה עם הערכת עלות). use_playbook הוא אוטומטי ולא נוצרת לו הצעה, ולכן הוא
+ * לא כאן. run_workflow לא נשלח למודל: השרת יוצר אותו אחרי ש-propose_plan אושר וה-Director החזיר תוכנית (lib/ai/tools/execute.ts).
  */
 
 /** הכלים שיוצרים הצעה. הרשימה זהה ל-check של העמודה tool בטבלה action_proposals (supabase/schema.sql) */
-export const PROPOSAL_TOOLS = ["open_studio", "save_document", "update_brief", "generate_image"] as const;
+export const PROPOSAL_TOOLS = ["open_studio", "save_document", "update_brief", "generate_image", "propose_plan", "run_workflow"] as const;
 export type ProposalTool = (typeof PROPOSAL_TOOLS)[number];
+/** הכלים שהמודל יכול לקרוא להם ישירות — כולם חוץ מ-run_workflow, שהשרת יוצר */
+export type ModelProposalTool = Exclude<ProposalTool, "run_workflow">;
 
 export type ApprovalLevel = "click" | "explicit";
 export const TOOL_LEVEL: Readonly<Record<ProposalTool, ApprovalLevel>> = {
@@ -22,6 +27,8 @@ export const TOOL_LEVEL: Readonly<Record<ProposalTool, ApprovalLevel>> = {
   save_document: "click",
   update_brief: "click",
   generate_image: "explicit",
+  propose_plan: "click",
+  run_workflow: "explicit",
 };
 
 export function isProposalTool(value: unknown): value is ProposalTool {
@@ -66,6 +73,8 @@ export type ToolArgs = {
   save_document: { title: string; content: string };
   update_brief: { fields: Partial<Record<BriefField, string>> };
   generate_image: { description: string; style: ImageStyle; ratio: ImageRatio };
+  propose_plan: { goal: string };
+  run_workflow: WorkPlan;
 };
 
 export type ParseResult<T> = { ok: true; args: T } | { ok: false; error: string };
@@ -177,6 +186,17 @@ export const PARSE: { [T in ProposalTool]: (raw: unknown) => ParseResult<ToolArg
     if (typeof raw.ratio !== "string" || !Object.hasOwn(IMAGE_SIZES, raw.ratio)) return { ok: false, error: `ratio must be one of: ${Object.keys(IMAGE_SIZES).join(", ")}` };
     return { ok: true, args: { description, style: raw.style as ImageStyle, ratio: raw.ratio as ImageRatio } };
   },
+  propose_plan(raw) {
+    if (!isRecord(raw)) return { ok: false, error: "arguments must be an object" };
+    // המטרה כפי שה-Copilot ניסח אותה, עד 2,000 תווים — אותה תקרה של goal בתוכנית (lib/runs/plan.ts)
+    const goal = text(raw.goal, "goal", 2000);
+    if (failed(goal)) return { ok: false, error: goal.error };
+    return { ok: true, args: { goal } };
+  },
+  run_workflow(raw) {
+    const r = parsePlan(raw);
+    return r.ok ? { ok: true, args: r.value } : { ok: false, error: r.error };
+  },
 };
 
 /**
@@ -202,6 +222,8 @@ export function proposalLabel<T extends ProposalTool>(tool: T, args: ToolArgs[T]
     case "save_document": return `שמירת מסמך חדש: ${(args as ToolArgs["save_document"]).title}`;
     case "update_brief": return `עדכון הבריף: ${Object.keys((args as ToolArgs["update_brief"]).fields).map((f) => BRIEF_LABELS[f as BriefField].label).join(", ")}`;
     case "generate_image": return "יצירת תמונה";
+    case "propose_plan": return "הכנת תוכנית עבודה";
+    case "run_workflow": return `הפעלת התוכנית: ${TEMPLATE_LABELS[(args as WorkPlan).template]}`;
   }
   return tool;
 }
@@ -227,6 +249,12 @@ export function proposalDetails<T extends ProposalTool>(tool: T, args: ToolArgs[
       const a = args as ToolArgs["generate_image"];
       return [{ label: "תיאור", value: preview(a.description, 300) }, { label: "סגנון", value: IMAGE_STYLES[a.style] }, { label: "יחס", value: IMAGE_RATIO_LABELS[a.ratio] }];
     }
+    case "propose_plan": {
+      const a = args as ToolArgs["propose_plan"];
+      return [{ label: "מטרה", value: preview(a.goal, 400) }, { label: "מה יקרה", value: "ה-Creative Director יבנה תוכנית מהבריף של הפרויקט. היא תוצג עם הערכת עלות, ושום דבר לא ירוץ לפני שתאשרו אותה." }];
+    }
+    case "run_workflow":
+      return planDetails(args as WorkPlan).map((d) => ({ label: d.label, value: preview(d.value, 400) }));
   }
   return [];
 }
@@ -240,6 +268,9 @@ export const PROPOSAL_FAILURE_MESSAGES: Readonly<Record<string, string>> = {
   project_missing: "הפרויקט של ההצעה כבר לא קיים.",
   brief_changed: "הבריף השתנה מאז שההצעה נוצרה, ולכן היא לא בוצעה. בקשו מהעוזר הצעה חדשה.",
   internal: "הביצוע נכשל. נסו שוב בעוד רגע.",
+  plan_invalid: "ה-Creative Director לא החזיר תוכנית תקינה. אפשר לבקש מהעוזר שוב.",
+  document_missing: "המסמך שהתוכנית נשענת עליו כבר לא נמצא בפרויקט.",
+  document_too_long: `המסמך שהתוכנית נשענת עליו ארוך מדי למצגת (יותר מ-${MAX_SOURCE_DOCUMENT_CHARS.toLocaleString("en-US")} תווים).`,
   ...IMAGE_FAILURE_MESSAGES,
 };
 
