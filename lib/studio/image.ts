@@ -61,7 +61,13 @@ export const IMAGE_FAILURE_MESSAGES: Readonly<Record<ImageFailureCode, string>> 
   provider_failed: "שירות יצירת התמונות לא הצליח להשלים את הבקשה",
 };
 
-export const DEFAULT_IMAGE_MODEL = "gpt-image-1";
+/**
+ * מודל ברירת המחדל, כש-OPENAI_IMAGE_MODEL לא מוגדר. עד דצמבר 2026 זה היה gpt-image-1, ש-OpenAI השביתה ב-23.10.2026
+ * (‏GET /v1/models/gpt-image-1 מחזיר shutdown_date ‏"2026-10-23", נבדק 9.12.2026). חייב להיות לו פרופיל ספק (למטה): בלי פרופיל
+ * מוח התמונות לא רץ, וכל תמונה נוצרת מהתיאור המקורי (engineeredPrompt ב-lib/studio/image-service.ts) — וזה קרה בפרודקשן כשהמשתנה
+ * הוחלף למודל בלי פרופיל. הבדיקה ב-tests/studio/image.test.ts מוודאת שלברירת המחדל יש פרופיל
+ */
+export const DEFAULT_IMAGE_MODEL = "gpt-image-2.6-sunburst";
 
 export function imageModel(): string {
   return process.env.OPENAI_IMAGE_MODEL || DEFAULT_IMAGE_MODEL;
@@ -98,10 +104,21 @@ export function imageGenerationsUrl(baseURL: string): string {
 /**
  * מה שהספק מקבל, לכל מודל שנבדק מול מקור. הבדיקות של ערכת הבדיקות ("יחס ואורך שהספק תומך בהם" במפרט) נשענות על
  * הפרופיל של המודל שמוגדר. מודל בלי פרופיל כאן לא מקבל ערכים "סבירים": imageProviderProfile מחזירה null, והבדיקה
- * נכשלת עם הסבר — עד שמוסיפים לו פרופיל מדף המודל הרשמי או מקוד ה-SDK. (למשל GPT-Image-2.6 Sunburst, שעליו דובר
- * בדצמבר 2026: אין לו עדיין מקור, ולכן אין לו פרופיל.)
+ * נכשלת עם הסבר — עד שמוסיפים לו פרופיל מדף המודל הרשמי או מקוד ה-SDK.
  *
- * gpt-image-1 — מתוך ImageGenerateParams ב-node_modules/openai/resources/images.d.ts (openai 4.104.0):
+ * gpt-image-2.6-sunburst — מתוך ה-API reference של POST /v1/images/generations
+ * (developers.openai.com/api/docs/api-reference/images/create, נקרא 9.12.2026). ה-SDK המותקן (openai 4.104.0) קודם למודל, ולכן הוא
+ * לא מקור כאן:
+ * - prompt: "The maximum length is 32000 characters." — בתווים, כמו ב-gpt-image-1.
+ * - size: "The standard sizes `1024x1024`, `1536x1024`, and `1024x1536` are supported by the GPT image models; `auto` is
+ *   supported for models that allow automatic sizing". מידות חופשיות (WIDTHxHEIGHT) מפורטות שם רק ל-gpt-image-2 ול-2.5, לא
+ *   ל-2.6 — ולכן לא נכנסות. quality ‏`medium` נתמך ("`high`, `medium` and `low` are supported for the GPT image models").
+ * - negativePrompt: ‏false — אין שדה כזה בגוף הבקשה.
+ * - נבדק מול ה-API (9.12.2026): הגוף של imageGenerationBody (גודל 1536x1024, ‏quality ‏medium) החזיר 200 עם data[0].b64_json.
+ *
+ * gpt-image-1 — הושבת (ראו DEFAULT_IMAGE_MODEL). הפרופיל נשאר, כי ריצות שמורות של ערכת הבדיקות נוצרו איתו, ובדיקה מחדש שלהן
+ * (‏--recheck) קוראת את הפרופיל של המודל שבבקשה השמורה. מתוך ImageGenerateParams ב-node_modules/openai/resources/images.d.ts
+ * (openai 4.104.0):
  * - prompt: "The maximum length is 32000 characters for `gpt-image-1`". המקור לא אומר איך נספרים התווים; כאן נספרות
  *   נקודות קוד (charCount), ובעברית אין הבדל בין השתיים.
  * - size: "Must be one of `1024x1024`, `1536x1024` (landscape), `1024x1536` (portrait), or `auto` (default value)
@@ -115,6 +132,12 @@ export function imageGenerationsUrl(baseURL: string): string {
 export type ImageProviderProfile = { sizes: readonly string[]; maxPromptChars: number; negativePrompt: boolean; source: string };
 
 const IMAGE_PROVIDER_PROFILES: Record<string, ImageProviderProfile> = {
+  "gpt-image-2.6-sunburst": {
+    sizes: ["1024x1024", "1536x1024", "1024x1536", "auto"],
+    maxPromptChars: 32_000,
+    negativePrompt: false,
+    source: "developers.openai.com/api/docs/api-reference/images/create (POST /images/generations), 9.12.2026",
+  },
   "gpt-image-1": {
     sizes: ["1024x1024", "1536x1024", "1024x1536", "auto"],
     maxPromptChars: 32_000,
