@@ -1,22 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { loadMessages, logChatError, runChatTurn } from "@/lib/ai/chat";
+import { homeSystemPrompt, homeTask } from "@/lib/ai/assistants";
 import { isFail, isUuid, readBody } from "@/lib/documents/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
 
 type Ctx = { params: Promise<{ id: string }> };
-
-/**
- * הוראות המערכת של העוזר בעמוד הבית, לפי הכלי שנבחר — כמו שהיו בנתיב הקודם (‏/api/ai/chat). ה-temperature של 0.8
- * שהיה שם לא נשלח יותר: gpt-6.2-sol לא מקבל אותו (ההסבר והמקור ב-lib/ai/chat.ts).
- */
-const BASE_PROMPT = "אתה CreativeMind AI. השב בעברית. ";
-const TASK_PROMPTS: Record<string, string> = {
-  writing: "התמקד בכתיבה",
-  ideas: "התמקד בסיעור מוחות",
-  chat: "סייע ביצירה",
-};
 
 /** שיחה של עמוד הבית ששייכת למשתמש — או null (לא קיימת, של מישהו אחר, או שייכת לפרויקט) */
 async function homeConversation(ctx: Ctx) {
@@ -52,14 +42,13 @@ export async function POST(req: NextRequest, ctx: Ctx) {
     if (!conversation) return denied(status as 401 | 404);
     const body = await readBody(req);
     if (isFail(body)) return body.response;
-    // Object.hasOwn ולא in: ‏"toString" in {} הוא true, ואז היה נכנס להוראות טקסט של פונקציה
-    const task = typeof body.task === "string" && Object.hasOwn(TASK_PROMPTS, body.task) ? body.task : "chat";
     const result = await runChatTurn({
       route: "POST /api/conversations/[id]",
       db,
       conversationId: conversation.id,
       prompt: body.prompt,
-      system: BASE_PROMPT + TASK_PROMPTS[task],
+      // הוראות המערכת לפי הכלי שנבחר (lib/ai/assistants.ts — אותו מקור שה-runner של ערכת הבדיקות בונה ממנו)
+      system: homeSystemPrompt(homeTask(body.task)),
     });
     return NextResponse.json(result.body, { status: result.status });
   } catch (err) {

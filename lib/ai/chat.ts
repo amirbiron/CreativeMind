@@ -28,11 +28,23 @@ const MAX_LOADED_MESSAGES = 500;
 /**
  * אורך התשובה שהמשתמש רואה, בטוקנים — 2000, הערך שהיה בשיחות עד היום. ‏lib/ai/model.ts מוסיף לזה את המקום
  * לחשיבה וקובע את שאר הפרמטרים. אם החשיבה בכל זאת ניצלה את כל התקרה לפני שנכתב טקסט, התשובה חוזרת ריקה,
- * ומטופלת למטה כשגיאה עם הסבר.
+ * ומטופלת למטה כשגיאה עם הסבר. מיוצא בשביל ה-runner של ערכת הבדיקות (scripts/eval-run.ts), שמבקש אותו אורך.
  */
-const MAX_ANSWER_TOKENS = 2000;
+export const CHAT_ANSWER_TOKENS = 2000;
 
 type Role = "user" | "assistant";
+
+/**
+ * ההודעות שנשלחות למודל בתור אחד: הוראות המערכת, ההיסטוריה (מהישנה לחדשה, אחרי fitHistory), וההודעה החדשה.
+ * מקום אחד למנוע ול-runner של ערכת הבדיקות, כדי שה-baseline ישלח בדיוק את המבנה שהעוזרים שולחים.
+ */
+export function chatMessages(system: string, history: readonly HistoryMessage[], prompt: string) {
+  return [
+    { role: "system" as const, content: system },
+    ...history.map((m) => ({ role: m.role, content: m.content })),
+    { role: "user" as const, content: prompt },
+  ];
+}
 
 let configWarned = false;
 function chatConfig() {
@@ -103,12 +115,8 @@ export async function runChatTurn(opts: {
   try {
     const ai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
     completion = await ai.chat.completions.create({
-      ...textRequest(MAX_ANSWER_TOKENS),
-      messages: [
-        { role: "system", content: system },
-        ...history.map((m) => ({ role: m.role, content: m.content })),
-        { role: "user", content: prompt },
-      ],
+      ...textRequest(CHAT_ANSWER_TOKENS),
+      messages: chatMessages(system, history, prompt),
     });
   } catch (err) {
     logChatError(`model ${model}`, err);

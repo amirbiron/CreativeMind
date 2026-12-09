@@ -24,6 +24,9 @@ import {
 import { DEFAULT_TEXT_MODEL, REASONING_ALLOWANCE_TOKENS } from "../../lib/ai/model.ts";
 import { PRESENTATION_SYSTEM_PROMPT } from "../../lib/studio/presentation.ts";
 import { STORYBOARD_SYSTEM_PROMPT } from "../../lib/studio/storyboard.ts";
+import { homeSystemPrompt, projectSystemPrompt } from "../../lib/ai/assistants.ts";
+import { chatMessages } from "../../lib/ai/chat.ts";
+import { DOCUMENT_ACTIONS, documentActionMessages } from "../../lib/documents/ai-actions.ts";
 
 const BASE = process.env.BASE || "http://127.0.0.1:3100";
 const FAKE_PORT = Number(process.env.FAKE_PORT || 54399);
@@ -41,15 +44,22 @@ const accessToken = [
 const session = { access_token: accessToken, token_type: "bearer", expires_in: 3600, expires_at: now + 3600, refresh_token: "e2e", user: { id: USER_ID, aud: "authenticated", role: "authenticated" } };
 const cookie = "sb-127-auth-token=base64-" + b64url(JSON.stringify(session));
 
-// לכל נתיב: הבקשה, אורך התשובה שהוא מבקש (לפני המקום לחשיבה), ומה צריך לחזור לדפדפן
+// לכל נתיב: הבקשה, אורך התשובה שהוא מבקש (לפני המקום לחשיבה), ומה צריך לחזור לדפדפן. ‏messages, כשיש: ההודעות
+// שהנתיב צריך לשלוח, כפי שהפונקציות ב-lib בונות אותן. ה-runner של ערכת הבדיקות (scripts/eval-run.ts) בונה את הבקשות
+// מאותן פונקציות, ולכן הבדיקה הזו היא מה שמבטיח שה-baseline מודד את מה שהנתיבים שולחים באמת, ולא העתק שהתיישן.
+// (השיחה המדומה ריקה — fake-backend מחזיר [] להיסטוריה — ולכן בעוזרים אין היסטוריה.)
 const ROUTES = [
-  { label: "עורך המסמכים (תיקון)", path: "/api/documents/ai", body: { action: "fix", text: "שלום עולם" }, answer: 2500, check: (d) => typeof d.suggestion === "string" },
-  { label: "עורך המסמכים (הרחבה)", path: "/api/documents/ai", body: { action: "expand", text: "שלום עולם" }, answer: 3500, check: (d) => typeof d.suggestion === "string" },
+  { label: "עורך המסמכים (תיקון)", path: "/api/documents/ai", body: { action: "fix", text: "שלום עולם", title: "מסמך", before: "לפני", after: "אחרי" }, answer: 2500, check: (d) => typeof d.suggestion === "string",
+    messages: documentActionMessages({ instruction: DOCUMENT_ACTIONS.fix, text: "שלום עולם", title: "מסמך", before: "לפני", after: "אחרי" }) },
+  { label: "עורך המסמכים (הרחבה)", path: "/api/documents/ai", body: { action: "expand", text: "שלום עולם" }, answer: 3500, check: (d) => typeof d.suggestion === "string",
+    messages: documentActionMessages({ instruction: DOCUMENT_ACTIONS.expand, text: "שלום עולם" }) },
   { label: "מצגות", path: "/api/presentations", body: { action: "generate", topic: "ים", count: 3 }, answer: 4000, check: (d) => d.deck?.slides?.length === 3 },
   { label: "לוחות סיפור", path: "/api/storyboards", body: { action: "generate", idea: "ים", count: 3 }, answer: 5000, check: (d) => d.story?.scenes?.length === 1 },
   { label: "סוכני יצירה", path: "/api/workflows", body: { action: "step", agent: "writer", goal: "ים", previous: "" }, answer: 1800, check: (d) => typeof d.output === "string" },
-  { label: "עוזר עמוד הבית", path: `/api/conversations/${CONVERSATION_ID}`, body: { prompt: "שלום", task: "writing" }, answer: 2000, saves: true, check: (d) => d.messages?.length === 2 },
-  { label: "עוזר הפרויקט", path: `/api/workspace/${PROJECT_ID}`, body: { action: "send", conversationId: CONVERSATION_ID, prompt: "שלום" }, answer: 2000, saves: true, check: (d) => d.messages?.length === 2 },
+  { label: "עוזר עמוד הבית", path: `/api/conversations/${CONVERSATION_ID}`, body: { prompt: "שלום", task: "writing" }, answer: 2000, saves: true, check: (d) => d.messages?.length === 2,
+    messages: chatMessages(homeSystemPrompt("writing"), [], "שלום") },
+  { label: "עוזר הפרויקט", path: `/api/workspace/${PROJECT_ID}`, body: { action: "send", conversationId: CONVERSATION_ID, prompt: "שלום" }, answer: 2000, saves: true, check: (d) => d.messages?.length === 2,
+    messages: chatMessages(projectSystemPrompt(PROJECT), [], "שלום") },
 ];
 
 const post = (path, body) => fetch(BASE + path, { method: "POST", headers: { "content-type": "application/json", cookie }, body: JSON.stringify(body) });
@@ -109,6 +119,9 @@ try {
     ok(sent.reasoning_effort === "medium", `${route.label}: reasoning_effort=${sent.reasoning_effort}`);
     ok(sent.max_completion_tokens === route.answer + REASONING_ALLOWANCE_TOKENS,
       `${route.label}: max_completion_tokens=${sent.max_completion_tokens} (${route.answer} לתשובה + ${REASONING_ALLOWANCE_TOKENS} לחשיבה)`);
+    if (route.messages) {
+      ok(JSON.stringify(sent.messages) === JSON.stringify(route.messages), `${route.label}: ההודעות זהות למה שהפונקציות ב-lib בונות (מה שה-runner של ערכת הבדיקות שולח)`);
+    }
     const rejected = REJECTED_PARAMS.filter((p) => p in sent);
     ok(rejected.length === 0, `${route.label}: לא נשלחים פרמטרים שהמודל דוחה${rejected.length ? " — נשלחו: " + rejected.join(", ") : ""}`);
     if (route.saves) {
