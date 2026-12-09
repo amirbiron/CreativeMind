@@ -108,7 +108,7 @@ const ROUTES = [
   { name: "עוזר הבית — שיחה", role: "copilot", system: homeSystemPrompt("chat"), cards: ["copilot@1"] },
   { name: "עוזר הבית — פרופיל ביקורת", role: "copilot", system: homeSystemPrompt("writing", "critique"), cards: ["copilot@1", "home-focus-writing@1", "profile-critique@1"] },
   { name: "עוזר הפרויקט", role: "copilot", system: projectSystemPrompt(), cards: ["copilot@1"] },
-  { name: "עוזר הפרויקט — פרופיל מהיר", role: "copilot", system: projectSystemPrompt("quick"), cards: ["copilot@1", "profile-quick@1"] },
+  { name: "עוזר הפרויקט — פרופיל עבודה עמוקה", role: "copilot", system: projectSystemPrompt("deep"), cards: ["copilot@1", "profile-deep@1"] },
   { name: "מצגות", role: "presentation", system: PRESENTATION_SYSTEM, cards: ["presentation@1"] },
   { name: "לוחות סיפור", role: "storyboard", system: STORYBOARD_SYSTEM, cards: ["storyboard@2"] },
   { name: "פעולות העורך", role: "document-actions", system: DOCUMENT_SYSTEM, cards: ["document-editor@2"] },
@@ -157,8 +157,10 @@ test("פרופילים: אוטומטי — בלי <behavior>; כל פרופיל 
     assert.ok(text.endsWith(PROFILE_BLOCKS[p].text), `${p}: הבלוק בסוף, אחרי החלק הקבוע`);
   }
   // הצירים לפי הטבלה ב-6.1, וההוראות מ-6.2
-  assert.match(PROFILE_BLOCKS.quick.text, /Answer in the shortest form that fully solves it/);
-  assert.match(PROFILE_BLOCKS.quick.text, /Stay close to proven conventions/);
+  assert.match(PROFILE_BLOCKS.critique.text, /Stay close to proven conventions/);
+  // "מהיר" הוסר: לא עבר את בדיקת ההשפעה של 6.4 (lib/ai/work-profiles.ts)
+  assert.deepEqual([...WORK_PROFILES], ["professional", "brainstorm", "deep", "critique"]);
+  assert.ok(!("quick" in PROFILE_BLOCKS));
   assert.match(PROFILE_BLOCKS.brainstorm.text, /breaks a convention of this category on purpose/);
   assert.match(PROFILE_BLOCKS.critique.text, /Lead with the most important weaknesses/);
   assert.match(PROFILE_BLOCKS.deep.text, /Explore the problem before solving/);

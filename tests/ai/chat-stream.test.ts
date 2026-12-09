@@ -60,8 +60,8 @@ test("זרם מלא: thinking, הטקסט שהצטבר בכל שלב, וההוד
     { type: "text_delta", text: "שלום" }, { type: "text_delta", text: " עולם" }, { type: "completed", messages: saved },
   ], 7) };
   const statuses: string[] = [], texts: string[] = [];
-  const messages = await sendChatTurn(base + "/x", { prompt: "שאלה", profile: "quick" }, { onStatus: (c) => statuses.push(c), onDelta: (t) => texts.push(t) });
-  assert.deepEqual(lastBody, { prompt: "שאלה", profile: "quick" }, "הגוף שנשלח");
+  const messages = await sendChatTurn(base + "/x", { prompt: "שאלה", profile: "deep" }, { onStatus: (c) => statuses.push(c), onDelta: (t) => texts.push(t) });
+  assert.deepEqual(lastBody, { prompt: "שאלה", profile: "deep" }, "הגוף שנשלח");
   assert.deepEqual(statuses, ["thinking"]);
   assert.deepEqual(texts, ["שלום", "שלום עולם"], "כל הטקסט שהצטבר, לא רק החתיכה");
   assert.deepEqual(messages, saved);

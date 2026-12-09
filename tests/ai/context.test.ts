@@ -74,7 +74,8 @@ test("parseAddressForm ו-workProfile: allowlist, טיפוס לפני חברות
   assert.equal(parseAddressForm(null), null);
   assert.equal(parseAddressForm(""), null);
   for (const bad of ["other", 1, {}, ["male"], undefined]) assert.equal(parseAddressForm(bad), undefined, String(bad));
-  assert.equal(workProfile("quick"), "quick");
+  assert.equal(workProfile("deep"), "deep");
+  assert.equal(workProfile("quick"), null, "מהיר הוסר (לא עבר את 6.4) — אוטומטי");
   assert.equal(workProfile("critique"), "critique");
   for (const auto of ["auto", undefined, null, "", "bold", "toString", 3, ["quick"]]) assert.equal(workProfile(auto), null, String(auto));
 });

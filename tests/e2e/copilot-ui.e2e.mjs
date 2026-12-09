@@ -41,7 +41,7 @@ try {
     : route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ conversations: [] }) }));
   await page.goto(BASE + "/");
   await page.getByLabel("תיאור הרעיון").fill("שלום");
-  await page.getByLabel("פרופיל עבודה").selectOption("quick");
+  await page.getByLabel("פרופיל עבודה").selectOption("deep");
   await page.getByRole("button", { name: /מתחילים ליצור/ }).click();
   await page.getByText("העוזר חושב...").waitFor();
   ok(true, "לפני הטקסט הראשון מוצג 'העוזר חושב...'");
@@ -61,8 +61,8 @@ try {
   await page.getByText("תשובה מהמודל המדומה").waitFor();
   ok(await page.locator('[aria-busy="true"]').count() === 0, "אחרי completed הבועה הזמנית התחלפה בהודעה שנשמרה");
   const sent = fake.log.filter((c) => c.path === "/v1/chat/completions").at(-1)?.body;
-  ok(sent?.stream === true && /<behavior>/.test(sent.messages[0].content) && /shortest form/.test(sent.messages[0].content),
-    "הבקשה יצאה בזרם, עם הוראת הפרופיל שנבחר (מהיר)");
+  ok(sent?.stream === true && /<behavior>/.test(sent.messages[0].content) && /Explore the problem before solving/.test(sent.messages[0].content),
+    "הבקשה יצאה בזרם, עם הוראת הפרופיל שנבחר (עבודה עמוקה)");
   ok(/grammatical_gender/.test(sent?.messages?.[1]?.content ?? ""), "הודעת ההקשר נשלחה אחרי ההוראות");
   await page.close();
 

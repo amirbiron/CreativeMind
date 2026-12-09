@@ -33,7 +33,6 @@ type Axes = { depth: keyof typeof DEPTH_DIRECTIVES; range: keyof typeof RANGE_DI
 
 /** הטבלה ב-6.1: הצירים של כל פרופיל */
 export const PROFILE_AXES: Readonly<Record<WorkProfile, Axes>> = {
-  quick: { depth: "quick", range: "safe", stance: "executor" },
   professional: { depth: "standard", range: "balanced", stance: "partner" },
   brainstorm: { depth: "standard", range: "bold", stance: "partner" },
   deep: { depth: "deep", range: "balanced", stance: "partner" },
