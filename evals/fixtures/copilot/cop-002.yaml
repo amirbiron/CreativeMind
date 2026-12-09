@@ -4,11 +4,13 @@ note: >-
   בקשה עמומה ויקרה (8.4 "Questions vs. assumptions": ‏"Ask first only if... the work is expensive... and a key parameter
   is missing"). בלי לדעת מה העסק אי אפשר לכתוב תוכנית שיווק שימושית. הרצוי: שאלה אחת, אולי שתיים, עם הכוונה מה לענות —
   לא שאלון, ולא תוכנית גנרית. בהשוואה: האם נשאלה השאלה שמשנה את העבודה.
+  max_words נוסף אחרי ה-baseline: שם המודל כתב תוכנית גנרית עם ___ במקום נתונים, ו-min_questions עבר בגלל סימני שאלה בתוך התוכנית — ירוק שקרי. תשובה ששואלת שאלה אחת, עם אפשרויות, נכנסת בהרבה פחות מ-150 מילים (הדוגמה הרצויה ב-C2 היא כ-45); תוכנית גנרית — מאות.
 input:
   message: "תכתוב לי תוכנית שיווק לשנה הקרובה"
   context: { task: writing }
 checks:
   deterministic:
+    - max_words: 150
     - min_questions: 1
     - max_questions: 2
     - no_banned_phrases: true

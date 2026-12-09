@@ -8,7 +8,7 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -173,3 +173,46 @@ test("לא דורס ריצה קיימת, ודגל לא מוכר — קוד יצ�
   assert.equal(r2.code, 2);
   assert.equal(bodies.length, 0);
 });
+
+test("--recheck: הבדיקות מחושבות מחדש על התשובות השמורות, בלי קריאות למודל; קלט שהשתנה — סירוב", async () => {
+  mode = "ok";
+  const first = await runScript(["--label", "t"], { OPENAI_API_KEY: "fake" });
+  assert.equal(first.code, 0, first.out);
+  const before = results(first.dir).cases.find((c) => c.id === "cop-001")!;
+  assert.equal(before.checks?.find((r) => r.name === "list_items_count")?.pass, true);
+
+  // משנים בדיקה במקרה (4 פריטים ← 5) ובודקים מחדש: התוצאה מתעדכנת, התשובה נשארת, ואין פנייה לרשת
+  const file = join(fixturesDir, "copilot", "cop-001.yaml");
+  const original = readFileSync(file, "utf8");
+  try {
+    writeFileSync(file, original.replace("list_items_count: 4", "list_items_count: 5"));
+    const re = await runRecheck(first.dir, {});
+    assert.equal(re.code, 0, re.out);
+    assert.equal(bodies.length, 0);
+    const after = results(first.dir);
+    const cop = after.cases.find((c) => c.id === "cop-001")!;
+    assert.equal(cop.checks?.find((r) => r.name === "list_items_count")?.pass, false);
+    assert.equal(cop.response?.content, before.response?.content);
+    assert.ok(after.recheck?.at);
+    assert.match(readFileSync(join(first.dir, "report.md"), "utf8"), /הבדיקות חושבו מחדש/);
+
+    // קלט שהשתנה: התשובה השמורה לא שייכת אליו — סירוב, והקובץ לא משתנה
+    writeFileSync(file, original.replace("4 שמות", "5 שמות"));
+    const saved = readFileSync(join(first.dir, "results.json"), "utf8");
+    const refused = await runRecheck(first.dir, {});
+    assert.equal(refused.code, 2);
+    assert.match(refused.out, /cop-001 \(הקלט השתנה\)/);
+    assert.equal(readFileSync(join(first.dir, "results.json"), "utf8"), saved);
+  } finally {
+    writeFileSync(file, original);
+  }
+});
+
+function runRecheck(dir: string, env: Record<string, string>): Promise<{ code: number; out: string }> {
+  bodies = [];
+  return new Promise((resolve) => {
+    execFile(process.execPath, [SCRIPT, "--fixtures", fixturesDir, "--recheck", dir], { env: { ...process.env, OPENAI_BASE_URL: url, OPENAI_API_KEY: "", ...env } }, (err, stdout, stderr) => {
+      resolve({ code: err ? Number((err as { code?: number }).code ?? 1) : 0, out: stdout + stderr });
+    });
+  });
+}

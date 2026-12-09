@@ -13,9 +13,15 @@
  *     npm run eval -- --dry-run                      # בלי קריאות למודל: בודק את המקרים ובונה את הבקשות
  *     npm run eval -- --label x --only cop-001,doc-002
  *     npm run eval -- --label x --suite document
+ *     npm run eval -- --recheck evals/runs/2026-12-09-baseline   # הבדיקות מחדש על התשובות השמורות, בלי מודל
  *
  * עולה כסף: כל מקרה טקסט הוא קריאה אחת למודל (35 בערכה המלאה). ריצה לא דורסת תיקייה קיימת — כך baseline שמור לא
  * נמחק בטעות.
+ *
+ * --recheck: מריץ את הבדיקות של הערכה הנוכחית על התשובות ששמורות בריצה קיימת, וכותב מחדש את results.json ואת
+ * report.md שלה — בלי שום קריאה למודל. בשביל זה: כשבדיקה מתוקנת או נוספת, ה-baseline והריצה החדשה צריכים להיבדק באותן
+ * בדיקות, אחרת ההשוואה ביניהן לא תקפה. הכול או כלום: אם הקלט של מקרה כלשהו השתנה מאז הריצה, או שמקרה נמחק, הוא מסרב —
+ * התשובה השמורה כבר לא תשובה לקלט הנוכחי, וצריך להריץ מחדש.
  *
  * קוד יציאה: 0 — כל הקריאות חזרו (בדיקה שנכשלה היא תוצאה, לא תקלה); 1 — לפחות קריאה אחת למודל נכשלה; 2 — לא רץ:
  * דגל לא תקין, מקרה לא תקין, תיקייה קיימת, או OPENAI_API_KEY חסר (ואז אין שום פנייה לרשת).
@@ -53,6 +59,7 @@ const OPTIONS = {
   concurrency: { type: "string" },
   fixtures: { type: "string" },
   out: { type: "string" },
+  recheck: { type: "string" },
 } as const;
 
 function readArgs() {
@@ -64,6 +71,14 @@ function readArgs() {
   }
 }
 const args = readArgs();
+const resolve = (p: string) => (isAbsolute(p) ? p : join(ROOT, p));
+
+if (args.recheck !== undefined) {
+  const conflicting = (["label", "only", "suite", "dry-run", "concurrency", "out"] as const).filter((k) => args[k] !== undefined);
+  if (conflicting.length) usageError(`--recheck לא הולך עם: ${conflicting.map((k) => `--${k}`).join(", ")}`);
+  recheck(resolve(args.recheck), resolve(args.fixtures ?? "evals/fixtures"));
+  process.exit(0);
+}
 
 const dryRun = args["dry-run"] === true;
 const label = args.label ?? (dryRun ? "dry-run" : "");
@@ -72,7 +87,6 @@ const concurrency = args.concurrency === undefined ? 3 : Number(args.concurrency
 if (!Number.isInteger(concurrency) || concurrency < 1 || concurrency > 8) usageError("--concurrency: מספר שלם בין 1 ל-8");
 if (args.suite !== undefined && !(SUITES as readonly string[]).includes(args.suite)) usageError(`--suite: ${SUITES.join(", ")}`);
 
-const resolve = (p: string) => (isAbsolute(p) ? p : join(ROOT, p));
 const fixturesDir = resolve(args.fixtures ?? "evals/fixtures");
 const startedAt = new Date();
 const outDir = resolve(args.out ?? join("evals", "runs", `${startedAt.toISOString().slice(0, 10)}-${label}`));
@@ -172,6 +186,48 @@ function gitInfo(): RunResult["git"] {
     console.warn("[eval] לא הצלחתי לקרוא את מצב git:", err instanceof Error ? err.message : String(err));
     return { commit: null, dirty: null };
   }
+}
+
+/** --recheck: הבדיקות של הערכה הנוכחית על התשובות השמורות בריצה קיימת. בלי קריאות למודל */
+function recheck(dir: string, fixturesRoot: string) {
+  const file = join(dir, "results.json");
+  if (!existsSync(file)) usageError(`אין ${relative(ROOT, file)}`);
+  const run = JSON.parse(readFileSync(file, "utf8")) as RunResult;
+  if (!Array.isArray(run.cases)) usageError(`${relative(ROOT, file)} אינו תוצאה של ריצה`);
+  let fixtures: Fixture[];
+  try {
+    fixtures = loadFixtures(fixturesRoot);
+  } catch (err) {
+    if (err instanceof FixtureError) usageError(`מקרה לא תקין — ${err.message}`);
+    throw err;
+  }
+  const byId = new Map(fixtures.map((f) => [f.id, f]));
+  const stale = run.cases.flatMap((c) => {
+    const f = byId.get(c.id);
+    if (!f) return [`${c.id} (נמחק מהערכה)`];
+    return JSON.stringify(f.input.value) === JSON.stringify(c.input) ? [] : [`${c.id} (הקלט השתנה)`];
+  });
+  if (stale.length) usageError(`אי אפשר לבדוק מחדש — ${stale.join(", ")}. התשובות השמורות לא שייכות לקלט הנוכחי; צריך להריץ מחדש.`);
+
+  run.cases = run.cases.map((c) => {
+    const fixture = byId.get(c.id)!;
+    const base = { ...c, note: fixture.note, tags: fixture.tags, pairwise: fixture.pairwise };
+    if (c.request.kind === "image") {
+      const outcome = imageOutcome(c.request);
+      return { ...base, route: { accepted: outcome.accepted, reason: outcome.reason }, output: outcome.output.text, checks: runChecks({ fixture, output: outcome.output, systemPrompt: null, toolEvents: [] }) };
+    }
+    // קריאה שנכשלה או ריצה יבשה: אין תשובה לבדוק
+    if (!c.response) return base;
+    const system = c.request.messages[0]?.role === "system" ? c.request.messages[0].content : null;
+    const outcome = routeOutcome(fixture, c.response.content, c.response.usage.finish_reason);
+    const checks = runChecks({ fixture, output: outcome.output, systemPrompt: system, toolEvents: [] });
+    return { ...base, route: { accepted: outcome.accepted, reason: outcome.reason }, output: outcome.output.text, checks };
+  });
+  run.recheck = { at: new Date().toISOString(), fixturesSha256: fixturesHash(fixturesRoot), git: gitInfo() };
+  writeFileSync(file, JSON.stringify(run, null, 2) + "\n");
+  writeFileSync(join(dir, "report.md"), renderReport(run));
+  const checked = run.cases.filter((c) => c.checks);
+  console.log(`נבדק מחדש: ${relative(ROOT, dir)} — ${checked.filter((c) => c.checks!.every((r) => r.pass)).length}/${checked.length} מקרים עברו את כל הבדיקות (בלי קריאות למודל)`);
 }
 
 function fixturesHash(dir: string): string {

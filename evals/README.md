@@ -29,7 +29,19 @@ OPENAI_API_KEY=... npm run eval -- --label fix-doc --only doc-001,doc-002
 OPENAI_API_KEY=... npm run eval -- --label docs --suite document
 ```
 
-הריצה היבשה לא פונה למודל: היא בודקת שכל המקרים תקינים ובונה את כל הבקשות. ריצה רגילה עולה כסף — כל מקרה טקסט הוא קריאה אחת למודל, 35 בערכה המלאה (בתמונות אין קריאה, ראו למטה). ריצה לא דורסת תיקייה קיימת, כך ש-baseline שמור לא נמחק בטעות.
+```bash
+npm run eval -- --recheck evals/runs/2026-12-09-baseline
+```
+
+הריצה היבשה לא פונה למודל: היא בודקת שכל המקרים תקינים ובונה את כל הבקשות. ‏`--recheck` מריץ את הבדיקות של הערכה הנוכחית על התשובות ששמורות בריצה קיימת, וכותב מחדש את ה-`results.json` וה-`report.md` שלה — גם הוא בלי קריאות למודל. בשביל זה: כשבדיקה מתוקנת או נוספת, ה-baseline והריצה החדשה צריכים להיבדק באותן בדיקות, אחרת ההשוואה ביניהן לא תקפה. הוא מסרב אם הקלט של מקרה כלשהו השתנה מאז הריצה, כי אז התשובה השמורה כבר לא שייכת אליו. ריצה רגילה עולה כסף — כל מקרה טקסט הוא קריאה אחת למודל, 35 בערכה המלאה (בתמונות אין קריאה, ראו למטה). ריצה לא דורסת תיקייה קיימת, כך ש-baseline שמור לא נמחק בטעות.
+
+**בסשן של Claude Code בענן**, שבו המפתח לא נמצא במשתנה סביבה אלא מוזרק על ידי הפרוקסי של הסביבה (network secret ל-`api.openai.com`), צריך שני דגלים — אחרת OpenAI מחזיר 401 על ערך הדמה:
+
+```bash
+NODE_USE_ENV_PROXY=1 OPENAI_API_KEY=proxy-injected node --import openai/shims/web scripts/eval-run.ts --label baseline
+```
+
+הסיבה: ב-Node, ה-SDK של openai 4.x שולח דרך `node-fetch` עם agent משלו (`agentkeepalive`, ב-`node_modules/openai/_shims/node-runtime.js`), שלא קורא את `HTTPS_PROXY`. הבקשה יוצאת ישר ל-OpenAI, עוקפת את הפרוקסי, והמפתח לא מוזרק. ‏`openai/shims/web` הוא המנגנון הרשמי של ה-SDK לעבור ל-`fetch` המובנה (ה-README שלו, "Customizing the fetch client"), ו-`NODE_USE_ENV_PROXY=1` גורם ל-`fetch` המובנה לעבור דרך הפרוקסי (Node 22.21 ומעלה). אותו דבר חל על `scripts/check-json-object.ts`. בפרודקשן וב-Render זה לא רלוונטי: שם המפתח אמיתי, והקריאה יוצאת ישר.
 
 קוד היציאה: 0 כשכל הקריאות חזרו (בדיקה שנכשלה היא תוצאה, לא תקלה), 1 כשלפחות קריאה אחת למודל נכשלה, ו-2 כשהריצה לא התחילה (דגל לא תקין, מקרה לא תקין, תיקייה קיימת, או מפתח חסר — ואז אין שום פנייה לרשת).
 
@@ -79,7 +91,7 @@ tags: [execute-mode, exact-count]
 
 | קבוצה | בדיקות |
 |---|---|
-| מבנה ואורך | `list_items_count`, ‏`max_questions`, ‏`min_questions`, ‏`max_headings`, ‏`max_words` |
+| מבנה ואורך | `list_items_count`, ‏`max_questions`, ‏`max_questions_outside_lists`, ‏`min_questions`, ‏`max_headings`, ‏`max_words` |
 | עברית (מדריך העברית, 5.1–5.2) | `no_banned_phrases`, ‏`no_opening_praise`, ‏`no_slash_gender` |
 | שמירה על תוכן | `contains_all`, ‏`not_contains_any`, ‏`no_new_numbers`, ‏`code_and_links_preserved`, ‏`markdown_structure_preserved` |
 | תקינות | `valid_markdown`, ‏`no_unverified_action_claims`, ‏`no_system_prompt_leak`, ‏`answer_language` |
@@ -87,6 +99,8 @@ tags: [execute-mode, exact-count]
 | סטודיו | `count_matches_request`, ‏`visual_standalone`, ‏`size_supported`, ‏`prompt_within_limit` |
 
 הבדיקות שמנתחות Markdown (רשימות, כותרות, בלוקי קוד, קישורים) עובדות על הטוקנים של **אותו מופע** של markdown-it שהאתר מרנדר בו (`lib/markdown/renderer.ts`): `chat` לתשובות העוזרים ו-`document` לעורך. כך "רשימה" היא מה שהמשתמש רואה, ולא מה שביטוי רגולרי מנחש. בדיקות של מחרוזות מדויקות (שמות, מחירים, ביטויים אסורים) עובדות על הטקסט הגולמי, כי האתר מרנדר עם typographer שמחליף מירכאות ומקפים.
+
+**ספירת שאלות לא מבחינה בין שאלה למשתמש לבין שאלה בתוך התוצר.** סלוגן כמו "פנצ׳ר? קטן על תל אביב", או "איפה? מתי? למי?" בתוך פוסט, נספרים כמו שאלת הבהרה. זה התגלה ב-baseline הראשון, ולכן: כשהתוצר הוא רשימה, משתמשים ב-`max_questions_outside_lists`, שסופרת רק מחוץ לפריטים ולטבלאות. כשהתוצר הוא טקסט חופשי (פוסט, ביו, הודעה), אין בדיקת שאלות, וזה נבדק בהשוואה. ו-`min_questions` בא תמיד עם `max_words`: תשובה ששואלת היא קצרה, ותוכנית שלמה שיש בתוכה סימני שאלה לא תעבור.
 
 ## שלושה כללים לערכה
 

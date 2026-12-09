@@ -48,6 +48,8 @@ export type RunResult = {
   /** תמונת מצב של הוראות המערכת שנשלחו: מפתח (12 תווים ראשונים של sha256) ← הטקסט המלא */
   prompts: Record<string, string>;
   cases: CaseResult[];
+  /** כשהבדיקות חושבו מחדש על התשובות השמורות (npm run eval -- --recheck): מתי, ועל איזו גרסה של ערכת המקרים והקוד */
+  recheck?: { at: string; fixturesSha256: string; git: { commit: string | null; dirty: boolean | null } };
 };
 
 const SUITE_LABELS: Record<Suite, string> = {
@@ -103,8 +105,11 @@ export function renderReport(run: RunResult): string {
     `- **מודל תמונות:** \`${run.imageModel}\` (לא נוצרו תמונות: נבדקת הבקשה שהנתיב היה שולח)`,
     `- **היסטוריית שיחה:** עד ${run.chatConfig.historyMessages} הודעות ועד ${n(run.chatConfig.historyMaxChars)} תווים`,
     `- **ערכת המקרים:** ${run.cases.length} מקרים, sha256 \`${run.fixturesSha256.slice(0, 12)}\``,
-    "",
   );
+  if (run.recheck) {
+    out.push(`- **הבדיקות חושבו מחדש:** ${run.recheck.at}, על התשובות השמורות ובלי קריאות למודל — ערכת המקרים \`${run.recheck.fixturesSha256.slice(0, 12)}\`, commit \`${run.recheck.git.commit ?? "לא ידוע"}\`${run.recheck.git.dirty ? " (עם שינויים שלא נשמרו בקומיט)" : ""}`);
+  }
+  out.push("");
 
   out.push("## סיכום", "");
   out.push("| ערכה | מקרים | הגיעו למשתמש | עברו את כל הבדיקות | בדיקות שעברו | קריאות שנכשלו | טוקנים: קלט / פלט / מתוכם חשיבה |");

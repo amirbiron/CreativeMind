@@ -43,10 +43,15 @@ export function parseMarkdown(text: string, profile: MarkdownProfile): ParsedMar
  * הערה: האתר מרנדר עם typographer, שמחליף מירכאות ומקפים בטקסט. לבדיקות של מחרוזות מדויקות (שמות, מספרים, ביטויים
  * אסורים) משתמשים בטקסט הגולמי, ולא בזה.
  */
-export function proseText(md: ParsedMarkdown): string {
+export function proseText(md: ParsedMarkdown, opts: { outsideLists?: boolean } = {}): string {
   const blocks: string[] = [];
+  // עומק של פריט רשימה ושל טבלה: עם outsideLists, טקסט בתוכם הוא חלק מהתוצר (שם, סלוגן, שורה בטבלה) ולא פנייה למשתמש
+  let containerDepth = 0;
   for (const token of md.tokens) {
+    if (token.type === "list_item_open" || token.type === "table_open") containerDepth++;
+    else if (token.type === "list_item_close" || token.type === "table_close") containerDepth--;
     if (token.type !== "inline" || !token.children) continue;
+    if (opts.outsideLists && containerDepth > 0) continue;
     let out = "";
     let autolinkDepth = 0;
     for (const child of token.children) {

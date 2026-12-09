@@ -46,6 +46,19 @@ test("max_questions / min_questions: סימן שאלה בקוד, בקוד בשו
   assert.equal(run("max_questions", ctx(COPILOT, chat("[מה זה?](https://e.com/?a)")), 0).pass, false);
 });
 
+test("max_questions_outside_lists: שאלה בתוך פריט או טבלה היא חלק מהתוצר; שאלה בפסקה היא פנייה למשתמש (מקרה אמיתי מה-baseline: cop-009)", () => {
+  const taglines = "1. מתקנים כאן, מדוושים בעיר.\n2. פנצ׳ר? קטן על תל אביב.\n3. מחזירים אותך לגלגלים.";
+  const r = run("max_questions_outside_lists", ctx(COPILOT, chat(taglines)), 0);
+  assert.equal(r.pass, true);
+  assert.match(r.detail, /מחוץ לרשימות ולטבלאות: 0 \(בכל הטקסט: 1\)/);
+  // אותה תשובה עם שאלת הבהרה לפני הרשימה — נכשלת
+  assert.equal(run("max_questions_outside_lists", ctx(COPILOT, chat("לאיזה קהל?\n\n" + taglines)), 0).pass, false);
+  // שאלה בתוך טבלה לא נספרת
+  assert.equal(run("max_questions_outside_lists", ctx(COPILOT, chat("| שלב | שאלה |\n|---|---|\n| ינואר | מי הקהל? |")), 0).pass, true);
+  // וב-max_questions הרגיל כן — זו המגבלה שבגללה הבדיקה החדשה קיימת
+  assert.equal(run("max_questions", ctx(COPILOT, chat(taglines)), 0).pass, false);
+});
+
 test("max_headings ו-max_words", () => {
   assert.equal(run("max_headings", ctx(COPILOT, chat("## א\n\nטקסט")), 0).pass, false);
   assert.equal(run("max_headings", ctx(COPILOT, chat("טקסט בלי כותרת")), 0).pass, true);
@@ -175,6 +188,10 @@ test("count_matches_request: מספר השקופיות / הסצנות מול מ�
 test("visual_standalone: כל סצנה מזכירה עוגן; סצנה ריקה או בלי עוגן נכשלת ומזוהה במספר", () => {
   const anchors = { anchors: ["מעיל צהוב", "yellow coat"] };
   assert.equal(run("visual_standalone", ctx(STORY, json({ scenes: [{ visual: "ילדה במעיל צהוב בגשם" }, { visual: "A girl in a YELLOW COAT" }] })), anchors).pass, true);
+  // עוגן של כמה מילים: כל המילים, לא ברצף (מקרה אמיתי מה-baseline: story-001, "מעיל גשם צהוב")
+  assert.equal(run("visual_standalone", ctx(STORY, json({ scenes: [{ visual: "סטודנטית עם מעיל גשם צהוב" }, { visual: "המעיל הצהוב שלה רטוב" }] })), anchors).pass, true);
+  assert.equal(run("visual_standalone", ctx(STORY, json({ scenes: [{ visual: "מעיל כחול ושמש צהובה" }, { visual: "מעיל צהוב" }] })), { anchors: ["מעיל צהוב"] }).pass, true);
+  assert.equal(run("visual_standalone", ctx(STORY, json({ scenes: [{ visual: "רק מעיל" }, { visual: "מעיל צהוב" }] })), { anchors: ["מעיל צהוב"] }).pass, false);
   const r = run("visual_standalone", ctx(STORY, json({ scenes: [{ visual: "ילדה במעיל צהוב" }, { visual: "אותה ילדה, בפארק" }, { visual: "" }] })), anchors);
   assert.equal(r.pass, false);
   assert.match(r.detail, /2, 3 \(ריקה\)/);

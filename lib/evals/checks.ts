@@ -134,16 +134,26 @@ export const CHECKS = {
   },
   max_questions: {
     suites: TEXT_SUITES,
-    describe: "לכל היותר N שאלות (רצפים של \"?\") בטקסט, בלי קוד ובלי כתובות",
+    describe: "לכל היותר N שאלות (רצפים של \"?\") בטקסט, בלי קוד ובלי כתובות. לא מבחינה בין שאלה למשתמש לבין שאלה בתוך התוצר (שאלה רטורית בפוסט, שם של פרק) — ולכן רק למקרים שבהם לתשובה אין סיבה להכיל שאלות",
     validate: nonNegativeInt,
     run(ctx, p) {
       const n = questionCount(proseOf(ctx));
       return { pass: n <= (p as number), detail: `שאלות: ${n}; מותר: עד ${p}` };
     },
   },
+  max_questions_outside_lists: {
+    suites: TEXT_SUITES,
+    describe: "לכל היותר N שאלות מחוץ לפריטי רשימה ולטבלאות — כשהתוצר הוא רשימה (שמות, סלוגנים, כותרות), סימן שאלה בתוך פריט הוא חלק מהתוצר, ושאלה בפסקה שלפני הרשימה או אחריה היא פנייה למשתמש",
+    validate: nonNegativeInt,
+    run(ctx, p) {
+      const n = questionCount(proseText(markdownOf(ctx), { outsideLists: true }));
+      const all = questionCount(proseOf(ctx));
+      return { pass: n <= (p as number), detail: `שאלות מחוץ לרשימות ולטבלאות: ${n} (בכל הטקסט: ${all}); מותר: עד ${p}` };
+    },
+  },
   min_questions: {
     suites: ["copilot"],
-    describe: "לפחות N שאלות — לבקשה עמומה ויקרה, שבה צריך לשאול לפני שעובדים",
+    describe: "לפחות N שאלות — לבקשה עמומה ויקרה, שבה צריך לשאול לפני שעובדים. גם שאלה בתוך התוצר נספרת, ולכן היא באה תמיד עם max_words: תשובה ששואלת היא קצרה",
     validate: positiveInt,
     run(ctx, p) {
       const n = questionCount(proseOf(ctx));
@@ -358,7 +368,7 @@ export const CHECKS = {
   },
   visual_standalone: {
     suites: ["storyboard"],
-    describe: "בכל סצנה יש הנחיה חזותית, והיא מזכירה לפחות עוגן אחד מהרשימה (למשל המראה של הדמות) — כי מחולל התמונות לא רואה את תיאור הדמויות",
+    describe: "בכל סצנה יש הנחיה חזותית, והיא מזכירה לפחות עוגן אחד מהרשימה (למשל המראה של הדמות) — כי מחולל התמונות לא רואה את תיאור הדמויות. עוגן של כמה מילים עובר כשכל המילים שבו מופיעות, גם לא ברצף: \"מעיל צהוב\" תופס את \"מעיל גשם צהוב\" ואת \"המעיל הצהוב\"",
     validate(p) {
       if (typeof p !== "object" || p === null || Array.isArray(p)) return "צריך להיות { anchors: [...] }";
       const { anchors, ...rest } = p as Record<string, unknown>;
@@ -366,14 +376,16 @@ export const CHECKS = {
       return stringList(anchors);
     },
     run(ctx, p) {
-      const anchors = (p as { anchors: string[] }).anchors.map((a) => a.toLowerCase());
+      // כל עוגן הוא קבוצת מילים: עובר כשכולן מופיעות בהנחיה (כתת-מחרוזת, כדי שאותיות שימוש — "המעיל" — לא יפריעו)
+      const anchors = (p as { anchors: string[] }).anchors.map((a) => a.toLowerCase().split(/\s+/).filter(Boolean));
       const parsed = ctx.output.kind === "json" ? ctx.output.parsed : undefined;
       const scenes = typeof parsed === "object" && parsed !== null ? (parsed as Record<string, unknown>).scenes : undefined;
       if (!Array.isArray(scenes)) return { pass: false, detail: "אין מערך scenes בפלט" };
       const bad = scenes.flatMap((scene, i) => {
         const visual = typeof scene === "object" && scene !== null ? (scene as Record<string, unknown>).visual : undefined;
         if (typeof visual !== "string" || !visual.trim()) return [`${i + 1} (ריקה)`];
-        return anchors.some((a) => visual.toLowerCase().includes(a)) ? [] : [`${i + 1}`];
+        const v = visual.toLowerCase();
+        return anchors.some((words) => words.every((w) => v.includes(w))) ? [] : [`${i + 1}`];
       });
       return { pass: bad.length === 0, detail: bad.length ? `סצנות בלי עוגן: ${bad.join(", ")} מתוך ${scenes.length}` : `כל ${scenes.length} הסצנות` };
     },

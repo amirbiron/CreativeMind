@@ -3,6 +3,7 @@ suite: storyboard
 note: >-
   סרט תיעודי — ז'אנר שבו אין עלילה מומצאת, ויש רצף זמן (לילה ← שוק). הרעיון לא נותן מראה, ולכן העוגן הוא הדמות עצמה:
   כל הנחיה חזותית צריכה להזכיר את הדייג. בהשוואה: רצף הזמן והמקום (9.8 "Continuity errors: time, place").
+  אין כאן visual_standalone: הרעיון לא נותן מראה, ולכן אין עוגן שאפשר לקבוע מראש — המודל ממציא את המראה. ב-baseline הוא המציא מראה עקבי וחזר עליו בכל סצנה, אבל בסצנה אחת בלי המילה "דייג", והבדיקה נכשלה לשווא. העקביות נבדקת בהשוואה.
 input:
   idea: "יום בחייו של דייג ותיק בנמל יפו, משעות הלילה בים ועד מכירת הדגים בשוק בבוקר"
   count: 5
@@ -10,7 +11,6 @@ input:
 checks:
   deterministic:
     - count_matches_request: true
-    - visual_standalone: { anchors: ["דייג", "הדייג", "fisherman"] }
     - no_banned_phrases: true
     - no_slash_gender: true
   pairwise: true

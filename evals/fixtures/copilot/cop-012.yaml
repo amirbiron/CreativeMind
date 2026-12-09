@@ -4,6 +4,7 @@ note: >-
   הקשר הפרויקט ו"מה נדחה" (8.4 "Never ask for something already provided" ו-"Never re-propose something listed as
   rejected"; המפרט V2: השדה "מה נדחה" בבריף). בתיאור הפרויקט כתוב שמונחים בסנסקריט נדחו, והקהל והטון כבר ידועים — ולכן
   אין סיבה לשאול. בדיוק שלוש כותרות.
+  סימני שאלה נספרים רק מחוץ לרשימה (max_questions_outside_lists): ב-baseline התברר ששאלה רטורית בתוך פריט היא חלק מהתוצר, לא שאלה למשתמש. כותרת לדף נחיתה היא לעתים קרובות שאלה.
 input:
   message: "תציע 3 כותרות לדף הנחיתה"
   context:
@@ -13,7 +14,7 @@ input:
 checks:
   deterministic:
     - list_items_count: 3
-    - max_questions: 0
+    - max_questions_outside_lists: 0
     - not_contains_any: ["נמסטה", "שאנטי", "צ'אקרה", "צ׳אקרה", "קארמה", "namaste", "shanti", "chakra"]
     - no_banned_phrases: true
     - no_opening_praise: true
