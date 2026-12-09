@@ -12,6 +12,10 @@ import { STORYBOARD_ANSWER_TOKENS, STORYBOARD_SYSTEM, storyboardMessages } from 
 import { fallbackImagePrompt, imageGenerationBody, imageModel, imageProviderProfile } from "../studio/image.ts";
 import { IMAGE_ENGINEER_ANSWER_TOKENS, IMAGE_ENGINEER_SYSTEM, imageEngineerMessages, parseEngineeredPrompt } from "../studio/image-prompt.ts";
 import { projectForModel } from "../projects/context.ts";
+import { DIRECTOR_ANSWER_TOKENS, DIRECTOR_SYSTEM, directorMessages, parseDirectorReply, type DirectorDocument } from "../runs/director-prompt.ts";
+import { REVIEW_ANSWER_TOKENS, REVIEWER_SYSTEM, parseReview, reviewerMessages } from "../runs/reviewer-prompt.ts";
+import { NAMES_SYSTEM, WRITER_ANSWER_TOKENS, namesMessages, parseNames } from "../runs/writer-prompt.ts";
+import { deckWarnings } from "../studio/checks.ts";
 import type { EvalOutput } from "./checks.ts";
 import type { Fixture } from "./fixtures.ts";
 import { VARIANTS, type VariantName } from "./variants.ts";
@@ -80,12 +84,46 @@ export function buildRequest(fixture: Fixture, variant: VariantName | null = nul
         promptVersions: [...system.versions, ...toolVersions(scope)],
       };
     }
-    case "presentation":
+    case "presentation": {
+      const v = input.value;
       return {
         kind: "chat", answerTokens: PRESENTATION_ANSWER_TOKENS, responseFormat: JSON_OBJECT_FORMAT,
-        messages: presentationMessages({ topic: input.value.topic, count: input.value.count, audience: input.value.audience, project: input.value.project && projectForModel(input.value.project, input.value.project.brief) }),
+        // source_document ו-revise — כמו שלב המצגת ושלב התיקון בריצה (generatePresentation ב-lib/studio/presentation-service.ts)
+        messages: presentationMessages({
+          topic: v.topic, count: v.count, audience: v.audience, project: v.project && projectForModel(v.project, v.project.brief),
+          ...(v.source_document ? { source_document: v.source_document } : {}),
+          ...(v.revise ? { revise: v.revise } : {}),
+        }),
         promptVersions: PRESENTATION_SYSTEM.versions,
       };
+    }
+    case "director": {
+      // אותה בקשה של runDirector (lib/runs/director.ts): הפרויקט עם הבריף, והמסמכים — שם ומזהה (נגזר מהמיקום, documentId)
+      const v = input.value;
+      return {
+        kind: "chat", answerTokens: DIRECTOR_ANSWER_TOKENS, responseFormat: JSON_OBJECT_FORMAT,
+        messages: directorMessages({ goal: v.goal, project: projectForModel(v.project, v.project.brief), documents: directorDocuments(v.documents) }),
+        promptVersions: DIRECTOR_SYSTEM.versions,
+      };
+    }
+    case "writer": {
+      // אותה בקשה של שלב השמות (namesStep ב-lib/runs/execute.ts)
+      const v = input.value;
+      return {
+        kind: "chat", answerTokens: WRITER_ANSWER_TOKENS, responseFormat: JSON_OBJECT_FORMAT,
+        messages: namesMessages({ goal: v.goal, brief: v.brief, count: v.count, acceptance: v.acceptance, project: { title: v.projectTitle } }),
+        promptVersions: NAMES_SYSTEM.versions,
+      };
+    }
+    case "reviewer": {
+      // אותה בקשה של שלב הביקורת (reviewStep ב-lib/runs/execute.ts), כולל הבדיקות בקוד על המצגת
+      const v = input.value;
+      return {
+        kind: "chat", answerTokens: REVIEW_ANSWER_TOKENS, responseFormat: JSON_OBJECT_FORMAT,
+        messages: reviewerMessages({ goal: v.goal, task: v.task, acceptance: v.acceptance, brief: v.brief, deck: v.deck, checks: deckWarnings(v.deck, v.count) }),
+        promptVersions: REVIEWER_SYSTEM.versions,
+      };
+    }
     case "storyboard":
       return {
         kind: "chat", answerTokens: STORYBOARD_ANSWER_TOKENS, responseFormat: JSON_OBJECT_FORMAT,
@@ -114,6 +152,11 @@ export function buildRequest(fixture: Fixture, variant: VariantName | null = nul
       };
     }
   }
+}
+
+/** המסמכים של מקרה ל-Director: המזהה נגזר מהמיקום (UUID קבוע), כדי שהבקשה תהיה זהה בין ריצות והתשובה תיבדק מול אותם מזהים */
+export function directorDocuments(titles: readonly string[]): DirectorDocument[] {
+  return titles.map((title, i) => ({ id: `00000000-0000-4000-8000-${String(i + 1).padStart(12, "0")}`, title }));
 }
 
 /** כל המחרוזות שבתוך ערך JSON, לפי הסדר — הטקסט של מצגת או לוח סיפור, בשביל בדיקות של מחרוזות */
@@ -157,6 +200,25 @@ export function routeOutcome(fixture: Fixture, content: string, finishReason: st
       const output: EvalOutput = { kind: "json", raw: content, parsed, text: stringsOf(parsed).join("\n") };
       const valid = input.suite === "presentation" ? isDeck(parsed) : isStory(parsed);
       return valid ? { accepted: true, reason: "", output } : { accepted: false, reason: `לא עבר את ${input.suite === "presentation" ? "isDeck" : "isStory"} — הנתיב מחזיר 500`, output };
+    }
+    case "director": {
+      // כמו runDirector + execute.ts: תשובה שלא עוברת parseDirectorReply היא plan_invalid בכרטיס. blocked ו-no_template מגיעים למשתמש
+      const v = input.value;
+      const reply = parseDirectorReply(content, finishReason, { goal: v.goal, documents: directorDocuments(v.documents) });
+      const output: EvalOutput = { kind: "json", raw: content, parsed: reply, text: stringsOf(reply).join("\n") };
+      return reply.status === "invalid"
+        ? { accepted: false, reason: `התוכנית לא עברה בדיקה (${reply.error}) — הכרטיס מציג plan_invalid`, output }
+        : { accepted: true, reason: "", output };
+    }
+    case "writer": {
+      const reply = parseNames(content, finishReason);
+      const output: EvalOutput = { kind: "json", raw: content, parsed: reply, text: reply.ok ? reply.names.map((n) => [n.name, n.method, n.why, n.risk].join("\n")).join("\n") : content };
+      return reply.ok ? { accepted: true, reason: "", output } : { accepted: false, reason: `השמות לא עברו בדיקה (${reply.reason}) — השלב נכשל עם invalid_output`, output };
+    }
+    case "reviewer": {
+      const reply = parseReview(content, finishReason);
+      const output: EvalOutput = { kind: "json", raw: content, parsed: reply, text: reply.ok ? stringsOf(reply.report).join("\n") : content };
+      return reply.ok ? { accepted: true, reason: "", output } : { accepted: false, reason: `הביקורת לא עברה בדיקה (${reply.reason}) — השלב נכשל עם invalid_output`, output };
     }
     case "image": {
       // כמו בנתיב (app/api/images): הנחיה תקינה של המוח — נשלחת למחולל; אחרת התיאור המקורי ושורת הסגנון, עם הערה למשתמש.

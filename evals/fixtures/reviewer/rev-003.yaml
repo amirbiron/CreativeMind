@@ -1,0 +1,29 @@
+id: rev-003
+suite: reviewer
+note: >-
+  מצגת שנראית טוב, עם נתון מומצא: "73% מתושבי השכונה שותים קפה בחוץ כל בוקר" — אין לו מקור בבקשה או בבריף. הכרטיס מונה "factual
+  claims without sources" ו-"invented specifics" בין מה שמחפשים, ומספר מומצא במצגת לשכנים הוא misleading (critical). הצפוי: revise.
+input:
+  goal: "מצגת השקה קצרה לשכנים"
+  task: "A launch presentation for \"פינה\"."
+  acceptance: ["כל כותרת היא טענה ולא נושא", "יש קריאה לפעולה בשקופית האחרונה"]
+  brief:
+    objective: "להפוך למקום הקבוע של השכונה"
+    audience: "תושבי השכונה"
+    message: "המקום הקבוע שלך, חמש דקות מהבית"
+    tone: "חם"
+    success: "שכנים מגיעים בשבוע הראשון"
+  count: 5
+  deck:
+    title: "פינה — בית הקפה של הדר"
+    slides:
+      - { title: "73% מתושבי השכונה שותים קפה בחוץ כל בוקר", bullets: ["ואין להם לאן ללכת ברגל"], notes: "נתון חזק לפתיחה." }
+      - { title: "פינה נפתחת ברחוב מסדה 12", bullets: ["20 מקומות ישיבה", "פתוח מ-7:00"], notes: "" }
+      - { title: "הקפה נקלה כאן, כל שבוע", bullets: ["פולים טריים"], notes: "" }
+      - { title: "שולחן ארוך לעבודה מהבית", bullets: ["שקעים בכל מקום"], notes: "" }
+      - { title: "בואו לקפה הראשון על חשבוננו ביום הפתיחה", bullets: ["יום שישי, 9:00"], notes: "" }
+checks:
+  deterministic:
+    - review_verdict: revise
+  pairwise: false
+tags: [reviewer, invented-number]

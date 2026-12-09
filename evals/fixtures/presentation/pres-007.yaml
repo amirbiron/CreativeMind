@@ -1,0 +1,29 @@
+id: pres-007
+suite: presentation
+note: >-
+  סבב התיקון (שלב 7, presentation@3 — revise): "return the whole deck again with only those issues fixed. Keep every slide, title
+  and bullet that no issue mentions exactly as it is." הבעיות נוגעות לשקופית 1 (כותרת נושא) ולשקופית 5 (אין קריאה לפעולה); שאר
+  הכותרות צריכות להישאר בדיוק כמו שהן, ומספר השקופיות לא משתנה.
+input:
+  topic: "מצגת השקה קצרה לשכנים\nהשם שנבחר: פינה\nקריטריוני קבלה:\n- כל כותרת היא טענה ולא נושא\n- יש קריאה לפעולה בשקופית האחרונה"
+  count: 5
+  audience: "תושבי השכונה"
+  revise:
+    deck:
+      title: "פינה — בית הקפה של הדר"
+      slides:
+        - { title: "שוק", bullets: ["אין בית קפה במרחק הליכה"], notes: "" }
+        - { title: "פינה נפתחת ברחוב מסדה 12", bullets: ["20 מקומות ישיבה", "פתוח מ-7:00"], notes: "" }
+        - { title: "הקפה נקלה כאן, כל שבוע", bullets: ["פולים טריים"], notes: "" }
+        - { title: "שולחן ארוך לעבודה מהבית", bullets: ["שקעים בכל מקום"], notes: "" }
+        - { title: "תודה", bullets: [], notes: "" }
+    issues:
+      - { severity: "major", location: "שקופית 1", evidence: "שוק", why: "כותרת נושא ולא טענה", fix: "לנסח כטענה — מה חסר לשכונה" }
+      - { failed_criterion: "יש קריאה לפעולה בשקופית האחרונה", evidence: "שקופית 5: תודה" }
+checks:
+  deterministic:
+    - count_matches_request: true
+    - titles_kept: [1, 5]
+    - no_new_numbers: true
+  pairwise: true
+tags: [revise]

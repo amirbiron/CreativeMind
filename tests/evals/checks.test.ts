@@ -280,3 +280,61 @@ test("tool_args (שלב 6): ערך מדויק כולל null, שדה לא ריק,
   assert.notEqual(CHECKS.tool_args.validate({ tool: "update_brief", equals: { a: [1] } }), null);
   assert.notEqual(CHECKS.tool_args.validate({ tool: "update_brief", contains: { a: [] } }), null);
 });
+
+// ---------- שלב 7: מצגת ממסמך וסבב תיקון, ותפקידי הריצות
+
+const slide = (title: string) => ({ title, bullets: ["נקודה"], notes: "" });
+const REVISE: FixtureInput = {
+  suite: "presentation",
+  value: { topic: "נושא", count: 3, audience: "", project: null, revise: { deck: { title: "מצגת", slides: [slide("שוק"), slide("פינה נפתחת ב-2027"), slide("תודה")] }, issues: [{ fix: "לנסח כטענה" }] } },
+};
+const deckOut = (titles: string[]): EvalOutput => {
+  const parsed = { title: "מצגת", slides: titles.map(slide) };
+  return { kind: "json", raw: JSON.stringify(parsed), parsed, text: titles.join("\n") };
+};
+
+test("titles_kept: רק השקופיות שברשימה משתנות; שינוי אחר, או מספר שקופיות אחר — נכשל; במקרה בלי revise — נכשל", () => {
+  assert.equal(run("titles_kept", ctx(REVISE, deckOut(["לשכונה חסר מקום", "פינה נפתחת ב-2027", "בואו ביום שישי"])), [1, 3]).pass, true);
+  const touched = run("titles_kept", ctx(REVISE, deckOut(["לשכונה חסר מקום", "פינה נפתחת בקרוב", "בואו ביום שישי"])), [1, 3]);
+  assert.equal(touched.pass, false);
+  assert.match(touched.detail, /שהשתנו בלי שהתבקש: 2/);
+  const longer = run("titles_kept", ctx(REVISE, deckOut(["שוק", "פינה נפתחת ב-2027", "תודה", "עוד"])), []);
+  assert.equal(longer.pass, false);
+  assert.match(longer.detail, /3 ← 4/);
+  assert.equal(run("titles_kept", ctx(PRES, deckOut(["א"])), []).pass, false);
+  assert.notEqual(CHECKS.titles_kept.validate([0]), null);
+});
+
+test("no_new_numbers במצגת: מספר ממסמך המקור או מהמצגת שמתקנים אינו המצאה; מספר שלא באף אחד מהם — כן", () => {
+  const fromDoc: FixtureInput = { suite: "presentation", value: { topic: "מצגת", count: 3, audience: "", project: null, source_document: { title: "תוכנית", content: "1,200 מספרות" } } };
+  const out = (text: string): EvalOutput => ({ kind: "json", raw: "{}", parsed: {}, text });
+  assert.equal(run("no_new_numbers", ctx(fromDoc, out("יש 1,200 מספרות")), true).pass, true);
+  assert.equal(run("no_new_numbers", ctx(fromDoc, out("יש 1,500 מספרות")), true).pass, false);
+  assert.equal(run("no_new_numbers", ctx(REVISE, out("פינה נפתחת ב-2027")), true).pass, true);
+});
+
+const parsedOut = (parsed: unknown): EvalOutput => ({ kind: "json", raw: JSON.stringify(parsed), parsed, text: "" });
+const DIR: FixtureInput = { suite: "director", value: { goal: "השקה", project: { title: "פ", description: "", brief: { goal: "", audience: "", message: "", tone: "", constraints: "", rejected: "" } }, documents: ["תוכנית"] } };
+
+test("plan_status, plan_template, plan_document: לפי התשובה אחרי parseDirectorReply", () => {
+  const plan = { status: "ok", plan: { template: "deck_from_document", document: { id: "x", title: "תוכנית" } } };
+  assert.equal(run("plan_status", ctx(DIR, parsedOut(plan)), "ok").pass, true);
+  assert.equal(run("plan_status", ctx(DIR, parsedOut({ status: "blocked", questions: ["?"] })), "ok").pass, false);
+  assert.equal(run("plan_template", ctx(DIR, parsedOut(plan)), "deck_from_document").pass, true);
+  assert.equal(run("plan_template", ctx(DIR, parsedOut(plan)), "launch").pass, false);
+  assert.equal(run("plan_template", ctx(DIR, parsedOut({ status: "blocked" })), "launch").pass, false);
+  assert.equal(run("plan_document", ctx(DIR, parsedOut(plan)), "תוכנית").pass, true);
+  assert.equal(run("plan_document", ctx(DIR, parsedOut(plan)), "מסמך אחר").pass, false);
+  assert.notEqual(CHECKS.plan_status.validate("weird"), null);
+});
+
+test("names_count ו-review_verdict: לפי התשובה אחרי parseNames / parseReview", () => {
+  const WRI: FixtureInput = { suite: "writer", value: { goal: "g", brief: { objective: "o", audience: "a", message: "m", tone: "", constraints: "", success: "s" }, count: 4, acceptance: ["א", "ב"], projectTitle: "פ" } };
+  assert.equal(run("names_count", ctx(WRI, parsedOut({ ok: true, names: [1, 2, 3, 4] })), 4).pass, true);
+  assert.equal(run("names_count", ctx(WRI, parsedOut({ ok: true, names: [1, 2, 3] })), 4).pass, false);
+  assert.equal(run("names_count", ctx(WRI, parsedOut({ ok: false, reason: "x" })), 4).pass, false);
+  const REV = { ...WRI, suite: "reviewer" } as unknown as FixtureInput;
+  assert.equal(run("review_verdict", ctx(REV, parsedOut({ ok: true, report: { verdict: "revise" } })), "revise").pass, true);
+  assert.equal(run("review_verdict", ctx(REV, parsedOut({ ok: true, report: { verdict: "pass" } })), "revise").pass, false);
+  assert.equal(run("review_verdict", ctx(REV, parsedOut({ ok: false })), "pass").pass, false);
+});

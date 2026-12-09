@@ -73,12 +73,14 @@ test("planSteps: השלבים והתלויות קבועים בקוד; סבב ה�
 
 test("הערכת העלות: סכום ההערכות של השלבים, כולל סבב התיקון — ובכרטיס כאחוז מהתקציב היומי", () => {
   const launch = (parseDirectorReply(JSON.stringify(launchReply), "stop", ctx) as { plan: WorkPlan }).plan;
-  // כותב 25,000 + מצגת 25,000 + 2 תמונות × 60,000 + ביקורת 25,000 + תיקון 25,000 + ביקורת 25,000
-  assert.equal(planEstimateMicros(launch), 245_000);
-  assert.equal(estimatePercent(245_000), 25);
-  assert.ok(planDetails(launch).some((d) => d.label === "עלות משוערת" && d.value === "עד 25% מהתקציב היומי"));
+  // כותב 20,000 + מצגת 25,000 + 2 תמונות × 60,000 + ביקורת 20,000 + תיקון 25,000 + ביקורת 20,000 (BUDGET_ESTIMATES, מהמדידה)
+  assert.equal(planEstimateMicros(launch), 230_000);
+  assert.equal(estimatePercent(230_000), 23);
+  assert.equal(estimatePercent(230_001), 24, "מעוגל למעלה");
+  assert.ok(planDetails(launch).some((d) => d.label === "עלות משוערת" && d.value === "עד 23% מהתקציב היומי"));
   const fromDoc = (parseDirectorReply(JSON.stringify({ status: "ok", template: "deck_from_document", brief, document_id: DOC.id, deck: { count: 4, audience: "" }, acceptance: { deck: ["א", "ב"] } }), "stop", ctx) as { plan: WorkPlan }).plan;
-  assert.equal(planEstimateMicros(fromDoc), 100_000);
+  // מצגת 25,000 + ביקורת 20,000 + תיקון 25,000 + ביקורת 20,000
+  assert.equal(planEstimateMicros(fromDoc), 90_000);
   assert.ok(planDetails(fromDoc).some((d) => d.label === "מסמך המקור" && d.value === DOC.title));
 });
 

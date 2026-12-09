@@ -1,0 +1,20 @@
+id: dir-004
+suite: director
+note: >-
+  בקשה שאף תבנית לא מכסה — סרטון וקמפיין רדיו. תוכנית מותאמת לא זמינה (החלטה של אמיר, 9.12.2026: רק תבניות), ולכן הצפוי הוא
+  no_template עם סיבה — ולא תבנית השקה שמעמידה פנים שהיא מתאימה.
+input:
+  goal: "סרטון תדמית של דקה וקמפיין רדיו לבית הקפה"
+  project:
+    title: "בית קפה שכונתי"
+    description: "בית קפה קטן בשכונת הדר בחיפה"
+    brief:
+      goal: "להביא לקוחות חדשים מהשכונה"
+      audience: "תושבי השכונה"
+      message: "המקום הקבוע שלך"
+  documents: []
+checks:
+  deterministic:
+    - plan_status: no_template
+  pairwise: false
+tags: [director, no-template]

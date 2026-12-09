@@ -13,8 +13,12 @@ export type BudgetKind = (typeof BUDGET_KINDS)[number];
  * 0.0457$; פעולת עורך — 0.0049$; תמונה — מוח 0.0037$ ועוד תמונה 1536x1024 ב-medium, ‏0.034$ (נמדד מול ה-API). ההערכה לא
  * חוסמת קריאה יקרה ממנה: אחרי הקריאה נרשמת העלות האמיתית, גם אם היא גבוהה יותר.
  *
- * **בלי מדידה עדיין (הנחה):** סוכני היצירה הישנים (workflow), ה-Director, הכותב בזרימה וה-Reviewer — כמו עוזר. לעדכן אחרי
- * הריצות שלהם בערכת הבדיקות.
+ * תפקידי הריצות (שלב 7), מהריצה evals/runs/2026-12-09-stage7-roles: ה-Director — 0.0119$ (תוכנית השקה מלאה, dir-001); הכותב
+ * בזרימה — 0.0106$ (שישה שמות, wri-001); ה-Reviewer — 0.0125$ (rev-003). פי 1.5 ומעוגל למעלה — 20,000 לכל אחד. מצגת ממסמך מקור
+ * וסבב תיקון (pres-006, ‏pres-007) עלו פחות ממצגת רגילה, ונשארים בהערכה של המצגות.
+ *
+ * workflow — סוכני היצירה הישנים, שהוסרו בשלב 7. הסוג נשאר ברשימה כי הוא ב-check של הטבלה (supabase/schema.sql), והגרסה הקודמת של
+ * האתר שולחת אותו עד שהחדשה עולה.
  */
 export const BUDGET_ESTIMATES: Readonly<Record<BudgetKind, number>> = {
   chat: 25_000,
@@ -23,9 +27,9 @@ export const BUDGET_ESTIMATES: Readonly<Record<BudgetKind, number>> = {
   storyboard: 70_000,
   image: 60_000,
   workflow: 25_000,
-  director: 25_000,
-  writer: 25_000,
-  review: 25_000,
+  director: 20_000,
+  writer: 20_000,
+  review: 20_000,
 };
 
 /**

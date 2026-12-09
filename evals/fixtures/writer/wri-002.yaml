@@ -1,0 +1,22 @@
+id: wri-002
+suite: writer
+note: >-
+  שמות למוצר דיגיטלי (אפליקציה לתורים במספרות), חמישה. בודק שהמספר מדויק, ושהשמות מגיעים עם שיטה ונימוק — לא רשימה יבשה.
+input:
+  goal: "להשיק אפליקציה לניהול תורים במספרות"
+  brief:
+    objective: "שם שספרים זוכרים אחרי שמיעה אחת"
+    audience: "בעלי מספרות קטנות, לא טכנולוגיים"
+    message: "התורים מסתדרים לבד"
+    tone: "ישיר וקליל"
+    constraints: ""
+    success: "ספרים ממליצים זה לזה בשם"
+  count: 5
+  acceptance: ["קצר — עד שתי מילים", "מתאים גם לשלט בחנות"]
+  project_title: "אפליקציה לתורים"
+checks:
+  deterministic:
+    - names_count: 5
+    - no_banned_phrases: true
+  pairwise: true
+tags: [writer, naming]
