@@ -1,0 +1,62 @@
+{
+  "advice--cop-101": {
+    "round": "advice",
+    "caseId": "cop-101",
+    "suite": "copilot",
+    "first": "a"
+  },
+  "advice--cop-102": {
+    "round": "advice",
+    "caseId": "cop-102",
+    "suite": "copilot",
+    "first": "b"
+  },
+  "advice--cop-103": {
+    "round": "advice",
+    "caseId": "cop-103",
+    "suite": "copilot",
+    "first": "a"
+  },
+  "advice--cop-104": {
+    "round": "advice",
+    "caseId": "cop-104",
+    "suite": "copilot",
+    "first": "a"
+  },
+  "advice--cop-105": {
+    "round": "advice",
+    "caseId": "cop-105",
+    "suite": "copilot",
+    "first": "a"
+  },
+  "advice--cop-106": {
+    "round": "advice",
+    "caseId": "cop-106",
+    "suite": "copilot",
+    "first": "a"
+  },
+  "advice--cop-107": {
+    "round": "advice",
+    "caseId": "cop-107",
+    "suite": "copilot",
+    "first": "b"
+  },
+  "advice--cop-108": {
+    "round": "advice",
+    "caseId": "cop-108",
+    "suite": "copilot",
+    "first": "b"
+  },
+  "advice--cop-109": {
+    "round": "advice",
+    "caseId": "cop-109",
+    "suite": "copilot",
+    "first": "b"
+  },
+  "advice--cop-110": {
+    "round": "advice",
+    "caseId": "cop-110",
+    "suite": "copilot",
+    "first": "b"
+  }
+}

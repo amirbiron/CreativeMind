@@ -1,0 +1,21 @@
+[
+  {
+    "id": "advice",
+    "label": "עצה ותכנון: ההוראות שלפני שלב 3 מול שלוש השכבות",
+    "a": "evals/runs/2026-12-09-advice-old",
+    "b": "evals/runs/2026-12-09-advice-layers",
+    "pairs": [
+      "cop-101",
+      "cop-102",
+      "cop-103",
+      "cop-104",
+      "cop-105",
+      "cop-106",
+      "cop-107",
+      "cop-108",
+      "cop-109",
+      "cop-110"
+    ],
+    "skipped": []
+  }
+]
