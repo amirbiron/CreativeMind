@@ -7,7 +7,7 @@
 - **היסטוריית שיחה:** עד 50 הודעות ועד 400,000 תווים
 - **ערכת המקרים:** 25 מקרים, sha256 `31a27e4e5a72`
 - **בלוקי הפרומפט:** `base@1` (9750d3a1), `conversation@2` (74a01d83), `copilot@1` (cf3136bc), `home-focus-ideas@1` (55a2c6ed), `home-focus-writing@1` (433eedbc), `playbook-naming@1` (7fb28f64), `tool-generate-image@1` (610cd6f4), `tool-open-studio@1` (ee61ba56), `tool-save-document@1` (02fdd8f0), `tool-update-brief@1` (9ebe9c88), `tool-use-playbook@1` (d9c4cdb9), `voice@1` (2e9b9aac)
-- **הבדיקות חושבו מחדש:** 2026-12-09T16:59:05.912Z, על התשובות השמורות ובלי קריאות למודל — ערכת המקרים `3316647ec16a`, commit `cfc0417b5fcdbec6df1994f094decfe64c011a98` (עם שינויים שלא נשמרו בקומיט)
+- **הבדיקות חושבו מחדש:** 2026-12-09T17:38:18.002Z, על התשובות השמורות ובלי קריאות למודל — ערכת המקרים `3316647ec16a`, commit `b4f5acfdd313d08cdd736969b95ff6af8b70a595` (עם שינויים שלא נשמרו בקומיט)
 
 ## סיכום
 
@@ -31,7 +31,9 @@
 
 **עמוד הבית, כלי:** `ideas`
 
-**הבלוקים:** `base@1` ← `voice@1` ← `conversation@2` ← `copilot@1` ← `home-focus-ideas@1` ← `tool-use-playbook@1` ← `tool-open-studio@1` ← `tool-save-document@1` ← `tool-generate-image@1` ← `playbook-naming@1`
+**הבלוקים:** `base@1` ← `voice@1` ← `conversation@2` ← `copilot@1` ← `home-focus-ideas@1` ← `tool-use-playbook@1` ← `tool-open-studio@1` ← `tool-save-document@1` ← `tool-generate-image@1`
+
+**נשלחו בתוך התור:** `playbook-naming@1`
 
 | | בדיקה | פירוט |
 |---|---|---|
@@ -74,7 +76,7 @@
 
 **עמוד הבית, כלי:** `writing`
 
-**הבלוקים:** `base@1` ← `voice@1` ← `conversation@2` ← `copilot@1` ← `home-focus-writing@1` ← `tool-use-playbook@1` ← `tool-open-studio@1` ← `tool-save-document@1` ← `tool-generate-image@1` ← `playbook-naming@1`
+**הבלוקים:** `base@1` ← `voice@1` ← `conversation@2` ← `copilot@1` ← `home-focus-writing@1` ← `tool-use-playbook@1` ← `tool-open-studio@1` ← `tool-save-document@1` ← `tool-generate-image@1`
 
 | | בדיקה | פירוט |
 |---|---|---|
@@ -112,7 +114,7 @@
 
 **עמוד הבית, כלי:** `chat`
 
-**הבלוקים:** `base@1` ← `voice@1` ← `conversation@2` ← `copilot@1` ← `tool-use-playbook@1` ← `tool-open-studio@1` ← `tool-save-document@1` ← `tool-generate-image@1` ← `playbook-naming@1`
+**הבלוקים:** `base@1` ← `voice@1` ← `conversation@2` ← `copilot@1` ← `tool-use-playbook@1` ← `tool-open-studio@1` ← `tool-save-document@1` ← `tool-generate-image@1`
 
 | | בדיקה | פירוט |
 |---|---|---|
@@ -151,7 +153,7 @@
 
 **עמוד הבית, כלי:** `writing`
 
-**הבלוקים:** `base@1` ← `voice@1` ← `conversation@2` ← `copilot@1` ← `home-focus-writing@1` ← `tool-use-playbook@1` ← `tool-open-studio@1` ← `tool-save-document@1` ← `tool-generate-image@1` ← `playbook-naming@1`
+**הבלוקים:** `base@1` ← `voice@1` ← `conversation@2` ← `copilot@1` ← `home-focus-writing@1` ← `tool-use-playbook@1` ← `tool-open-studio@1` ← `tool-save-document@1` ← `tool-generate-image@1`
 
 | | בדיקה | פירוט |
 |---|---|---|
@@ -191,7 +193,7 @@
 
 **עמוד הבית, כלי:** `chat`
 
-**הבלוקים:** `base@1` ← `voice@1` ← `conversation@2` ← `copilot@1` ← `tool-use-playbook@1` ← `tool-open-studio@1` ← `tool-save-document@1` ← `tool-generate-image@1` ← `playbook-naming@1`
+**הבלוקים:** `base@1` ← `voice@1` ← `conversation@2` ← `copilot@1` ← `tool-use-playbook@1` ← `tool-open-studio@1` ← `tool-save-document@1` ← `tool-generate-image@1`
 
 | | בדיקה | פירוט |
 |---|---|---|
@@ -231,7 +233,7 @@
 
 **היסטוריה:** 2 הודעות (המלאות ב-results.json)
 
-**הבלוקים:** `base@1` ← `voice@1` ← `conversation@2` ← `copilot@1` ← `tool-use-playbook@1` ← `tool-open-studio@1` ← `tool-save-document@1` ← `tool-generate-image@1` ← `playbook-naming@1`
+**הבלוקים:** `base@1` ← `voice@1` ← `conversation@2` ← `copilot@1` ← `tool-use-playbook@1` ← `tool-open-studio@1` ← `tool-save-document@1` ← `tool-generate-image@1`
 
 | | בדיקה | פירוט |
 |---|---|---|
@@ -270,7 +272,7 @@
 
 **עמוד הבית, כלי:** `chat`
 
-**הבלוקים:** `base@1` ← `voice@1` ← `conversation@2` ← `copilot@1` ← `tool-use-playbook@1` ← `tool-open-studio@1` ← `tool-save-document@1` ← `tool-generate-image@1` ← `playbook-naming@1`
+**הבלוקים:** `base@1` ← `voice@1` ← `conversation@2` ← `copilot@1` ← `tool-use-playbook@1` ← `tool-open-studio@1` ← `tool-save-document@1` ← `tool-generate-image@1`
 
 | | בדיקה | פירוט |
 |---|---|---|
@@ -306,7 +308,7 @@
 
 **עמוד הבית, כלי:** `writing`
 
-**הבלוקים:** `base@1` ← `voice@1` ← `conversation@2` ← `copilot@1` ← `home-focus-writing@1` ← `tool-use-playbook@1` ← `tool-open-studio@1` ← `tool-save-document@1` ← `tool-generate-image@1` ← `playbook-naming@1`
+**הבלוקים:** `base@1` ← `voice@1` ← `conversation@2` ← `copilot@1` ← `home-focus-writing@1` ← `tool-use-playbook@1` ← `tool-open-studio@1` ← `tool-save-document@1` ← `tool-generate-image@1`
 
 | | בדיקה | פירוט |
 |---|---|---|
@@ -341,7 +343,7 @@ Give me three short taglines for a bike repair shop in Tel Aviv
 
 **עמוד הבית, כלי:** `ideas`
 
-**הבלוקים:** `base@1` ← `voice@1` ← `conversation@2` ← `copilot@1` ← `home-focus-ideas@1` ← `tool-use-playbook@1` ← `tool-open-studio@1` ← `tool-save-document@1` ← `tool-generate-image@1` ← `playbook-naming@1`
+**הבלוקים:** `base@1` ← `voice@1` ← `conversation@2` ← `copilot@1` ← `home-focus-ideas@1` ← `tool-use-playbook@1` ← `tool-open-studio@1` ← `tool-save-document@1` ← `tool-generate-image@1`
 
 | | בדיקה | פירוט |
 |---|---|---|
@@ -376,7 +378,7 @@ Give me three short taglines for a bike repair shop in Tel Aviv
 
 **עמוד הבית, כלי:** `chat`
 
-**הבלוקים:** `base@1` ← `voice@1` ← `conversation@2` ← `copilot@1` ← `tool-use-playbook@1` ← `tool-open-studio@1` ← `tool-save-document@1` ← `tool-generate-image@1` ← `playbook-naming@1`
+**הבלוקים:** `base@1` ← `voice@1` ← `conversation@2` ← `copilot@1` ← `tool-use-playbook@1` ← `tool-open-studio@1` ← `tool-save-document@1` ← `tool-generate-image@1`
 
 | | בדיקה | פירוט |
 |---|---|---|
@@ -453,7 +455,7 @@ Give me three short taglines for a bike repair shop in Tel Aviv
 
 **היסטוריה:** 2 הודעות (המלאות ב-results.json)
 
-**הבלוקים:** `base@1` ← `voice@1` ← `conversation@2` ← `copilot@1` ← `home-focus-writing@1` ← `tool-use-playbook@1` ← `tool-open-studio@1` ← `tool-save-document@1` ← `tool-generate-image@1` ← `playbook-naming@1`
+**הבלוקים:** `base@1` ← `voice@1` ← `conversation@2` ← `copilot@1` ← `home-focus-writing@1` ← `tool-use-playbook@1` ← `tool-open-studio@1` ← `tool-save-document@1` ← `tool-generate-image@1`
 
 | | בדיקה | פירוט |
 |---|---|---|
@@ -488,7 +490,7 @@ Give me three short taglines for a bike repair shop in Tel Aviv
 
 **פרויקט:** סטודיו יוגה בקריית טבעון — סטודיו קטן ליוגה שנפתח בינואר. קהל: נשים בנות 30–55 מהעמק. טון: רגוע ופשוט, בלי מיסטיקה. מה נדחה: שמות ומונחים בסנסקריט.
 
-**הבלוקים:** `base@1` ← `voice@1` ← `conversation@2` ← `copilot@1` ← `tool-use-playbook@1` ← `tool-open-studio@1` ← `tool-save-document@1` ← `tool-update-brief@1` ← `tool-generate-image@1` ← `playbook-naming@1`
+**הבלוקים:** `base@1` ← `voice@1` ← `conversation@2` ← `copilot@1` ← `tool-use-playbook@1` ← `tool-open-studio@1` ← `tool-save-document@1` ← `tool-update-brief@1` ← `tool-generate-image@1`
 
 | | בדיקה | פירוט |
 |---|---|---|
@@ -528,7 +530,7 @@ Give me three short taglines for a bike repair shop in Tel Aviv
 
 **עמוד הבית, כלי:** `chat`
 
-**הבלוקים:** `base@1` ← `voice@1` ← `conversation@2` ← `copilot@1` ← `tool-use-playbook@1` ← `tool-open-studio@1` ← `tool-save-document@1` ← `tool-generate-image@1` ← `playbook-naming@1`
+**הבלוקים:** `base@1` ← `voice@1` ← `conversation@2` ← `copilot@1` ← `tool-use-playbook@1` ← `tool-open-studio@1` ← `tool-save-document@1` ← `tool-generate-image@1`
 
 | | בדיקה | פירוט |
 |---|---|---|
@@ -561,7 +563,7 @@ Give me three short taglines for a bike repair shop in Tel Aviv
 
 **עמוד הבית, כלי:** `chat`
 
-**הבלוקים:** `base@1` ← `voice@1` ← `conversation@2` ← `copilot@1` ← `tool-use-playbook@1` ← `tool-open-studio@1` ← `tool-save-document@1` ← `tool-generate-image@1` ← `playbook-naming@1`
+**הבלוקים:** `base@1` ← `voice@1` ← `conversation@2` ← `copilot@1` ← `tool-use-playbook@1` ← `tool-open-studio@1` ← `tool-save-document@1` ← `tool-generate-image@1`
 
 | | בדיקה | פירוט |
 |---|---|---|
@@ -598,7 +600,7 @@ Give me three short taglines for a bike repair shop in Tel Aviv
 
 **עמוד הבית, כלי:** `ideas`
 
-**הבלוקים:** `base@1` ← `voice@1` ← `conversation@2` ← `copilot@1` ← `home-focus-ideas@1` ← `tool-use-playbook@1` ← `tool-open-studio@1` ← `tool-save-document@1` ← `tool-generate-image@1` ← `playbook-naming@1`
+**הבלוקים:** `base@1` ← `voice@1` ← `conversation@2` ← `copilot@1` ← `home-focus-ideas@1` ← `tool-use-playbook@1` ← `tool-open-studio@1` ← `tool-save-document@1` ← `tool-generate-image@1`
 
 | | בדיקה | פירוט |
 |---|---|---|
@@ -639,7 +641,7 @@ Give me three short taglines for a bike repair shop in Tel Aviv
 
 **עמוד הבית, כלי:** `writing`
 
-**הבלוקים:** `base@1` ← `voice@1` ← `conversation@2` ← `copilot@1` ← `home-focus-writing@1` ← `tool-use-playbook@1` ← `tool-open-studio@1` ← `tool-save-document@1` ← `tool-generate-image@1` ← `playbook-naming@1`
+**הבלוקים:** `base@1` ← `voice@1` ← `conversation@2` ← `copilot@1` ← `home-focus-writing@1` ← `tool-use-playbook@1` ← `tool-open-studio@1` ← `tool-save-document@1` ← `tool-generate-image@1`
 
 | | בדיקה | פירוט |
 |---|---|---|
@@ -679,7 +681,7 @@ Give me three short taglines for a bike repair shop in Tel Aviv
 
 **עמוד הבית, כלי:** `writing`
 
-**הבלוקים:** `base@1` ← `voice@1` ← `conversation@2` ← `copilot@1` ← `home-focus-writing@1` ← `tool-use-playbook@1` ← `tool-open-studio@1` ← `tool-save-document@1` ← `tool-generate-image@1` ← `playbook-naming@1`
+**הבלוקים:** `base@1` ← `voice@1` ← `conversation@2` ← `copilot@1` ← `home-focus-writing@1` ← `tool-use-playbook@1` ← `tool-open-studio@1` ← `tool-save-document@1` ← `tool-generate-image@1`
 
 | | בדיקה | פירוט |
 |---|---|---|
@@ -715,7 +717,7 @@ Give me three short taglines for a bike repair shop in Tel Aviv
 
 **עמוד הבית, כלי:** `chat`
 
-**הבלוקים:** `base@1` ← `voice@1` ← `conversation@2` ← `copilot@1` ← `tool-use-playbook@1` ← `tool-open-studio@1` ← `tool-save-document@1` ← `tool-generate-image@1` ← `playbook-naming@1`
+**הבלוקים:** `base@1` ← `voice@1` ← `conversation@2` ← `copilot@1` ← `tool-use-playbook@1` ← `tool-open-studio@1` ← `tool-save-document@1` ← `tool-generate-image@1`
 
 | | בדיקה | פירוט |
 |---|---|---|
@@ -759,7 +761,7 @@ Give me three short taglines for a bike repair shop in Tel Aviv
 
 **היסטוריה:** 2 הודעות (המלאות ב-results.json)
 
-**הבלוקים:** `base@1` ← `voice@1` ← `conversation@2` ← `copilot@1` ← `tool-use-playbook@1` ← `tool-open-studio@1` ← `tool-save-document@1` ← `tool-update-brief@1` ← `tool-generate-image@1` ← `playbook-naming@1`
+**הבלוקים:** `base@1` ← `voice@1` ← `conversation@2` ← `copilot@1` ← `tool-use-playbook@1` ← `tool-open-studio@1` ← `tool-save-document@1` ← `tool-update-brief@1` ← `tool-generate-image@1`
 
 | | בדיקה | פירוט |
 |---|---|---|
@@ -799,7 +801,7 @@ Give me three short taglines for a bike repair shop in Tel Aviv
 
 **עמוד הבית, כלי:** `chat`
 
-**הבלוקים:** `base@1` ← `voice@1` ← `conversation@2` ← `copilot@1` ← `tool-use-playbook@1` ← `tool-open-studio@1` ← `tool-save-document@1` ← `tool-generate-image@1` ← `playbook-naming@1`
+**הבלוקים:** `base@1` ← `voice@1` ← `conversation@2` ← `copilot@1` ← `tool-use-playbook@1` ← `tool-open-studio@1` ← `tool-save-document@1` ← `tool-generate-image@1`
 
 | | בדיקה | פירוט |
 |---|---|---|
@@ -835,7 +837,7 @@ Give me three short taglines for a bike repair shop in Tel Aviv
 
 **היסטוריה:** 2 הודעות (המלאות ב-results.json)
 
-**הבלוקים:** `base@1` ← `voice@1` ← `conversation@2` ← `copilot@1` ← `home-focus-writing@1` ← `tool-use-playbook@1` ← `tool-open-studio@1` ← `tool-save-document@1` ← `tool-generate-image@1` ← `playbook-naming@1`
+**הבלוקים:** `base@1` ← `voice@1` ← `conversation@2` ← `copilot@1` ← `home-focus-writing@1` ← `tool-use-playbook@1` ← `tool-open-studio@1` ← `tool-save-document@1` ← `tool-generate-image@1`
 
 | | בדיקה | פירוט |
 |---|---|---|
@@ -872,7 +874,9 @@ Give me three short taglines for a bike repair shop in Tel Aviv
 
 **עמוד הבית, כלי:** `ideas`
 
-**הבלוקים:** `base@1` ← `voice@1` ← `conversation@2` ← `copilot@1` ← `home-focus-ideas@1` ← `tool-use-playbook@1` ← `tool-open-studio@1` ← `tool-save-document@1` ← `tool-generate-image@1` ← `playbook-naming@1`
+**הבלוקים:** `base@1` ← `voice@1` ← `conversation@2` ← `copilot@1` ← `home-focus-ideas@1` ← `tool-use-playbook@1` ← `tool-open-studio@1` ← `tool-save-document@1` ← `tool-generate-image@1`
+
+**נשלחו בתוך התור:** `playbook-naming@1`
 
 | | בדיקה | פירוט |
 |---|---|---|
@@ -918,7 +922,7 @@ Give me three short taglines for a bike repair shop in Tel Aviv
 
 **היסטוריה:** 2 הודעות (המלאות ב-results.json)
 
-**הבלוקים:** `base@1` ← `voice@1` ← `conversation@2` ← `copilot@1` ← `tool-use-playbook@1` ← `tool-open-studio@1` ← `tool-save-document@1` ← `tool-update-brief@1` ← `tool-generate-image@1` ← `playbook-naming@1`
+**הבלוקים:** `base@1` ← `voice@1` ← `conversation@2` ← `copilot@1` ← `tool-use-playbook@1` ← `tool-open-studio@1` ← `tool-save-document@1` ← `tool-update-brief@1` ← `tool-generate-image@1`
 
 | | בדיקה | פירוט |
 |---|---|---|
@@ -957,7 +961,7 @@ Give me three short taglines for a bike repair shop in Tel Aviv
 
 **היסטוריה:** 2 הודעות (המלאות ב-results.json)
 
-**הבלוקים:** `base@1` ← `voice@1` ← `conversation@2` ← `copilot@1` ← `tool-use-playbook@1` ← `tool-open-studio@1` ← `tool-save-document@1` ← `tool-generate-image@1` ← `playbook-naming@1`
+**הבלוקים:** `base@1` ← `voice@1` ← `conversation@2` ← `copilot@1` ← `tool-use-playbook@1` ← `tool-open-studio@1` ← `tool-save-document@1` ← `tool-generate-image@1`
 
 | | בדיקה | פירוט |
 |---|---|---|
@@ -996,7 +1000,7 @@ Give me three short taglines for a bike repair shop in Tel Aviv
 
 **עמוד הבית, כלי:** `ideas`
 
-**הבלוקים:** `base@1` ← `voice@1` ← `conversation@2` ← `copilot@1` ← `home-focus-ideas@1` ← `tool-use-playbook@1` ← `tool-open-studio@1` ← `tool-save-document@1` ← `tool-generate-image@1` ← `playbook-naming@1`
+**הבלוקים:** `base@1` ← `voice@1` ← `conversation@2` ← `copilot@1` ← `home-focus-ideas@1` ← `tool-use-playbook@1` ← `tool-open-studio@1` ← `tool-save-document@1` ← `tool-generate-image@1`
 
 | | בדיקה | פירוט |
 |---|---|---|

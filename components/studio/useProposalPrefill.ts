@@ -33,7 +33,12 @@ export function useProposalPrefill<S extends Studio>(
   const pending = !!id && isUuid(id) && settled !== id;
 
   useEffect(() => {
-    if (!id) return;
+    // בלי הצעה בכתובת (למשל אחרי "אחורה" בדפדפן, כשהעמוד נשאר טעון) — מאפסים את מה שהסתיים. אחרת חזרה לאותה הצעה הייתה
+    // נראית "גמורה" (settled שווה למזהה), השדות לא היו ננעלים, והטעינה החוזרת הייתה דורסת אותם בלי הודעה
+    if (!id) {
+      setSettled(null);
+      return;
+    }
     if (!isUuid(id)) {
       handlers.current.onError("הקישור להצעה לא תקין, ולכן הטופס לא מולא.");
       return;

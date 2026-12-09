@@ -187,7 +187,8 @@ test("isStudioPrefill והודעות כשל: הדפדפן לא נשען על ה�
 test("internalPath: רק נתיב בתוך האתר עובר לכרטיס — כתובת חיצונית, javascript: ונתיב שמתחיל ב-// או ב-/\\ לא", () => {
   assert.equal(internalPath("/documents/abc"), "/documents/abc");
   assert.equal(internalPath("/presentations?proposal=x#y"), "/presentations?proposal=x#y");
-  for (const bad of ["https://evil.example/x", "javascript:alert(1)", "//evil.example/x", "/\\evil.example/x", "documents/abc", "", 5, null]) {
+  // ומה שהנרמול הופך ל-"//": מקטעי נקודה ("/.//", ‏"/a/..//", ‏"/./\\") נשארים באותו origin, אבל יוצאים כקישור חיצוני
+  for (const bad of ["https://evil.example/x", "javascript:alert(1)", "//evil.example/x", "/\\evil.example/x", "/.//evil.example/x", "/a/..//evil.example", "/./\\evil.example", "documents/abc", "", 5, null]) {
     assert.equal(internalPath(bad), null, String(bad));
   }
   // ותוצאה שנכתבה ישירות דרך finish_action_proposal עם כתובת חיצונית לא מגיעה לכרטיס

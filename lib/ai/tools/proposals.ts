@@ -40,14 +40,17 @@ function isRecord(v: unknown): v is Record<string, unknown> {
 /**
  * הקישור לתוצאה — רק נתיב בתוך האתר (מסמך, הגלריה, סטודיו). השורה נכתבת דרך finish_action_proposal, ומשתמש יכול לקרוא לה
  * בעצמו על הצעה שהוא עצמו תפס; הכרטיס מציג את הקישור, ולכן כתובת חיצונית או javascript: לא עוברות. ההשוואה לפי מבנה ולא
- * לפי קידומת (K16): פירוק עם כתובת בסיס מדומה, ו-origin זהה לבסיס — אחרת "//evil.com" ו-"/\\evil.com" היו נראים כנתיב
+ * לפי קידומת (K16): פירוק עם כתובת בסיס מדומה, ו-origin זהה לבסיס — אחרת "//evil.com" ו-"/\\evil.com" היו נראים כנתיב.
+ * ואחרי הפירוק בודקים גם את הנתיב שיוצא: הנרמול מסיר מקטעי נקודה, כך ש-"/.//evil.com" או "/a/..//evil.com" נשארים באותו
+ * origin אבל יוצאים כ-"//evil.com" — וכתובת כזו בקישור היא כתובת חיצונית (protocol-relative). נבדק ב-Node 22
  */
 const INTERNAL_BASE = "https://internal.invalid";
 export function internalPath(value: unknown): string | null {
   if (typeof value !== "string" || !value.startsWith("/")) return null;
   try {
     const url = new URL(value, INTERNAL_BASE);
-    return url.origin === INTERNAL_BASE ? url.pathname + url.search + url.hash : null;
+    const path = url.pathname + url.search + url.hash;
+    return url.origin === INTERNAL_BASE && !path.startsWith("//") ? path : null;
   } catch {
     // כתובת שלא מתפרקת היא לא נתיב שאפשר להציג; היא לא מגיעה מהקוד שלנו (studioUrl, execute.ts)
     return null;
@@ -117,6 +120,18 @@ export async function attachProposals(db: SupabaseClient, ids: readonly string[]
   const { data, error } = await db.rpc("attach_action_proposals", { p_ids: ids, p_message_id: messageId });
   if (error) throw error;
   return typeof data === "number" ? data : 0;
+}
+
+/**
+ * אילו מההצעות מקושרות בפועל להודעה — קריאה חוזרת של המצב במסד, אחרי שהקישור נכשל או החזיר פחות מהמבוקש: חריגה מהקריאה ל-RPC
+ * לא אומרת שהעדכון לא נכנס (התשובה יכולה ללכת לאיבוד אחרי ה-commit), ולכן לא מנחשים — קוראים. שגיאת מסד נזרקת
+ */
+export async function linkedProposalIds(db: SupabaseClient, userId: string, conversationId: string, ids: readonly string[], messageId: string): Promise<Set<string>> {
+  if (!ids.length) return new Set();
+  const { data, error } = await db.from("action_proposals").select("id")
+    .eq("conversation_id", conversationId).eq("user_id", userId).eq("message_id", messageId).in("id", [...ids]);
+  if (error) throw error;
+  return new Set((data ?? []).map((row) => String((row as { id: unknown }).id)));
 }
 
 /**

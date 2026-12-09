@@ -50,6 +50,8 @@ const DOCUMENTS = [{ id: DOCUMENT_ID, user_id: USER_ID, project_id: PROJECT_ID }
 export const TOOL_SCENARIOS = {
   "הצעת-שמירה": { name: "save_document", args: { title: "מסמך מהעוזר", content: "# כותרת\n\nתוכן המסמך" } },
   "הצעת-בריף": { name: "update_brief", args: { goal: "להשיק בית קפה שכונתי", audience: null, key_message: null, tone: null, constraints: null, rejected: null } },
+  // מטרה אחרת — כדי להבחין בין הבריף שלפני העדכון לבריף שאחריו (טעינה ישנה שחוזרת מאוחר, copilot-ui.e2e.mjs)
+  "בריף-חדש": { name: "update_brief", args: { goal: "לפתוח סניף שני", audience: null, key_message: null, tone: null, constraints: null, rejected: null } },
   "הצעת-תמונה": { name: "generate_image", args: { description: "כוס קפה על שולחן עץ", style: "photo", ratio: "landscape" } },
   "הצעת-סטודיו": { name: "open_studio", args: { studio: "presentations", text: "השקת בית הקפה", count: 5, audience: "תושבי השכונה", genre: null, style: null, ratio: null } },
   "שיטת-שמות": { name: "use_playbook", args: { name: "naming" } },
@@ -244,8 +246,14 @@ export function startFakeBackend(port) {
   // ההודעות שנשמרו — בשביל טעינת שיחה (loadMessages), שממנה נגזרות ההצעות שמוצגות (loadProposalsForMessages)
   const messages = [];
   // מכסת התמונות: הבדיקה משנה אותה (fake.imageQuota) כדי לבדוק חסימה
-  // imageDelayMs — השהיה של המחולל, כדי שבדיקה תראה הצעה במצב "בביצוע"
-  const state = { imageQuota: true, imageRemaining: 5, imageDelayMs: 0 };
+  // holdImages — המחולל לא עונה עד ש-releaseImages() נקרא, כדי שבדיקה תראה הצעה במצב "בביצוע" כמה שצריך — בלי השהיה קבועה,
+  // שעלולה להיגמר לפני שהבדיקה הספיקה לראות את המצב (מכונה איטית) או לבזבז זמן סתם (מהירה)
+  const state = { imageQuota: true, imageRemaining: 5, holdImages: false };
+  const heldImages = [];
+  const releaseImages = () => {
+    state.holdImages = false;
+    for (const reply of heldImages.splice(0)) reply();
+  };
   const rpcHandlers = {
     claim_action_proposal: ({ p_id, p_args_hash }) => {
       const cur = proposals.find((p) => p.id === p_id && p.user_id === USER_ID);
@@ -329,7 +337,10 @@ export function startFakeBackend(port) {
         return send(res, 400, { error: { message: "fake-backend: רק זרם ב-/v1/responses", type: "invalid_request_error", param: "stream", code: null } });
       }
       // המחולל: התשובה של images/generations עם b64_json, כמו ש-gpt-image-1 מחזיר
-      if (url.pathname === "/v1/images/generations") return void setTimeout(() => send(res, 200, { created: 0, data: [{ b64_json: PIXEL_PNG }] }), state.imageDelayMs);
+      if (url.pathname === "/v1/images/generations") {
+        const reply = () => send(res, 200, { created: 0, data: [{ b64_json: PIXEL_PNG }] });
+        return void (state.holdImages ? heldImages.push(reply) : reply());
+      }
       // העלאה ל-Storage (supabase-js: ‏POST /storage/v1/object/<bucket>/<path>)
       if (url.pathname.startsWith("/storage/v1/object/") && req.method === "POST") {
         return send(res, 200, { Id: "e2e", Key: url.pathname.replace("/storage/v1/object/", "") });
@@ -398,5 +409,5 @@ export function startFakeBackend(port) {
       return send(res, 404, { message: `not mocked: ${req.method} ${url.pathname}` });
     });
   });
-  return new Promise((resolve) => server.listen(port, "127.0.0.1", () => resolve({ log, proposals, state, close: () => server.close() })));
+  return new Promise((resolve) => server.listen(port, "127.0.0.1", () => resolve({ log, proposals, state, heldImages: () => heldImages.length, releaseImages, close: () => { releaseImages(); server.close(); } })));
 }

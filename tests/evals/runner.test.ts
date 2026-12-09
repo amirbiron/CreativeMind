@@ -40,7 +40,7 @@ let server: Server;
 let url = "";
 let tmp = "";
 let fixturesDir = "";
-let mode: "ok" | "bad-image" | "error-doc" | "truncated-doc" | "tool" | "failed" = "ok";
+let mode: "ok" | "bad-image" | "error-doc" | "truncated-doc" | "tool" | "failed" | "playbook-fail" = "ok";
 let bodies: Record<string, unknown>[] = [];
 
 const deck = { title: "השקה", slides: Array.from({ length: 6 }, (_, i) => ({ title: `אדמה ${i + 1}`, bullets: ["נקודה"], notes: "" })) };
@@ -62,7 +62,15 @@ before(async () => {
         // שלב 6: במצב tool הסבב הראשון הוא קריאה ל-Playbook ולכלי שמחייב אישור, והשני — התשובה (כשהקלט כבר כולל את התוצאות)
         const hasOutput = (body.input as { type?: string }[]).some((i) => i.type === "function_call_output");
         // במצב failed: תשובה בסטטוס failed עם error (Response ב-resources/responses/responses.d.ts), בלי שגיאת HTTP
-        if (mode === "failed") {
+        // playbook-fail: סבב ראשון — קריאה ל-Playbook; השני (אחרי התוצאה) — failed
+        if (mode === "playbook-fail" && !hasOutput) {
+          return send(200, {
+            id: "resp_p", object: "response", created_at: 0, model: `${body.model}-fake`, status: "completed", error: null, incomplete_details: null,
+            output: [{ type: "function_call", id: "fc_1", call_id: "call_1", name: "use_playbook", arguments: '{"name":"naming"}', status: "completed" }],
+            usage: { input_tokens: 50, input_tokens_details: { cached_tokens: 0 }, output_tokens: 10, output_tokens_details: { reasoning_tokens: 5 }, total_tokens: 60 },
+          });
+        }
+        if (mode === "failed" || mode === "playbook-fail") {
           return send(200, {
             id: "resp_f", object: "response", created_at: 0, model: `${body.model}-fake`, status: "failed", incomplete_details: null,
             error: { code: "server_error", message: "The model failed for test" }, output: [],
@@ -361,9 +369,23 @@ test("כלים (שלב 6): הסבבים כמו במנוע — Playbook חוזר 
   assert.equal(cop.response?.usage.cached_tokens, 10);
   assert.equal(cop.response?.usage.finish_reason, "stop", "finish_reason של הסבב האחרון");
   assert.match(readFileSync(join(dir, "report.md"), "utf8"), /\*\*כלים \(2 סבבים\):\*\* `use_playbook` — תוצאה מיידית · `save_document` — הוצע/);
-  // ה-Playbook שהטקסט שלו נשלח נכנס לגרסאות של המקרה ולתמונת המצב של הריצה; בריצה בלי use_playbook — לא (המבחן למעלה)
-  assert.deepEqual(cop.request.promptVersions.slice(-1), ["playbook-naming@1"]);
+  // ה-Playbook שהטקסט שלו נשלח נרשם בנפרד מהבקשה (הבקשה היא הזהות של המקרה, ונשארת כפי שנבנתה), ונכנס לתמונת המצב של הריצה
+  assert.deepEqual(cop.sentBlocks, ["playbook-naming@1"]);
+  assert.ok(!cop.request.promptVersions.includes("playbook-naming@1"), "הבקשה לא השתנתה לפי בחירת המודל");
   assert.ok(results(dir).promptBlocks?.["playbook-naming@1"]?.length === 64);
+  assert.match(readFileSync(join(dir, "report.md"), "utf8"), /\*\*נשלחו בתוך התור:\*\* `playbook-naming@1`/);
+});
+
+test("Playbook נשלח, והסבב הבא נכשל: הקריאה נרשמת כנכשלה — והקריאות לכלים והבלוק שנשלח נשמרים", async () => {
+  mode = "playbook-fail";
+  const { code, out, dir } = await runScript(["--label", "pbfail", "--only", "cop-001"], { OPENAI_API_KEY: "fake" });
+  mode = "ok";
+  assert.equal(code, 1, out);
+  const cop = results(dir).cases[0];
+  assert.match(cop.error ?? "", /^response\.failed/);
+  assert.deepEqual(cop.toolCalls?.map((t) => t.name), ["use_playbook"]);
+  assert.deepEqual(cop.sentBlocks, ["playbook-naming@1"]);
+  assert.ok(results(dir).promptBlocks?.["playbook-naming@1"], "גם בריצה שנכשלה — תמונת המצב כוללת את מה שנשלח");
 });
 
 test("תשובה בסטטוס failed (Responses API, בלי זרם): נרשמת כקריאה שנכשלה, וקוד היציאה 1 — לא 'תשובה ריקה'", async () => {

@@ -113,10 +113,10 @@ async function run(opts: TurnOpts): Promise<{ status: number; events: ChatEvent[
 const deltas = (events: ChatEvent[]) => events.filter((e) => e.type === "text_delta").map((e) => (e as { text: string }).text).join("");
 const CTX = "<context>הקשר</context>";
 /** דמה של לקוח Supabase: שרשרת שאילתות שרושמת מה התבקש, ומחזירה היסטוריה מהחדשה לישנה לפי limit */
-function fakeDb(opts: { history?: Row[]; allowed?: boolean; failInsert?: boolean; attach?: (ids: string[]) => { data: unknown; error: unknown } } = {}) {
+function fakeDb(opts: { history?: Row[]; allowed?: boolean; failInsert?: boolean; attach?: (ids: string[]) => { data: unknown; error: unknown }; linked?: (ids: string[]) => string[] } = {}) {
   // הצעות שנוצרו (action_proposals, שלב 6): insert(...).select(...).single() מחזיר את השורה, כמו PostgREST
   const newestFirst = [...(opts.history ?? [])].reverse();
-  const log = { historyQuery: null as null | Record<string, unknown>, inserts: [] as unknown[], updates: [] as unknown[], rpc: [] as string[] };
+  const log = { historyQuery: null as null | Record<string, unknown>, inserts: [] as unknown[], updates: [] as unknown[], rpc: [] as string[], linkedQueries: [] as Record<string, unknown>[] };
   let seq = 100;
   const db = {
     rpc(name: string, args?: Record<string, unknown>) {
@@ -150,6 +150,12 @@ function fakeDb(opts: { history?: Row[]; allowed?: boolean; failInsert?: boolean
             return resolve({ data: saved.reverse(), error: null });
           }
           if (q.update) { log.updates.push({ table, values: q.update, eq: q.eq }); return resolve({ data: null, error: null }); }
+          // קריאת המצב אחרי כשל בקישור (linkedProposalIds): אילו מההצעות מקושרות בפועל — לפי opts.linked; ברירת מחדל — אף אחת
+          if (table === "action_proposals") {
+            log.linkedQueries.push(q);
+            const ids = (q.in as [string, string[]])[1];
+            return resolve({ data: (opts.linked ? opts.linked(ids) : []).map((id) => ({ id })), error: null });
+          }
           log.historyQuery = q;
           return resolve({ data: newestFirst.slice(0, q.limit as number), error: null });
         },
@@ -496,6 +502,43 @@ test("כלים: הקישור להודעה נכשל — ניסיון חוזר א�
   assert.equal(done2.unattachedProposals, 0);
   assert.equal(done2.proposals.length, 1);
   assert.equal(done2.proposals[0].messageId, reply?.id, "ההצעה מגיעה עם המזהה של הודעת העוזר");
+});
+
+test("כלים: ה-RPC של הקישור זרק, אבל העדכון נכנס — המצב נקרא מהמסד, וההצעה מוצגת כמקושרת", async () => {
+  setEnv({});
+  replyQueue = [toolRound("save_document", { title: "מסמך", content: "תוכן" }), answer("הצעתי לשמור")];
+  const { db, log } = fakeDb({ attach: () => ({ data: null, error: { message: "connection reset after commit" } }), linked: (ids) => ids });
+  const { value } = await captureErrors(() => run({ route: "test", db, conversationId: "c1", prompt: "שמור", system: "ס", context: CTX, tools: TOOLS }));
+  const done = value.events.at(-1) as Extract<ChatEvent, { type: "completed" }>;
+  assert.equal(done.unattachedProposals, 0, "לפי המסד ההצעה מקושרת — לא אומרים למשתמש שלא נשמרה");
+  assert.equal(done.proposals.length, 1);
+  assert.equal(done.proposals[0].messageId, done.messages.find((m) => m.role === "assistant")?.id);
+  assert.equal(log.linkedQueries.length, 1, "קריאה אחת של המצב");
+  const eq = log.linkedQueries[0].eq as [string, string][];
+  assert.deepEqual(eq.map(([k]) => k).sort(), ["conversation_id", "message_id", "user_id"], "השאילתה מסוננת לפי השיחה, ההודעה והמשתמש (K12)");
+});
+
+test("כלים: שתי הצעות, ורק אחת קושרה בפועל — completed מביא אותה, ואומר שאחת לא קושרה", async () => {
+  setEnv({});
+  const two: OpenAiReply = (() => {
+    const calls = [
+      { type: "function_call", id: "fc_1", call_id: "call_1", name: "save_document", arguments: JSON.stringify({ title: "א", content: "תוכן" }), status: "completed" },
+      { type: "function_call", id: "fc_2", call_id: "call_2", name: "generate_image", arguments: JSON.stringify({ description: "חתול", style: "photo", ratio: "square" }), status: "completed" },
+    ];
+    return { kind: "sse", events: [
+      { type: "response.created", response: { id: "resp_tool", object: "response", status: "in_progress", model: MODEL } },
+      { type: "response.completed", response: { ...finalResponse("completed", "", { input_tokens: 4, output_tokens: 2, total_tokens: 6 }), output: calls } },
+    ] };
+  })();
+  replyQueue = [two, answer("הצעתי")];
+  // ניסיון ראשון: שורה אחת קושרה; הניסיון החוזר מקשר רק את מה שנשאר (message_id is null) — וכאן לא מצליח: 0
+  let first = "";
+  let attempt = 0;
+  const { db } = fakeDb({ attach: (ids) => { if (++attempt === 1) first = ids[0]; return { data: attempt === 1 ? 1 : 0, error: null }; }, linked: () => [first] });
+  const { value } = await captureErrors(() => run({ route: "test", db, conversationId: "c1", prompt: "שמור וצייר", system: "ס", context: CTX, tools: TOOLS }));
+  const done = value.events.at(-1) as Extract<ChatEvent, { type: "completed" }>;
+  assert.deepEqual(done.proposals.map((p) => p.id), [first], "רק ההצעה שמקושרת במסד");
+  assert.equal(done.unattachedProposals, 1);
 });
 
 test("כלים: הצעה בתור שהושלם — מקושרת להודעת העוזר שנשמרה", async () => {

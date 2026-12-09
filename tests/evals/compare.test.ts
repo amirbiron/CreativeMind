@@ -50,6 +50,14 @@ test("buildRound: זוג רק כשהבקשה שונה, המקרה pairwise, וב
   assert.equal(reasons["doc-001"], undefined, "ערכה שלא בסבב לא נבדקת בכלל");
 });
 
+test("buildRound: Playbook שהמודל טען בתוך התור (sentBlocks) אינו שינוי בבקשה — המקרה לא נכנס לזוגות", () => {
+  const A = run([kase("cop-001", "copilot", "זהה", "A1")]);
+  const B = run([kase("cop-001", "copilot", "זהה", "B1", { sentBlocks: ["playbook-naming@1"] })]);
+  const { pairs, skipped } = buildRound(ROUND, A, B, () => 0);
+  assert.deepEqual(pairs, []);
+  assert.match(skipped[0].reason, /הבקשה זהה/);
+});
+
 test("buildRound: rng קובע מאיזו ריצה תשובה א', והמפתח רושם את זה", () => {
   const A = run([kase("cop-001", "copilot", "ישן", "תשובה מריצה A")]);
   const B = run([kase("cop-001", "copilot", "חדש", "תשובה מריצה B")]);

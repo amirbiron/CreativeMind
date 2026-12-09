@@ -170,30 +170,31 @@ async function runCase(ai: OpenAI | null, fixture: Fixture): Promise<CaseResult>
   if (!ai) return { ...base, systemPromptHash, response: null, error: null, durationMs: null, route: null, output: null, checks: null };
 
   const started = Date.now();
-  let turn: { content: string; usage: AiUsage; toolCalls: ToolCallRecord[]; rounds: number; sentBlocks: string[] };
+  // מה שקרה בתוך התור עד עכשיו — הקריאות לכלים והבלוקים שנשלחו כתוצאה — נרשם גם כשסבב מאוחר יותר נכשל
+  const trace: TurnTrace = { toolCalls: [], sentBlocks: [] };
+  const traced = () => (request.kind === "responses" ? { toolCalls: trace.toolCalls, sentBlocks: [...new Set(trace.sentBlocks)] } : {});
+  let turn: { content: string; usage: AiUsage; rounds: number };
   try {
     if (request.kind === "responses") {
-      turn = await callResponses(ai, request, fixture.id);
+      turn = await callResponses(ai, request, fixture.id, trace);
     } else {
       const completion = await callModel(ai, request, fixture.id);
       // aiUsage מכיר את שתי הצורות, ונותן finish_reason באותם ערכים (lib/ai/model.ts)
-      turn = { content: completion.choices[0]?.message?.content ?? "", usage: aiUsage(completion), toolCalls: [], rounds: 1, sentBlocks: [] };
+      turn = { content: completion.choices[0]?.message?.content ?? "", usage: aiUsage(completion), rounds: 1 };
     }
   } catch (err) {
-    return { ...base, systemPromptHash, response: null, error: describeError(err), durationMs: Date.now() - started, route: null, output: null, checks: null };
+    return { ...base, systemPromptHash, response: null, error: describeError(err), durationMs: Date.now() - started, route: null, output: null, checks: null, ...traced() };
   }
   const durationMs = Date.now() - started;
   const outcome = routeOutcome(fixture, turn.content, turn.usage.finish_reason);
   // toolEvents ריק גם כשהיו הצעות: הצעה לא מתבצעת בתוך התור (lib/evals/checks.ts, CheckContext)
-  const checks = runChecks({ fixture, output: outcome.output, systemPrompt: system, toolEvents: [], toolCalls: turn.toolCalls });
-  // בלוקים שנשלחו בתוך התור (הטקסט של Playbook שחזר כתוצאת כלי) — נוספים לגרסאות של הבקשה, כדי שתמונת המצב תכלול את מה
-  // שהמודל קיבל בפועל, ולא את כל מה שהיה זמין
-  const sent = turn.sentBlocks.filter((key) => !base.request.promptVersions.includes(key));
+  const checks = runChecks({ fixture, output: outcome.output, systemPrompt: system, toolEvents: [], toolCalls: trace.toolCalls });
+  // הבקשה נשמרת בדיוק כפי שנבנתה (lib/evals/requests.ts) — היא הזהות של המקרה, וההשוואה בין ריצות נשענת עליה (sameRequest
+  // ב-lib/evals/compare.ts). מה שנשלח בתוך התור לפי בחירת המודל (Playbook) נשמר בנפרד, ב-sentBlocks
   return {
-    ...base, request: sent.length ? { ...base.request, promptVersions: [...base.request.promptVersions, ...sent] } : base.request,
-    systemPromptHash, response: { content: turn.content, usage: turn.usage }, error: null, durationMs,
+    ...base, systemPromptHash, response: { content: turn.content, usage: turn.usage }, error: null, durationMs,
     route: { accepted: outcome.accepted, reason: outcome.reason }, output: outcome.output.text, checks,
-    ...(request.kind === "responses" ? { toolCalls: turn.toolCalls, rounds: turn.rounds } : {}),
+    ...traced(), ...(request.kind === "responses" ? { rounds: turn.rounds } : {}),
   };
 }
 
@@ -213,16 +214,16 @@ function systemOf(request: EvalRequest): string | null {
  * בדיוק את מה שהוא מקבל בפרודקשן ("הוצע", עם מזהה מדומה), ושגיאה — את השגיאה. בפרויקט הגרסה של הבריף מדומה (1): במקרים אין
  * מסד, וה-runner לא מבצע הצעות.
  *
- * השימוש בטוקנים — סכום של כל הסבבים, וה-finish_reason של האחרון (שלפיו המנוע מחליט אם לשמור). sentBlocks — הגרסאות של
- * ה-Playbooks שהטקסט שלהם חזר למודל כתוצאה. תשובה בסטטוס failed נזרקת, כמו response.failed בזרם של המנוע (lib/ai/chat.ts,
- * ‏readAnswer), ונרשמת כקריאה שנכשלה — ולא כ"תשובה ריקה"
+ * השימוש בטוקנים — סכום של כל הסבבים, וה-finish_reason של האחרון (שלפיו המנוע מחליט אם לשמור). trace — הקריאות לכלים
+ * והגרסאות של ה-Playbooks שהטקסט שלהם חזר למודל, נרשמים בזמן התור, כדי שיישארו גם כשסבב מאוחר יותר נכשל. תשובה בסטטוס
+ * failed נזרקת, כמו response.failed בזרם של המנוע (lib/ai/chat.ts, ‏readAnswer), ונרשמת כקריאה שנכשלה — ולא כ"תשובה ריקה"
  */
-async function callResponses(ai: OpenAI, request: ResponsesRequest, fixtureId: string) {
+type TurnTrace = { toolCalls: ToolCallRecord[]; sentBlocks: string[] };
+async function callResponses(ai: OpenAI, request: ResponsesRequest, fixtureId: string, trace: TurnTrace) {
   const scope = request.tools ?? null;
   const tools = scope ? copilotTools(scope) : null;
   const usages: AiUsage[] = [];
-  const toolCalls: ToolCallRecord[] = [];
-  const sentBlocks: string[] = [];
+  const { toolCalls, sentBlocks } = trace;
   const result = await runToolRounds({
     input: request.input,
     withTools: tools !== null,
@@ -252,7 +253,7 @@ async function callResponses(ai: OpenAI, request: ResponsesRequest, fixtureId: s
   });
   // בלי זרם אין ביטול באמצע, ולכן runToolRounds תמיד מחזיר תוצאה
   if (!result) throw new Error("runToolRounds החזיר null בלי ביטול");
-  return { content: result.text, usage: sumUsage(usages), toolCalls, rounds: result.rounds, sentBlocks };
+  return { content: result.text, usage: sumUsage(usages), rounds: result.rounds };
 }
 
 /** סכום השימוש בטוקנים של כמה סבבים. שדה שחסר בכל הסבבים — null; ה-finish_reason והמודל — של הסבב האחרון */
@@ -384,7 +385,8 @@ function recheck(dir: string, fixturesRoot: string) {
  */
 function blocksUsed(cases: readonly CaseResult[]): Record<string, string> {
   const byKey = new Map(PROMPT_BLOCKS.map((b) => [blockKey(b), b]));
-  const used = new Set(cases.flatMap((c) => c.request.promptVersions ?? []));
+  // מה שהבקשה נבנתה ממנו, ומה שנשלח בתוך התור (Playbook) — שניהם הגיעו למודל
+  const used = new Set(cases.flatMap((c) => [...(c.request.promptVersions ?? []), ...(c.sentBlocks ?? [])]));
   return Object.fromEntries([...used].sort().map((key) => {
     const block = byKey.get(key);
     if (!block) throw new Error(`בלוק ${key} נשלח אבל לא רשום ב-lib/prompts/registry.ts`);

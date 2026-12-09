@@ -24,6 +24,7 @@ function storedFrom(data: unknown): { brief: Brief; version: number } | null {
  *
  * revision (שלב 6) — עולה כשהמשתמש אישר הצעה של העוזר לעדכן את הבריף. אז הבריף נטען מחדש — אלא אם יש בטופס שינויים שלא
  * נשמרו: אותם לא מוחקים בשקט. במקום זה מוצג אותו מצב של שמירה בלשונית אחרת (conflict), עם הכפתור שטוען את הגרסה העדכנית.
+ * כמה טעינות יכולות להיות בדרך בבת אחת (הטעינה הראשונה, revision, טעינה מחדש ביד) — רק האחרונה נכנסת (loadSeq).
  */
 export function ProjectBrief({ projectId, revision = 0 }: { projectId: string; revision?: number }) {
   const url = `/api/projects/${projectId}/brief`;
@@ -38,6 +39,10 @@ export function ProjectBrief({ projectId, revision = 0 }: { projectId: string; r
 
   // הטיוטה שונה מהבריף השמור — מסונכרן בכל רינדור (למטה), כדי שגם effect וגם load אחרי await יקראו את המצב העדכני
   const dirtyRef = useRef(false);
+  // מספר רץ של הטעינות: רק התשובה של הטעינה האחרונה נכנסת. טעינה ראשונה שעוד בדרך כשהעוזר מעדכן את הבריף (revision), או
+  // כשהמשתמש לוחץ "טעינת הגרסה העדכנית", יכולה לחזור אחרי הטעינה החדשה — עם בריף וגרסה ישנים — ובלי זה הייתה דורסת אותם.
+  // שמירה מוצלחת מקדמת אותו גם כן: מה שהשמירה החזירה חדש מכל טעינה שהתחילה לפניה
+  const loadSeq = useRef(0);
 
   /** בריף שהעוזר עדכן, והטופס מחזיק שינויים שלא נשמרו: לא מוחקים אותם בשקט — אותו מצב של שמירה בלשונית אחרת */
   function keepDraftOnAssistantUpdate() {
@@ -51,10 +56,12 @@ export function ProjectBrief({ projectId, revision = 0 }: { projectId: string; r
    * לא נכנסת — לא הטיוטה, לא הבריף השמור ולא הגרסה — ומוצג המצב של התנגשות. מחזיר אם הבריף הוחל
    */
   async function load(signal?: { cancelled: boolean }, opts: { onlyIfClean?: boolean } = {}): Promise<boolean> {
+    const mine = ++loadSeq.current;
     setError("");
     const res = await fetch(url, { cache: "no-store" });
     const data = await res.json().catch(() => ({}));
-    if (signal?.cancelled) return false;
+    // הדף ירד, או שהתחילה טעינה (או הסתיימה שמירה) אחרי זו — התשובה הזו כבר לא העדכנית, ולא נכנסת
+    if (signal?.cancelled || mine !== loadSeq.current) return false;
     if (!res.ok) throw new Error(typeof data.error === "string" ? data.error : "טעינת הבריף נכשלה.");
     const stored = storedFrom(data);
     if (!stored) throw new Error("טעינת הבריף נכשלה.");
@@ -110,6 +117,8 @@ export function ProjectBrief({ projectId, revision = 0 }: { projectId: string; r
       if (!res.ok) throw new Error(typeof data.error === "string" ? data.error : "שמירת הבריף נכשלה.");
       const stored = storedFrom(data);
       if (!stored) throw new Error("שמירת הבריף נכשלה.");
+      // טעינה שהתחילה לפני שהשמירה הסתיימה מביאה בריף ישן ממה שנשמר עכשיו — היא לא תיכנס (load בודק את המספר)
+      loadSeq.current += 1;
       setSaved(stored.brief);
       // הטיוטה מתחלפת בגרסה שנשמרה (אחרי trim בשרת) רק אם לא נערכה מאז השליחה; אחרת העריכות החדשות נשארות, והן
       // יישמרו בשמירה הבאה, מהגרסה החדשה
@@ -126,8 +135,8 @@ export function ProjectBrief({ projectId, revision = 0 }: { projectId: string; r
   async function reload() {
     setBusy(true);
     try {
-      await load();
-      setNotice("נטענה הגרסה העדכנית של הבריף.");
+      // טעינה שהוחלפה בטעינה חדשה יותר לא הוחלה — אז גם לא אומרים שנטענה
+      if (await load()) setNotice("נטענה הגרסה העדכנית של הבריף.");
     } catch (e) {
       setError(e instanceof Error ? e.message : "טעינת הבריף נכשלה.");
     } finally {

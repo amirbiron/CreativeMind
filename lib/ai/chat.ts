@@ -8,7 +8,7 @@ import { logAiError, logAiUsage, responseFinishReason, responsesRequest, textMod
 import { ROUND_SEPARATOR, runToolRounds, toolChoiceFor } from "./tool-rounds.ts";
 import { copilotTools } from "./tools/definitions.ts";
 import { handleToolCall, type ToolTurnOptions } from "./tools/gateway.ts";
-import { attachProposals } from "./tools/proposals.ts";
+import { attachProposals, linkedProposalIds } from "./tools/proposals.ts";
 
 /**
  * מנוע השיחה — קוד השרת שמשותף לשני העוזרים: עמוד הבית (app/api/conversations) ועמוד הפרויקט (app/api/workspace).
@@ -234,8 +234,9 @@ export async function runChatTurn(opts: {
         // ההצעות של התור מקושרות להודעת העוזר שנשמרה, כדי שיוצגו מתחתיה גם אחרי טעינה מחדש. כשל בקישור לא מבטל את התור
         // (השאלה והתשובה כבר נשמרו, ולא נשמרות שוב). הדפדפן מקבל את ההצעות שקושרו בפועל, וכמה לא קושרו — ומציג את זה במפורש
         const reply = messages.find((m) => m.role === "assistant");
-        const attached = reply && proposals.length ? await attachWithRetry(db, proposals.map((p) => p.id), reply.id) : 0;
-        const linked = reply && attached === proposals.length ? proposals.map((p) => ({ ...p, messageId: reply.id })) : [];
+        const linked = reply && proposals.length && opts.tools
+          ? await linkProposals(db, opts.tools.userId, conversationId, proposals, reply.id)
+          : [];
         send({ type: "completed", messages, proposals: linked, unattachedProposals: proposals.length - linked.length });
       } catch (err) {
         if (abort.signal.aborted) return;
@@ -259,7 +260,8 @@ export async function runChatTurn(opts: {
 /**
  * קישור ההצעות להודעה, עם ניסיון חוזר אחד. attach_action_proposals מחזירה כמה שורות קושרו, וזה הערוץ של הכשל (K11): פחות
  * מהמספר המבוקש — לא כל ההצעות קושרו, גם בלי חריגה. בניסיון החוזר הפונקציה מקשרת רק את מה שעוד לא קושר (message_id is null),
- * ולכן הספירה מצטברת. מחזיר כמה קושרו בסך הכול; כל כשל נרשם בלוג, וזה שנשאר אחרי הניסיון החוזר — גם עם המספרים
+ * ולכן הספירה מצטברת. מחזיר כמה קושרו לפי מה שהפונקציה דיווחה; כל חריגה נרשמת בלוג. כשזה פחות מהמבוקש, linkProposals קוראת
+ * את המצב האמיתי מהמסד
  */
 async function attachWithRetry(db: SupabaseClient, ids: readonly string[], messageId: string): Promise<number> {
   let attached = 0;
@@ -270,8 +272,30 @@ async function attachWithRetry(db: SupabaseClient, ids: readonly string[], messa
       logChatError(`attach proposals (ניסיון ${attempt})`, err);
     }
   }
-  if (attached < ids.length) logChatError("attach proposals", { message: `קושרו ${attached} מתוך ${ids.length} הצעות` });
   return attached;
+}
+
+/**
+ * מקשר את ההצעות להודעת העוזר ומחזיר את אלה שמקושרות בפועל, עם messageId. כשהקישור הצליח במלואו — כולן. אחרת (חריגה או פחות
+ * שורות מהמבוקש, גם אחרי הניסיון החוזר) — המצב נקרא מהמסד (linkedProposalIds): חריגה לא אומרת שהעדכון לא נכנס, ופחות שורות
+ * לא אומר אילו. אם גם הקריאה נכשלת — אף הצעה לא מוצגת כאילו נשמרה בשיחה (הן יופיעו בטעינה הבאה אם בכל זאת קושרו), ונרשם בלוג
+ */
+async function linkProposals(db: SupabaseClient, userId: string, conversationId: string, proposals: readonly ProposalView[], messageId: string): Promise<ProposalView[]> {
+  const ids = proposals.map((p) => p.id);
+  const attached = await attachWithRetry(db, ids, messageId);
+  let linked: Set<string>;
+  if (attached === ids.length) {
+    linked = new Set(ids);
+  } else {
+    try {
+      linked = await linkedProposalIds(db, userId, conversationId, ids, messageId);
+    } catch (err) {
+      logChatError("attach proposals (קריאת המצב)", err);
+      linked = new Set();
+    }
+    logChatError("attach proposals", { message: `לפי המסד קושרו ${linked.size} מתוך ${ids.length} הצעות` });
+  }
+  return proposals.filter((p) => linked.has(p.id)).map((p) => ({ ...p, messageId }));
 }
 
 /** כשל בשמירה — כדי להבדיל אותו משגיאה של המודל, בהודעה למשתמש ובלוג. השגיאה של המסד ב-cause (ES2022) */
