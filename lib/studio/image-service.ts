@@ -27,8 +27,9 @@ import { IMAGE_FALLBACK_NOTE, engineerImagePrompt } from "./image-prompt.ts";
 
 export type ImageCreateInput = { description: string; style: ImageStyle; ratio: ImageRatio; project: ProjectContext | null };
 
+/** cost — העלות של שתי הקריאות (המוח והמחולל) במיליוניות דולר, כשהיא ידועה (לשורת השלב בריצה; התקציב כבר נסגר כאן) */
 export type ImageCreateResult =
-  | { ok: true; assetId: string; warnings: string[] }
+  | { ok: true; assetId: string; warnings: string[]; cost: number | null }
   | { ok: false; code: ImageFailureCode };
 
 /** route — שם הקורא, לשורות הלוג (למשל "POST /api/images" או "proposal generate_image") */
@@ -74,7 +75,7 @@ export async function createImageAsset(db: SupabaseClient, userId: string, input
     if (removeError) logAiError("ai", `${route} (cleanup)`, removeError);
     throw insertError;
   }
-  return { ok: true, assetId: String((asset as { id: unknown }).id), warnings };
+  return { ok: true, assetId: String((asset as { id: unknown }).id), warnings, cost: sumCosts(costs) };
 }
 
 /**

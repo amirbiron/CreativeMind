@@ -120,6 +120,7 @@ test("יצירה שהצליחה: התקציב נסגר לפי העלות של ה
   };
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const result = await createImageAsset(db as any, "u1", INPUT, "test");
-  assert.deepEqual(result, { ok: true, assetId: "asset-1", warnings: [] });
+  // העלות שחוזרת (לשורת השלב בריצה) — אותה עלות שנסגרה בתקציב
+  assert.deepEqual(result, { ok: true, assetId: "asset-1", warnings: [], cost: 400 + 34_055 });
   assert.deepEqual(rpc.find((r) => r.name === "settle_ai_budget"), { name: "settle_ai_budget", p_id: BUDGET_ID, p_actual: 400 + 34_055 });
 });

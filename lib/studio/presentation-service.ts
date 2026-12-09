@@ -23,10 +23,19 @@ import { JSON_OBJECT_FORMAT } from "./response-format.ts";
  * נזרקות, כמו שהיו בנתיב. הקלט כבר נבדק אצל הקורא: נושא עד 3,000 תווים, 3–12 שקופיות, קהל עד 300 תווים, ופרויקט של המשתמש או null.
  */
 
-export type PresentationInput = { topic: string; count: number; audience: string; project: ProjectContext | null };
+/**
+ * source — מסמך מהפרויקט שהמצגת נבנית ממנו (התבנית "מצגת ממסמך"); revise — המצגת הנוכחית ורשימת הבעיות של ה-Reviewer (סבב
+ * התיקון). שניהם רק מהריצות (lib/runs/execute.ts); הסטודיו לא שולח אותם, והבקשה שלו זהה למה שהייתה (presentationMessages)
+ */
+export type PresentationInput = {
+  topic: string; count: number; audience: string; project: ProjectContext | null;
+  source?: { title: string; content: string };
+  revise?: { deck: Deck; issues: readonly unknown[] };
+};
 
+/** cost — העלות של הקריאה במיליוניות דולר, כשהיא ידועה (לשורת השלב בריצה; התקציב כבר נסגר כאן) */
 export type PresentationResult =
-  | { ok: true; deck: Deck; warnings: string[] }
+  | { ok: true; deck: Deck; warnings: string[]; cost: number | null }
   | { ok: false; code: "presentation_quota" | BudgetRefusal };
 
 /** route — שם הקורא, לשורות הלוג (למשל "POST /api/presentations" או "run deck") */
@@ -48,7 +57,11 @@ export async function generatePresentation(db: SupabaseClient, userId: string, i
     const result = await ai.chat.completions.create({
       ...textRequest(PRESENTATION_ANSWER_TOKENS),
       response_format: JSON_OBJECT_FORMAT,
-      messages: presentationMessages({ topic: input.topic, count: input.count, audience: input.audience, project }),
+      messages: presentationMessages({
+        topic: input.topic, count: input.count, audience: input.audience, project,
+        ...(input.source ? { source_document: input.source } : {}),
+        ...(input.revise ? { revise: input.revise } : {}),
+      }),
     });
     logAiUsage(route, result);
     cost = textCostMicros(aiUsage(result));
@@ -58,5 +71,5 @@ export async function generatePresentation(db: SupabaseClient, userId: string, i
   }
   const deck: unknown = JSON.parse(content || "{}");
   if (!isDeck(deck)) throw new Error("invalid deck");
-  return { ok: true, deck, warnings: deckWarnings(deck, input.count) };
+  return { ok: true, deck, warnings: deckWarnings(deck, input.count), cost };
 }
