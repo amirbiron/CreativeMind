@@ -179,7 +179,9 @@ async function pool<T>(items: readonly T[], limit: number, fn: (item: T, index: 
 function gitInfo(): RunResult["git"] {
   try {
     const commit = execFileSync("git", ["rev-parse", "HEAD"], { cwd: ROOT, encoding: "utf8" }).trim();
-    const dirty = execFileSync("git", ["status", "--porcelain"], { cwd: ROOT, encoding: "utf8" }).trim().length > 0;
+    // "מלוכלך" = הקוד או המקרים שונים מהקומיט. התוצאות עצמן (evals/runs) לא נחשבות, אחרת כל ריצה הייתה מסמנת את
+    // עצמה כמלוכלכת בגלל התיקייה שהיא כותבת. ":(exclude)" הוא pathspec של git (gitglossary, "pathspec"); נבדק ב-git 2.43.
+    const dirty = execFileSync("git", ["status", "--porcelain", "--", ".", ":(exclude)evals/runs"], { cwd: ROOT, encoding: "utf8" }).trim().length > 0;
     return { commit, dirty };
   } catch (err) {
     // בלי git (למשל העתק של הקבצים בלי תיקיית .git) הריצה עדיין תקפה; בדוח יירשם "לא ידוע"
