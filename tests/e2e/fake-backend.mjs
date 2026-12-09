@@ -58,7 +58,8 @@ function completion(body) {
   return {
     id: "chatcmpl-e2e", object: "chat.completion", created: 0, model: `${body.model}-e2e`,
     choices: [{ index: 0, message: { role: "assistant", content }, finish_reason: "stop" }],
-    usage: { prompt_tokens: 1, completion_tokens: 1, total_tokens: 2 },
+    // המבנה של CompletionUsage ב-openai 4.104, כולל הפירוט שמודל חשיבה מחזיר (נרשם ב-logAiUsage)
+    usage: { prompt_tokens: 1, completion_tokens: 3, total_tokens: 4, completion_tokens_details: { reasoning_tokens: 2 }, prompt_tokens_details: { cached_tokens: 0 } },
   };
 }
 

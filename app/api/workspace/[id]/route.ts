@@ -65,6 +65,7 @@ export async function POST(req: NextRequest, ctx: Ctx) {
     if (body.action !== "send") return NextResponse.json({ error: "בקשה לא תקינה" }, { status: 400 });
 
     const result = await runChatTurn({
+      route: "POST /api/workspace/[id]",
       db,
       conversationId: conv.id,
       prompt: body.prompt,

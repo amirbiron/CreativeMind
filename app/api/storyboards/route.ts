@@ -1,7 +1,7 @@
 import {NextRequest,NextResponse} from "next/server";
 import {createSupabaseServerClient} from "@/lib/supabase/server";
 import OpenAI from "openai";
-import {logAiError,textRequest} from "@/lib/ai/model";
+import {logAiError,logAiUsage,textRequest} from "@/lib/ai/model";
 import {isStory,storyboardMessages} from "@/lib/studio/storyboard";
 import {loadOwnedProject,projectForModel} from "@/lib/projects/context";
 export const runtime="nodejs";
@@ -30,6 +30,7 @@ export async function POST(req:NextRequest){
  if(!globalAllowed)return NextResponse.json({error:"מכסת השימוש הכללית נוצלה"},{status:429});
  const ai=new OpenAI({apiKey:process.env.OPENAI_API_KEY});
  const result=await ai.chat.completions.create({...textRequest(5000),response_format:{type:"json_object"},messages:storyboardMessages({idea,count,genre:String(b.genre||"").slice(0,100),project:project&&projectForModel(project)})});
+ logAiUsage("POST /api/storyboards",result);
  const story=JSON.parse(result.choices[0]?.message?.content||"{}");if(!isStory(story))throw Error("invalid story");return NextResponse.json({story});
  }
  if(b.action==="delete"){const {error}=await db.from("storyboards").delete().eq("id",b.id).eq("user_id",user.id);if(error)throw error;return NextResponse.json({ok:true});}

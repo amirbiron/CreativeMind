@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import OpenAI from "openai";
 import { MAX_AI_INSTRUCTION_CHARS, MAX_AI_TEXT_CHARS, charCount } from "@/lib/documents/limits";
 import { fail, isFail, readBody, requireUser } from "@/lib/documents/server";
-import { logAiError, textRequest } from "@/lib/ai/model";
+import { logAiError, logAiUsage, textRequest } from "@/lib/ai/model";
 
 export const runtime = "nodejs";
 
@@ -104,6 +104,7 @@ export async function POST(req: NextRequest) {
         { role: "user", content: userMessage },
       ],
     });
+    logAiUsage("POST /api/documents/ai", result);
     const choice = result.choices[0];
     const answer = choice?.message?.content;
     if (!answer || !answer.trim()) throw new Error("empty response");
