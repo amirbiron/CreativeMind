@@ -1,0 +1,19 @@
+{
+  "title": "השוואה עיוורת — שלב 3 (שלוש שכבות)",
+  "rounds": [
+    {
+      "id": "layers",
+      "label": "סבב 1: ההוראות של היום מול השכבות המשותפות",
+      "a": "evals/runs/2026-12-09-baseline",
+      "b": "evals/runs/2026-12-09-stage3-layers",
+      "suites": ["copilot", "presentation", "storyboard"]
+    },
+    {
+      "id": "lang",
+      "label": "סבב 2: הוראות באנגלית מול הוראות בעברית",
+      "a": "evals/runs/2026-12-09-stage3-layers",
+      "b": "evals/runs/2026-12-09-stage3-layers-he",
+      "suites": ["copilot"]
+    }
+  ]
+}

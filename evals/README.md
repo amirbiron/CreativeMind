@@ -59,11 +59,11 @@ OPENAI_API_KEY=... npm run eval -- --label he --variant hebrew-instructions
 הבדיקות הדטרמיניסטיות תופסות מה ש"תקין"; מה ש"טוב" נמדד בהשוואה (11.1 בספריית הפרומפטים). המפרט: "אתה בוחר איזו תשובה טובה יותר, בלי לדעת מאיזו גרסה היא". לכל השוואה יש תיקייה ב-`comparisons/`, ובה `config.json` עם הסבבים: לכל סבב ריצה A (הבסיס), ריצה B (הנבדקת) והערכות.
 
 ```bash
-npm run eval:compare -- build evals/comparisons/2026-12-09-stage3
+npm run eval:compare -- build evals/comparisons/2026-12-09-stage3-layers
 ```
 
 ```bash
-npm run eval:compare -- tally evals/comparisons/2026-12-09-stage3
+npm run eval:compare -- tally evals/comparisons/2026-12-09-stage3-layers
 ```
 
 `build` בונה זוגות של תשובות לאותו מקרה, בסדר אקראי, וכותב `page.html` (הדף שמצביעים בו), `key.json` (מאיזו ריצה כל תשובה — **לא לפתוח לפני ההצבעה**) ו-`pairs.json` (מה נכנס ומה לא, ולמה). זוג נבנה רק כשהבקשה שונה בין הריצות: כשהיא זהה, כמו בפעולות העורך שלא קיבלו את הבסיס, ההבדל הוא רעש של המודל בלבד. `build` מסרב אם כבר יש מפתח, כי ערבוב חדש היה פוסל הצבעות שנאספו.

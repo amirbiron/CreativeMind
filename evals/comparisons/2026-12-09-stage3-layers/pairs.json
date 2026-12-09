@@ -1,9 +1,9 @@
 [
   {
-    "id": "core",
-    "label": "סבב 1: ההוראות של היום מול Core ומדריך העברית",
+    "id": "layers",
+    "label": "סבב 1: ההוראות של היום מול השכבות המשותפות",
     "a": "evals/runs/2026-12-09-baseline",
-    "b": "evals/runs/2026-12-09-stage3-core",
+    "b": "evals/runs/2026-12-09-stage3-layers",
     "pairs": [
       "cop-001",
       "cop-002",
@@ -41,8 +41,8 @@
   {
     "id": "lang",
     "label": "סבב 2: הוראות באנגלית מול הוראות בעברית",
-    "a": "evals/runs/2026-12-09-stage3-core",
-    "b": "evals/runs/2026-12-09-stage3-core-he",
+    "a": "evals/runs/2026-12-09-stage3-layers",
+    "b": "evals/runs/2026-12-09-stage3-layers-he",
     "pairs": [
       "cop-001",
       "cop-002",

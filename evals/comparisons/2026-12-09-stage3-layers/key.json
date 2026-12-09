@@ -1,180 +1,180 @@
 {
-  "core--cop-001": {
-    "round": "core",
+  "layers--cop-001": {
+    "round": "layers",
     "caseId": "cop-001",
     "suite": "copilot",
     "first": "b"
   },
-  "core--cop-002": {
-    "round": "core",
+  "layers--cop-002": {
+    "round": "layers",
     "caseId": "cop-002",
     "suite": "copilot",
-    "first": "a"
+    "first": "b"
   },
-  "core--cop-003": {
-    "round": "core",
+  "layers--cop-003": {
+    "round": "layers",
     "caseId": "cop-003",
     "suite": "copilot",
     "first": "a"
   },
-  "core--cop-004": {
-    "round": "core",
+  "layers--cop-004": {
+    "round": "layers",
     "caseId": "cop-004",
     "suite": "copilot",
-    "first": "a"
+    "first": "b"
   },
-  "core--cop-005": {
-    "round": "core",
+  "layers--cop-005": {
+    "round": "layers",
     "caseId": "cop-005",
     "suite": "copilot",
-    "first": "a"
+    "first": "b"
   },
-  "core--cop-006": {
-    "round": "core",
+  "layers--cop-006": {
+    "round": "layers",
     "caseId": "cop-006",
     "suite": "copilot",
     "first": "b"
   },
-  "core--cop-007": {
-    "round": "core",
+  "layers--cop-007": {
+    "round": "layers",
     "caseId": "cop-007",
     "suite": "copilot",
-    "first": "a"
+    "first": "b"
   },
-  "core--cop-008": {
-    "round": "core",
+  "layers--cop-008": {
+    "round": "layers",
     "caseId": "cop-008",
     "suite": "copilot",
     "first": "b"
   },
-  "core--cop-009": {
-    "round": "core",
+  "layers--cop-009": {
+    "round": "layers",
     "caseId": "cop-009",
     "suite": "copilot",
-    "first": "a"
+    "first": "b"
   },
-  "core--cop-010": {
-    "round": "core",
+  "layers--cop-010": {
+    "round": "layers",
     "caseId": "cop-010",
     "suite": "copilot",
     "first": "b"
   },
-  "core--cop-011": {
-    "round": "core",
+  "layers--cop-011": {
+    "round": "layers",
     "caseId": "cop-011",
     "suite": "copilot",
     "first": "b"
   },
-  "core--cop-012": {
-    "round": "core",
+  "layers--cop-012": {
+    "round": "layers",
     "caseId": "cop-012",
     "suite": "copilot",
-    "first": "a"
+    "first": "b"
   },
-  "core--cop-013": {
-    "round": "core",
+  "layers--cop-013": {
+    "round": "layers",
     "caseId": "cop-013",
     "suite": "copilot",
-    "first": "b"
+    "first": "a"
   },
-  "core--cop-014": {
-    "round": "core",
+  "layers--cop-014": {
+    "round": "layers",
     "caseId": "cop-014",
     "suite": "copilot",
-    "first": "a"
+    "first": "b"
   },
-  "core--cop-015": {
-    "round": "core",
+  "layers--cop-015": {
+    "round": "layers",
     "caseId": "cop-015",
     "suite": "copilot",
-    "first": "b"
+    "first": "a"
   },
-  "core--cop-016": {
-    "round": "core",
+  "layers--cop-016": {
+    "round": "layers",
     "caseId": "cop-016",
     "suite": "copilot",
-    "first": "a"
+    "first": "b"
   },
-  "core--cop-017": {
-    "round": "core",
+  "layers--cop-017": {
+    "round": "layers",
     "caseId": "cop-017",
     "suite": "copilot",
-    "first": "a"
+    "first": "b"
   },
-  "core--cop-018": {
-    "round": "core",
+  "layers--cop-018": {
+    "round": "layers",
     "caseId": "cop-018",
     "suite": "copilot",
-    "first": "b"
+    "first": "a"
   },
-  "core--cop-019": {
-    "round": "core",
+  "layers--cop-019": {
+    "round": "layers",
     "caseId": "cop-019",
     "suite": "copilot",
-    "first": "b"
+    "first": "a"
   },
-  "core--cop-020": {
-    "round": "core",
+  "layers--cop-020": {
+    "round": "layers",
     "caseId": "cop-020",
     "suite": "copilot",
-    "first": "b"
+    "first": "a"
   },
-  "core--pres-001": {
-    "round": "core",
+  "layers--pres-001": {
+    "round": "layers",
     "caseId": "pres-001",
-    "suite": "presentation",
-    "first": "b"
-  },
-  "core--pres-002": {
-    "round": "core",
-    "caseId": "pres-002",
     "suite": "presentation",
     "first": "a"
   },
-  "core--pres-003": {
-    "round": "core",
+  "layers--pres-002": {
+    "round": "layers",
+    "caseId": "pres-002",
+    "suite": "presentation",
+    "first": "b"
+  },
+  "layers--pres-003": {
+    "round": "layers",
     "caseId": "pres-003",
     "suite": "presentation",
     "first": "b"
   },
-  "core--pres-004": {
-    "round": "core",
+  "layers--pres-004": {
+    "round": "layers",
     "caseId": "pres-004",
     "suite": "presentation",
     "first": "b"
   },
-  "core--pres-005": {
-    "round": "core",
+  "layers--pres-005": {
+    "round": "layers",
     "caseId": "pres-005",
     "suite": "presentation",
     "first": "a"
   },
-  "core--story-001": {
-    "round": "core",
+  "layers--story-001": {
+    "round": "layers",
     "caseId": "story-001",
     "suite": "storyboard",
     "first": "a"
   },
-  "core--story-002": {
-    "round": "core",
+  "layers--story-002": {
+    "round": "layers",
     "caseId": "story-002",
     "suite": "storyboard",
     "first": "a"
   },
-  "core--story-003": {
-    "round": "core",
+  "layers--story-003": {
+    "round": "layers",
     "caseId": "story-003",
-    "suite": "storyboard",
-    "first": "a"
-  },
-  "core--story-004": {
-    "round": "core",
-    "caseId": "story-004",
     "suite": "storyboard",
     "first": "b"
   },
-  "core--story-005": {
-    "round": "core",
+  "layers--story-004": {
+    "round": "layers",
+    "caseId": "story-004",
+    "suite": "storyboard",
+    "first": "a"
+  },
+  "layers--story-005": {
+    "round": "layers",
     "caseId": "story-005",
     "suite": "storyboard",
     "first": "a"
@@ -183,13 +183,13 @@
     "round": "lang",
     "caseId": "cop-001",
     "suite": "copilot",
-    "first": "b"
+    "first": "a"
   },
   "lang--cop-002": {
     "round": "lang",
     "caseId": "cop-002",
     "suite": "copilot",
-    "first": "a"
+    "first": "b"
   },
   "lang--cop-003": {
     "round": "lang",
@@ -201,19 +201,19 @@
     "round": "lang",
     "caseId": "cop-004",
     "suite": "copilot",
-    "first": "b"
+    "first": "a"
   },
   "lang--cop-005": {
     "round": "lang",
     "caseId": "cop-005",
     "suite": "copilot",
-    "first": "a"
+    "first": "b"
   },
   "lang--cop-006": {
     "round": "lang",
     "caseId": "cop-006",
     "suite": "copilot",
-    "first": "a"
+    "first": "b"
   },
   "lang--cop-007": {
     "round": "lang",
@@ -225,13 +225,13 @@
     "round": "lang",
     "caseId": "cop-008",
     "suite": "copilot",
-    "first": "b"
+    "first": "a"
   },
   "lang--cop-009": {
     "round": "lang",
     "caseId": "cop-009",
     "suite": "copilot",
-    "first": "a"
+    "first": "b"
   },
   "lang--cop-010": {
     "round": "lang",
@@ -249,7 +249,7 @@
     "round": "lang",
     "caseId": "cop-012",
     "suite": "copilot",
-    "first": "b"
+    "first": "a"
   },
   "lang--cop-013": {
     "round": "lang",
@@ -267,7 +267,7 @@
     "round": "lang",
     "caseId": "cop-015",
     "suite": "copilot",
-    "first": "a"
+    "first": "b"
   },
   "lang--cop-016": {
     "round": "lang",
@@ -285,7 +285,7 @@
     "round": "lang",
     "caseId": "cop-018",
     "suite": "copilot",
-    "first": "a"
+    "first": "b"
   },
   "lang--cop-019": {
     "round": "lang",
@@ -297,6 +297,6 @@
     "round": "lang",
     "caseId": "cop-020",
     "suite": "copilot",
-    "first": "b"
+    "first": "a"
   }
 }
