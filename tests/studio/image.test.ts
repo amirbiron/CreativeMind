@@ -8,7 +8,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { DEFAULT_IMAGE_MODEL, fallbackImagePrompt, imageGenerationBody, imageGenerationsUrl, imageProviderProfile, imageRatio, imageStyle } from "../../lib/studio/image.ts";
+import { DEFAULT_IMAGE_MODEL, IMAGE_SIZES, fallbackImagePrompt, imageGenerationBody, imageGenerationsUrl, imageProviderProfile, imageRatio, imageStyle } from "../../lib/studio/image.ts";
 
 test("imageRatio / imageStyle: ערך שאינו אחד המפתחות — ברירת המחדל, גם שמות של Object.prototype ואובייקטים", () => {
   for (const bad of ["toString", "constructor", "__proto__", "", "bogus", 5, null, undefined, {}, ["square"]]) {
@@ -39,12 +39,21 @@ test("fallbackImagePrompt: כשהמוח נכשל — התיאור ועוד שו�
 });
 
 test("imageProviderProfile: רק למודל שנבדק מול מקור; מודל אחר — null, ולא ערכים שהומצאו", () => {
-  const profile = imageProviderProfile("gpt-image-1");
-  assert.ok(profile);
-  assert.equal(profile.maxPromptChars, 32_000);
-  for (const size of ["1024x1024", "1536x1024", "1024x1536"]) assert.ok(profile.sizes.includes(size), size);
-  assert.equal(imageProviderProfile("gpt-image-2.6-sunburst"), null);
+  for (const model of ["gpt-image-2.6-sunburst", "gpt-image-1"]) {
+    const profile = imageProviderProfile(model);
+    assert.ok(profile, model);
+    assert.equal(profile.maxPromptChars, 32_000);
+    for (const size of ["1024x1024", "1536x1024", "1024x1536"]) assert.ok(profile.sizes.includes(size), `${model} ${size}`);
+  }
+  assert.equal(imageProviderProfile("gpt-image-9"), null);
   assert.equal(imageProviderProfile("toString"), null);
+});
+
+test("מודל ברירת המחדל: יש לו פרופיל ספק, וכל גודל שהסטודיו שולח נמצא בו — בלי זה מוח התמונות כבוי בשקט", () => {
+  // בלי פרופיל, engineeredPrompt (lib/studio/image-service.ts) מדלג על המוח, וכל תמונה נוצרת מהתיאור המקורי
+  const profile = imageProviderProfile(DEFAULT_IMAGE_MODEL);
+  assert.ok(profile, `אין פרופיל ל-${DEFAULT_IMAGE_MODEL}`);
+  for (const size of Object.values(IMAGE_SIZES)) assert.ok(profile.sizes.includes(size), size);
 });
 
 test("imageGenerationsUrl: הנתיב אחרי הכתובת של הלקוח, בלי לוכסן כפול — כמו buildURL של ה-SDK", () => {

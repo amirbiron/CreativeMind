@@ -336,7 +336,7 @@ export function startFakeBackend(port) {
         if (body.stream === true) return void streamResponses(res, body);
         return send(res, 400, { error: { message: "fake-backend: רק זרם ב-/v1/responses", type: "invalid_request_error", param: "stream", code: null } });
       }
-      // המחולל: התשובה של images/generations עם b64_json, כמו ש-gpt-image-1 מחזיר
+      // המחולל: התשובה של images/generations עם b64_json, כמו שמודלי GPT image מחזירים ("Returned by default for GPT image models", ה-API reference של images/create)
       if (url.pathname === "/v1/images/generations") {
         const reply = () => send(res, 200, { created: 0, data: [{ b64_json: PIXEL_PNG }] });
         return void (state.holdImages ? heldImages.push(reply) : reply());

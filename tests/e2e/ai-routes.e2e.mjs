@@ -28,7 +28,7 @@ import { PLAYBOOKS } from "../../lib/prompts/playbooks.ts";
 import { MAX_TOOL_ROUNDS } from "../../lib/ai/tool-rounds.ts";
 import { briefForModel } from "../../lib/projects/brief.ts";
 import { projectForModel } from "../../lib/projects/context.ts";
-import { fallbackImagePrompt, imageProviderProfile } from "../../lib/studio/image.ts";
+import { DEFAULT_IMAGE_MODEL, fallbackImagePrompt, imageProviderProfile } from "../../lib/studio/image.ts";
 import { IMAGE_ENGINEER_ANSWER_TOKENS, IMAGE_FALLBACK_NOTE, imageEngineerMessages } from "../../lib/studio/image-prompt.ts";
 import { copilotContext } from "../../lib/ai/context.ts";
 import { parseChatEvent } from "../../lib/ai/chat-events.ts";
@@ -141,7 +141,8 @@ async function studioBrainChecks(fake) {
   ok(deck.status === 200 && Array.isArray(deck.data.warnings) && deck.data.warnings.length === 0, "מצגות: בדיוק המספר שהתבקש — בלי הערות");
 
   // מוח התמונות: קריאה אחת למודל הטקסט לפני המחולל, עם הפרויקט והבריף; ההנחיה שלו נשלחת למחולל ונשמרת עם התמונה
-  const profile = imageProviderProfile("gpt-image-1");
+  // השרת רץ בלי OPENAI_IMAGE_MODEL, ולכן עם מודל ברירת המחדל — והמוח מקבל את הפרופיל שלו
+  const profile = imageProviderProfile(DEFAULT_IMAGE_MODEL);
   const description = "גור שועלים עם צעיף אדום על גג רעפים";
   const img = await sent("/api/images", { prompt: description, style: "illustration", ratio: "landscape", projectId: PROJECT_ID });
   const brain = img.calls.filter((c) => c.path === "/v1/chat/completions").map((c) => c.body);
@@ -152,7 +153,7 @@ async function studioBrainChecks(fake) {
   ok(brain.length === 1 && generations.length === 1 && img.calls.indexOf(img.calls.find((c) => c.path === "/v1/chat/completions")) < img.calls.indexOf(img.calls.find((c) => c.path === "/v1/images/generations")),
     "תמונות: קריאה אחת למוח, ואחריה קריאה אחת למחולל");
   // הבריף כפי שנשמר בבדיקת הבריף (SAVED_BRIEF) — השרת המדומה שומר אותו כמו המסד
-  const expected = imageEngineerMessages({ description, style: "illustration", ratio: "landscape", project: projectForModel(PROJECT, SAVED_BRIEF), model: "gpt-image-1", profile });
+  const expected = imageEngineerMessages({ description, style: "illustration", ratio: "landscape", project: projectForModel(PROJECT, SAVED_BRIEF), model: DEFAULT_IMAGE_MODEL, profile });
   ok(JSON.stringify(brain[0]?.messages) === JSON.stringify(expected), "תמונות: ההודעות למוח זהות למה שה-runner של ערכת הבדיקות שולח (פרופיל הספק, התיאור, הפרויקט והבריף)");
   ok(brain[0]?.response_format?.type === "json_object" && brain[0]?.max_completion_tokens === IMAGE_ENGINEER_ANSWER_TOKENS + REASONING_ALLOWANCE_TOKENS && brain[0]?.model === EXPECTED_MODEL,
     `תמונות: המוח רץ על מודל הטקסט, ב-JSON ועם תקרת התשובה שלו (${brain[0]?.max_completion_tokens})`);
