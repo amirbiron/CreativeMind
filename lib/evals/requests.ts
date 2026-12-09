@@ -1,6 +1,7 @@
 import { homeSystemPrompt, projectSystemPrompt } from "../ai/assistants.ts";
-import { CHAT_ANSWER_TOKENS, chatMessages } from "../ai/chat.ts";
+import { CHAT_ANSWER_TOKENS, chatTurnInput } from "../ai/chat.ts";
 import { copilotContext } from "../ai/context.ts";
+import { toolVersions, type ToolScope } from "../ai/tools/definitions.ts";
 import { fitHistory, readChatConfig } from "../ai/chat-config.ts";
 import { DOCUMENT_ACTIONS, customInstruction, documentActionMessages, documentAnswerTokens, documentPromptVersions, unwrapFence } from "../documents/ai-actions.ts";
 import { isDeck } from "../studio/presentation.ts";
@@ -21,6 +22,23 @@ import { VARIANTS, type VariantName } from "./variants.ts";
  * tests/e2e/ai-routes.e2e.mjs שומרת שהנתיבים שולחים בדיוק את מה שהפונקציות האלה בונות.
  */
 
+/**
+ * תור של העוזרים — משלב 6 ב-Responses API (lib/ai/model.ts, ‏responsesRequest): הקלט הוא הוראות המערכת כהודעת developer
+ * ראשונה, ואחריה ההקשר, ההיסטוריה וההודעה (chatTurnInput ב-lib/ai/chat.ts). ריצות מלפני שלב 6 שמרו את העוזרים כ-ChatRequest.
+ */
+export type ResponsesRequest = {
+  kind: "responses";
+  /** אורך התשובה לפני המקום לחשיבה — מה שמועבר ל-responsesRequest */
+  answerTokens: number;
+  input: { role: "developer" | "user" | "assistant"; content: string }[];
+  /**
+   * הכלים שנשלחים (שלב 6): של עמוד הבית או של פרויקט — אותם כלים שהנתיב שולח (copilotTools ב-lib/ai/tools/definitions.ts).
+   * ‏null — בלי כלים. בריצות מלפני שלב 6 השדה חסר
+   */
+  tools?: ToolScope | null;
+  promptVersions: string[];
+};
+
 export type ChatRequest = {
   kind: "chat";
   /** אורך התשובה לפני המקום לחשיבה — מה שמועבר ל-textRequest */
@@ -32,7 +50,7 @@ export type ChatRequest = {
 };
 /** בקשת תמונה של ריצה מלפני שלב 5 (בלי מוח): גוף הבקשה לספק. ריצות חדשות שומרות ChatRequest — הקריאה למוח */
 export type ImageRequest = { kind: "image"; body: ReturnType<typeof imageGenerationBody>; promptVersions: string[] };
-export type EvalRequest = ChatRequest | ImageRequest;
+export type EvalRequest = ChatRequest | ResponsesRequest | ImageRequest;
 
 /**
  * הבקשה של מקרה. variant — ניסוי (lib/evals/variants.ts): מחליף את סט השכבות רק בערכות שלו; בשאר הערכות ה-runner לא
@@ -48,14 +66,18 @@ export function buildRequest(fixture: Fixture, variant: VariantName | null = nul
       const v = input.value;
       const layers = variant ? VARIANTS[variant].layers : undefined;
       const system = v.project ? projectSystemPrompt(v.profile, layers) : homeSystemPrompt(v.task ?? "chat", v.profile, layers);
-      // אותה הודעת הקשר שהנתיבים שולחים (lib/ai/context.ts): יכולות, צורת הפנייה, והפרויקט עם הבריף
-      const context = copilotContext({ addressForm: v.addressForm, project: v.project });
+      // אותה הודעת הקשר שהנתיבים שולחים (lib/ai/context.ts): הכלים שמחוברים (לפי עמוד הבית או פרויקט), צורת הפנייה,
+      // והפרויקט עם הבריף. בלי recent_actions: למקרים אין הצעות קודמות בשיחה
+      const scope: ToolScope = v.project ? "project" : "home";
+      const context = copilotContext({ addressForm: v.addressForm, project: v.project, tools: scope });
       // אותה בחירת היסטוריה כמו במנוע (lib/ai/chat.ts): מהחדשה לישנה, לפי ההגדרות ממשתני הסביבה
       const config = readChatConfig(process.env);
       const history = fitHistory([...v.history].reverse(), config.historyMessages, config.historyMaxChars);
       return {
-        kind: "chat", answerTokens: CHAT_ANSWER_TOKENS, messages: chatMessages(system.text, context, history, v.message), responseFormat: null,
-        promptVersions: system.versions,
+        kind: "responses", answerTokens: CHAT_ANSWER_TOKENS, input: chatTurnInput(system.text, context, history, v.message), tools: scope,
+        // גם התיאורים של הכלים הם בלוקים עם גרסה (lib/ai/tools/definitions.ts). ה-Playbooks לא כאן: הטקסט שלהם נשלח רק כשהמודל
+        // קורא ל-use_playbook, וה-runner מוסיף את הגרסה של מה שנשלח בפועל (scripts/eval-run.ts, ‏callResponses)
+        promptVersions: [...system.versions, ...toolVersions(scope)],
       };
     }
     case "presentation":

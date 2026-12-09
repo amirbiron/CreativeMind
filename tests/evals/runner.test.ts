@@ -14,7 +14,7 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { textRequest } from "../../lib/ai/model.ts";
+import { responsesRequest, textRequest } from "../../lib/ai/model.ts";
 import { loadFixtures } from "../../lib/evals/load.ts";
 import type { RunResult } from "../../lib/evals/report.ts";
 import { buildRequest } from "../../lib/evals/requests.ts";
@@ -25,6 +25,11 @@ import { STORYBOARD_ROLE } from "../../lib/studio/storyboard-prompt.ts";
 import { IMAGE_ENGINEER_ROLE } from "../../lib/studio/image-prompt.ts";
 import { HEBREW_LAYERS } from "../../lib/prompts/experiments/hebrew-instructions.ts";
 import { LAYERS } from "../../lib/prompts/roles.ts";
+import { copilotTools } from "../../lib/ai/tools/definitions.ts";
+import { PLAYBOOKS } from "../../lib/prompts/playbooks.ts";
+
+// משלב 6: התיאורים של הכלים של עמוד הבית נכנסים לגרסאות של כל מקרה עוזר. Playbook — רק כשהטקסט שלו נשלח בפועל
+const HOME_TOOL_VERSIONS = ["tool-use-playbook@1", "tool-open-studio@1", "tool-save-document@1", "tool-generate-image@1"];
 
 const SCRIPT = fileURLToPath(new URL("../../scripts/eval-run.ts", import.meta.url));
 const FIXTURES = fileURLToPath(new URL("../../evals/fixtures", import.meta.url));
@@ -35,7 +40,7 @@ let server: Server;
 let url = "";
 let tmp = "";
 let fixturesDir = "";
-let mode: "ok" | "bad-image" | "error-doc" | "truncated-doc" = "ok";
+let mode: "ok" | "bad-image" | "error-doc" | "truncated-doc" | "tool" | "failed" | "playbook-fail" = "ok";
 let bodies: Record<string, unknown>[] = [];
 
 const deck = { title: "השקה", slides: Array.from({ length: 6 }, (_, i) => ({ title: `אדמה ${i + 1}`, bullets: ["נקודה"], notes: "" })) };
@@ -49,9 +54,46 @@ before(async () => {
     req.on("data", (c) => { raw += c; });
     req.on("end", () => {
       const body = JSON.parse(raw);
-      bodies.push(body);
-      const system = String(body.messages[0].content);
+      bodies.push({ path: req.url, ...body });
       const send = (status: number, b: unknown) => { res.writeHead(status, { "content-type": "application/json" }); res.end(JSON.stringify(b)); };
+      // העוזרים (משלב 6) ב-Responses API: תשובה בצורה של Response (openai 4.104, resources/responses/responses.d.ts)
+      if (req.url === "/v1/responses") {
+        const text = "1. **שורש** — לחם חם\n2. **קמח וחלום**\n3. **המאפייה של המדבר**\n4. **בצק ירוק**";
+        // שלב 6: במצב tool הסבב הראשון הוא קריאה ל-Playbook ולכלי שמחייב אישור, והשני — התשובה (כשהקלט כבר כולל את התוצאות)
+        const hasOutput = (body.input as { type?: string }[]).some((i) => i.type === "function_call_output");
+        // במצב failed: תשובה בסטטוס failed עם error (Response ב-resources/responses/responses.d.ts), בלי שגיאת HTTP
+        // playbook-fail: סבב ראשון — קריאה ל-Playbook; השני (אחרי התוצאה) — failed
+        if (mode === "playbook-fail" && !hasOutput) {
+          return send(200, {
+            id: "resp_p", object: "response", created_at: 0, model: `${body.model}-fake`, status: "completed", error: null, incomplete_details: null,
+            output: [{ type: "function_call", id: "fc_1", call_id: "call_1", name: "use_playbook", arguments: '{"name":"naming"}', status: "completed" }],
+            usage: { input_tokens: 50, input_tokens_details: { cached_tokens: 0 }, output_tokens: 10, output_tokens_details: { reasoning_tokens: 5 }, total_tokens: 60 },
+          });
+        }
+        if (mode === "failed" || mode === "playbook-fail") {
+          return send(200, {
+            id: "resp_f", object: "response", created_at: 0, model: `${body.model}-fake`, status: "failed", incomplete_details: null,
+            error: { code: "server_error", message: "The model failed for test" }, output: [],
+            usage: { input_tokens: 100, input_tokens_details: { cached_tokens: 0 }, output_tokens: 0, output_tokens_details: { reasoning_tokens: 0 }, total_tokens: 100 },
+          });
+        }
+        if (mode === "tool" && !hasOutput) {
+          return send(200, {
+            id: "resp_t", object: "response", created_at: 0, model: `${body.model}-fake`, status: "completed", error: null, incomplete_details: null,
+            output: [
+              { type: "function_call", id: "fc_1", call_id: "call_1", name: "use_playbook", arguments: '{"name":"naming"}', status: "completed" },
+              { type: "function_call", id: "fc_2", call_id: "call_2", name: "save_document", arguments: '{"title":"שמות","content":"1. שורש"}', status: "completed" },
+            ],
+            usage: { input_tokens: 50, input_tokens_details: { cached_tokens: 10 }, output_tokens: 30, output_tokens_details: { reasoning_tokens: 20 }, total_tokens: 80 },
+          });
+        }
+        return send(200, {
+          id: "resp_x", object: "response", created_at: 0, model: `${body.model}-fake`, status: "completed", error: null, incomplete_details: null,
+          output: [{ type: "message", id: "msg_x", role: "assistant", status: "completed", content: [{ type: "output_text", text, annotations: [] }] }],
+          usage: { input_tokens: 100, input_tokens_details: { cached_tokens: 0 }, output_tokens: 900, output_tokens_details: { reasoning_tokens: 700 }, total_tokens: 1000 },
+        });
+      }
+      const system = String(body.messages[0].content);
       // הזיהוי לפי כרטיס התפקיד שבתוך ההוראות, ולא לפי תחילתן: משלב 3 רוב ההוראות מתחילות בשכבות המשותפות
       const isDoc = system === DOCUMENT_SYSTEM.text;
       if (isDoc && mode === "error-doc") {
@@ -109,7 +151,11 @@ test("ריצה מלאה: הבקשות זהות לבקשות של הנתיבים,
   for (const f of loadFixtures(fixturesDir)) {
     const req = buildRequest(f);
     if (req.kind === "image") assert.fail(`${f.id}: בקשת תמונה בלי המוח`);
-    const expected = { ...textRequest(req.answerTokens), ...(req.responseFormat ? { response_format: req.responseFormat } : {}), messages: req.messages };
+    // העוזרים: Responses API, באותה צורה של המנוע (responsesRequest, ‏instructions ו-input); השאר: chat.completions
+    // משלב 6 גם הכלים של ההקשר (copilotTools), אחרי input — באותו סדר שהמנוע שולח
+    const expected = req.kind === "responses"
+      ? { path: "/v1/responses", ...responsesRequest(req.answerTokens), input: req.input, ...(req.tools ? { tools: copilotTools(req.tools) } : {}) }
+      : { path: "/v1/chat/completions", ...textRequest(req.answerTokens), ...(req.responseFormat ? { response_format: req.responseFormat } : {}), messages: req.messages };
     assert.ok(bodies.some((b) => JSON.stringify(b) === JSON.stringify(expected)), `${f.id}: הבקשה לא זהה לזו של הנתיב`);
   }
   const run = results(dir);
@@ -266,14 +312,16 @@ test("--variant hebrew-instructions: רק העוזרים רצים, ההוראו�
   const { code, out, dir } = await runScript(["--label", "he", "--variant", "hebrew-instructions"], { OPENAI_API_KEY: "fake" });
   assert.equal(code, 0, out);
   assert.equal(bodies.length, 1, "רק מקרה העוזר מתוך החמישה");
-  const system = String((bodies[0].messages as { content: string }[])[0].content);
+  // משלב 6 העוזרים ב-Responses API: הוראות המערכת בהודעת developer הראשונה בקלט
+  assert.equal(bodies[0].path, "/v1/responses");
+  const system = String((bodies[0].input as { role: string; content: string }[])[0].content);
   assert.ok(system.startsWith(HEBREW_LAYERS.base.text + "\n\n" + HEBREW_LAYERS.voice.text + "\n\n" + HEBREW_LAYERS.conversation.text + "\n\n"));
   for (const layer of Object.values(LAYERS)) assert.ok(!system.includes(layer.text), layer.id);
   const run = results(dir);
   assert.equal(run.variant, "hebrew-instructions");
   assert.deepEqual(run.cases.map((c) => c.id), ["cop-001"]);
-  assert.deepEqual(run.cases[0].request.promptVersions, ["base-he@1", "voice-he@1", "conversation-he@2", "copilot@1", "home-focus-ideas@1"]);
-  assert.deepEqual(Object.keys(run.promptBlocks ?? {}), ["base-he@1", "conversation-he@2", "copilot@1", "home-focus-ideas@1", "voice-he@1"]);
+  assert.deepEqual(run.cases[0].request.promptVersions, ["base-he@1", "voice-he@1", "conversation-he@2", "copilot@1", "home-focus-ideas@1", ...HOME_TOOL_VERSIONS]);
+  assert.deepEqual(Object.keys(run.promptBlocks ?? {}), ["base-he@1", "conversation-he@2", "copilot@1", "home-focus-ideas@1", ...[...HOME_TOOL_VERSIONS].sort(), "voice-he@1"]);
   assert.match(readFileSync(join(dir, "report.md"), "utf8"), /וריאנט של ניסוי: `hebrew-instructions`/);
 });
 
@@ -293,9 +341,59 @@ test("ריצה רגילה: כל מקרה מתעד את הבלוקים שלו, ו
   assert.equal(code, 0);
   const run = results(dir);
   const byId = Object.fromEntries(run.cases.map((c) => [c.id, c.request.promptVersions]));
-  assert.deepEqual(byId["cop-001"], ["base@1", "voice@1", "conversation@2", "copilot@1", "home-focus-ideas@1"]);
+  assert.deepEqual(byId["cop-001"], ["base@1", "voice@1", "conversation@2", "copilot@1", "home-focus-ideas@1", ...HOME_TOOL_VERSIONS]);
   assert.deepEqual(byId["doc-001"], ["document-editor@3", "document-action-shorten@1"]);
   assert.deepEqual(byId["img-003"], ["base@1", "image-prompt-engineer@1"]);
   assert.equal(run.variant, null);
   assert.ok(run.promptBlocks && run.promptBlocks["copilot@1"]?.length === 64);
+});
+
+test("כלים (שלב 6): הסבבים כמו במנוע — Playbook חוזר עם הטקסט שלו, הצעה חוזרת כ'הוצע', השימוש מסוכם, והקריאות נשמרות", async () => {
+  mode = "tool";
+  const { code, out, dir } = await runScript(["--label", "tools", "--only", "cop-001"], { OPENAI_API_KEY: "fake" });
+  mode = "ok";
+  assert.equal(code, 0, out);
+  assert.equal(bodies.length, 2, "שני סבבים");
+  assert.equal((out.match(/^\[ai-usage\] /gm) ?? []).length, 2, "שורת שימוש לכל סבב");
+  const first = bodies[0] as { input: unknown[]; tool_choice?: string };
+  const second = bodies[1] as { input: { type?: string; call_id?: string; output?: string; name?: string }[]; tool_choice?: string };
+  assert.ok(!("tool_choice" in first) && !("tool_choice" in second), "tool_choice רק בסבב השלישי");
+  const added = second.input.slice(first.input.length);
+  assert.deepEqual(added.map((i) => i.type), ["function_call", "function_call", "function_call_output", "function_call_output"]);
+  assert.equal(added[2].output, PLAYBOOKS.naming.block.text, "use_playbook — הטקסט של ה-Playbook, כמו בשער הכלים");
+  assert.deepEqual(JSON.parse(added[3].output ?? "{}").status, "proposed", "הצעה — 'הוצע', כמו בפרודקשן");
+  const cop = results(dir).cases[0];
+  assert.deepEqual(cop.toolCalls?.map((t) => [t.name, t.result]), [["use_playbook", "output"], ["save_document", "proposed"]]);
+  assert.equal(cop.rounds, 2);
+  assert.equal(cop.response?.usage.prompt_tokens, 150, "קלט: סכום שני הסבבים");
+  assert.equal(cop.response?.usage.cached_tokens, 10);
+  assert.equal(cop.response?.usage.finish_reason, "stop", "finish_reason של הסבב האחרון");
+  assert.match(readFileSync(join(dir, "report.md"), "utf8"), /\*\*כלים \(2 סבבים\):\*\* `use_playbook` — תוצאה מיידית · `save_document` — הוצע/);
+  // ה-Playbook שהטקסט שלו נשלח נרשם בנפרד מהבקשה (הבקשה היא הזהות של המקרה, ונשארת כפי שנבנתה), ונכנס לתמונת המצב של הריצה
+  assert.deepEqual(cop.sentBlocks, ["playbook-naming@1"]);
+  assert.ok(!cop.request.promptVersions.includes("playbook-naming@1"), "הבקשה לא השתנתה לפי בחירת המודל");
+  assert.ok(results(dir).promptBlocks?.["playbook-naming@1"]?.length === 64);
+  assert.match(readFileSync(join(dir, "report.md"), "utf8"), /\*\*נשלחו בתוך התור:\*\* `playbook-naming@1`/);
+});
+
+test("Playbook נשלח, והסבב הבא נכשל: הקריאה נרשמת כנכשלה — והקריאות לכלים והבלוק שנשלח נשמרים", async () => {
+  mode = "playbook-fail";
+  const { code, out, dir } = await runScript(["--label", "pbfail", "--only", "cop-001"], { OPENAI_API_KEY: "fake" });
+  mode = "ok";
+  assert.equal(code, 1, out);
+  const cop = results(dir).cases[0];
+  assert.match(cop.error ?? "", /^response\.failed/);
+  assert.deepEqual(cop.toolCalls?.map((t) => t.name), ["use_playbook"]);
+  assert.deepEqual(cop.sentBlocks, ["playbook-naming@1"]);
+  assert.ok(results(dir).promptBlocks?.["playbook-naming@1"], "גם בריצה שנכשלה — תמונת המצב כוללת את מה שנשלח");
+});
+
+test("תשובה בסטטוס failed (Responses API, בלי זרם): נרשמת כקריאה שנכשלה, וקוד היציאה 1 — לא 'תשובה ריקה'", async () => {
+  mode = "failed";
+  const { code, out, dir } = await runScript(["--label", "failed", "--only", "cop-001"], { OPENAI_API_KEY: "fake" });
+  mode = "ok";
+  assert.equal(code, 1, out);
+  const cop = results(dir).cases[0];
+  assert.match(cop.error ?? "", /^response\.failed: server_error/);
+  assert.equal(cop.checks, null);
 });

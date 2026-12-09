@@ -10,7 +10,7 @@ import { buildRound, displayMarkdown, tally, type CompareRound, type KeyEntry } 
 import { renderComparePage, scriptJson } from "../../lib/evals/compare-page.ts";
 import type { CaseResult, RunResult } from "../../lib/evals/report.ts";
 
-const usage = { model: "m", prompt_tokens: 1, completion_tokens: 1, reasoning_tokens: 0, cached_tokens: 0, finish_reason: "stop" };
+const usage = { model: "m", prompt_tokens: 1, completion_tokens: 1, reasoning_tokens: 0, cached_tokens: 0, cache_write_tokens: null, finish_reason: "stop" };
 
 function kase(id: string, suite: CaseResult["suite"], system: string, content: string, extra: Partial<CaseResult> = {}): CaseResult {
   return {
@@ -48,6 +48,14 @@ test("buildRound: זוג רק כשהבקשה שונה, המקרה pairwise, וב
   assert.match(reasons["cop-004"], /לא הגיעה למשתמש/);
   assert.match(reasons["cop-005"], /חסר בריצה A/);
   assert.equal(reasons["doc-001"], undefined, "ערכה שלא בסבב לא נבדקת בכלל");
+});
+
+test("buildRound: Playbook שהמודל טען בתוך התור (sentBlocks) אינו שינוי בבקשה — המקרה לא נכנס לזוגות", () => {
+  const A = run([kase("cop-001", "copilot", "זהה", "A1")]);
+  const B = run([kase("cop-001", "copilot", "זהה", "B1", { sentBlocks: ["playbook-naming@1"] })]);
+  const { pairs, skipped } = buildRound(ROUND, A, B, () => 0);
+  assert.deepEqual(pairs, []);
+  assert.match(skipped[0].reason, /הבקשה זהה/);
 });
 
 test("buildRound: rng קובע מאיזו ריצה תשובה א', והמפתח רושם את זה", () => {

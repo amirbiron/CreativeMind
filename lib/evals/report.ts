@@ -1,5 +1,5 @@
 import type { AiUsage } from "../ai/model.ts";
-import type { CheckResult } from "./checks.ts";
+import type { CheckResult, ToolCallRecord } from "./checks.ts";
 import type { Suite } from "./fixtures.ts";
 import type { EvalRequest } from "./requests.ts";
 
@@ -29,7 +29,18 @@ export type CaseResult = {
   output: string | null;
   /** null כשהבדיקות לא רצו (ריצה יבשה או קריאה שנכשלה) */
   checks: CheckResult[] | null;
+  /** הקריאות לכלים בתור (שלב 6), לפי הסדר. בריצות מלפני שלב 6 — חסר */
+  toolCalls?: ToolCallRecord[];
+  /** כמה קריאות למודל היו בתור (סבבים של כלים, שלב 6). בריצות מלפני שלב 6 — חסר (קריאה אחת) */
+  rounds?: number;
+  /**
+   * בלוקים שנשלחו בתוך התור לפי בחירת המודל — הטקסט של Playbook שחזר כתוצאת כלי ("id@version"). בנפרד מ-request.promptVersions:
+   * הבקשה היא הזהות של המקרה (ההשוואה בין ריצות נשענת עליה), ומה שהמודל בחר לטעון אינו חלק ממנה. נרשם גם כשסבב מאוחר יותר נכשל
+   */
+  sentBlocks?: string[];
 };
+
+const TOOL_RESULT_LABELS: Record<ToolCallRecord["result"], string> = { output: "תוצאה מיידית", proposed: "הוצע", error: "נדחה בבדיקה" };
 
 export type RunResult = {
   label: string;
@@ -150,12 +161,16 @@ export function renderReport(run: RunResult): string {
     out.push(`### ${c.id} — ${caseStatus(c)}`, "", `> ${c.note.replace(/\n/g, " ")}`, "");
     out.push(inputSummary(c), "");
     if (c.request.promptVersions?.length) out.push(`**הבלוקים:** ${c.request.promptVersions.map((v) => `\`${v}\``).join(" ← ")}`, "");
+    if (c.sentBlocks?.length) out.push(`**נשלחו בתוך התור:** ${c.sentBlocks.map((v) => `\`${v}\``).join(", ")}`, "");
     if (c.error) out.push(`**הקריאה נכשלה:** ${c.error}`, "");
     if (c.route && !c.route.accepted) out.push(`**הנתיב לא היה מחזיר את התשובה:** ${c.route.reason}`, "");
     if (c.checks) {
       out.push("| | בדיקה | פירוט |", "|---|---|---|");
       for (const r of c.checks) out.push(`| ${r.pass ? "✔" : "✘"} | \`${r.name}\` | ${cell(r.detail)} |`);
       out.push("");
+    }
+    if (c.toolCalls?.length) {
+      out.push(`**כלים (${c.rounds ?? "-"} סבבים):** ${c.toolCalls.map((t) => `\`${t.name}\` — ${TOOL_RESULT_LABELS[t.result]}`).join(" · ")}`, "");
     }
     if (c.response) {
       const u = c.response.usage;

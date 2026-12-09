@@ -467,3 +467,151 @@ grant execute on function public.save_project_brief(uuid, integer, text, text, t
 
 -- צורת הפנייה של המשתמש: 'male', ‏'female', או null — לא נבחרה, ואז ה-Copilot כותב בלשון ניטרלית.
 alter table public.profiles add column if not exists address_form text check (address_form in ('male','female'));
+
+-- שלב 6: הצעות פעולה של ה-Copilot (המפרט V2, "כלים ואישורים"; Copilot-Master-Specification סעיף 6 ו-8).
+-- כלי שדורש אישור לא רץ כשהמודל קורא לו: נוצרת כאן הצעה, והמשתמש מאשר או דוחה אותה בממשק. האישור נקשר לבעלים,
+-- לשיחה, לפרויקט, לפרמטרים המדויקים (args_hash) ולתוקף (expires_at). claim_action_proposal מעביר הצעה ל-executing
+-- תחת נעילת שורה, ולכן אישור כפול מבצע פעם אחת. הלקוח לא מעדכן ולא מוחק שורות ישירות: רק דרך הפונקציות למטה.
+create table if not exists public.action_proposals (
+ id uuid primary key default gen_random_uuid(),
+ user_id uuid not null references auth.users(id) on delete cascade,
+ conversation_id uuid not null references public.conversations(id) on delete cascade,
+ project_id uuid references public.projects(id) on delete set null,
+ message_id uuid references public.messages(id) on delete set null,
+ tool text not null check (tool in ('open_studio','save_document','update_brief','generate_image')),
+ args jsonb not null check (jsonb_typeof(args) = 'object'),
+ args_hash text not null check (args_hash ~ '^[0-9a-f]{64}$'),
+ server_context jsonb not null default '{}'::jsonb check (jsonb_typeof(server_context) = 'object'),
+ status text not null default 'pending' check (status in ('pending','executing','done','failed','rejected','expired')),
+ result jsonb,
+ error_code text check (char_length(error_code) <= 64),
+ expires_at timestamptz not null,
+ created_at timestamptz not null default now(),
+ decided_at timestamptz,
+ finished_at timestamptz
+);
+-- טוקן הביצוע: claim מייצר טוקן חד-פעמי ומחזיר אותו רק למי שקרא לו (הנתיב בשרת), ובטבלה נשמר רק ה-sha256 שלו. finish ו-release
+-- דורשים את הטוקן, ולכן רק מי שתפס את הביצוע יכול לסיים או לשחרר אותו. בלעדיו משתמש יכול היה לקרוא ל-release ישירות (הדפדפן
+-- מחזיק את הסשן) בזמן שהשרת מבצע, לאשר שוב, ולקבל ביצוע כפול. ה-hash גלוי בקריאה של השורה, ואי אפשר לגזור ממנו את הטוקן
+alter table public.action_proposals add column if not exists exec_token_hash bytea;
+create index if not exists action_proposals_conversation_idx on public.action_proposals(conversation_id, created_at desc, id desc);
+create index if not exists action_proposals_message_idx on public.action_proposals(message_id);
+alter table public.action_proposals enable row level security;
+drop policy if exists "Own proposals read" on public.action_proposals;
+create policy "Own proposals read" on public.action_proposals for select using (auth.uid() = user_id);
+-- יצירה בשרת, בסשן של המשתמש: רק בשבילו, רק בשיחה שלו, עם הפרויקט של השיחה, וכהצעה פתוחה בלי תוצאה
+drop policy if exists "Own proposals create" on public.action_proposals;
+create policy "Own proposals create" on public.action_proposals for insert with check (
+ auth.uid() = user_id and status = 'pending' and result is null and error_code is null and message_id is null
+ and decided_at is null and finished_at is null and exec_token_hash is null
+ and expires_at > now() and expires_at <= now() + interval '7 days'
+ and exists (select 1 from public.conversations c where c.id = conversation_id and c.user_id = auth.uid()
+  and c.project_id is not distinct from action_proposals.project_id)
+ and (project_id is null or exists (select 1 from public.projects p where p.id = project_id and p.user_id = auth.uid() and p.status <> 'deleted')));
+revoke update, delete on public.action_proposals from anon, authenticated;
+
+-- אישור: מעביר הצעה פתוחה, בתוקף, שה-hash של הפרמטרים שלה הוא מה שהמשתמש ראה, ל-executing — ומחזיר את מה שצריך כדי
+-- לבצע, ואת טוקן הביצוע. כל מצב אחר מוחזר כמו שהוא, בלי לשנות כלום (חוץ מהצעה שפג תוקפה, שמסומנת expired). null — לא של הקורא.
+create or replace function public.claim_action_proposal(p_id uuid, p_args_hash text)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare uid uuid := auth.uid(); cur public.action_proposals%rowtype; token text;
+begin
+ if uid is null then return null; end if;
+ select * into cur from public.action_proposals where id = p_id and user_id = uid for update;
+ if not found then return null; end if;
+ if cur.status <> 'pending' then return jsonb_build_object('claimed', false, 'status', cur.status); end if;
+ if cur.expires_at <= now() then
+  update public.action_proposals set status = 'expired', decided_at = now() where id = cur.id;
+  return jsonb_build_object('claimed', false, 'status', 'expired');
+ end if;
+ if cur.args_hash is distinct from p_args_hash then
+  return jsonb_build_object('claimed', false, 'status', 'pending', 'mismatch', true);
+ end if;
+ token := pg_catalog.gen_random_uuid()::text;
+ update public.action_proposals set status = 'executing', decided_at = now(),
+  exec_token_hash = pg_catalog.sha256(pg_catalog.convert_to(token, 'UTF8')) where id = cur.id;
+ return jsonb_build_object('claimed', true, 'tool', cur.tool, 'args', cur.args, 'server_context', cur.server_context,
+  'project_id', cur.project_id, 'conversation_id', cur.conversation_id, 'exec_token', token);
+end; $$;
+revoke all on function public.claim_action_proposal(uuid, text) from public, anon;
+grant execute on function public.claim_action_proposal(uuid, text) to authenticated;
+
+-- סיום ביצוע: רק מ-executing, רק של הקורא, ורק עם טוקן הביצוע מ-claim. מחזיר true כשהשורה עודכנה.
+-- הגרסה בלי טוקן (שלב 6 לפני התיקון) נמחקת: create or replace עם רשימת פרמטרים אחרת יוצר פונקציה נוספת, והישנה הייתה נשארת
+drop function if exists public.finish_action_proposal(uuid, boolean, jsonb, text);
+create or replace function public.finish_action_proposal(p_id uuid, p_token text, p_ok boolean, p_result jsonb, p_error_code text)
+returns boolean language plpgsql security definer set search_path = '' as $$
+declare uid uuid := auth.uid();
+begin
+ if uid is null or p_token is null then return false; end if;
+ update public.action_proposals
+  set status = case when p_ok then 'done' else 'failed' end, result = p_result, error_code = p_error_code, finished_at = now(),
+   exec_token_hash = null
+  where id = p_id and user_id = uid and status = 'executing'
+   and exec_token_hash = pg_catalog.sha256(pg_catalog.convert_to(p_token, 'UTF8'));
+ return found;
+end; $$;
+revoke all on function public.finish_action_proposal(uuid, text, boolean, jsonb, text) from public, anon;
+grant execute on function public.finish_action_proposal(uuid, text, boolean, jsonb, text) to authenticated;
+
+-- שחרור: ביצוע שנעצר לפני שקרה משהו שאי אפשר לחזור ממנו (מכסת התמונות, המכסה הכללית, או ספק התמונות שנכשל בלי שנשמר
+-- תוצר) מחזיר את ההצעה ל-pending, כדי שהמשתמש יוכל לאשר שוב אחר כך — במקום שהכרטיס "יישרף" על מכסה. רק מ-executing,
+-- רק של הקורא, ורק עם טוקן הביצוע: כך משתמש לא יכול לשחרר הצעה שהשרת עדיין מבצע ולאשר אותה שוב. מחזיר true כשהשורה עודכנה
+drop function if exists public.release_action_proposal(uuid);
+create or replace function public.release_action_proposal(p_id uuid, p_token text)
+returns boolean language plpgsql security definer set search_path = '' as $$
+declare uid uuid := auth.uid();
+begin
+ if uid is null or p_token is null then return false; end if;
+ update public.action_proposals set status = 'pending', decided_at = null, exec_token_hash = null
+  where id = p_id and user_id = uid and status = 'executing'
+   and exec_token_hash = pg_catalog.sha256(pg_catalog.convert_to(p_token, 'UTF8'));
+ return found;
+end; $$;
+revoke all on function public.release_action_proposal(uuid, text) from public, anon;
+grant execute on function public.release_action_proposal(uuid, text) to authenticated;
+
+-- דחייה: הצעה פתוחה הופכת ל-rejected ולא מפעילה כלום. מחזיר את הסטטוס אחרי הפעולה, או null כשהיא לא של הקורא
+create or replace function public.reject_action_proposal(p_id uuid)
+returns text language plpgsql security definer set search_path = '' as $$
+declare uid uuid := auth.uid(); cur public.action_proposals%rowtype;
+begin
+ if uid is null then return null; end if;
+ select * into cur from public.action_proposals where id = p_id and user_id = uid for update;
+ if not found then return null; end if;
+ if cur.status <> 'pending' then return cur.status; end if;
+ update public.action_proposals set status = 'rejected', decided_at = now() where id = cur.id;
+ return 'rejected';
+end; $$;
+revoke all on function public.reject_action_proposal(uuid) from public, anon;
+grant execute on function public.reject_action_proposal(uuid) to authenticated;
+
+-- קישור ההצעות של תור להודעת העוזר שנשמרה: רק הצעות של הקורא, באותה שיחה של ההודעה, שעוד לא קושרו
+create or replace function public.attach_action_proposals(p_ids uuid[], p_message_id uuid)
+returns integer language plpgsql security definer set search_path = '' as $$
+declare uid uuid := auth.uid(); n integer;
+begin
+ if uid is null then return 0; end if;
+ update public.action_proposals ap set message_id = p_message_id
+  where ap.id = any(p_ids) and ap.user_id = uid and ap.message_id is null
+  and exists (select 1 from public.messages m join public.conversations c on c.id = m.conversation_id
+   where m.id = p_message_id and m.role = 'assistant' and m.conversation_id = ap.conversation_id and c.user_id = uid);
+ get diagnostics n = row_count;
+ return n;
+end; $$;
+revoke all on function public.attach_action_proposals(uuid[], uuid) from public, anon;
+grant execute on function public.attach_action_proposals(uuid[], uuid) to authenticated;
+
+-- כמה תמונות נשארו היום לקורא, לפי אותם כללים של reserve_image_generation (5 ב-24 שעות, ויצירה אחת ב-3 דקות).
+-- לכרטיס האישור של generate_image; הטבלה עצמה סגורה ללקוח
+create or replace function public.image_quota_remaining()
+returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare uid uuid := auth.uid(); used integer; busy boolean;
+begin
+ if uid is null then return null; end if;
+ select count(*) into used from public.image_quota_events where user_id = uid and created_at > now() - interval '24 hours';
+ select exists(select 1 from public.image_quota_events where user_id = uid and created_at > now() - interval '3 minutes') into busy;
+ return jsonb_build_object('remaining', greatest(0, 5 - used), 'busy', busy);
+end; $$;
+revoke all on function public.image_quota_remaining() from public, anon;
+grant execute on function public.image_quota_remaining() to authenticated;

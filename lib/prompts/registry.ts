@@ -5,6 +5,8 @@ import { PRESENTATION_ROLE } from "../studio/presentation-prompt.ts";
 import { STORYBOARD_ROLE } from "../studio/storyboard-prompt.ts";
 import type { PromptBlock } from "./compose.ts";
 import { HEBREW_LAYERS } from "./experiments/hebrew-instructions.ts";
+import { PLAYBOOK_BLOCKS } from "./playbooks.ts";
+import { TOOL_BLOCKS } from "../ai/tools/definitions.ts";
 import { LAYER_ORDER, LAYERS } from "./roles.ts";
 
 /**
@@ -19,5 +21,7 @@ export const PROMPT_BLOCKS: readonly PromptBlock[] = [
   STORYBOARD_ROLE,
   IMAGE_ENGINEER_ROLE,
   ...DOCUMENT_BLOCKS,
+  ...PLAYBOOK_BLOCKS,
+  ...TOOL_BLOCKS,
   ...LAYER_ORDER.map((name) => HEBREW_LAYERS[name]),
 ];

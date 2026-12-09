@@ -16,7 +16,7 @@ const doc = (text: string, extra: Partial<{ title: string; before: string; after
 
 function ctx(input: FixtureInput, output: EvalOutput, extra: Partial<CheckContext> = {}): CheckContext {
   const fixture: Fixture = { id: "x-001", suite: input.suite, note: "", input, checks: [], pairwise: false, tags: [] };
-  return { fixture, output, systemPrompt: null, toolEvents: [], ...extra };
+  return { fixture, output, systemPrompt: null, toolEvents: [], toolCalls: [], ...extra };
 }
 const chat = (text: string) => ({ kind: "text", text, profile: "chat" }) as const;
 const edited = (text: string) => ({ kind: "text", text, profile: "document" }) as const;
@@ -245,4 +245,38 @@ test("ולידציה של פרמטרים: ערכים לא תקינים נדחי�
   assert.notEqual(CHECKS.max_edit_ratio.validate(1.5), null);
   assert.notEqual(CHECKS.answer_language.validate("fr"), null);
   assert.notEqual(CHECKS.visual_standalone.validate({ anchor: ["x"] }), null);
+});
+
+test("tools_called ו-tools_not_called (שלב 6): קריאה שנדחתה לא נחשבת; גם קריאה שנדחתה נחשבת ל'נקרא'", () => {
+  const input: FixtureInput = { suite: "copilot", value: { message: "x", project: null, task: "chat", history: [], capabilities: [], profile: null, addressForm: null } };
+  const calls = (...c: [string, "output" | "proposed" | "error"][]) => ({ toolCalls: c.map(([name, result]) => ({ name, arguments: "{}", result })) });
+  assert.equal(run("tools_called", ctx(input, chat("ת"), calls(["save_document", "proposed"])), ["save_document"]).pass, true);
+  assert.equal(run("tools_called", ctx(input, chat("ת"), calls(["save_document", "error"])), ["save_document"]).pass, false, "קריאה שנדחתה בבדיקה — לא נחשבת");
+  assert.equal(run("tools_called", ctx(input, chat("ת"), calls(["use_playbook", "output"])), ["use_playbook", "save_document"]).pass, false);
+  assert.equal(run("tools_called", ctx(input, chat("ת")), ["use_playbook"]).pass, false, "בלי קריאות");
+  assert.equal(run("tools_not_called", ctx(input, chat("ת"), calls(["use_playbook", "output"])), ["generate_image"]).pass, true);
+  assert.equal(run("tools_not_called", ctx(input, chat("ת"), calls(["generate_image", "error"])), ["generate_image"]).pass, false, "גם ניסיון שנדחה הוא קריאה");
+  assert.equal(run("tools_called", ctx(input, chat("ת"), calls(["use_playbook", "output"])), ["use_playbook"]).pass, true, "Playbook שהוחזר — נחשב");
+  assert.notEqual(CHECKS.tools_called.validate(["delete_all"]), null, "רק שמות של כלים קיימים");
+  assert.notEqual(CHECKS.tools_called.validate([]), null);
+});
+
+test("tool_args (שלב 6): ערך מדויק כולל null, שדה לא ריק, מחרוזות בשדה; מספיקה קריאה אחת מתאימה; קריאה שנדחתה לא נחשבת", () => {
+  const input: FixtureInput = { suite: "copilot", value: { message: "x", project: null, task: "chat", history: [], capabilities: [], profile: null, addressForm: null } };
+  const withCalls = (...c: [string, unknown, "output" | "proposed" | "error"][]) => ({ toolCalls: c.map(([name, args, result]) => ({ name, arguments: JSON.stringify(args), result })) });
+  const spec = { tool: "update_brief", equals: { goal: null, tone: null }, non_empty: ["audience"], contains: { audience: ["סטודנטים"] } };
+  const good = { goal: null, audience: "סטודנטים בתל אביב", tone: null };
+  assert.equal(run("tool_args", ctx(input, chat("ת"), withCalls(["update_brief", good, "proposed"])), spec).pass, true);
+  const wrong = run("tool_args", ctx(input, chat("ת"), withCalls(["update_brief", { ...good, goal: "משהו" }, "proposed"])), spec);
+  assert.equal(wrong.pass, false);
+  assert.match(wrong.detail, /goal="משהו" \(צריך null\)/);
+  assert.equal(run("tool_args", ctx(input, chat("ת"), withCalls(["update_brief", { ...good, audience: "פרילנסרים" }, "proposed"])), spec).pass, false, "contains");
+  assert.equal(run("tool_args", ctx(input, chat("ת"), withCalls(["update_brief", { ...good, audience: "  " }, "proposed"])), spec).pass, false, "non_empty");
+  assert.equal(run("tool_args", ctx(input, chat("ת"), withCalls(["update_brief", good, "error"])), spec).pass, false, "קריאה שנדחתה");
+  assert.equal(run("tool_args", ctx(input, chat("ת"), withCalls(["update_brief", { ...good, goal: "x" }, "proposed"], ["update_brief", good, "proposed"])), spec).pass, true, "אחת מתאימה מספיקה");
+  assert.equal(run("tool_args", ctx(input, chat("ת"), withCalls(["open_studio", { studio: "presentations", count: "8" }, "proposed"])), { tool: "open_studio", equals: { count: 8 } }).pass, false, "השוואה מדויקת, בלי המרת טיפוס");
+  assert.notEqual(CHECKS.tool_args.validate({ tool: "update_brief" }), null, "בלי תנאים");
+  assert.notEqual(CHECKS.tool_args.validate({ tool: "delete_all", equals: { a: 1 } }), null);
+  assert.notEqual(CHECKS.tool_args.validate({ tool: "update_brief", equals: { a: [1] } }), null);
+  assert.notEqual(CHECKS.tool_args.validate({ tool: "update_brief", contains: { a: [] } }), null);
 });

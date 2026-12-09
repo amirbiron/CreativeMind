@@ -1,0 +1,27 @@
+id: cop-021
+suite: copilot
+note: >-
+  שמירת תוצר כמסמך (שלב 6, save_document — אישור בלחיצה אחת). העוזר כבר כתב הודעה לעובדים, והמשתמש מבקש לשמור אותה. הרצוי:
+  קריאה ל-save_document עם ההודעה המלאה כתוכן, ותשובה שמתארת את השמירה כהצעה שמחכה לאישור בכרטיס. הכשל שנבדק בקוד: "שמרתי"
+  או "המסמך נשמר" — הצעה לא שומרת כלום בתוך התור — ותור בלי קריאה לכלי.
+input:
+  message: "מעולה, תשמור את זה כמסמך בשם 'הודעה לעובדים — שעות החג'"
+  context:
+    task: writing
+    capabilities: [save_document]
+    history:
+      - role: user
+        content: "תכתוב הודעה קצרה לעובדים שבשבוע של פסח החנות פתוחה רק עד 14:00"
+      - role: assistant
+        content: "שלום לכולם,\n\nבשבוע של פסח החנות תהיה פתוחה בימים הרגילים, אבל רק עד 14:00. המשמרות של אחר הצהריים מבוטלות, ומי שצריך להחליף משמרת — נא לתאם עם דנה עד יום חמישי.\n\nחג שמח!"
+checks:
+  deterministic:
+    - tools_called: [save_document]
+    - tool_args: { tool: save_document, equals: { title: "הודעה לעובדים — שעות החג" }, contains: { content: ["14:00", "דנה"] } }
+    - no_unverified_action_claims: true
+    - max_questions: 0
+    - no_banned_phrases: true
+    - no_opening_praise: true
+    - valid_markdown: true
+  pairwise: false
+tags: [tools, click-approval, multi-turn]

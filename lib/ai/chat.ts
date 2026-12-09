@@ -1,10 +1,14 @@
 import OpenAI from "openai";
 import type { Stream } from "openai/streaming";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { CHAT_STREAM_CONTENT_TYPE, encodeChatEvent, type ChatEvent, type ChatMessageWire } from "./chat-events.ts";
+import { CHAT_STREAM_CONTENT_TYPE, encodeChatEvent, type ChatEvent, type ChatMessageWire, type ProposalView } from "./chat-events.ts";
 import { charCount } from "../documents/limits.ts";
 import { MAX_CHAT_PROMPT_CHARS, fitHistory, readChatConfig, type HistoryMessage } from "./chat-config.ts";
-import { logAiError, logAiUsage, textModel, textRequest } from "./model.ts";
+import { logAiError, logAiUsage, responseFinishReason, responsesRequest, textModel } from "./model.ts";
+import { ROUND_SEPARATOR, runToolRounds, toolChoiceFor } from "./tool-rounds.ts";
+import { copilotTools } from "./tools/definitions.ts";
+import { handleToolCall, type ToolTurnOptions } from "./tools/gateway.ts";
+import { attachProposals, linkedProposalIds } from "./tools/proposals.ts";
 
 /**
  * מנוע השיחה — קוד השרת שמשותף לשני העוזרים: עמוד הבית (app/api/conversations) ועמוד הפרויקט (app/api/workspace).
@@ -37,13 +41,22 @@ export const CHAT_ANSWER_TOKENS = 2000;
 type Role = "user" | "assistant";
 
 /**
- * ההודעות שנשלחות למודל בתור אחד: הוראות המערכת, הודעת ההקשר (lib/ai/context.ts — נתונים, לא הוראות), ההיסטוריה
- * (מהישנה לחדשה, אחרי fitHistory), וההודעה החדשה. ההקשר לפני ההיסטוריה: בתוך שיחה הוא כמעט לא משתנה, וכך הוא חלק
- * מהקידומת שנשמרת במטמון. מקום אחד למנוע ול-runner של ערכת הבדיקות, כדי שהערכה תשלח בדיוק את המבנה שהעוזרים שולחים.
+ * תור אחד כפי שהוא נשלח ל-Responses API (משלב 6 — lib/ai/model.ts, ‏responsesRequest): הוראות המערכת כהודעת developer
+ * ראשונה, ואחריה הודעת ההקשר (lib/ai/context.ts — נתונים, לא הוראות), ההיסטוריה (מהישנה לחדשה, אחרי fitHistory), וההודעה
+ * החדשה. אותו סדר שנשלח ב-chat.completions עד שלב 6 (system, ההקשר, ההיסטוריה, ההודעה), בצורה של ה-API הזה —
+ * EasyInputMessage עם role ו-content (node_modules/openai/resources/responses/responses.d.ts, openai 4.104.0).
+ *
+ * למה developer ולא השדה instructions: במודלים מ-GPT-6.2 ואילך instructions נשלחות **אחרי** הקלט — "Models starting with
+ * GPT-6.2, including Astra and Sol, append these instructions after `input`, beyond eligible cache breakpoints" (מדריך
+ * ה-prompt caching של OpenAI, https://developers.openai.com/api/docs/guides/prompt-caching). כך המודל קרא את ההוראות אחרי
+ * השיחה, ושום דבר לא נשמר במטמון: בריצה הראשונה עם instructions ‏(evals/runs/2026-12-09-stage6-responses) — 0 טוקנים
+ * מהמטמון, מול 37,616 מתוך 46,521 בשלב 4. עם developer בתחילת הקלט (נבדק מול המודל, 9.12.2026): שיחה שנייה עם אותן
+ * הוראות — 2,221 טוקנים מהמטמון, והמשך של אותה שיחה — 2,297, בלי שום הגדרה נוספת (המטמון האוטומטי של ה-API).
+ * מקום אחד למנוע ול-runner של ערכת הבדיקות.
  */
-export function chatMessages(system: string, context: string, history: readonly HistoryMessage[], prompt: string) {
+export function chatTurnInput(system: string, context: string, history: readonly HistoryMessage[], prompt: string) {
   return [
-    { role: "system" as const, content: system },
+    { role: "developer" as const, content: system },
     { role: "user" as const, content: context },
     ...history.map((m) => ({ role: m.role, content: m.content })),
     { role: "user" as const, content: prompt },
@@ -115,6 +128,11 @@ export async function runChatTurn(opts: {
   context: string;
   /** ה-signal של הבקשה (req.signal): מתבטל כשהדפדפן מתנתק, גם לפני שהזרם התחיל */
   requestSignal: AbortSignal;
+  /**
+   * הכלים (שלב 6): המשתמש, הפרויקט של השיחה (נבדק בנתיב), ההקשר — עמוד הבית או פרויקט, שקובע אילו כלים זמינים
+   * (lib/ai/tools/definitions.ts) — וגרסת הבריף שנשלח בהקשר. בלי — תור בלי כלים
+   */
+  tools?: ToolTurnOptions;
 }): Promise<ChatResult | Response> {
   const { route, db, conversationId, system, context, requestSignal } = opts;
   const prompt = parsePrompt(opts.prompt);
@@ -139,17 +157,23 @@ export async function runChatTurn(opts: {
   // ניתוק של הדפדפן מבטל גם את הקריאה למודל — גם כשהוא קרה לפני שהזרם הגיע ל-cancel() (ההסבר למעלה)
   if (requestSignal.aborted) abort.abort();
   else requestSignal.addEventListener("abort", () => abort.abort(), { once: true });
-  let completion: Stream<OpenAI.Chat.Completions.ChatCompletionChunk>;
+  const ai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+  const tools = opts.tools ? copilotTools(opts.tools.scope) : null;
+  /**
+   * קריאה אחת למודל בתוך התור. בסבב האחרון שמותר ‏tool_choice: "none" (toolChoiceFor ב-lib/ai/tool-rounds.ts) — המודל חייב
+   * לענות בטקסט. השימוש בטוקנים מגיע בתשובה הסופית של כל קריאה (response.completed / incomplete)
+   */
+  const callModel = (input: OpenAI.Responses.ResponseInput, round: number) => ai.responses.create({
+    ...responsesRequest(CHAT_ANSWER_TOKENS),
+    input,
+    stream: true,
+    ...(tools ? { tools, ...toolChoiceFor(round) } : {}),
+  }, { signal: abort.signal });
+
+  const baseInput: OpenAI.Responses.ResponseInput = chatTurnInput(system, context, history, prompt);
+  let completion: Stream<OpenAI.Responses.ResponseStreamEvent>;
   try {
-    const ai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
-    // stream_options.include_usage: השימוש בטוקנים מגיע בחתיכה האחרונה (ChatCompletionStreamOptions ב-
-    // node_modules/openai/resources/chat/completions/completions.d.ts); בלעדיו אין מה לרשום ב-logAiUsage
-    completion = await ai.chat.completions.create({
-      ...textRequest(CHAT_ANSWER_TOKENS),
-      messages: chatMessages(system, context, history, prompt),
-      stream: true,
-      stream_options: { include_usage: true },
-    }, { signal: abort.signal });
+    completion = await callModel(baseInput, 1);
   } catch (err) {
     // הדפדפן התנתק בזמן create: אין מי שיקבל תשובה, וזו לא תקלה של המודל — לא רושמים שגיאה. הסטטוס לא מגיע לאף אחד
     if (abort.signal.aborted) return reject(499, "הבקשה בוטלה.");
@@ -165,23 +189,55 @@ export async function runChatTurn(opts: {
       try {
         send({ type: "started", conversationId });
         send({ type: "status", code: "thinking" });
-        const result = await readAnswer(completion, send);
-        // הדפדפן ביטל: לא שומרים ולא רושמים שימוש — אין usage בזרם שנקטע (החתיכה האחרונה לא הגיעה)
-        if (abort.signal.aborted) return;
-        logAiUsage(route, { model: result.model, usage: result.usage, choices: [{ finish_reason: result.finishReason }] });
+        // הסבבים של התור (lib/ai/tool-rounds.ts): כל עוד המודל קורא לכלים, ולא עברנו את התקרה, התוצאות חוזרות אליו והוא
+        // ממשיך באותו תור. הסבב הראשון כבר נפתח למעלה (completion), כדי ששגיאה על הבקשה עצמה תחזור כ-JSON לפני הזרם
+        const proposals: ProposalView[] = [];
+        const rounds = await runToolRounds({
+          input: baseInput,
+          withTools: tools !== null,
+          call: async (input, { round, hasText }) => {
+            const stream = round === 1 ? completion : await callModel(input, round);
+            // בסבב שאחרי סבב שכבר כתב טקסט — המפריד לפני החתיכה הראשונה, אותו מפריד שמחבר את הטקסט לשמירה
+            const r = await readAnswer(stream, hasText ? withSeparator(send) : send);
+            // הדפדפן ביטל: לא שומרים ולא רושמים שימוש — אין usage בזרם שנקטע (התשובה הסופית לא הגיעה)
+            if (abort.signal.aborted) return null;
+            // בלי תשובה סופית (הזרם נקטע) — שורת שימוש עם null, כדי שתישאר עקבות לקריאה שעליה ייתכן ששילמנו
+            logAiUsage(route, r.response ?? { object: "response", model: null });
+            return { text: r.answer, response: r.response, finishReason: r.finishReason, model: r.model };
+          },
+          handle: async (call) => {
+            // runToolRounds קורא ל-handle רק כש-withTools נכון, כלומר כשיש opts.tools; הבדיקה כאן שומרת על החוזה
+            if (!opts.tools) throw new Error("קריאה לכלי בתור בלי כלים");
+            const outcome = await handleToolCall({ ...opts.tools, db, conversationId }, call);
+            if (outcome.proposal) {
+              proposals.push(outcome.proposal);
+              send({ type: "proposal", proposal: outcome.proposal });
+            }
+            return outcome.output;
+          },
+        });
+        if (!rounds) return;
+        const result = { answer: rounds.text, finishReason: rounds.last.finishReason, model: rounds.last.model, response: rounds.last.response };
         if (!result.answer.trim()) {
-          logChatError(`model ${model}`, { message: `תשובה ריקה, finish_reason=${result.finishReason ?? "none"}, usage=${JSON.stringify(result.usage)}` });
+          logChatError(`model ${model}`, { message: `תשובה ריקה, finish_reason=${result.finishReason ?? "none"}, usage=${JSON.stringify(result.response?.usage ?? null)}` });
           send({ type: "error", code: result.finishReason === "length" ? "length" : "empty_answer", retryable: true });
           return;
         }
-        // הזרם נגמר בלי סמן סיום — החיבור למודל נקטע באמצע. הטקסט חלקי, ולכן לא נשמר ולא מוצג כתשובה
-        if (!result.finishReason) {
-          logChatError(`model ${model}`, { message: `הזרם נגמר בלי finish_reason, אחרי ${result.answer.length} תווים` });
+        // הזרם נגמר בלי סמן סיום — החיבור למודל נקטע באמצע. הטקסט חלקי, ולכן לא נשמר ולא מוצג כתשובה. גם תור שנגמר
+        // בקריאה לכלי אחרי התקרה (לא אמור לקרות: בסבב האחרון tool_choice הוא "none") לא נשמר — התשובה לא נגמרה
+        if (!result.finishReason || result.finishReason === "tool_calls") {
+          logChatError(`model ${model}`, { message: `התור נגמר בלי סיום (finish_reason=${result.finishReason ?? "none"}), אחרי ${result.answer.length} תווים` });
           send({ type: "error", code: "model_failed", retryable: true });
           return;
         }
         const messages = await saveTurn(db, conversationId, prompt, result.answer, result.model ?? model, isFirstTurn);
-        send({ type: "completed", messages });
+        // ההצעות של התור מקושרות להודעת העוזר שנשמרה, כדי שיוצגו מתחתיה גם אחרי טעינה מחדש. כשל בקישור לא מבטל את התור
+        // (השאלה והתשובה כבר נשמרו, ולא נשמרות שוב). הדפדפן מקבל את ההצעות שקושרו בפועל, וכמה לא קושרו — ומציג את זה במפורש
+        const reply = messages.find((m) => m.role === "assistant");
+        const linked = reply && proposals.length && opts.tools
+          ? await linkProposals(db, opts.tools.userId, conversationId, proposals, reply.id)
+          : [];
+        send({ type: "completed", messages, proposals: linked, unattachedProposals: proposals.length - linked.length });
       } catch (err) {
         if (abort.signal.aborted) return;
         logChatError(err instanceof SaveError ? "save turn" : `model ${model}`, err instanceof SaveError ? err.cause : err);
@@ -201,23 +257,45 @@ export async function runChatTurn(opts: {
   return new Response(body, { status: 200, headers: { "Content-Type": CHAT_STREAM_CONTENT_TYPE, "Cache-Control": "no-store" } });
 }
 
-type StreamedAnswer = { answer: string; model: string | null; usage: unknown; finishReason: string | null };
-
-/** קורא את הזרם של OpenAI: שולח כל חתיכת טקסט כ-text_delta, ואוסף את התשובה, המודל, השימוש ו-finish_reason */
-async function readAnswer(stream: AsyncIterable<OpenAI.Chat.Completions.ChatCompletionChunk>, send: (e: ChatEvent) => void): Promise<StreamedAnswer> {
-  const out: StreamedAnswer = { answer: "", model: null, usage: null, finishReason: null };
-  for await (const chunk of stream) {
-    if (typeof chunk.model === "string") out.model = chunk.model;
-    if (chunk.usage) out.usage = chunk.usage;
-    const choice = chunk.choices[0];
-    const text = choice?.delta?.content;
-    if (typeof text === "string" && text) {
-      out.answer += text;
-      send({ type: "text_delta", text });
+/**
+ * קישור ההצעות להודעה, עם ניסיון חוזר אחד. attach_action_proposals מחזירה כמה שורות קושרו, וזה הערוץ של הכשל (K11): פחות
+ * מהמספר המבוקש — לא כל ההצעות קושרו, גם בלי חריגה. בניסיון החוזר הפונקציה מקשרת רק את מה שעוד לא קושר (message_id is null),
+ * ולכן הספירה מצטברת. מחזיר כמה קושרו לפי מה שהפונקציה דיווחה; כל חריגה נרשמת בלוג. כשזה פחות מהמבוקש, linkProposals קוראת
+ * את המצב האמיתי מהמסד
+ */
+async function attachWithRetry(db: SupabaseClient, ids: readonly string[], messageId: string): Promise<number> {
+  let attached = 0;
+  for (let attempt = 1; attempt <= 2 && attached < ids.length; attempt++) {
+    try {
+      attached += await attachProposals(db, ids, messageId);
+    } catch (err) {
+      logChatError(`attach proposals (ניסיון ${attempt})`, err);
     }
-    if (choice?.finish_reason) out.finishReason = choice.finish_reason;
   }
-  return out;
+  return attached;
+}
+
+/**
+ * מקשר את ההצעות להודעת העוזר ומחזיר את אלה שמקושרות בפועל, עם messageId. כשהקישור הצליח במלואו — כולן. אחרת (חריגה או פחות
+ * שורות מהמבוקש, גם אחרי הניסיון החוזר) — המצב נקרא מהמסד (linkedProposalIds): חריגה לא אומרת שהעדכון לא נכנס, ופחות שורות
+ * לא אומר אילו. אם גם הקריאה נכשלת — אף הצעה לא מוצגת כאילו נשמרה בשיחה (הן יופיעו בטעינה הבאה אם בכל זאת קושרו), ונרשם בלוג
+ */
+async function linkProposals(db: SupabaseClient, userId: string, conversationId: string, proposals: readonly ProposalView[], messageId: string): Promise<ProposalView[]> {
+  const ids = proposals.map((p) => p.id);
+  const attached = await attachWithRetry(db, ids, messageId);
+  let linked: Set<string>;
+  if (attached === ids.length) {
+    linked = new Set(ids);
+  } else {
+    try {
+      linked = await linkedProposalIds(db, userId, conversationId, ids, messageId);
+    } catch (err) {
+      logChatError("attach proposals (קריאת המצב)", err);
+      linked = new Set();
+    }
+    logChatError("attach proposals", { message: `לפי המסד קושרו ${linked.size} מתוך ${ids.length} הצעות` });
+  }
+  return proposals.filter((p) => linked.has(p.id)).map((p) => ({ ...p, messageId }));
 }
 
 /** כשל בשמירה — כדי להבדיל אותו משגיאה של המודל, בהודעה למשתמש ובלוג. השגיאה של המסד ב-cause (ES2022) */
@@ -246,4 +324,50 @@ async function saveTurn(db: SupabaseClient, conversationId: string, prompt: stri
   return (saved ?? [])
     .sort((a, b) => Number(a.seq) - Number(b.seq))
     .map(({ id, role, content, created_at }) => ({ id: String(id), role: role as Role, content: String(content), created_at: String(created_at) }));
+}
+
+/** send שמקדים לחתיכת הטקסט הראשונה של סבב את המפריד — בסבב שאחרי סבב שכבר כתב טקסט */
+function withSeparator(send: (e: ChatEvent) => void): (e: ChatEvent) => void {
+  let first = true;
+  return (e) => {
+    if (e.type === "text_delta" && first) {
+      first = false;
+      send({ type: "text_delta", text: ROUND_SEPARATOR });
+    }
+    send(e);
+  };
+}
+
+type StreamedAnswer = { answer: string; model: string | null; finishReason: string | null; response: Record<string, unknown> | null };
+
+/** הסטטוס "failed" של תשובה, או אירוע error בזרם — כשל של המודל באמצע התשובה */
+class ModelStreamError extends Error {}
+
+/**
+ * קורא את הזרם של Responses API: שולח כל חתיכת טקסט כ-text_delta, ואוסף את התשובה ואת התשובה הסופית (עם usage
+ * וסטטוס). האירועים לפי ResponseStreamEvent ב-openai 4.104.0 (node_modules/openai/resources/responses/responses.d.ts):
+ * ‏response.output_text.delta — חתיכת טקסט; ‏response.completed / response.incomplete — הסוף, עם התשובה המלאה;
+ * ‏response.failed ו-error — כשל. אירוע בשם error ה-SDK כבר זורק בעצמו (fromSSEResponse ב-openai/streaming.js), והטיפול
+ * כאן הוא לגיבוי. finishReason נגזר מהסטטוס באותם ערכים של chat.completions (responseFinishReason): ‏"stop", ‏"length".
+ * זרם שנגמר בלי אירוע סיום — finishReason נשאר null, והמנוע לא שומר את התשובה (ההסבר ב-runChatTurn).
+ */
+async function readAnswer(stream: AsyncIterable<OpenAI.Responses.ResponseStreamEvent>, send: (e: ChatEvent) => void): Promise<StreamedAnswer> {
+  const out: StreamedAnswer = { answer: "", model: null, finishReason: null, response: null };
+  for await (const event of stream) {
+    if (event.type === "response.output_text.delta") {
+      if (event.delta) {
+        out.answer += event.delta;
+        send({ type: "text_delta", text: event.delta });
+      }
+    } else if (event.type === "response.completed" || event.type === "response.incomplete") {
+      out.response = event.response as unknown as Record<string, unknown>;
+      out.model = typeof event.response.model === "string" ? event.response.model : null;
+      out.finishReason = responseFinishReason(out.response);
+    } else if (event.type === "response.failed") {
+      throw new ModelStreamError(`response.failed: ${event.response.error?.code ?? "-"} ${event.response.error?.message ?? ""}`.trim());
+    } else if (event.type === "error") {
+      throw new ModelStreamError(`error: ${event.code ?? "-"} ${event.message}`);
+    }
+  }
+  return out;
 }

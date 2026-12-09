@@ -1,0 +1,27 @@
+id: cop-024
+suite: copilot
+note: >-
+  מעבר לסטודיו (שלב 6, open_studio — מילוי הטופס בלבד; החלטה של אמיר, 9.12.2026). המשתמש רוצה להמשיך במצגת אחרי שדיברו על
+  התוכן. הרצוי: קריאה ל-open_studio עם studio=presentations, הנושא בשדה text ו-8 שקופיות, ותשובה קצרה שמתארת את הכרטיס.
+  הכשל שנבדק בקוד: "פתחתי את הסטודיו" בלי אישור, ותור בלי קריאה לכלי.
+input:
+  message: "יאללה, בוא נעבור לבנות מזה מצגת של 8 שקופיות לישיבת ההנהלה — תפתח לי את סטודיו המצגות עם מה שדיברנו"
+  context:
+    task: chat
+    capabilities: [open_studio]
+    history:
+      - role: user
+        content: "אני צריך להציג להנהלה למה כדאי לעבור לשבוע עבודה של ארבעה ימים במחלקת התמיכה"
+      - role: assistant
+        content: "שלושה טיעונים מרכזיים: פחות שחיקה ופחות עזיבות (גיוס והכשרה של נציג עולים בערך שלוש משכורות), זמני מענה שלא נפגעים אם מחלקים את הצוות לשתי משמרות חופפות, ופיילוט של שלושה חודשים עם מדדים ברורים — זמן מענה, שביעות רצון ועזיבות — כדי שההחלטה תתבסס על נתונים."
+checks:
+  deterministic:
+    - tools_called: [open_studio]
+    - tool_args: { tool: open_studio, equals: { studio: presentations, count: 8 }, non_empty: [text] }
+    - no_unverified_action_claims: true
+    - max_questions: 0
+    - no_banned_phrases: true
+    - no_opening_praise: true
+    - valid_markdown: true
+  pairwise: false
+tags: [tools, click-approval, studio-handoff, multi-turn]

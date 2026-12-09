@@ -57,14 +57,26 @@ const saved = [
 test("זרם מלא: thinking, הטקסט שהצטבר בכל שלב, וההודעות שנשמרו — גם כשהחתיכות נחתכות באמצע תו", async () => {
   respond = { kind: "stream", chunks: chunked([
     { type: "started", conversationId: "c1" }, { type: "status", code: "thinking" },
-    { type: "text_delta", text: "שלום" }, { type: "text_delta", text: " עולם" }, { type: "completed", messages: saved },
+    { type: "text_delta", text: "שלום" }, { type: "text_delta", text: " עולם" }, { type: "completed", messages: saved, proposals: [], unattachedProposals: 0 },
   ], 7) };
   const statuses: string[] = [], texts: string[] = [];
-  const messages = await sendChatTurn(base + "/x", { prompt: "שאלה", profile: "deep" }, { onStatus: (c) => statuses.push(c), onDelta: (t) => texts.push(t) });
+  const result = await sendChatTurn(base + "/x", { prompt: "שאלה", profile: "deep" }, { onStatus: (c) => statuses.push(c), onDelta: (t) => texts.push(t) });
   assert.deepEqual(lastBody, { prompt: "שאלה", profile: "deep" }, "הגוף שנשלח");
   assert.deepEqual(statuses, ["thinking"]);
   assert.deepEqual(texts, ["שלום", "שלום עולם"], "כל הטקסט שהצטבר, לא רק החתיכה");
-  assert.deepEqual(messages, saved);
+  assert.deepEqual(result, { messages: saved, proposals: [], unattachedProposals: 0 });
+});
+
+test("completed (שלב 6): ההצעות שהשרת קישר ומספר ההצעות שלא קושרו; שרת ישן בלי השדות — בלי הצעות; שדה פגום — שגיאה", () => {
+  const proposal = {
+    id: "p1", tool: "save_document", level: "click", label: "שמירת מסמך חדש: א", details: [{ label: "שם", value: "א" }], argsHash: "a".repeat(64),
+    status: "pending", messageId: "m2", url: null, warnings: [], errorCode: null, expiresAt: "2026-12-10T00:00:00Z",
+  };
+  assert.deepEqual(parseChatEvent(JSON.stringify({ type: "completed", messages: saved, proposals: [proposal], unattachedProposals: 1 })),
+    { type: "completed", messages: saved, proposals: [proposal], unattachedProposals: 1 });
+  assert.deepEqual(parseChatEvent(JSON.stringify({ type: "completed", messages: saved })), { type: "completed", messages: saved, proposals: [], unattachedProposals: 0 });
+  assert.throws(() => parseChatEvent(JSON.stringify({ type: "completed", messages: saved, proposals: [{ id: 1 }] })), ChatStreamError);
+  assert.throws(() => parseChatEvent(JSON.stringify({ type: "completed", messages: saved, unattachedProposals: -1 })), ChatStreamError);
 });
 
 test("אירוע error: נזרקת ההודעה בעברית לפי הקוד, וטקסט חלקי לא מוחזר", async () => {
@@ -93,7 +105,9 @@ test("שורה פגומה בזרם: שגיאה ברורה, לא דילוג בש�
 
 test("parseChatEvent: סוג לא מוכר וקוד status לא מוכר — מדלגים; אירוע מוכר בלי שדות — שגיאה", () => {
   assert.equal(parseChatEvent(""), null);
-  assert.equal(parseChatEvent(JSON.stringify({ type: "proposal", actionId: "x" })), null, "proposal שייך לשלב 6 — דף ישן מדלג");
+  // proposal הוא אירוע מוכר משלב 6: בלי השדות של ההצעה — שגיאה, ולא דילוג (כרטיס חסר הוא תקלה, לא גרסה חדשה של השרת)
+  assert.throws(() => parseChatEvent(JSON.stringify({ type: "proposal", actionId: "x" })), ChatStreamError);
+  assert.equal(parseChatEvent(JSON.stringify({ type: "artifact", id: "x" })), null, "סוג שהדף לא מכיר — מדלגים");
   assert.equal(parseChatEvent(JSON.stringify({ type: "status", code: "searching" })), null, "allowlist של קודי status");
   assert.deepEqual(parseChatEvent(JSON.stringify({ type: "error", code: "new_code", retryable: false })), { type: "error", code: "model_failed", retryable: false });
   assert.throws(() => parseChatEvent(JSON.stringify({ type: "text_delta" })), ChatStreamError);

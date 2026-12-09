@@ -27,6 +27,13 @@ export const IMAGE_SIZES = {
 } as const;
 export type ImageRatio = keyof typeof IMAGE_SIZES;
 
+/** התוויות של היחסים, כמו שהמשתמש רואה אותן — מקור אחד לעמוד התמונות ולכרטיס האישור של generate_image */
+export const IMAGE_RATIO_LABELS: Readonly<Record<ImageRatio, string>> = {
+  square: "ריבוע 1:1",
+  landscape: "רוחב 3:2",
+  portrait: "גובה 2:3",
+};
+
 /** הסגנון מתוך הבקשה; ערך שאינו אחד הסגנונות — natural (כמו קודם) */
 export function imageStyle(value: unknown): ImageStyle {
   return typeof value === "string" && Object.hasOwn(IMAGE_STYLES, value) ? (value as ImageStyle) : "natural";
@@ -41,6 +48,19 @@ export function imageRatio(value: unknown): ImageRatio {
 }
 
 /** ברירת המחדל כש-OPENAI_IMAGE_MODEL לא מוגדר */
+/** הכשלים של יצירת תמונה שיש להם הודעה משלהם למשתמש (lib/studio/image-service.ts, ‏createImageAsset) */
+export type ImageFailureCode = "image_quota" | "global_quota" | "provider_failed";
+
+/**
+ * ההודעה למשתמש לכל קוד כשל — אותה הודעה בסטודיו התמונות ובכרטיס של ה-Copilot. כאן ולא בשירות, כי גם הכרטיס בדפדפן מציג
+ * אותה (components/chat/ProposalCard.tsx), גם אחרי טעינה מחדש של השיחה
+ */
+export const IMAGE_FAILURE_MESSAGES: Readonly<Record<ImageFailureCode, string>> = {
+  image_quota: "מכסת התמונות היומית נוצלה או שקיימת יצירה פעילה. נסו שוב מאוחר יותר.",
+  global_quota: "מכסת השימוש הכללית נוצלה",
+  provider_failed: "שירות יצירת התמונות לא הצליח להשלים את הבקשה",
+};
+
 export const DEFAULT_IMAGE_MODEL = "gpt-image-1";
 
 export function imageModel(): string {

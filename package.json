@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test": "node --test \"tests/markdown/*.test.ts\" \"tests/ai/*.test.ts\" \"tests/studio/*.test.ts\" \"tests/evals/*.test.ts\" \"tests/prompts/*.test.ts\" && npm run test:db",
-    "test:db": "node tests/db/documents.sql.mjs && node tests/db/conversations.sql.mjs && node tests/db/brief.sql.mjs",
+    "test:db": "node tests/db/documents.sql.mjs && node tests/db/conversations.sql.mjs && node tests/db/brief.sql.mjs && node tests/db/proposals.sql.mjs && node tests/db/proposals-concurrency.mjs",
     "test:browser": "node tests/browser/documents.browser.mjs && node tests/browser/editor-view.browser.mjs && node tests/browser/home-chat.browser.mjs && node tests/browser/chat-markdown.browser.mjs && node tests/browser/presentations.browser.mjs && node tests/browser/studio-project.browser.mjs && node tests/browser/studio-notes.browser.mjs && node tests/browser/compare-page.browser.mjs",
     "test:e2e": "node tests/e2e/ai-routes.e2e.mjs && node tests/e2e/copilot-ui.e2e.mjs",
     "check:json-object": "node scripts/check-json-object.ts",

@@ -28,6 +28,7 @@
   "home-focus-ideas@1": "55a2c6edd2cd43e9a75b5c4bed3cba1d491540b1fce7f6a9c30e166eec904c82",
   "home-focus-writing@1": "433eedbc36cda42e5a67e9ff388e6b2a6f4d9f5cdd9f5fdab287c48677a456a0",
   "image-prompt-engineer@1": "b68afd8d162394aeeb6d82032300126e9538867ad01c3bfe5e99055a3e78c8cf",
+  "playbook-naming@1": "7fb28f6469ebaedc85676732ebd24c5d59a346a83794763c19fa928c71c725c9",
   "presentation@1": "1d9226a8cf91d9c120c3c4f445fac91527d9fedc4bb5f8b54be786c7d2e1c239",
   "presentation@2": "c7002024aa2df36bb36d03acd8f248273fd4f5b10ab1ca9475c80bece395ce6d",
   "profile-brainstorm@1": "ba655d0afd2c48ebd8b0f99cb0cd64f989f579141a1a4f00dcd9c61ff395a784",
@@ -38,6 +39,11 @@
   "storyboard@1": "0a71f2dd2060bc059232c0440ef2a85e56683aad56a6cab664e050774bd94ead",
   "storyboard@2": "daadc0f37e661348aafe924e90e1f80189e5bb48d4db306f517d5a1abc0df4e8",
   "storyboard@3": "f424ef58af4b282772de581230f115c4c637568e83f5d1ce680caf581679fec0",
+  "tool-generate-image@1": "610cd6f45ce6464fa142ce7ae2c0413668a7c2af0e374a5182006d81392b36c5",
+  "tool-open-studio@1": "ee61ba566bf0978fab1c132c1627ef964b056ede7cf6314328512c030f3449e8",
+  "tool-save-document@1": "02fdd8f0046bcbd0ea611a3b7eaa13303edb58ada4f1ca4ff1207dbdafe5ad8b",
+  "tool-update-brief@1": "9ebe9c8857b99ddecd435d8ea24cf6d167511c057be602edf66d2c0e8b06dcb4",
+  "tool-use-playbook@1": "d9c4cdb914aa299449536d7f66692ce0955d88bcdd870c6f1cefda09c729f067",
   "voice-he@1": "427eefc54ba0a5790c340aa80a6d43119327c290905d196a8cfc29503155ac87",
   "voice@1": "2e9b9aac41db5b0acde62f1ca68d18f0bff75c4192da0d4420bf2b06203e9c76"
 }

@@ -1,5 +1,7 @@
 import type { ProjectBrief } from "../projects/brief.ts";
 import { projectForModel } from "../projects/context.ts";
+import { toolsFor, type ToolScope } from "./tools/definitions.ts";
+import type { RecentAction } from "./tools/proposals.ts";
 
 /**
  * הודעת ההקשר של ה-Copilot (שלב 4 במפרט V2; ספריית הפרומפטים 7.1, Context Pack): מה שהשרת יודע על הבקשה — מה מחובר,
@@ -13,7 +15,7 @@ import { projectForModel } from "../projects/context.ts";
  * - הערכים כ-JSON, ו-"<" ו-">" בתוכם מקודדים (\u003c, ‏\u003e): כך טקסט שהמשתמש כתב בבריף לא יכול לסגור תגית ולפתוח
  *   אחרת. ה-JSON נשאר תקין, והמודל קורא אותו כרגיל.
  *
- * ההודעה נשלחת בתפקיד user, מיד אחרי הוראות המערכת ולפני ההיסטוריה (lib/ai/chat.ts, ‏chatMessages): user ולא developer,
+ * ההודעה נשלחת בתפקיד user, מיד אחרי הוראות המערכת ולפני ההיסטוריה (lib/ai/chat.ts, ‏chatTurnInput): user ולא developer,
  * כי developer הוא הוראות; ולפני ההיסטוריה, כי בתוך שיחה ההקשר כמעט לא משתנה, וכך הוא נשאר בקידומת שנשמרת במטמון.
  */
 
@@ -22,19 +24,35 @@ export type AddressForm = "male" | "female";
 
 export type CopilotContextInput = {
   addressForm: AddressForm | null;
+  /** הכלים שמחוברים בהקשר (שלב 6). null — בלי כלים */
+  tools?: ToolScope | null;
+  /**
+   * מה הוצע בשיחה ומה קרה לזה (lib/ai/tools/proposals.ts, ‏recentActions) — כנתון מאומת, כדי שבתור הבא העוזר ידע שההצעה
+   * בוצעה, נדחתה או עדיין מחכה, ולא יטען שמשהו בוצע כשלא. ריק — בלי תגית
+   */
+  recentActions?: readonly RecentAction[];
   /** הפרויקט — רק בעוזר של הפרויקט. בעמוד הבית null, ואז אין תגית <project> בכלל (8.4: "work only with this conversation") */
   project: { title: string; description: string; brief: ProjectBrief } | null;
 };
 
 /**
- * מה מחובר היום, בשלב 4: אין כלים — ה-Copilot יכול רק לענות בטקסט. הסטודיו קיימים, אבל המשתמש פותח אותם בעצמו מהתפריט:
- * open_studio וכל שאר הכלים נכנסים בשלב 6. כשכלי מתחבר, מעדכנים כאן, ורק כאן (הבריף: "לא מציגים למשתמש כלי או יכולת
- * שעוד לא מחוברים ונבדקו"). סוכני היצירה (/workflows) לא ברשימה: הם מוחלפים בשלב 7, וההחלטה עליהם עוד פתוחה.
+ * מה מחובר באמת, לפי ההקשר (שלב 6): הכלים שהמודל יכול לקרוא להם בעמוד הבית או בפרויקט (lib/ai/tools/definitions.ts,
+ * ‏toolsFor — אותה רשימה שנשלחת לו כ-tools), ואיך כל אחד עובד — אוטומטי, או הצעה שהמשתמש מאשר. הבריף: "לא מציגים
+ * למשתמש כלי או יכולת שעוד לא מחוברים ונבדקו" — ולכן הרשימה נגזרת מהכלים שנשלחים, ולא כתובה בנפרד. propose_plan,
+ * שכרטיס ה-Copilot מזכיר, לא כאן: הוא שייך לשלב 7. סוכני היצירה (/workflows) לא ברשימה: הם מוחלפים בשלב 7.
+ * בלי scope — "tools: none", כמו בשלב 4. היום שני הנתיבים וערכת הבדיקות תמיד שולחים כלים; המצב הזה נשאר לתור בלי כלים.
  */
-export const CAPABILITIES_TEXT = [
-  "tools: none",
-  "studios (the user opens them from the app menu): documents, images, presentations, storyboards",
-].join("\n");
+export function capabilitiesText(scope: ToolScope | null): string {
+  const tools = scope ? toolsFor(scope) : [];
+  const describe = (name: string) => (name === "use_playbook" ? `${name} (runs automatically)` : `${name} (creates a proposal; runs only after the user approves it)`);
+  return [
+    `tools: ${tools.length ? tools.map(describe).join(", ") : "none"}`,
+    "studios (the user opens them from the app menu): documents, images, presentations, storyboards",
+  ].join("\n");
+}
+
+/** בשביל הבדיקות והתיעוד: מה מחובר בלי כלים (שלב 4) */
+export const CAPABILITIES_TEXT = capabilitiesText(null);
 
 /** JSON שאי אפשר לשבור איתו תגית: "<" ו-">" מקודדים */
 function safeJson(value: unknown): string {
@@ -45,13 +63,16 @@ const GENDER: Record<AddressForm, string> = { male: "masculine", female: "femini
 
 export function copilotContext(input: CopilotContextInput): string {
   const parts = [
-    `<capabilities>\n${CAPABILITIES_TEXT}\n</capabilities>`,
+    `<capabilities>\n${capabilitiesText(input.tools ?? null)}\n</capabilities>`,
     // "unknown" ולא השמטה: Conversation אומר "If unknown, use plural or neutral phrasing"
     `<user_profile trust="verified">\n${safeJson({ grammatical_gender: input.addressForm ? GENDER[input.addressForm] : "unknown" })}\n</user_profile>`,
   ];
   if (input.project) {
     // אותה צורה של הפרויקט בכל נתיב: כותרת, תיאור אם יש, ושדות הבריף שמולאו (lib/projects/context.ts)
     parts.push(`<project trust="verified">\n${safeJson(projectForModel(input.project, input.project.brief))}\n</project>`);
+  }
+  if (input.recentActions?.length) {
+    parts.push(`<recent_actions trust="verified">\n${safeJson(input.recentActions)}\n</recent_actions>`);
   }
   return `<context>\n${parts.join("\n")}\n</context>`;
 }

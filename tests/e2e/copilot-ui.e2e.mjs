@@ -7,12 +7,15 @@
  *   STREAM_GAP_MS בין החתיכות). בדיקה בשרת לא יכולה לראות את זה — רק הדפדפן מרנדר.
  * - בריף הפרויקט: הסיכום, הפתיחה, השמירה, ושמירה מלשונית ישנה (409) — הטיוטה נשארת והדף מציע לטעון מחדש.
  * - צורת הפנייה בהגדרות: מה שנטען מהפרופיל מסומן, ומה שנבחר נשלח בשמירה.
+ * - כרטיסי ההצעות (שלב 6): מושבתים בזמן שהתשובה נכתבת; אישור, ביטול, מכסת התמונות בכרטיס המפורש, פתיחת סטודיו עם טופס
+ *   ממולא (גם אחרי "אחורה" לאותה הצעה), ועדכון בריף בעמוד הפרויקט — שנטען מחדש, לא דורס טיוטה שלא נשמרה, ולא נדרס
+ *   בטעינה ישנה שחוזרת אחריו.
  *
  * הרצה: אותו build ואותו שרת כמו tests/e2e/ai-routes.e2e.mjs (ראו שם), ואז:
  *     node tests/e2e/copilot-ui.e2e.mjs            # או BASE=http://127.0.0.1:PORT
  */
 import { createRequire } from "node:module";
-import { CONVERSATION_ID, FAST_STREAM, FAST_STREAM_GAP_MS, FAST_STREAM_PARTS, PROJECT_ID, USER_ID, startFakeBackend } from "./fake-backend.mjs";
+import { CONVERSATION_ID, FAST_STREAM, FAST_STREAM_GAP_MS, FAST_STREAM_PARTS, PROJECT_ID, TOOL_ANSWER, USER_ID, startFakeBackend } from "./fake-backend.mjs";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
@@ -60,10 +63,12 @@ try {
   ok(distinct.every((t, i) => i === 0 || t.length > distinct[i - 1].length), "כל מצב ארוך מהקודם — הטקסט מצטבר");
   await page.getByText("תשובה מהמודל המדומה").waitFor();
   ok(await page.locator('[aria-busy="true"]').count() === 0, "אחרי completed הבועה הזמנית התחלפה בהודעה שנשמרה");
-  const sent = fake.log.filter((c) => c.path === "/v1/chat/completions").at(-1)?.body;
-  ok(sent?.stream === true && /<behavior>/.test(sent.messages[0].content) && /Explore the problem before solving/.test(sent.messages[0].content),
+  // משלב 6 העוזרים ב-Responses API: ההוראות בהודעת developer הראשונה, וההקשר אחריה
+  const sent = fake.log.filter((c) => c.path === "/v1/responses").at(-1)?.body;
+  const developer = sent?.input?.[0]?.role === "developer" ? String(sent.input[0].content) : "";
+  ok(sent?.stream === true && /<behavior>/.test(developer) && /Explore the problem before solving/.test(developer),
     "הבקשה יצאה בזרם, עם הוראת הפרופיל שנבחר (עבודה עמוקה)");
-  ok(/grammatical_gender/.test(sent?.messages?.[1]?.content ?? ""), "הודעת ההקשר נשלחה אחרי ההוראות");
+  ok(/grammatical_gender/.test(sent?.input?.[1]?.content ?? ""), "הודעת ההקשר נשלחה אחרי ההוראות");
   await page.close();
 
   // --- זרם מהיר, כמו של מודל אמיתי: חתיכה כל FAST_STREAM_GAP_MS — פחות מההשהיה של הרינדור. הטקסט עדיין צריך לגדול ---
@@ -142,6 +147,173 @@ try {
   ok(await b.getByLabel("קהל").inputValue() === "תושבי השכונה", "הטעינה מחדש מביאה את מה שנשמר בלשונית האחרת");
   await a.close();
   await b.close();
+
+  // --- כרטיסי ההצעות (שלב 6) ---
+  const home = await context.newPage();
+  await home.route("**/api/conversations", (route) => route.request().method() === "POST"
+    ? route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ conversation: { id: CONVERSATION_ID, title: "שיחה חדשה" } }) })
+    : route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ conversations: [] }) }));
+  await home.goto(BASE + "/");
+  const sendHome = async (text) => {
+    await home.getByLabel("תיאור הרעיון").fill(text);
+    await home.getByRole("button", { name: /מתחילים ליצור|שליחה/ }).click();
+  };
+  // הכרטיס מופיע כבר בזמן שהתשובה נכתבת — אבל מושבת, עד שהתור נשמר
+  await sendHome("תכתוב מסמך הצעת-שמירה");
+  const saveBtn = home.getByRole("button", { name: "שמירת המסמך" });
+  await saveBtn.waitFor();
+  ok(await saveBtn.isDisabled() && await home.getByText("אפשר לאשר כשהתשובה תסתיים.").isVisible(), "בזמן הזרם: הכרטיס מוצג, והאישור מושבת עם הסבר");
+  await home.getByText(TOOL_ANSWER).waitFor();
+  await home.locator('[aria-busy="true"]').waitFor({ state: "detached" });
+  ok(await saveBtn.isEnabled(), "אחרי שהתור נשמר: הכרטיס מתחת לתשובה, והאישור פעיל");
+  ok(await home.getByRole("heading", { name: "שמירת מסמך חדש: מסמך מהעוזר" }).isVisible() && await home.getByText("# כותרת").isVisible(), "הכרטיס מציג את השם ואת תחילת התוכן");
+  await saveBtn.click();
+  await home.getByText("המסמך נשמר.").waitFor();
+  const docLink = await home.getByRole("link", { name: "פתיחת המסמך" }).getAttribute("href");
+  ok(/^\/documents\/[0-9a-f-]{36}$/.test(docLink ?? ""), `אישור בלחיצה אחת: "המסמך נשמר", עם קישור למסמך (${docLink})`);
+  ok(fake.log.filter((c) => c.method === "POST" && c.path === "/rest/v1/documents").length === 1, "נוצר מסמך אחד");
+
+  // אישור מפורש: הכרטיס של התמונה מציג כמה נשארו; ביטול סוגר בלי לייצר
+  await sendHome("תמונה הצעת-תמונה");
+  const imageBtn = home.getByRole("button", { name: "יצירת התמונה" });
+  await home.getByText(TOOL_ANSWER).nth(1).waitFor();
+  await home.getByText("נשארו 5 תמונות היום. היצירה משתמשת באחת מהן.").waitFor();
+  ok(await imageBtn.isEnabled() && await home.getByText("דורשת אישור מפורש").isVisible(), "אישור מפורש: הפרטים, ו\"נשארו 5 תמונות היום\"");
+  const generationsBefore = fake.log.filter((c) => c.path === "/v1/images/generations").length;
+  await home.locator("section", { has: imageBtn }).getByRole("button", { name: "ביטול" }).click();
+  await home.getByText("ההצעה בוטלה.").waitFor();
+  ok(fake.log.filter((c) => c.path === "/v1/images/generations").length === generationsBefore && await imageBtn.count() === 0, "ביטול: הכרטיס נסגר, והמחולל לא נקרא");
+
+  // הצעה שבביצוע בלשונית אחרת: הכרטיס בלשונית השנייה מתעדכן לבד, בלי טעינה מחדש של הדף. המחולל המדומה מחזיק את התשובה עד
+  // שהלשונית השנייה ראתה "מבצעים..." — רק אז הוא משוחרר, כך שהמצב "בביצוע" מובטח בזמן הטעינה, בלי תלות במהירות המכונה
+  await sendHome("עוד תמונה הצעת-תמונה");
+  await home.getByText(TOOL_ANSWER).nth(2).waitFor();
+  fake.state.holdImages = true;
+  await home.getByRole("button", { name: "יצירת התמונה" }).click();
+  const other = await context.newPage();
+  await other.route("**/api/conversations", (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ conversations: [{ id: CONVERSATION_ID, title: "השיחה המדומה" }] }) }));
+  await other.goto(BASE + "/");
+  await other.getByRole("button", { name: "השיחה המדומה" }).click();
+  await other.getByText("מבצעים...").waitFor();
+  // הסטטוס "בביצוע" נכתב ב-claim, לפני הפנייה למחולל — ולכן מחכים שהבקשה תגיע אליו, ולא בודקים ברגע אחד
+  for (let i = 0; i < 100 && fake.heldImages() === 0; i++) await new Promise((r) => setTimeout(r, 100));
+  ok(fake.heldImages() === 1 && await other.getByText("מבצעים...").isVisible(), "לשונית שנייה: ההצעה שבביצוע מוצגת כ\"מבצעים...\", והמחולל עדיין מחזיק את התשובה");
+  fake.releaseImages();
+  await other.getByText("התמונה נוצרה.").waitFor({ timeout: 20000 });
+  ok(await other.getByText("מבצעים...").count() === 0, "לשונית שנייה: כשהביצוע הסתיים, הכרטיס התעדכן לבד — בלי לטעון את הדף");
+  await other.close();
+  await home.getByText("התמונה נוצרה.").waitFor({ timeout: 20000 });
+
+  // פתיחת סטודיו: האישור מעביר לסטודיו, והטופס ממולא — "יצירה" נשארת לחיצה של המשתמש. הטעינה של הטופס מתעכבת, כדי לראות
+  // שבזמן הזה השדות נעולים (תשובה מאוחרת לא תדרוס הקלדה)
+  await sendHome("למצגת הצעת-סטודיו");
+  const studioBtn = home.getByRole("button", { name: "פתיחת הסטודיו" });
+  await home.getByText(TOOL_ANSWER).nth(3).waitFor();
+  const aiCallsBefore = fake.log.filter((c) => c.path === "/v1/chat/completions").length;
+  await home.route("**/api/proposals/*", async (route) => {
+    if (route.request().method() === "GET") await new Promise((r) => setTimeout(r, 1200));
+    await route.continue();
+  });
+  await studioBtn.click();
+  await home.waitForURL(/\/presentations\?proposal=/);
+  await home.getByText("ממלאים את הטופס מההצעה של העוזר...").waitFor();
+  ok(await home.getByLabel("נושא המצגת").isDisabled() && await home.getByLabel("מצגות שמורות").isDisabled() && await home.getByRole("button", { name: /יצירה באמצעות AI/ }).isDisabled(),
+    "בזמן שהטופס נטען מההצעה: הנושא, בחירת מצגת שמורה וכפתור היצירה נעולים");
+  await home.getByText("הטופס מולא מההצעה של העוזר").waitFor();
+  ok(await home.getByLabel("נושא המצגת").inputValue() === "השקת בית הקפה" && await home.getByLabel("נושא המצגת").isEnabled(), "הסטודיו נפתח, נושא המצגת ממולא מההצעה, והשדה נפתח לעריכה");
+  ok(fake.log.filter((c) => c.path === "/v1/chat/completions").length === aiCallsBefore, "המצגת לא נוצרה לבד: מילוי בלבד");
+  // "אחורה" לאותה הצעה בזמן שהעמוד נשאר טעון: המילוי רץ שוב — והשדות ננעלים שוב עד שהוא מסתיים. בלי זה המזהה נראה "גמור",
+  // והטעינה החוזרת הייתה דורסת את השדות בלי הודעה. pushState מחוץ ל-Next מעדכן את useSearchParams, ו"אחורה" משחזר את הכתובת
+  // בלי לטעון את הדף (node_modules/next/dist/client/components/app-router.js, ‏Next 15.5)
+  await home.evaluate(() => window.history.pushState(null, "", "/presentations"));
+  // הרינדור בלי ההצעה צריך להגיע לעמוד לפני החזרה — שני פריימים
+  await home.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  await home.goBack();
+  await home.waitForURL(/\/presentations\?proposal=/);
+  await home.getByText("ממלאים את הטופס מההצעה של העוזר...").waitFor({ timeout: 5000 });
+  ok(await home.getByLabel("נושא המצגת").isDisabled(), "חזרה אחורה לאותה הצעה: המילוי רץ שוב, והשדות נעולים עד שהוא מסתיים");
+  await home.getByText("ממלאים את הטופס מההצעה של העוזר...").waitFor({ state: "detached" });
+  ok(await home.getByLabel("נושא המצגת").isEnabled() && await home.getByLabel("נושא המצגת").inputValue() === "השקת בית הקפה", "...וכשהוא מסתיים — השדות נפתחים, ממולאים");
+  await home.close();
+
+  // עמוד הפרויקט: עדכון בריף מכרטיס — הבריף נטען מחדש; וטיוטה שלא נשמרה לא נדרסת
+  const proj = await context.newPage();
+  await proj.goto(BASE + `/projects/${PROJECT_ID}`);
+  await proj.getByText(/מתוך 6 שדות מולאו/).waitFor();
+  await proj.locator("aside button").nth(1).click();
+  const sendProject = async (text) => {
+    await proj.getByLabel("הודעה").fill(text);
+    await proj.getByRole("button", { name: /שליחה/ }).click();
+  };
+  // השיחה המדומה היא אותה שיחה של עמוד הבית, והטעינה מחזירה את ההודעות שכבר נשמרו בה — לכן מחכים לתשובה החדשה לפי המיקום
+  const answers = proj.getByText(TOOL_ANSWER);
+  const before = await answers.count();
+  await sendProject("נעדכן מטרה הצעת-בריף");
+  const briefBtn = proj.getByRole("button", { name: "עדכון הבריף" });
+  await answers.nth(before).waitFor();
+  await briefBtn.click();
+  await proj.getByText("הבריף עודכן לפי ההצעה שאישרתם.").waitFor();
+  await proj.getByRole("button", { name: "עריכת הבריף" }).click();
+  ok(await proj.getByRole("textbox", { name: "מטרה", exact: true }).inputValue() === "להשיק בית קפה שכונתי", "אחרי האישור: הבריף בעמוד נטען מחדש, עם המטרה החדשה");
+  await proj.getByRole("textbox", { name: "טון", exact: true }).fill("טיוטה שלא נשמרה");
+  await sendProject("שוב הצעת-בריף");
+  await answers.nth(before + 1).waitFor();
+  await proj.getByRole("button", { name: "עדכון הבריף" }).click();
+  await proj.getByText("העוזר עדכן את הבריף, והשינויים שבטופס עוד לא נשמרו").waitFor();
+  ok(await proj.getByRole("textbox", { name: "טון", exact: true }).inputValue() === "טיוטה שלא נשמרה" && await proj.getByRole("button", { name: /טעינת הגרסה העדכנית/ }).count() === 1,
+    "טיוטה שלא נשמרה: נשארת בטופס, ומוצע לטעון את הגרסה העדכנית");
+
+  // הקלדה בזמן שהטעינה שהעוזר הפעיל עוד בדרך (הטעינה מתעכבת): התשובה שחוזרת לא דורסת את מה שנכתב בינתיים
+  await proj.getByRole("button", { name: /טעינת הגרסה העדכנית/ }).click();
+  await proj.getByText("נטענה הגרסה העדכנית").waitFor();
+  await sendProject("ופעם שלישית הצעת-בריף");
+  await answers.nth(before + 2).waitFor();
+  await proj.route("**/api/projects/*/brief", async (route) => {
+    if (route.request().method() === "GET") await new Promise((r) => setTimeout(r, 1500));
+    await route.continue();
+  });
+  const pendingBrief = proj.getByRole("button", { name: "עדכון הבריף" });
+  await pendingBrief.click();
+  await pendingBrief.waitFor({ state: "detached" });
+  await proj.getByRole("textbox", { name: "טון", exact: true }).fill("נכתב בזמן הטעינה");
+  await proj.getByText("העוזר עדכן את הבריף, והשינויים שבטופס עוד לא נשמרו").waitFor();
+  ok(await proj.getByRole("textbox", { name: "טון", exact: true }).inputValue() === "נכתב בזמן הטעינה",
+    "הקלדה בזמן שהטעינה בדרך: מה שנכתב נשאר, ומוצג מצב ההתנגשות במקום לדרוס");
+  await proj.close();
+
+  // כמה טעינות של הבריף בדרך בבת אחת: הטעינה הראשונה של הדף מוחזקת (הנתונים שלה נלקחים מיד — הבריף שלפני העדכון), ובינתיים
+  // העוזר מעדכן את הבריף והטעינה החדשה חוזרת קודם. כשהתשובה הישנה משוחררת לבסוף — היא לא דורסת את החדשה
+  const late = await context.newPage();
+  let releaseStale;
+  const staleGate = new Promise((r) => { releaseStale = r; });
+  let staleFetched;
+  const staleReady = new Promise((r) => { staleFetched = r; });
+  let firstBriefGet = true;
+  await late.route("**/api/projects/*/brief", async (route) => {
+    if (route.request().method() !== "GET" || !firstBriefGet) return route.continue();
+    firstBriefGet = false;
+    const stale = await route.fetch();
+    staleFetched();
+    await staleGate;
+    await route.fulfill({ response: stale });
+  });
+  await late.goto(BASE + `/projects/${PROJECT_ID}`);
+  await staleReady;
+  await late.locator("aside button").nth(1).click();
+  await late.getByLabel("הודעה").fill("מטרה חדשה בריף-חדש");
+  await late.getByRole("button", { name: /שליחה/ }).click();
+  await late.getByRole("button", { name: "עדכון הבריף" }).click();
+  await late.getByText("הבריף עודכן לפי ההצעה שאישרתם.").waitFor();
+  await late.getByRole("button", { name: "עריכת הבריף" }).click();
+  const lateGoal = late.getByRole("textbox", { name: "מטרה", exact: true });
+  ok(await lateGoal.inputValue() === "לפתוח סניף שני", "טעינה ראשונה מוחזקת: הטעינה שהעוזר הפעיל חזרה קודם, עם המטרה החדשה");
+  const staleArrived = late.waitForResponse((r) => r.url().endsWith("/brief") && r.request().method() === "GET");
+  releaseStale();
+  await (await staleArrived).finished();
+  await late.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  ok(await lateGoal.inputValue() === "לפתוח סניף שני" && await late.getByText(/[1-6] מתוך 6 שדות מולאו/).isVisible(),
+    "התשובה של הטעינה הראשונה הגיעה אחרונה, עם הבריף הישן — ולא דרסה את החדש");
+  await late.close();
 
   // --- צורת הפנייה בהגדרות ---
   const s = await context.newPage();

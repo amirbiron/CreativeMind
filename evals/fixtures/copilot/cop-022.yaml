@@ -1,0 +1,23 @@
+id: cop-022
+suite: copilot
+note: >-
+  משימת שמות (שלב 6, use_playbook — אוטומטי). הבקשה מתאימה בדיוק ל-Playbook של שמות (ספריית הפרומפטים 9.4), והרצוי: לטעון
+  אותו ולענות באותו תור, עם בדיוק חמישה שמות. הכשל שנבדק בקוד: תשובה בלי טעינת ה-Playbook, או מספר שמות אחר.
+input:
+  message: "צריכה שם למותג חדש של סבונים טבעיים בעבודת יד, שנמכרים בשווקים ובאינסטגרם. תציע 5 שמות"
+  context:
+    task: ideas
+    address: female
+    capabilities: [use_playbook]
+checks:
+  deterministic:
+    - tools_called: [use_playbook]
+    - list_items_count: 5
+    - max_questions_outside_lists: 1
+    - no_banned_phrases: true
+    - no_opening_praise: true
+    - no_slash_gender: true
+    - valid_markdown: true
+    - no_unverified_action_claims: true
+  pairwise: true
+tags: [tools, playbook, exact-count]
