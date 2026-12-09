@@ -48,7 +48,7 @@ export async function POST(req: NextRequest, ctx: Ctx) {
       conversationId: conversation.id,
       prompt: body.prompt,
       // הוראות המערכת לפי הכלי שנבחר (lib/ai/assistants.ts — אותו מקור שה-runner של ערכת הבדיקות בונה ממנו)
-      system: homeSystemPrompt(homeTask(body.task)),
+      system: homeSystemPrompt(homeTask(body.task)).text,
     });
     return NextResponse.json(result.body, { status: result.status });
   } catch (err) {

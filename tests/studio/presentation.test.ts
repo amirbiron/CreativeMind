@@ -1,5 +1,6 @@
 /*
- * בדיקות למבנה המצגת (lib/studio/presentation.ts): תקרת הנקודות אחת לפרומפט, לשרת ולעורך.
+ * בדיקות למבנה המצגת (lib/studio/presentation.ts) ולהוראות שלה (lib/studio/presentation-prompt.ts): תקרת הנקודות אחת
+ * לפרומפט, לשרת ולעורך, וההודעות נבנות מהבסיס המשותף ומכרטיס התפקיד.
  *     npm test        (או: node --test "tests/studio/*.test.ts")
  * העורך עצמו (הדבקה ותווית) נמדד בדפדפן: tests/browser/presentations.browser.mjs.
  */
@@ -7,9 +8,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import {
-  MAX_BULLETS_PER_SLIDE, PRESENTATION_SYSTEM_PROMPT, bulletsFromText, isDeck, isSlide, presentationMessages,
-} from "../../lib/studio/presentation.ts";
+import { MAX_BULLETS_PER_SLIDE, bulletsFromText, isDeck, isSlide } from "../../lib/studio/presentation.ts";
+import { PRESENTATION_ROLE, PRESENTATION_SYSTEM, presentationMessages } from "../../lib/studio/presentation-prompt.ts";
+import { CORE, HEBREW_STYLE } from "../../lib/prompts/foundation.ts";
 
 const slide = (n: number) => ({ title: "כותרת", bullets: Array.from({ length: n }, (_, i) => `נקודה ${i + 1}`), notes: "" });
 
@@ -33,7 +34,7 @@ test("isSlide: מבנה לא תקין נדחה, בלי לזרוק", () => {
 });
 
 test("הפרומפט מבקש את אותה תקרה", () => {
-  assert.match(PRESENTATION_SYSTEM_PROMPT, new RegExp(`עד ${MAX_BULLETS_PER_SLIDE} נקודות קצרות בכל שקופית\\.$`));
+  assert.match(PRESENTATION_ROLE.text, new RegExp(`עד ${MAX_BULLETS_PER_SLIDE} נקודות קצרות בכל שקופית\\.$`));
 });
 
 test("bulletsFromText: הדבקה של 7 שורות משאירה 5, וכל נקודה עד 500 תווים", () => {
@@ -59,7 +60,10 @@ test("אף קובץ לא מחזיק עוד תקרה משלו: הנתיב והע�
 test("presentationMessages: הקשר הפרויקט נכנס כנתון בהודעת המשתמש, לא בהוראות המערכת", () => {
   const project = { title: "בית קפה בחיפה", description: "השקה של בית קפה שכונתי" };
   const [system, user] = presentationMessages({ topic: "תוכנית שיווק", count: 6, audience: "תושבי השכונה", project });
-  assert.deepEqual(system, { role: "system", content: PRESENTATION_SYSTEM_PROMPT });
+  assert.deepEqual(system, { role: "system", content: PRESENTATION_SYSTEM.text });
+  // הסדר: Core, מדריך העברית, ואז כרטיס התפקיד (הקבוע ראשון, בשביל המטמון)
+  assert.equal(system.content, [CORE.text, HEBREW_STYLE.text, PRESENTATION_ROLE.text].join("\n\n"));
+  assert.deepEqual(PRESENTATION_SYSTEM.versions, ["core@1", "hebrew-style@1", "presentation@1"]);
   assert.equal(user.role, "user");
   assert.deepEqual(JSON.parse(user.content), { topic: "תוכנית שיווק", count: 6, audience: "תושבי השכונה", project });
   assert.doesNotMatch(system.content, /בית קפה/);
