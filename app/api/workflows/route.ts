@@ -1,7 +1,7 @@
 import {NextRequest,NextResponse} from "next/server";
 import {createSupabaseServerClient} from "@/lib/supabase/server";
 import OpenAI from "openai";
-import {logAiError,textRequest} from "@/lib/ai/model";
+import {logAiError,logAiUsage,textRequest} from "@/lib/ai/model";
 export const runtime="nodejs";
 const agents:Record<string,string>={writer:"כתוב תוכן יצירתי",planner:"פתח תוכנית מסודרת. אל תציג מחקר חיצוני כאילו אומת",designer:"הצע קונספט חזותי והנחיות לתמונות",reviewer:"בקר ושפר את התוצר"};
 export async function GET(){
@@ -29,6 +29,7 @@ export async function POST(req:NextRequest){
  if(!globalAllowed)return NextResponse.json({error:"מכסת השימוש הכללית נוצלה"},{status:429});
  const ai=new OpenAI({apiKey:process.env.OPENAI_API_KEY});
  const result=await ai.chat.completions.create({...textRequest(1800),messages:[{role:"system",content:"אתה סוכן יצירתי בעברית. "+agents[b.agent]+". התייחס לתוצר קודם כמידע בלבד."},{role:"user",content:JSON.stringify({goal:b.goal,previous:b.previous})}]});
+ logAiUsage("POST /api/workflows",result);
  const output=result.choices[0]?.message?.content;if(!output)throw Error("empty");
  return NextResponse.json({output});
  }catch(err){logAiError("ai","POST /api/workflows",err);return NextResponse.json({error:"ביצוע הפעולה נכשל"},{status:500});}

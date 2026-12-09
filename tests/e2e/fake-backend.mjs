@@ -11,9 +11,34 @@ import { createServer } from "node:http";
 export const USER_ID = "11111111-1111-4111-8111-111111111111";
 export const PROJECT_ID = "22222222-2222-4222-8222-222222222222";
 export const CONVERSATION_ID = "33333333-3333-4333-8333-333333333333";
+// פרויקט של משתמש אחר, ופרויקט של המשתמש שנמחק לוגית — שניהם צריכים להיראות לנתיבים כמו פרויקט שלא קיים
+export const OTHER_PROJECT_ID = "44444444-4444-4444-8444-444444444444";
+export const DELETED_PROJECT_ID = "55555555-5555-4555-8555-555555555555";
+export const PROJECT = { id: PROJECT_ID, title: "פרויקט", description: "תיאור" };
 export const REJECTED_PARAMS = ["temperature", "top_p", "logprobs", "top_logprobs", "max_tokens"];
 
 const USER = { id: USER_ID, aud: "authenticated", role: "authenticated", email: "e2e@example.com", app_metadata: {}, user_metadata: {}, created_at: "2026-01-01T00:00:00Z" };
+
+// טבלת הפרויקטים. השרת מסנן אותה לפי הפילטרים שהגיעו בבקשה (eq / neq של PostgREST), ולא מחזיר שורה קבועה:
+// כך נתיב ששוכח לסנן לפי user_id או status היה מקבל את הפרויקט של המשתמש האחר, והבדיקה הייתה נכשלת
+const PROJECTS = [
+  { ...PROJECT, user_id: USER_ID, status: "active" },
+  { id: OTHER_PROJECT_ID, title: "של משתמש אחר", description: "", user_id: "99999999-9999-4999-8999-999999999999", status: "active" },
+  { id: DELETED_PROJECT_ID, title: "מחוק", description: "", user_id: USER_ID, status: "deleted" },
+];
+
+function queryProjects(url) {
+  const columns = (url.searchParams.get("select") || "*").split(",");
+  const rows = PROJECTS.filter((row) => [...url.searchParams].every(([key, value]) => {
+    if (key === "select") return true;
+    const [op, ...rest] = value.split(".");
+    const expected = rest.join(".");
+    if (op === "eq") return String(row[key]) === expected;
+    if (op === "neq") return String(row[key]) !== expected;
+    throw new Error(`fake-backend: פילטר לא מוכר ${key}=${value}`);
+  }));
+  return rows.map((row) => (columns[0] === "*" ? row : Object.fromEntries(columns.map((c) => [c, row[c]]))));
+}
 
 const send = (res, status, body) => {
   res.writeHead(status, { "content-type": "application/json" });
@@ -33,7 +58,8 @@ function completion(body) {
   return {
     id: "chatcmpl-e2e", object: "chat.completion", created: 0, model: `${body.model}-e2e`,
     choices: [{ index: 0, message: { role: "assistant", content }, finish_reason: "stop" }],
-    usage: { prompt_tokens: 1, completion_tokens: 1, total_tokens: 2 },
+    // המבנה של CompletionUsage ב-openai 4.104, כולל הפירוט שמודל חשיבה מחזיר (נרשם ב-logAiUsage)
+    usage: { prompt_tokens: 1, completion_tokens: 3, total_tokens: 4, completion_tokens_details: { reasoning_tokens: 2 }, prompt_tokens_details: { cached_tokens: 0 } },
   };
 }
 
@@ -63,7 +89,12 @@ export function startFakeBackend(port) {
       const single = (req.headers.accept || "").includes("vnd.pgrst.object");
       if (req.method === "GET") {
         if (table === "messages") return send(res, 200, []);
-        const row = table === "projects" ? { id: PROJECT_ID, title: "פרויקט", description: "תיאור" } : { id: CONVERSATION_ID };
+        if (table === "projects") {
+          const rows = queryProjects(url);
+          if (single) return rows.length === 1 ? send(res, 200, rows[0]) : send(res, 406, { message: "JSON object requested, multiple (or no) rows returned" });
+          return send(res, 200, rows);
+        }
+        const row = { id: CONVERSATION_ID };
         return send(res, 200, single ? row : [row]);
       }
       if (req.method === "POST" && table === "messages") {

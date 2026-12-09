@@ -96,7 +96,7 @@ test("תור ראשון: מה נשלח למודל, מה נשמר, ושם השי�
   setEnv({});
   reply = answer("שלום! איך אפשר לעזור?");
   const { db, log } = fakeDb();
-  const res = await runChatTurn({ db, conversationId: "c1", prompt: "  כתוב לי\nשיר קצר  ", system: "הוראות" });
+  const res = await runChatTurn({ route: "test", db, conversationId: "c1", prompt: "  כתוב לי\nשיר קצר  ", system: "הוראות" });
   assert.equal(res.status, 200);
 
   assert.equal(requests.length, 1);
@@ -127,7 +127,7 @@ test("זיכרון: 50 כברירת מחדל, משתנה הסביבה קובע, 
   setEnv({});
   reply = answer("ת");
   let { db, log } = fakeDb({ history: pairs(40) });
-  await runChatTurn({ db, conversationId: "c1", prompt: "עוד", system: "ס" });
+  await runChatTurn({ route: "test", db, conversationId: "c1", prompt: "עוד", system: "ס" });
   assert.equal(log.historyQuery?.limit, 50);
   let msgs = requests[0].messages as Row[];
   assert.equal(msgs.length, 1 + 50 + 1);
@@ -137,7 +137,7 @@ test("זיכרון: 50 כברירת מחדל, משתנה הסביבה קובע, 
 
   setEnv({ AI_CHAT_HISTORY_MESSAGES: "4" });
   ({ db, log } = fakeDb({ history: pairs(5) }));
-  await runChatTurn({ db, conversationId: "c1", prompt: "עוד", system: "ס" });
+  await runChatTurn({ route: "test", db, conversationId: "c1", prompt: "עוד", system: "ס" });
   assert.equal(log.historyQuery?.limit, 4);
   msgs = requests[0].messages as Row[];
   assert.deepEqual(msgs.map((m) => m.content), ["ס", "שאלה 4", "תשובה 4", "שאלה 5", "תשובה 5", "עוד"]);
@@ -147,7 +147,7 @@ test("זיכרון כבוי (0): אין היסטוריה, ובכל זאת יוד
   setEnv({ AI_CHAT_HISTORY_MESSAGES: "0" });
   reply = answer("ת");
   const { db, log } = fakeDb({ history: pairs(2) });
-  await runChatTurn({ db, conversationId: "c1", prompt: "עוד", system: "ס" });
+  await runChatTurn({ route: "test", db, conversationId: "c1", prompt: "עוד", system: "ס" });
   assert.equal(log.historyQuery?.limit, 1);
   assert.deepEqual((requests[0].messages as Row[]).map((m) => m.content), ["ס", "עוד"]);
   assert.deepEqual(log.updates, [], "שם השיחה לא נדרס בכל הודעה");
@@ -157,7 +157,7 @@ test("תקרת תווים: ההיסטוריה נחתכת מהישנה", async ()
   setEnv({ AI_CHAT_HISTORY_MAX_CHARS: "15" });
   reply = answer("ת");
   const { db } = fakeDb({ history: pairs(3) }); // כל הודעה 6–7 תווים
-  await runChatTurn({ db, conversationId: "c1", prompt: "עוד", system: "ס" });
+  await runChatTurn({ route: "test", db, conversationId: "c1", prompt: "עוד", system: "ס" });
   assert.deepEqual((requests[0].messages as Row[]).map((m) => m.content), ["ס", "שאלה 3", "תשובה 3", "עוד"]);
 });
 
@@ -168,7 +168,7 @@ test("תשובה ריקה כי נגמרה תקרת האורך: הסבר, בלי 
   const orig = console.error; console.error = (...a: unknown[]) => { errors.push(a); };
   try {
     const { db, log } = fakeDb();
-    const res = await runChatTurn({ db, conversationId: "c1", prompt: "שאלה", system: "ס" });
+    const res = await runChatTurn({ route: "test", db, conversationId: "c1", prompt: "שאלה", system: "ס" });
     assert.equal(res.status, 502);
     assert.match(String(res.body.error), /מגבלת האורך/);
     assert.deepEqual(log.inserts, []);
@@ -184,7 +184,7 @@ test("שגיאה מ-OpenAI: 502 עם הודעה ברורה, נרשם בלוג, �
   const orig = console.error; console.error = (...a: unknown[]) => { errors.push(a); };
   try {
     const { db, log } = fakeDb();
-    const res = await runChatTurn({ db, conversationId: "c1", prompt: "שאלה", system: "ס" });
+    const res = await runChatTurn({ route: "test", db, conversationId: "c1", prompt: "שאלה", system: "ס" });
     assert.equal(res.status, 502);
     assert.deepEqual(log.inserts, []);
     assert.match(String((errors[0] as unknown[]).join(" ")), /OpenAI 400 unsupported_parameter/);
@@ -195,21 +195,44 @@ test("סירובים לפני המודל: הודעה ריקה, ארוכה מדי
   setEnv({});
   reply = answer("ת");
   let { db, log } = fakeDb();
-  assert.equal((await runChatTurn({ db, conversationId: "c1", prompt: "   ", system: "ס" })).status, 400);
-  assert.equal((await runChatTurn({ db, conversationId: "c1", prompt: 42, system: "ס" })).status, 400);
+  assert.equal((await runChatTurn({ route: "test", db, conversationId: "c1", prompt: "   ", system: "ס" })).status, 400);
+  assert.equal((await runChatTurn({ route: "test", db, conversationId: "c1", prompt: 42, system: "ס" })).status, 400);
   // 12,000 תווים מותר; 12,001 לא. אמוג'י הוא תו אחד (שתי יחידות UTF-16)
-  assert.equal((await runChatTurn({ db, conversationId: "c1", prompt: "😀".repeat(12001), system: "ס" })).status, 413);
+  assert.equal((await runChatTurn({ route: "test", db, conversationId: "c1", prompt: "😀".repeat(12001), system: "ס" })).status, 413);
   assert.deepEqual(log.rpc, []);
   assert.equal(requests.length, 0);
-  assert.equal((await runChatTurn({ db, conversationId: "c1", prompt: "😀".repeat(12000), system: "ס" })).status, 200);
+  assert.equal((await runChatTurn({ route: "test", db, conversationId: "c1", prompt: "😀".repeat(12000), system: "ס" })).status, 200);
 
   setEnv({ OPENAI_API_KEY: "" });
   ({ db, log } = fakeDb());
-  assert.equal((await runChatTurn({ db, conversationId: "c1", prompt: "שאלה", system: "ס" })).status, 503);
+  assert.equal((await runChatTurn({ route: "test", db, conversationId: "c1", prompt: "שאלה", system: "ס" })).status, 503);
 
   setEnv({});
   ({ db, log } = fakeDb({ allowed: false }));
-  assert.equal((await runChatTurn({ db, conversationId: "c1", prompt: "שאלה", system: "ס" })).status, 429);
+  assert.equal((await runChatTurn({ route: "test", db, conversationId: "c1", prompt: "שאלה", system: "ס" })).status, 429);
   assert.equal(requests.length, 0);
   assert.deepEqual(log.inserts, []);
+});
+
+test("שורת שימוש בטוקנים בלוג, עם הנתיב שקרא למנוע — גם כשהתשובה ריקה", async () => {
+  const lines: string[] = [];
+  const saved = console.info;
+  console.info = (...args: unknown[]) => { if (args[0] === "[ai-usage]") lines.push(String(args[1])); };
+  try {
+    setEnv({});
+    reply = answer("תשובה");
+    (reply.body as { usage: Record<string, unknown> }).usage.completion_tokens_details = { reasoning_tokens: 3 };
+    await runChatTurn({ route: "POST /api/workspace/[id]", db: fakeDb().db, conversationId: "c1", prompt: "שאלה", system: "ס" });
+    // תשובה ריקה (החשיבה ניצלה את התקרה): גם עליה משלמים, ולכן גם היא נרשמת
+    reply = answer("", "length");
+    const empty = await runChatTurn({ route: "POST /api/conversations/[id]", db: fakeDb().db, conversationId: "c1", prompt: "שאלה", system: "ס" });
+    assert.equal(empty.status, 502);
+  } finally {
+    console.info = saved;
+  }
+  assert.deepEqual(lines.map((l) => JSON.parse(l)), [
+    { route: "POST /api/workspace/[id]", model: "gpt-6.2-sol-2026-11-01", prompt_tokens: 10, completion_tokens: 5, reasoning_tokens: 3, cached_tokens: null, finish_reason: "stop" },
+    { route: "POST /api/conversations/[id]", model: "gpt-6.2-sol-2026-11-01", prompt_tokens: 10, completion_tokens: 5, reasoning_tokens: null, cached_tokens: null, finish_reason: "length" },
+  ]);
+  assert.ok(lines.every((l) => !l.includes("שאלה") && !l.includes("תשובה")), "בלי תוכן ההודעות");
 });
