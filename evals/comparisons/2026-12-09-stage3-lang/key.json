@@ -1,0 +1,122 @@
+{
+  "lang-fresh--cop-001": {
+    "round": "lang-fresh",
+    "caseId": "cop-001",
+    "suite": "copilot",
+    "first": "a"
+  },
+  "lang-fresh--cop-002": {
+    "round": "lang-fresh",
+    "caseId": "cop-002",
+    "suite": "copilot",
+    "first": "a"
+  },
+  "lang-fresh--cop-003": {
+    "round": "lang-fresh",
+    "caseId": "cop-003",
+    "suite": "copilot",
+    "first": "a"
+  },
+  "lang-fresh--cop-004": {
+    "round": "lang-fresh",
+    "caseId": "cop-004",
+    "suite": "copilot",
+    "first": "b"
+  },
+  "lang-fresh--cop-005": {
+    "round": "lang-fresh",
+    "caseId": "cop-005",
+    "suite": "copilot",
+    "first": "a"
+  },
+  "lang-fresh--cop-006": {
+    "round": "lang-fresh",
+    "caseId": "cop-006",
+    "suite": "copilot",
+    "first": "b"
+  },
+  "lang-fresh--cop-007": {
+    "round": "lang-fresh",
+    "caseId": "cop-007",
+    "suite": "copilot",
+    "first": "b"
+  },
+  "lang-fresh--cop-008": {
+    "round": "lang-fresh",
+    "caseId": "cop-008",
+    "suite": "copilot",
+    "first": "b"
+  },
+  "lang-fresh--cop-009": {
+    "round": "lang-fresh",
+    "caseId": "cop-009",
+    "suite": "copilot",
+    "first": "b"
+  },
+  "lang-fresh--cop-010": {
+    "round": "lang-fresh",
+    "caseId": "cop-010",
+    "suite": "copilot",
+    "first": "b"
+  },
+  "lang-fresh--cop-011": {
+    "round": "lang-fresh",
+    "caseId": "cop-011",
+    "suite": "copilot",
+    "first": "a"
+  },
+  "lang-fresh--cop-012": {
+    "round": "lang-fresh",
+    "caseId": "cop-012",
+    "suite": "copilot",
+    "first": "a"
+  },
+  "lang-fresh--cop-013": {
+    "round": "lang-fresh",
+    "caseId": "cop-013",
+    "suite": "copilot",
+    "first": "a"
+  },
+  "lang-fresh--cop-014": {
+    "round": "lang-fresh",
+    "caseId": "cop-014",
+    "suite": "copilot",
+    "first": "b"
+  },
+  "lang-fresh--cop-015": {
+    "round": "lang-fresh",
+    "caseId": "cop-015",
+    "suite": "copilot",
+    "first": "b"
+  },
+  "lang-fresh--cop-016": {
+    "round": "lang-fresh",
+    "caseId": "cop-016",
+    "suite": "copilot",
+    "first": "a"
+  },
+  "lang-fresh--cop-017": {
+    "round": "lang-fresh",
+    "caseId": "cop-017",
+    "suite": "copilot",
+    "first": "a"
+  },
+  "lang-fresh--cop-018": {
+    "round": "lang-fresh",
+    "caseId": "cop-018",
+    "suite": "copilot",
+    "first": "a"
+  },
+  "lang-fresh--cop-019": {
+    "round": "lang-fresh",
+    "caseId": "cop-019",
+    "suite": "copilot",
+    "first": "a"
+  },
+  "lang-fresh--cop-020": {
+    "round": "lang-fresh",
+    "caseId": "cop-020",
+    "suite": "copilot",
+    "first": "b"
+  }
+}

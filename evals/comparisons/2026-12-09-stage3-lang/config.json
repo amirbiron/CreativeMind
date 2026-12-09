@@ -1,0 +1,12 @@
+{
+  "title": "השוואה עיוורת — שלב 3, סבב 2: אנגלית מול עברית",
+  "rounds": [
+    {
+      "id": "lang-fresh",
+      "label": "סבב 2: הוראות באנגלית מול הוראות בעברית",
+      "a": "evals/runs/2026-12-09-stage3-layers-r2",
+      "b": "evals/runs/2026-12-09-stage3-layers-he",
+      "suites": ["copilot"]
+    }
+  ]
+}
