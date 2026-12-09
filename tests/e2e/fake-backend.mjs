@@ -248,7 +248,9 @@ export function startFakeBackend(port) {
   // מכסת התמונות: הבדיקה משנה אותה (fake.imageQuota) כדי לבדוק חסימה
   // holdImages — המחולל לא עונה עד ש-releaseImages() נקרא, כדי שבדיקה תראה הצעה במצב "בביצוע" כמה שצריך — בלי השהיה קבועה,
   // שעלולה להיגמר לפני שהבדיקה הספיקה לראות את המצב (מכונה איטית) או לבזבז זמן סתם (מהירה)
-  const state = { imageQuota: true, imageRemaining: 5, holdImages: false };
+  // budgetRefusal — "user" או "global": התקציב היומי מסרב (lib/ai/budget.ts); null — מאשר
+  const state = { imageQuota: true, imageRemaining: 5, holdImages: false, budgetRefusal: null };
+  const budget = { reserved: [], settled: [] };
   const heldImages = [];
   const releaseImages = () => {
     state.holdImages = false;
@@ -291,6 +293,19 @@ export function startFakeBackend(port) {
     },
     image_quota_remaining: () => ({ remaining: state.imageRemaining, busy: false }),
     reserve_image_generation: () => state.imageQuota,
+    // התקציב היומי לפי עלות (שלב 7, supabase/schema.sql): שמירה בצד מחזירה מזהה, או סירוב עם סיבה (state.budgetRefusal); סגירה —
+    // רק פעם אחת לכל מזהה, כמו בפונקציה במסד. budget.reserved / budget.settled נשמרים לבדיקות
+    reserve_ai_budget: ({ p_kind, p_estimate }) => {
+      if (state.budgetRefusal) return { ok: false, reason: state.budgetRefusal };
+      const id = crypto.randomUUID();
+      budget.reserved.push({ id, kind: p_kind, estimate: p_estimate });
+      return { ok: true, id };
+    },
+    settle_ai_budget: ({ p_id, p_actual }) => {
+      if (!budget.reserved.some((r) => r.id === p_id) || budget.settled.some((r) => r.id === p_id)) return false;
+      budget.settled.push({ id: p_id, actual: p_actual });
+      return true;
+    },
   };
   const server = createServer((req, res) => {
     let raw = "";
@@ -409,5 +424,5 @@ export function startFakeBackend(port) {
       return send(res, 404, { message: `not mocked: ${req.method} ${url.pathname}` });
     });
   });
-  return new Promise((resolve) => server.listen(port, "127.0.0.1", () => resolve({ log, proposals, state, heldImages: () => heldImages.length, releaseImages, close: () => { releaseImages(); server.close(); } })));
+  return new Promise((resolve) => server.listen(port, "127.0.0.1", () => resolve({ log, proposals, state, budget, heldImages: () => heldImages.length, releaseImages, close: () => { releaseImages(); server.close(); } })));
 }

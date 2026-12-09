@@ -76,6 +76,11 @@ test("כל הקריאות למודל הטקסט עוברות דרך textRequest 
     // כל קריאה למודל נרשמת בלוג השימוש (logAiUsage ב-lib/ai/model.ts) — המכסה לפי עלות בשלב 7 נשענת על זה
     const usageLogs = [...code.matchAll(/\blogAiUsage\(/g)].length;
     if (usageLogs < fileCalls) problems.push(`${name}: ${fileCalls} קריאות למודל ורק ${usageLogs} רישומי שימוש (logAiUsage)`);
+    // שלב 7: באתר (לא בסקריפטים — ערכת הבדיקות רצה מחוץ לתקציב) כל קריאה למודל מחשבת עלות, כדי שהתקציב ייסגר לפי העלות בפועל.
+    // מנוע השיחה מחשב עלות לכל סבב בתוך הזרם, ולכן נספר בו מחשב אחד לכל קובץ
+    if (!name.startsWith("scripts/") && fileCalls > 0 && !/\btextCostMicros\(/.test(code)) problems.push(`${name}: קריאה למודל בלי חישוב עלות (textCostMicros)`);
+    // מי ששומר תקציב בצד גם סוגר אותו (אחרת נשארת ההערכה לתמיד)
+    if (/\breserveBudget\(/.test(code) && !/\bsettleBudget\(/.test(code) && !name.endsWith("lib/ai/budget.ts")) problems.push(`${name}: reserveBudget בלי settleBudget`);
   }
   assert.deepEqual(problems, []);
   // מנוע השיחה, עורך המסמכים, מצגות, לוחות סיפור וסוכני יצירה — אם המספר ירד, החיפוש כנראה הפסיק למצוא קריאות

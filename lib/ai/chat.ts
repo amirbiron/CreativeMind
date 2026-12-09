@@ -4,7 +4,9 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { CHAT_STREAM_CONTENT_TYPE, encodeChatEvent, type ChatEvent, type ChatMessageWire, type ProposalView } from "./chat-events.ts";
 import { charCount } from "../documents/limits.ts";
 import { MAX_CHAT_PROMPT_CHARS, fitHistory, readChatConfig, type HistoryMessage } from "./chat-config.ts";
-import { logAiError, logAiUsage, responseFinishReason, responsesRequest, textModel } from "./model.ts";
+import { BUDGET_MESSAGES, reserveBudget, settleBudget } from "./budget.ts";
+import { sumCosts, textCostMicros } from "./cost.ts";
+import { aiUsage, logAiError, logAiUsage, responseFinishReason, responsesRequest, textModel } from "./model.ts";
 import { ROUND_SEPARATOR, runToolRounds, toolChoiceFor } from "./tool-rounds.ts";
 import { copilotTools } from "./tools/definitions.ts";
 import { handleToolCall, type ToolTurnOptions } from "./tools/gateway.ts";
@@ -121,6 +123,8 @@ export async function runChatTurn(opts: {
   /** הנתיב שקרא למנוע, לשורת השימוש בטוקנים בלוג (logAiUsage). למשל "POST /api/workspace/[id]" */
   route: string;
   db: SupabaseClient;
+  /** המשתמש המחובר (נבדק בנתיב) — בשביל התקציב היומי (lib/ai/budget.ts) */
+  userId: string;
   conversationId: string;
   prompt: unknown;
   system: string;
@@ -148,9 +152,17 @@ export async function runChatTurn(opts: {
   const isFirstTurn = !rows?.length;
   const history = fitHistory((rows ?? []) as HistoryMessage[], config.historyMessages, config.historyMaxChars);
 
-  const { data: allowed, error: quotaError } = await db.rpc("reserve_global_ai");
-  if (quotaError) throw quotaError;
-  if (!allowed) return reject(429, "מכסת השימוש היומית נוצלה. נסו שוב מחר.");
+  // התקציב היומי (שלב 7): הערכה לכל התור, גם כשיש בו כמה סבבים, ונסגרת בסוף לפי סכום העלויות של הסבבים
+  const reserved = await reserveBudget(db, opts.userId, "chat");
+  if (!reserved.ok) return reject(429, BUDGET_MESSAGES[reserved.reason]);
+  const ticket = reserved.ticket;
+  /**
+   * העלות של כל קריאה למודל בתור, לפי הסדר: מקום נפתח לפני הקריאה (null), ומתמלא כשהתשובה הסופית הגיעה. קריאה שנכשלה או זרם
+   * שנקטע נשארים null — ואז העלות של התור לא ידועה, וההערכה נשארת (sumCosts, ‏settleBudget). כך תור שנכשל באמצע לא נסגר
+   * בעלות חלקית שנראית כמו מדידה
+   */
+  const costs: (number | null)[] = [];
+  const settle = () => settleBudget(db, ticket, sumCosts(costs), route);
 
   const model = textModel();
   const abort = new AbortController();
@@ -163,18 +175,24 @@ export async function runChatTurn(opts: {
    * קריאה אחת למודל בתוך התור. בסבב האחרון שמותר ‏tool_choice: "none" (toolChoiceFor ב-lib/ai/tool-rounds.ts) — המודל חייב
    * לענות בטקסט. השימוש בטוקנים מגיע בתשובה הסופית של כל קריאה (response.completed / incomplete)
    */
-  const callModel = (input: OpenAI.Responses.ResponseInput, round: number) => ai.responses.create({
-    ...responsesRequest(CHAT_ANSWER_TOKENS),
-    input,
-    stream: true,
-    ...(tools ? { tools, ...toolChoiceFor(round) } : {}),
-  }, { signal: abort.signal });
+  const callModel = (input: OpenAI.Responses.ResponseInput, round: number) => {
+    // מקום לעלות של הקריאה הזו, לפני שהיא יוצאת: אם היא נכשלת, המקום נשאר null (העלות לא ידועה)
+    costs.push(null);
+    return ai.responses.create({
+      ...responsesRequest(CHAT_ANSWER_TOKENS),
+      input,
+      stream: true,
+      ...(tools ? { tools, ...toolChoiceFor(round) } : {}),
+    }, { signal: abort.signal });
+  };
 
   const baseInput: OpenAI.Responses.ResponseInput = chatTurnInput(system, context, history, prompt);
   let completion: Stream<OpenAI.Responses.ResponseStreamEvent>;
   try {
     completion = await callModel(baseInput, 1);
   } catch (err) {
+    // הקריאה לא התחילה להחזיר תשובה: העלות לא ידועה, וההערכה נשארת
+    await settle();
     // הדפדפן התנתק בזמן create: אין מי שיקבל תשובה, וזו לא תקלה של המודל — לא רושמים שגיאה. הסטטוס לא מגיע לאף אחד
     if (abort.signal.aborted) return reject(499, "הבקשה בוטלה.");
     logChatError(`model ${model}`, err);
@@ -203,6 +221,8 @@ export async function runChatTurn(opts: {
             if (abort.signal.aborted) return null;
             // בלי תשובה סופית (הזרם נקטע) — שורת שימוש עם null, כדי שתישאר עקבות לקריאה שעליה ייתכן ששילמנו
             logAiUsage(route, r.response ?? { object: "response", model: null });
+            // העלות של הסבב הזה (המקום האחרון שנפתח ב-callModel); בלי תשובה סופית — נשאר null
+            if (r.response) costs[costs.length - 1] = textCostMicros(aiUsage(r.response));
             return { text: r.answer, response: r.response, finishReason: r.finishReason, model: r.model };
           },
           handle: async (call) => {
@@ -243,6 +263,8 @@ export async function runChatTurn(opts: {
         logChatError(err instanceof SaveError ? "save turn" : `model ${model}`, err instanceof SaveError ? err.cause : err);
         send({ type: "error", code: err instanceof SaveError ? "save_failed" : "model_failed", retryable: true });
       } finally {
+        // התקציב נסגר בכל מסלול שהזרם נגמר בו: הצלחה, שגיאה, וגם ביטול של הדפדפן (ואז העלות לא ידועה — נשארת ההערכה)
+        await settle();
         if (!closed) {
           closed = true;
           controller.close();

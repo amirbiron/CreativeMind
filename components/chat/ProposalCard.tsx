@@ -61,7 +61,8 @@ const CHECK_PLACE: Record<ProposalTool, string> = {
   generate_image: "בגלריית התמונות",
 };
 
-type Quota = { remaining: number; busy: boolean } | "error" | null;
+/** unlimited — אדמין, שלא עובר דרך מכסת התמונות (app/api/images/quota) */
+type Quota = { remaining: number; busy: boolean } | { unlimited: true } | "error" | null;
 
 export function ProposalCard({ proposal, onChange, onDone, disabled = false }: {
   proposal: ProposalView;
@@ -121,9 +122,10 @@ export function ProposalCard({ proposal, onChange, onDone, disabled = false }: {
       .then(async (res) => {
         const data: unknown = await res.json().catch(() => null);
         if (cancelled) return;
-        const d = data as { remaining?: unknown; busy?: unknown } | null;
+        const d = data as { remaining?: unknown; busy?: unknown; unlimited?: unknown } | null;
         // תשובה בצורה לא צפויה — "לא הצלחנו לבדוק", ולא "נשארו 0" (U3)
-        if (!res.ok || !d || typeof d.remaining !== "number" || !Number.isInteger(d.remaining) || d.remaining < 0 || typeof d.busy !== "boolean") setQuota("error");
+        if (res.ok && d?.unlimited === true) setQuota({ unlimited: true });
+        else if (!res.ok || !d || typeof d.remaining !== "number" || !Number.isInteger(d.remaining) || d.remaining < 0 || typeof d.busy !== "boolean") setQuota("error");
         else setQuota({ remaining: d.remaining, busy: d.busy });
       })
       .catch(() => { if (!cancelled) setQuota("error"); });
@@ -162,7 +164,7 @@ export function ProposalCard({ proposal, onChange, onDone, disabled = false }: {
     }
   }
 
-  const noImagesLeft = explicit && quota !== null && quota !== "error" && quota.remaining === 0;
+  const noImagesLeft = explicit && quota !== null && quota !== "error" && "remaining" in quota && quota.remaining === 0;
   const done = DONE_TEXT[proposal.tool];
 
   return (
@@ -185,6 +187,7 @@ export function ProposalCard({ proposal, onChange, onDone, disabled = false }: {
         <p className="mt-2 text-sm text-mk-fg-body" role="status">
           {quota === null ? "בודקים כמה תמונות נשארו היום..."
             : quota === "error" ? "לא הצלחנו לבדוק כמה תמונות נשארו היום."
+            : "unlimited" in quota ? "בלי מכסת תמונות (אדמין)."
             : quota.remaining === 0 ? "לא נשארו תמונות היום. אפשר לנסות שוב מחר."
             : `נשארו ${quota.remaining} תמונות היום. היצירה משתמשת באחת מהן.${quota.busy ? " נוצרה תמונה בדקות האחרונות, ואפשר ליצור את הבאה רק כמה דקות אחריה." : ""}`}
         </p>

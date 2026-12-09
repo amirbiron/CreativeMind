@@ -615,3 +615,75 @@ begin
 end; $$;
 revoke all on function public.image_quota_remaining() from public, anon;
 grant execute on function public.image_quota_remaining() to authenticated;
+
+-- שלב 7: התקציב היומי של ה-AI לפי עלות, במיליוניות דולר (lib/ai/budget.ts, ‏lib/ai/cost.ts). מחליף את reserve_global_ai, שספר
+-- קריאות. לפני כל קריאה למודל נשמרת בצד הערכה (reserved_micros); אחרי התשובה השרת סוגר את השורה לפי העלות בפועל
+-- (actual_micros). הספירה היא על 24 השעות האחרונות, כמו במכסות הקיימות: מה שנסגר — לפי העלות בפועל; מה שעוד פתוח — לפי ההערכה.
+-- התקרות (אמיר, 9.12.2026): ‏$1 למשתמש, ‏$10 לכל המשתמשים יחד. הן כאן ולא בפרמטר, כי הפונקציה פתוחה למשתמש מחובר.
+-- אדמין (ADMIN_USER_IDS בשרת) לא מגיע לכאן בכלל.
+-- reserve_global_ai ו-global_ai_events נשארים במסד בלי שימוש משלב 7, כדי שהגרסה הקודמת של האתר תמשיך לעבוד עד שהחדשה עולה.
+create table if not exists public.ai_cost_events (
+ id uuid primary key default gen_random_uuid(),
+ user_id uuid not null references auth.users(id) on delete cascade,
+ kind text not null check (kind in ('chat','document','presentation','storyboard','image','workflow','director','writer','review')),
+ reserved_micros bigint not null check (reserved_micros between 1000 and 1000000),
+ actual_micros bigint check (actual_micros is null or actual_micros between 0 and 10000000),
+ created_at timestamptz not null default now(),
+ settled_at timestamptz
+);
+alter table public.ai_cost_events enable row level security;
+revoke all on public.ai_cost_events from anon, authenticated;
+create index if not exists ai_cost_user_time on public.ai_cost_events(user_id, created_at);
+create index if not exists ai_cost_time on public.ai_cost_events(created_at);
+
+-- שמירה בצד: בודקת את התקרה של המשתמש ואת התקרה הכללית ומוסיפה שורה — הכול תחת נעילה אחת, כך ששתי בקשות מקבילות לא
+-- עוברות שתיהן את הבדיקה (U1). הנעילה כללית ולא לפי משתמש, כי גם התקרה הכללית נבדקת כאן. ההערכה חייבת להיות חיובית ובטווח:
+-- הערכה שלילית מהדפדפן הייתה מורידה את הסכום. מחזיר {ok, id} או {ok: false, reason: 'user' | 'global'}
+create or replace function public.reserve_ai_budget(p_kind text, p_estimate bigint)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare uid uuid := auth.uid(); spent bigint; total bigint; rid uuid;
+begin
+ if uid is null then raise exception 'not authenticated'; end if;
+ if p_kind is null or p_kind not in ('chat','document','presentation','storyboard','image','workflow','director','writer','review')
+  or p_estimate is null or p_estimate < 1000 or p_estimate > 1000000 then
+  raise exception 'invalid budget reservation';
+ end if;
+ perform pg_catalog.pg_advisory_xact_lock(810011::bigint);
+ select coalesce(sum(coalesce(e.actual_micros, e.reserved_micros)), 0) into spent
+  from public.ai_cost_events e where e.user_id = uid and e.created_at > now() - interval '24 hours';
+ if spent + p_estimate > 1000000 then return jsonb_build_object('ok', false, 'reason', 'user'); end if;
+ select coalesce(sum(coalesce(e.actual_micros, e.reserved_micros)), 0) into total
+  from public.ai_cost_events e where e.created_at > now() - interval '24 hours';
+ if total + p_estimate > 10000000 then return jsonb_build_object('ok', false, 'reason', 'global'); end if;
+ insert into public.ai_cost_events(user_id, kind, reserved_micros) values (uid, p_kind, p_estimate) returning id into rid;
+ return jsonb_build_object('ok', true, 'id', rid);
+end; $$;
+revoke all on function public.reserve_ai_budget(text, bigint) from public, anon;
+grant execute on function public.reserve_ai_budget(text, bigint) to authenticated;
+
+-- סגירה לפי העלות בפועל: פעם אחת לכל שורה, רק של הקורא. מחזיר true כשהשורה עודכנה. המזהה מגיע רק לשרת (הטבלה סגורה
+-- לקריאה), ולכן הדפדפן לא יכול לסגור שורה של השרת בסכום נמוך
+create or replace function public.settle_ai_budget(p_id uuid, p_actual bigint)
+returns boolean language plpgsql security definer set search_path = '' as $$
+declare uid uuid := auth.uid();
+begin
+ if uid is null or p_actual is null or p_actual < 0 or p_actual > 10000000 then return false; end if;
+ update public.ai_cost_events set actual_micros = p_actual, settled_at = now()
+  where id = p_id and user_id = uid and actual_micros is null;
+ return found;
+end; $$;
+revoke all on function public.settle_ai_budget(uuid, bigint) from public, anon;
+grant execute on function public.settle_ai_budget(uuid, bigint) to authenticated;
+
+-- כמה מהתקציב נוצל ב-24 השעות האחרונות, לתצוגה (למשל הערכת העלות בכרטיס של תוכנית). התקרה מוחזרת מכאן, ממקור אחד
+create or replace function public.ai_budget_status()
+returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare uid uuid := auth.uid(); spent bigint;
+begin
+ if uid is null then return null; end if;
+ select coalesce(sum(coalesce(e.actual_micros, e.reserved_micros)), 0) into spent
+  from public.ai_cost_events e where e.user_id = uid and e.created_at > now() - interval '24 hours';
+ return jsonb_build_object('spent_micros', spent, 'limit_micros', 1000000);
+end; $$;
+revoke all on function public.ai_budget_status() from public, anon;
+grant execute on function public.ai_budget_status() to authenticated;

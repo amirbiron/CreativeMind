@@ -1,3 +1,4 @@
+import { BUDGET_MESSAGES } from "../ai/budget-messages.ts";
 import { charCount } from "../documents/limits.ts";
 
 /**
@@ -49,7 +50,11 @@ export function imageRatio(value: unknown): ImageRatio {
 
 /** ברירת המחדל כש-OPENAI_IMAGE_MODEL לא מוגדר */
 /** הכשלים של יצירת תמונה שיש להם הודעה משלהם למשתמש (lib/studio/image-service.ts, ‏createImageAsset) */
-export type ImageFailureCode = "image_quota" | "global_quota" | "provider_failed";
+/**
+ * image_quota — מכסת התמונות (5 ביום); budget — התקציב היומי של המשתמש לפי עלות (שלב 7); global_quota — התקרה של כל
+ * המשתמשים יחד; provider_failed — הספק לא החזיר תמונה. בכל הארבעה עוד לא נשמר כלום, ולכן כרטיס הצעה משתחרר (app/api/proposals/[id])
+ */
+export type ImageFailureCode = "image_quota" | "budget" | "global_quota" | "provider_failed";
 
 /**
  * ההודעה למשתמש לכל קוד כשל — אותה הודעה בסטודיו התמונות ובכרטיס של ה-Copilot. כאן ולא בשירות, כי גם הכרטיס בדפדפן מציג
@@ -57,7 +62,8 @@ export type ImageFailureCode = "image_quota" | "global_quota" | "provider_failed
  */
 export const IMAGE_FAILURE_MESSAGES: Readonly<Record<ImageFailureCode, string>> = {
   image_quota: "מכסת התמונות היומית נוצלה או שקיימת יצירה פעילה. נסו שוב מאוחר יותר.",
-  global_quota: "מכסת השימוש הכללית נוצלה",
+  budget: BUDGET_MESSAGES.user,
+  global_quota: BUDGET_MESSAGES.global,
   provider_failed: "שירות יצירת התמונות לא הצליח להשלים את הבקשה",
 };
 

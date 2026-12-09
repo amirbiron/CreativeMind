@@ -1,7 +1,10 @@
 import {NextRequest,NextResponse} from "next/server";
 import {createSupabaseServerClient} from "@/lib/supabase/server";
 import OpenAI from "openai";
-import {logAiError,logAiUsage,textRequest} from "@/lib/ai/model";
+import {aiUsage,logAiError,logAiUsage,textRequest} from "@/lib/ai/model";
+import {isAdmin} from "@/lib/ai/admin";
+import {BUDGET_MESSAGES,reserveBudget,settleBudget} from "@/lib/ai/budget";
+import {textCostMicros} from "@/lib/ai/cost";
 import {isStory} from "@/lib/studio/storyboard";
 import {STORYBOARD_ANSWER_TOKENS,storyboardMessages} from "@/lib/studio/storyboard-prompt";
 import {JSON_OBJECT_FORMAT} from "@/lib/studio/response-format";
@@ -27,17 +30,24 @@ export async function POST(req:NextRequest){
  // הקשר הפרויקט, אם נבחר — נבדק לפני המכסה, כדי שפרויקט שלא נמצא לא ינצל אותה
  const project=b.projectId?await loadOwnedProject(db,user.id,b.projectId):null;
  if(b.projectId&&!project)return NextResponse.json({error:"פרויקט לא נמצא"},{status:404});
- const {data:allowed,error}=await db.rpc("reserve_story_generation");
- if(error)throw error;if(!allowed)return NextResponse.json({error:"מכסת יצירת הסיפורים נוצלה"},{status:429});
- const {data:globalAllowed,error:globalError}=await db.rpc("reserve_global_ai");
- if(globalError)throw globalError;
- if(!globalAllowed)return NextResponse.json({error:"מכסת השימוש הכללית נוצלה"},{status:429});
+ // מכסת הסיפורים — למשתמש רגיל (אדמין לא עובר דרכה, lib/ai/admin.ts); ואז התקציב היומי לפי עלות (lib/ai/budget.ts)
+ if(!isAdmin(user.id)){
+  const {data:allowed,error}=await db.rpc("reserve_story_generation");
+  if(error)throw error;if(!allowed)return NextResponse.json({error:"מכסת יצירת הסיפורים נוצלה"},{status:429});
+ }
+ const reserved=await reserveBudget(db,user.id,"storyboard");
+ if(!reserved.ok)return NextResponse.json({error:BUDGET_MESSAGES[reserved.reason]},{status:429});
  // הפרויקט עם הבריף, כנתון בהודעת המשתמש; כשל בקריאת הבריף נרשם בלוג, ולוח הסיפור נוצר בלעדיו (briefOrEmpty)
  const projectData=project&&projectForModel(project,await briefOrEmpty(db,user.id,project.id,err=>logAiError("brief","POST /api/storyboards",err)));
  const ai=new OpenAI({apiKey:process.env.OPENAI_API_KEY});
- const result=await ai.chat.completions.create({...textRequest(STORYBOARD_ANSWER_TOKENS),response_format:JSON_OBJECT_FORMAT,messages:storyboardMessages({idea,count,genre:String(b.genre||"").slice(0,100),project:projectData})});
- logAiUsage("POST /api/storyboards",result);
- const story=JSON.parse(result.choices[0]?.message?.content||"{}");if(!isStory(story))throw Error("invalid story");
+ // העלות של הקריאה; אם היא נכשלת — לא ידועה, וההערכה נשארת (settleBudget)
+ let cost:number|null=null;let content:string|null|undefined;
+ try{
+  const result=await ai.chat.completions.create({...textRequest(STORYBOARD_ANSWER_TOKENS),response_format:JSON_OBJECT_FORMAT,messages:storyboardMessages({idea,count,genre:String(b.genre||"").slice(0,100),project:projectData})});
+  logAiUsage("POST /api/storyboards",result);
+  cost=textCostMicros(aiUsage(result));content=result.choices[0]?.message?.content;
+ }finally{await settleBudget(db,reserved.ticket,cost,"POST /api/storyboards");}
+ const story=JSON.parse(content||"{}");if(!isStory(story))throw Error("invalid story");
  // בדיקה שנכשלת היא הערה ליד התוצר, לא שגיאה (lib/studio/checks.ts)
  return NextResponse.json({story,warnings:storyWarnings(story,count)});
  }

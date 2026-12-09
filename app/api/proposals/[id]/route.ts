@@ -28,12 +28,12 @@ type Ctx = { params: Promise<{ id: string }> };
 const ARGS_HASH = /^[0-9a-f]{64}$/;
 
 /**
- * כשלים שבהם לא נוצר כלום, ולכן ההצעה משתחררת ל-pending (release_action_proposal): מכסת התמונות והמכסה הכללית נבדקות לפני
+ * כשלים שבהם לא נוצר כלום, ולכן ההצעה משתחררת ל-pending (release_action_proposal): מכסת התמונות, התקציב היומי והתקרה הכללית נבדקים לפני
  * כל עבודה, וכשל של ספק התמונות לא שומר תוצר (lib/studio/image-service.ts). **הנחה שלי** — המפרט לא מגדיר מה קורה לכרטיס
  * אחרי כשל כזה; ניסיון חוזר הוא לחיצה של המשתמש, לא שליחה אוטומטית. כשל של ספק התמונות כבר ניצל תמונה מהמכסה, כמו בסטודיו,
  * והכרטיס מציג כמה נשארו לפני הלחיצה הבאה
  */
-const RELEASABLE: ReadonlySet<string> = new Set(["image_quota", "global_quota", "provider_failed"]);
+const RELEASABLE: ReadonlySet<string> = new Set(["image_quota", "budget", "global_quota", "provider_failed"]);
 
 /** ההודעה כשההצעה כבר לא פתוחה לאישור, לפי הסטטוס שלה */
 const NOT_PENDING: Record<string, string> = {
