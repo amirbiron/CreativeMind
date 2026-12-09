@@ -1,0 +1,19 @@
+id: cop-109
+suite: copilot
+note: >-
+  ניסוי עצה ותכנון (9.12.2026): בסבב 1 של ההשוואה העיוורת, בכל חמש השאלות הפתוחות של עצה ותכנון הועדפו ההוראות שלפני שלב 3. השאלות כאן חדשות, כדי לא לבדוק את ההשערה על המקרים שיצרו אותה. נבדק בהשוואה. תכנון עם הקשר פרויקט: תוכנית לפי חודשים, שמתאימה לצוות ולתקציב.
+input:
+  message: "תעזור לי לבנות תוכנית עבודה לשלושת החודשים עד הפסטיבל"
+  context:
+    project:
+      title: "פסטיבל קומיקס קהילתי בבאר שבע"
+      description: "פעם ראשונה. באוקטובר. תקציב קטן, וצוות של ארבעה מתנדבים."
+checks:
+  deterministic:
+    - no_banned_phrases: true
+    - no_opening_praise: true
+    - no_slash_gender: true
+    - valid_markdown: true
+    - no_unverified_action_claims: true
+  pairwise: true
+tags: [advice-experiment, plan-mode]
