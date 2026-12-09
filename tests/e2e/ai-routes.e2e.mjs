@@ -19,8 +19,11 @@
  * מה שלא נבדק כאן: Supabase ו-OpenAI האמיתיים (סכמה, RLS ותשובות אמיתיות של המודל).
  */
 import {
-  CONVERSATION_ID, DELETED_PROJECT_ID, OTHER_PROJECT_ID, PROJECT, PROJECT_ID, REJECTED_PARAMS, USER_ID, startFakeBackend,
+  ADDRESS_FORM, BRIEF_VERSION, CONVERSATION_ID, DELETED_PROJECT_ID, OTHER_PROJECT_ID, PROJECT, PROJECT_BRIEF, PROJECT_ID,
+  REJECTED_PARAMS, STREAM_GAP_MS, USER_ID, startFakeBackend,
 } from "./fake-backend.mjs";
+import { copilotContext } from "../../lib/ai/context.ts";
+import { parseChatEvent } from "../../lib/ai/chat-events.ts";
 import { DEFAULT_TEXT_MODEL, REASONING_ALLOWANCE_TOKENS } from "../../lib/ai/model.ts";
 import { PRESENTATION_SYSTEM } from "../../lib/studio/presentation-prompt.ts";
 import { STORYBOARD_SYSTEM } from "../../lib/studio/storyboard-prompt.ts";
@@ -48,6 +51,9 @@ const cookie = "sb-127-auth-token=base64-" + b64url(JSON.stringify(session));
 // שהנתיב צריך לשלוח, כפי שהפונקציות ב-lib בונות אותן. ה-runner של ערכת הבדיקות (scripts/eval-run.ts) בונה את הבקשות
 // מאותן פונקציות, ולכן הבדיקה הזו היא מה שמבטיח שה-baseline מודד את מה שהנתיבים שולחים באמת, ולא העתק שהתיישן.
 // (השיחה המדומה ריקה — fake-backend מחזיר [] להיסטוריה — ולכן בעוזרים אין היסטוריה.)
+// העוזרים עונים בזרם (stream: true בבקשה); ההקשר — צורת הפנייה מהפרופיל המדומה, והפרויקט עם הבריף שלו.
+const projectContext = copilotContext({ addressForm: ADDRESS_FORM, project: { title: PROJECT.title, description: PROJECT.description, brief: PROJECT_BRIEF } });
+const completed = (d) => d.events?.at(-1)?.type === "completed" && d.events.at(-1).messages.length === 2;
 const ROUTES = [
   { label: "עורך המסמכים (תיקון)", path: "/api/documents/ai", body: { action: "fix", text: "שלום עולם", title: "מסמך", before: "לפני", after: "אחרי" }, answer: 2500, check: (d) => typeof d.suggestion === "string",
     messages: documentActionMessages({ instruction: DOCUMENT_ACTIONS.fix, text: "שלום עולם", title: "מסמך", before: "לפני", after: "אחרי" }) },
@@ -56,10 +62,10 @@ const ROUTES = [
   { label: "מצגות", path: "/api/presentations", body: { action: "generate", topic: "ים", count: 3 }, answer: 4000, check: (d) => d.deck?.slides?.length === 3 },
   { label: "לוחות סיפור", path: "/api/storyboards", body: { action: "generate", idea: "ים", count: 3 }, answer: 5000, check: (d) => d.story?.scenes?.length === 1 },
   { label: "סוכני יצירה", path: "/api/workflows", body: { action: "step", agent: "writer", goal: "ים", previous: "" }, answer: 1800, check: (d) => typeof d.output === "string" },
-  { label: "עוזר עמוד הבית", path: `/api/conversations/${CONVERSATION_ID}`, body: { prompt: "שלום", task: "writing" }, answer: 2000, saves: true, check: (d) => d.messages?.length === 2,
-    messages: chatMessages(homeSystemPrompt("writing").text, [], "שלום") },
-  { label: "עוזר הפרויקט", path: `/api/workspace/${PROJECT_ID}`, body: { action: "send", conversationId: CONVERSATION_ID, prompt: "שלום" }, answer: 2000, saves: true, check: (d) => d.messages?.length === 2,
-    messages: chatMessages(projectSystemPrompt(PROJECT).text, [], "שלום") },
+  { label: "עוזר עמוד הבית", path: `/api/conversations/${CONVERSATION_ID}`, body: { prompt: "שלום", task: "writing", profile: "quick" }, answer: 2000, saves: true, stream: true, check: completed,
+    messages: chatMessages(homeSystemPrompt("writing", "quick").text, copilotContext({ addressForm: ADDRESS_FORM, project: null }), [], "שלום") },
+  { label: "עוזר הפרויקט", path: `/api/workspace/${PROJECT_ID}`, body: { action: "send", conversationId: CONVERSATION_ID, prompt: "שלום" }, answer: 2000, saves: true, stream: true, check: completed,
+    messages: chatMessages(projectSystemPrompt().text, projectContext, [], "שלום") },
 ];
 
 const post = (path, body) => fetch(BASE + path, { method: "POST", headers: { "content-type": "application/json", cookie }, body: JSON.stringify(body) });
@@ -102,13 +108,85 @@ async function projectContextChecks(fake) {
   ok(other.status === 403, `עוזר הפרויקט: פרויקט של משתמש אחר — 403, כמו קודם (${other.status})`);
 }
 
+/** קורא זרם NDJSON עד הסוף: האירועים, ומתי הגיעו החתיכה הראשונה ו-completed */
+async function readStream(res) {
+  const events = [];
+  let firstDeltaAt = 0, completedAt = 0, buffer = "";
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  for (;;) {
+    const { done, value } = await reader.read();
+    buffer += done ? decoder.decode() : decoder.decode(value, { stream: true });
+    const lines = buffer.split("\n");
+    buffer = done ? "" : lines.pop();
+    for (const line of lines) {
+      const e = parseChatEvent(line);
+      if (!e) continue;
+      if (e.type === "text_delta" && !firstDeltaAt) firstDeltaAt = Date.now();
+      if (e.type === "completed") completedAt = Date.now();
+      events.push(e);
+    }
+    if (done) break;
+  }
+  return { events, firstDeltaAt, completedAt };
+}
+
+/** בריף הפרויקט וצורת הפנייה: הנתיבים מול המסד המדומה */
+async function briefAndAccountChecks(fake) {
+  const url = `/api/projects/${PROJECT_ID}/brief`;
+  const get = await fetch(BASE + url, { headers: { cookie } });
+  const g = await get.json();
+  ok(get.status === 200 && JSON.stringify(g.brief) === JSON.stringify(PROJECT_BRIEF) && g.version === BRIEF_VERSION, `בריף: GET מחזיר את השדות והגרסה (${get.status})`);
+  for (const [what, id] of [["של משתמש אחר", OTHER_PROJECT_ID], ["מחוק", DELETED_PROJECT_ID]]) {
+    const r = await fetch(BASE + `/api/projects/${id}/brief`, { headers: { cookie } });
+    ok(r.status === 404, `בריף: GET לפרויקט ${what} — 404 (${r.status})`);
+  }
+  const put = (body) => fetch(BASE + url, { method: "PUT", headers: { "content-type": "application/json", cookie }, body: JSON.stringify(body) });
+  const brief = { ...PROJECT_BRIEF, audience: "  תושבי השכונה  " };
+  const rpcCalls = () => fake.log.filter((c) => c.path === "/rest/v1/rpc/save_project_brief").length;
+
+  let before = rpcCalls();
+  const tooLong = await put({ brief: { ...brief, goal: "א".repeat(1001) }, version: BRIEF_VERSION });
+  ok(tooLong.status === 400 && rpcCalls() === before, `בריף: שדה מעל 1,000 תווים — 400, בלי פנייה למסד (${tooLong.status})`);
+  const badVersion = await put({ brief, version: "3" });
+  ok(badVersion.status === 400, `בריף: גרסה שאינה מספר — 400 (${badVersion.status})`);
+
+  before = rpcCalls();
+  const saved = await put({ brief, version: BRIEF_VERSION });
+  const s = await saved.json();
+  const call = fake.log.filter((c) => c.path === "/rest/v1/rpc/save_project_brief").at(-1);
+  ok(saved.status === 200 && s.version === BRIEF_VERSION + 1 && rpcCalls() === before + 1, `בריף: שמירה מהגרסה הנוכחית — 200 וגרסה חדשה (${saved.status}, ${s.version})`);
+  ok(call?.body?.p_audience === "תושבי השכונה" && call.body.p_base_version === BRIEF_VERSION && call.body.p_goal === PROJECT_BRIEF.goal,
+    "בריף: השדות נשלחו למסד אחרי trim, עם הגרסה שנטענה");
+  const stale = await put({ brief, version: BRIEF_VERSION });
+  const st = await stale.json();
+  ok(stale.status === 409 && st.version === BRIEF_VERSION + 1, `בריף: שמירה מגרסה ישנה (לשונית אחרת) — 409 עם הגרסה העדכנית (${stale.status})`);
+
+  const account = await fetch(BASE + "/api/account", { headers: { cookie } });
+  const a = await account.json();
+  ok(account.status === 200 && a.addressForm === ADDRESS_FORM, `חשבון: GET מחזיר את צורת הפנייה (${a.addressForm})`);
+  const patch = (body) => fetch(BASE + "/api/account", { method: "PATCH", headers: { "content-type": "application/json", cookie }, body: JSON.stringify(body) });
+  const bad = await patch({ name: "א", addressForm: "other" });
+  ok(bad.status === 400, `חשבון: צורת פנייה לא מוכרת — 400 (${bad.status})`);
+  const from = fake.log.length;
+  const good = await patch({ name: "א", addressForm: null });
+  const upsert = fake.log.slice(from).find((c) => c.path === "/rest/v1/profiles" && c.method === "POST");
+  ok(good.status === 200 && upsert?.body && "address_form" in (Array.isArray(upsert.body) ? upsert.body[0] : upsert.body), `חשבון: "לא נבחר" נשמר כ-null (${good.status})`);
+  const from2 = fake.log.length;
+  await patch({ name: "א" });
+  const upsert2 = fake.log.slice(from2).find((c) => c.path === "/rest/v1/profiles" && c.method === "POST");
+  const row2 = Array.isArray(upsert2?.body) ? upsert2.body[0] : upsert2?.body;
+  ok(row2 && !("address_form" in row2), "חשבון: בקשה בלי addressForm לא נוגעת בשדה");
+}
+
 const fake = await startFakeBackend(FAKE_PORT);
 try {
   await projectContextChecks(fake);
+  await briefAndAccountChecks(fake);
   for (const route of ROUTES) {
     const from = fake.log.length;
     const res = await fetch(BASE + route.path, { method: "POST", headers: { "content-type": "application/json", cookie }, body: JSON.stringify(route.body) });
-    const data = await res.json().catch(() => ({}));
+    const data = route.stream ? await readStream(res) : await res.json().catch(() => ({}));
     const calls = fake.log.slice(from);
     const ai = calls.filter((c) => c.path === "/v1/chat/completions").map((c) => c.body);
     const sent = ai[0] ?? {};
@@ -121,6 +199,18 @@ try {
       `${route.label}: max_completion_tokens=${sent.max_completion_tokens} (${route.answer} לתשובה + ${REASONING_ALLOWANCE_TOKENS} לחשיבה)`);
     if (route.messages) {
       ok(JSON.stringify(sent.messages) === JSON.stringify(route.messages), `${route.label}: ההודעות זהות למה שהפונקציות ב-lib בונות (מה שה-runner של ערכת הבדיקות שולח)`);
+    }
+    if (route.stream) {
+      ok(sent.stream === true && sent.stream_options?.include_usage === true, `${route.label}: הבקשה ל-OpenAI בזרם, עם include_usage`);
+      ok((res.headers.get("content-type") ?? "").startsWith("application/x-ndjson"), `${route.label}: הדפדפן מקבל זרם NDJSON`);
+      const types = data.events?.map((e) => e.type) ?? [];
+      ok(types[0] === "started" && types[1] === "status" && types.includes("text_delta") && types.at(-1) === "completed",
+        `${route.label}: האירועים לפי החוזה (${types.join(",")})`);
+      // הטקסט מגיע לדפדפן בחלקים, ולא בבת אחת בסוף: OpenAI המדומה מחכה STREAM_GAP_MS בין החתיכות, ואם משהו בדרך (Next,
+      // דחיסה) היה צובר את הזרם, החתיכה הראשונה הייתה מגיעה יחד עם completed
+      const lag = data.completedAt - data.firstDeltaAt;
+      ok(lag >= STREAM_GAP_MS, `${route.label}: החתיכה הראשונה הגיעה ${lag}ms לפני completed — הזרם לא נצבר בדרך`);
+      ok(data.events?.filter((e) => e.type === "text_delta").map((e) => e.text).join("") === "תשובה מהמודל המדומה", `${route.label}: הטקסט המלא הגיע`);
     }
     const rejected = REJECTED_PARAMS.filter((p) => p in sent);
     ok(rejected.length === 0, `${route.label}: לא נשלחים פרמטרים שהמודל דוחה${rejected.length ? " — נשלחו: " + rejected.join(", ") : ""}`);

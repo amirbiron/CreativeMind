@@ -1,5 +1,6 @@
 import { homeSystemPrompt, projectSystemPrompt } from "../ai/assistants.ts";
 import { CHAT_ANSWER_TOKENS, chatMessages } from "../ai/chat.ts";
+import { copilotContext } from "../ai/context.ts";
 import { fitHistory, readChatConfig } from "../ai/chat-config.ts";
 import { DOCUMENT_ACTIONS, customInstruction, documentActionMessages, documentAnswerTokens, documentPromptVersions, unwrapFence } from "../documents/ai-actions.ts";
 import { isDeck } from "../studio/presentation.ts";
@@ -17,9 +18,6 @@ import { VARIANTS, type VariantName } from "./variants.ts";
  * ‏lib/documents, ‏lib/studio), ולא מהעתק — כך ה-baseline מודד את הפרומפטים שרצים בפרודקשן. הבדיקה
  * tests/e2e/ai-routes.e2e.mjs שומרת שהנתיבים שולחים בדיוק את מה שהפונקציות האלה בונות.
  */
-
-/** הפרויקט כפי שהעוזר של הפרויקט שולח אותו: עם מזהה. במקרי הבדיקה המזהה קבוע (אין פרויקט אמיתי) */
-export const EVAL_PROJECT_ID = "00000000-0000-4000-8000-000000000000";
 
 export type ChatRequest = {
   kind: "chat";
@@ -46,14 +44,14 @@ export function buildRequest(fixture: Fixture, variant: VariantName | null = nul
     case "copilot": {
       const v = input.value;
       const layers = variant ? VARIANTS[variant].layers : undefined;
-      const system = v.project
-        ? projectSystemPrompt({ id: EVAL_PROJECT_ID, title: v.project.title, description: v.project.description }, layers)
-        : homeSystemPrompt(v.task ?? "chat", layers);
+      const system = v.project ? projectSystemPrompt(v.profile, layers) : homeSystemPrompt(v.task ?? "chat", v.profile, layers);
+      // אותה הודעת הקשר שהנתיבים שולחים (lib/ai/context.ts): יכולות, צורת הפנייה, והפרויקט עם הבריף
+      const context = copilotContext({ addressForm: v.addressForm, project: v.project });
       // אותה בחירת היסטוריה כמו במנוע (lib/ai/chat.ts): מהחדשה לישנה, לפי ההגדרות ממשתני הסביבה
       const config = readChatConfig(process.env);
       const history = fitHistory([...v.history].reverse(), config.historyMessages, config.historyMaxChars);
       return {
-        kind: "chat", answerTokens: CHAT_ANSWER_TOKENS, messages: chatMessages(system.text, history, v.message), responseFormat: null,
+        kind: "chat", answerTokens: CHAT_ANSWER_TOKENS, messages: chatMessages(system.text, context, history, v.message), responseFormat: null,
         promptVersions: system.versions,
       };
     }

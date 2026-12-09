@@ -1,5 +1,7 @@
 import OpenAI from "openai";
+import type { Stream } from "openai/streaming";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { CHAT_STREAM_CONTENT_TYPE, encodeChatEvent, type ChatEvent, type ChatMessageWire } from "./chat-events.ts";
 import { charCount } from "../documents/limits.ts";
 import { MAX_CHAT_PROMPT_CHARS, fitHistory, readChatConfig, type HistoryMessage } from "./chat-config.ts";
 import { logAiError, logAiUsage, textModel, textRequest } from "./model.ts";
@@ -35,12 +37,14 @@ export const CHAT_ANSWER_TOKENS = 2000;
 type Role = "user" | "assistant";
 
 /**
- * ההודעות שנשלחות למודל בתור אחד: הוראות המערכת, ההיסטוריה (מהישנה לחדשה, אחרי fitHistory), וההודעה החדשה.
- * מקום אחד למנוע ול-runner של ערכת הבדיקות, כדי שה-baseline ישלח בדיוק את המבנה שהעוזרים שולחים.
+ * ההודעות שנשלחות למודל בתור אחד: הוראות המערכת, הודעת ההקשר (lib/ai/context.ts — נתונים, לא הוראות), ההיסטוריה
+ * (מהישנה לחדשה, אחרי fitHistory), וההודעה החדשה. ההקשר לפני ההיסטוריה: בתוך שיחה הוא כמעט לא משתנה, וכך הוא חלק
+ * מהקידומת שנשמרת במטמון. מקום אחד למנוע ול-runner של ערכת הבדיקות, כדי שהערכה תשלח בדיוק את המבנה שהעוזרים שולחים.
  */
-export function chatMessages(system: string, history: readonly HistoryMessage[], prompt: string) {
+export function chatMessages(system: string, context: string, history: readonly HistoryMessage[], prompt: string) {
   return [
     { role: "system" as const, content: system },
+    { role: "user" as const, content: context },
     ...history.map((m) => ({ role: m.role, content: m.content })),
     { role: "user" as const, content: prompt },
   ];
@@ -81,8 +85,15 @@ export async function loadMessages(db: SupabaseClient, conversationId: string) {
 }
 
 /**
- * תור אחד בשיחה: שולח למודל את הוראות המערכת, את ההיסטוריה ואת ההודעה החדשה, ושומר את השאלה ואת התשובה.
- * השיחה כבר נבדקה בנתיב (שייכת למשתמש ולסוג הנכון). מחזיר סטטוס וגוף לדפדפן: { messages } או { error }.
+ * תור אחד בשיחה, בזמן אמת (חוזה האירועים ב-lib/ai/chat-events.ts). השיחה כבר נבדקה בנתיב (שייכת למשתמש ולסוג הנכון).
+ *
+ * מה שנכשל **לפני** שהתשובה מתחילה — הודעה לא תקינה, אין מפתח, מכסה, ושגיאה של OpenAI על הבקשה עצמה (create זורק לפני
+ * שמגיע טקסט) — חוזר כמו קודם: ChatResult עם סטטוס ושגיאה בעברית, והנתיב הופך אותו ל-JSON. משם והלאה — Response עם זרם
+ * NDJSON: started, ‏status, ‏text_delta, ובסוף completed (אחרי השמירה) או error.
+ *
+ * השמירה כמו קודם: השאלה והתשובה נשמרות יחד, ורק כשהתשובה הושלמה. תשובה שנקטעה (שגיאה באמצע, או שהדפדפן ביטל)
+ * לא נשמרת בכלל, וגם השאלה לא — כך אין בשיחה שאלה בלי תשובה. כשהדפדפן מבטל (סגר את הדף, עבר שיחה), הקריאה ל-OpenAI
+ * מבוטלת דרך AbortController (‏signal ב-RequestOptions של openai 4.104, ‏node_modules/openai/core.d.ts).
  */
 export async function runChatTurn(opts: {
   /** הנתיב שקרא למנוע, לשורת השימוש בטוקנים בלוג (logAiUsage). למשל "POST /api/workspace/[id]" */
@@ -91,8 +102,10 @@ export async function runChatTurn(opts: {
   conversationId: string;
   prompt: unknown;
   system: string;
-}): Promise<ChatResult> {
-  const { route, db, conversationId, system } = opts;
+  /** הודעת ההקשר (lib/ai/context.ts, ‏copilotContext) */
+  context: string;
+}): Promise<ChatResult | Response> {
+  const { route, db, conversationId, system, context } = opts;
   const prompt = parsePrompt(opts.prompt);
   if (typeof prompt !== "string") return prompt;
   if (!process.env.OPENAI_API_KEY) return reject(503, "מנוע ה-AI עדיין לא הוגדר.");
@@ -111,45 +124,104 @@ export async function runChatTurn(opts: {
   if (!allowed) return reject(429, "מכסת השימוש היומית נוצלה. נסו שוב מחר.");
 
   const model = textModel();
-  let completion: OpenAI.Chat.Completions.ChatCompletion;
+  const abort = new AbortController();
+  let completion: Stream<OpenAI.Chat.Completions.ChatCompletionChunk>;
   try {
     const ai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+    // stream_options.include_usage: השימוש בטוקנים מגיע בחתיכה האחרונה (ChatCompletionStreamOptions ב-
+    // node_modules/openai/resources/chat/completions/completions.d.ts); בלעדיו אין מה לרשום ב-logAiUsage
     completion = await ai.chat.completions.create({
       ...textRequest(CHAT_ANSWER_TOKENS),
-      messages: chatMessages(system, history, prompt),
-    });
+      messages: chatMessages(system, context, history, prompt),
+      stream: true,
+      stream_options: { include_usage: true },
+    }, { signal: abort.signal });
   } catch (err) {
     logChatError(`model ${model}`, err);
     return reject(502, "העוזר לא הצליח לענות כרגע. נסו שוב בעוד רגע.");
   }
-  logAiUsage(route, completion);
 
-  const choice = completion.choices[0];
-  const answer = choice?.message?.content ?? "";
-  if (!answer.trim()) {
-    const reason = choice?.finish_reason ?? "none";
-    logChatError(`model ${model}`, { message: `תשובה ריקה, finish_reason=${reason}, usage=${JSON.stringify(completion.usage ?? null)}` });
-    const error = reason === "length"
-      ? "העוזר הגיע למגבלת האורך של תשובה לפני שכתב טקסט. נסו שוב."
-      : "העוזר החזיר תשובה ריקה. נסו שוב.";
-    return reject(502, error);
+  const encoder = new TextEncoder();
+  let closed = false;
+  const body = new ReadableStream<Uint8Array>({
+    async start(controller) {
+      const send = (event: ChatEvent) => { if (!closed) controller.enqueue(encoder.encode(encodeChatEvent(event))); };
+      try {
+        send({ type: "started", conversationId });
+        send({ type: "status", code: "thinking" });
+        const result = await readAnswer(completion, send);
+        // הדפדפן ביטל: לא שומרים ולא רושמים שימוש — אין usage בזרם שנקטע (החתיכה האחרונה לא הגיעה)
+        if (abort.signal.aborted) return;
+        logAiUsage(route, { model: result.model, usage: result.usage, choices: [{ finish_reason: result.finishReason }] });
+        if (!result.answer.trim()) {
+          logChatError(`model ${model}`, { message: `תשובה ריקה, finish_reason=${result.finishReason ?? "none"}, usage=${JSON.stringify(result.usage)}` });
+          send({ type: "error", code: result.finishReason === "length" ? "length" : "empty_answer", retryable: true });
+          return;
+        }
+        const messages = await saveTurn(db, conversationId, prompt, result.answer, result.model ?? model, isFirstTurn);
+        send({ type: "completed", messages });
+      } catch (err) {
+        if (abort.signal.aborted) return;
+        logChatError(err instanceof SaveError ? "save turn" : `model ${model}`, err instanceof SaveError ? err.cause : err);
+        send({ type: "error", code: err instanceof SaveError ? "save_failed" : "model_failed", retryable: true });
+      } finally {
+        if (!closed) {
+          closed = true;
+          controller.close();
+        }
+      }
+    },
+    cancel() {
+      closed = true;
+      abort.abort();
+    },
+  });
+  return new Response(body, { status: 200, headers: { "Content-Type": CHAT_STREAM_CONTENT_TYPE, "Cache-Control": "no-store" } });
+}
+
+type StreamedAnswer = { answer: string; model: string | null; usage: unknown; finishReason: string | null };
+
+/** קורא את הזרם של OpenAI: שולח כל חתיכת טקסט כ-text_delta, ואוסף את התשובה, המודל, השימוש ו-finish_reason */
+async function readAnswer(stream: AsyncIterable<OpenAI.Chat.Completions.ChatCompletionChunk>, send: (e: ChatEvent) => void): Promise<StreamedAnswer> {
+  const out: StreamedAnswer = { answer: "", model: null, usage: null, finishReason: null };
+  for await (const chunk of stream) {
+    if (typeof chunk.model === "string") out.model = chunk.model;
+    if (chunk.usage) out.usage = chunk.usage;
+    const choice = chunk.choices[0];
+    const text = choice?.delta?.content;
+    if (typeof text === "string" && text) {
+      out.answer += text;
+      send({ type: "text_delta", text });
+    }
+    if (choice?.finish_reason) out.finishReason = choice.finish_reason;
   }
+  return out;
+}
 
+/** כשל בשמירה — כדי להבדיל אותו משגיאה של המודל, בהודעה למשתמש ובלוג. השגיאה של המסד ב-cause (ES2022) */
+class SaveError extends Error {
+  constructor(cause: unknown) {
+    super("save failed", { cause });
+  }
+}
+
+/** שומר את השאלה והתשובה יחד, ובהודעה הראשונה גם את שם השיחה. מחזיר את שתי ההודעות לפי seq */
+async function saveTurn(db: SupabaseClient, conversationId: string, prompt: string, answer: string, model: string, isFirstTurn: boolean): Promise<ChatMessageWire[]> {
   const { data: saved, error: saveError } = await db.from("messages").insert([
     { conversation_id: conversationId, role: "user" satisfies Role, content: prompt },
-    { conversation_id: conversationId, role: "assistant" satisfies Role, content: answer, model: completion.model },
+    { conversation_id: conversationId, role: "assistant" satisfies Role, content: answer, model },
   ]).select(`${MESSAGE_COLUMNS}, seq`);
-  if (saveError) throw saveError;
+  if (saveError) throw new SaveError(saveError);
 
   if (isFirstTurn) {
     const title = Array.from(prompt.replace(/\s+/g, " ")).slice(0, 80).join("");
     const { error: titleError } = await db.from("conversations").update({ title }).eq("id", conversationId);
+    // השם לא קריטי: השאלה והתשובה כבר נשמרו, והשיחה ממשיכה עם "שיחה חדשה". נרשם בלוג
     if (titleError) logChatError("conversation title", titleError);
   }
 
   // מוחזרות לפי seq, כדי שהשאלה תוצג לפני התשובה בלי להסתמך על הסדר שבו המסד החזיר אותן
-  const messages = (saved ?? [])
+  return (saved ?? [])
     .sort((a, b) => Number(a.seq) - Number(b.seq))
-    .map(({ id, role, content, created_at }) => ({ id, role, content, created_at }));
-  return { status: 200, body: { messages } };
+    .map(({ id, role, content, created_at }) => ({ id: String(id), role: role as Role, content: String(content), created_at: String(created_at) }));
 }

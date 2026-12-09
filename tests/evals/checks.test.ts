@@ -9,7 +9,7 @@ import { CHECKS, runChecks, type CheckContext, type CheckName, type EvalOutput }
 import type { Fixture, FixtureInput } from "../../lib/evals/fixtures.ts";
 import { imageGenerationBody } from "../../lib/studio/image.ts";
 
-const COPILOT: FixtureInput = { suite: "copilot", value: { message: "שאלה", project: null, task: "chat", history: [], capabilities: [] } };
+const COPILOT: FixtureInput = { suite: "copilot", value: { message: "שאלה", project: null, task: "chat", history: [], capabilities: [], profile: null, addressForm: null } };
 const doc = (text: string, extra: Partial<{ title: string; before: string; after: string }> = {}): FixtureInput => ({
   suite: "document", value: { action: "improve", instruction: null, text, title: extra.title ?? "", before: extra.before ?? "", after: extra.after ?? "" },
 });

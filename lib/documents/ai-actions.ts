@@ -86,7 +86,7 @@ const DOCUMENT_ROLE: PromptBlock = {
 };
 
 /** הוראות המערכת של העורך: כרטיס התפקיד לבדו — לפי הטבלה, העורך לא מקבל שכבה משותפת */
-export const DOCUMENT_SYSTEM: ComposedPrompt = systemPrompt("document-actions", DOCUMENT_ROLE);
+export const DOCUMENT_SYSTEM: ComposedPrompt = systemPrompt("document-actions", [DOCUMENT_ROLE]);
 
 /** כל הבלוקים של העורך — בשביל רשימת הגרסאות (lib/prompts/registry.ts) */
 export const DOCUMENT_BLOCKS: readonly PromptBlock[] = [DOCUMENT_ROLE, ...Object.values(ACTION_BLOCKS), CUSTOM_ACTION];

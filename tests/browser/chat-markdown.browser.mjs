@@ -10,6 +10,7 @@
  *     node tests/browser/chat-markdown.browser.mjs            # או BASE=http://127.0.0.1:PORT
  */
 import { createRequire } from "node:module";
+import { fulfillChatStream } from "./chat-stream-mock.mjs";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
@@ -84,15 +85,16 @@ function mockApi(page) {
     if (url.pathname === "/api/conversations/c1" && method === "POST") {
       const p = pair(body.prompt);
       state.messages.push(...p);
-      return json(route, 200, { messages: p });
+      return fulfillChatStream(route, p);
     }
+    if (url.pathname === `/api/projects/${PROJECT_ID}/brief`) return json(route, 200, { brief: { goal: "", audience: "", message: "", tone: "", constraints: "", rejected: "" }, version: 0 });
     if (url.pathname === `/api/workspace/${PROJECT_ID}`) {
       if (method === "GET") return json(route, 200, { project: { id: PROJECT_ID, title: "פרויקט", description: "" }, conversations: [{ id: "c1", title: "שיחה" }] });
       if (body.action === "load") return json(route, 200, { messages: state.messages });
       if (body.action === "send") {
         const p = pair(body.prompt);
         state.messages.push(...p);
-        return json(route, 200, { messages: p });
+        return fulfillChatStream(route, p);
       }
     }
     return json(route, 404, { error: "לא נמצא" });

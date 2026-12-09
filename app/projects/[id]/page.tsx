@@ -5,6 +5,11 @@ import {MessageCircle, Plus, Send, Sparkles} from "lucide-react";
 import {Notice, StudioHeader, Spinner} from "@/components/ui";
 import {CreativeWorkspace} from "@/components/documents/CreativeWorkspace";
 import {ChatMessage, type ChatMessageData} from "@/components/chat/ChatMessage";
+import {PendingReply} from "@/components/chat/PendingReply";
+import {ProfileTag} from "@/components/chat/ProfileTag";
+import {isAbort, useStreamingReply} from "@/components/chat/useStreamingReply";
+import {ProjectBrief} from "@/components/projects/ProjectBrief";
+import type {WorkProfile} from "@/lib/ai/work-profiles";
 type Conversation={id:string;title:string};
 export default function Workspace(){
  const {id}=useParams<{id:string}>();
@@ -17,20 +22,25 @@ export default function Workspace(){
  const [draft,setDraft]=useState("");
  const [error,setError]=useState("");
  const [busy,setBusy]=useState(false);
+ const [profile,setProfile]=useState<WorkProfile|null>(null);
+ const {pending,send:sendTurn}=useStreamingReply();
  async function request(body?:object){
  const res=await fetch(url,body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:{cache:"no-store"});
  const data=await res.json();if(!res.ok)throw Error(data.error);return data;
  }
- async function run(fn:()=>Promise<void>){setBusy(true);setError("");try{await fn();}catch(e){setError(e instanceof Error?e.message:"שגיאה");}finally{setBusy(false);}}
+ // ביטול (יציאה מהדף באמצע תשובה) אינו שגיאה שמציגים
+ async function run(fn:()=>Promise<void>){setBusy(true);setError("");try{await fn();}catch(e){if(!isAbort(e))setError(e instanceof Error?e.message:"שגיאה");}finally{setBusy(false);}}
  async function refresh(){const d=await request();setTitle(d.project.title);setConversations(d.conversations);}
  useEffect(()=>{void run(refresh);},[id]);
  async function select(cid:string){await run(async()=>{const d=await request({action:"load",conversationId:cid});setActive(cid);setMessages(d.messages);});}
  async function create(){await run(async()=>{const d=await request({action:"new"});setActive(d.conversation.id);setMessages([]);await refresh();});}
- async function send(){if(!prompt.trim()||!active)return;await run(async()=>{const d=await request({action:"send",conversationId:active,prompt});setMessages(m=>[...m,...d.messages]);setPrompt("");await refresh();});}
+ // התשובה בזמן אמת (components/chat/useStreamingReply.ts); השיחה מתעדכנת בהודעות שנשמרו, אחרי שהתור הושלם
+ async function send(){if(!prompt.trim()||!active)return;const sent=prompt;await run(async()=>{const saved=await sendTurn(url,{action:"send",conversationId:active,prompt:sent,profile},sent);setMessages(m=>[...m,...saved]);setPrompt(p=>p===sent?"":p);await refresh();});}
  return <>
  <StudioHeader backHref="/projects" backLabel="חזרה לפרויקטים"/>
  <main className="mx-auto max-w-7xl px-4 py-8 md:px-8">
  <h1 dir="auto" className="mb-6 text-[26px] leading-tight text-mk-fg md:text-[30px]">{title||"סביבת עבודה"}</h1>
+ <ProjectBrief key={id} projectId={id}/>
  {error&&<Notice tone="error" role="alert" className="mb-4">{error}</Notice>}
  <div className="grid gap-4 lg:grid-cols-[230px_minmax(0,1fr)_minmax(0,1fr)]">
  <aside className="mk-panel h-fit p-3">
@@ -47,12 +57,13 @@ export default function Workspace(){
    {messages.map(m=><ChatMessage key={m.id} message={m}>
     {m.role==="assistant"&&<button onClick={()=>setDraft(d=>d?d+"\n\n"+m.content:m.content)} className="mk-btn mk-btn-ghost mk-btn-sm -ms-2 mt-2"><Plus size={14}/>הוספה למשטח היצירה</button>}
    </ChatMessage>)}
-   {busy&&active&&<p className="mk-fade-in flex items-center gap-2.5 px-1 text-sm text-mk-muted-ink"><span className="mk-pulse-dot"/>רק רגע...</p>}
+   <PendingReply pending={pending}/>
+   {busy&&active&&!pending&&<p className="mk-fade-in flex items-center gap-2.5 px-1 text-sm text-mk-muted-ink"><span className="mk-pulse-dot"/>רק רגע...</p>}
   </div>
   <form onSubmit={e=>{e.preventDefault();void send();}} className="mt-4 border-t border-mk-border pt-4">
    <textarea aria-label="הודעה" disabled={!active||busy} value={prompt} onChange={e=>setPrompt(e.target.value)} maxLength={12000} placeholder="מה ניצור?" className="mk-input min-h-24"/>
    <div className="mt-2 flex items-center justify-between gap-3">
-    <span className="mk-meta">{prompt.length}/12000</span>
+    <div className="flex flex-wrap items-center gap-2"><ProfileTag value={profile} onChange={setProfile} disabled={busy}/><span className="mk-meta">{prompt.length}/12000</span></div>
     <button disabled={!active||busy||!prompt.trim()} className="mk-btn mk-btn-primary">{busy?<><Spinner/>רק רגע...</>:<>שליחה <Send size={15} className="-scale-x-100"/></>}</button>
    </div>
   </form>

@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { loadMessages, logChatError, runChatTurn } from "@/lib/ai/chat";
 import { homeSystemPrompt, homeTask } from "@/lib/ai/assistants";
+import { copilotContext } from "@/lib/ai/context";
+import { workProfile } from "@/lib/ai/work-profiles";
+import { loadAddressForm } from "@/lib/profile/address";
 import { isFail, isUuid, readBody } from "@/lib/documents/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -12,13 +15,13 @@ type Ctx = { params: Promise<{ id: string }> };
 async function homeConversation(ctx: Ctx) {
   const db = await createSupabaseServerClient();
   const { data: { user } } = await db.auth.getUser();
-  if (!user) return { db, conversation: null, status: 401 as const };
+  if (!user) return { db, user: null, conversation: null, status: 401 as const };
   const { id } = await ctx.params;
-  if (!isUuid(id)) return { db, conversation: null, status: 404 as const };
+  if (!isUuid(id)) return { db, user, conversation: null, status: 404 as const };
   const { data, error } = await db.from("conversations").select("id")
     .eq("id", id).eq("user_id", user.id).is("project_id", null).maybeSingle();
   if (error) throw error;
-  return { db, conversation: data, status: data ? (200 as const) : (404 as const) };
+  return { db, user, conversation: data, status: data ? (200 as const) : (404 as const) };
 }
 
 function denied(status: 401 | 404) {
@@ -38,19 +41,22 @@ export async function GET(_: NextRequest, ctx: Ctx) {
 
 export async function POST(req: NextRequest, ctx: Ctx) {
   try {
-    const { db, conversation, status } = await homeConversation(ctx);
-    if (!conversation) return denied(status as 401 | 404);
+    const { db, user, conversation, status } = await homeConversation(ctx);
+    if (!conversation || !user) return denied(status as 401 | 404);
     const body = await readBody(req);
     if (isFail(body)) return body.response;
+    const addressForm = await loadAddressForm(db, user.id, (err) => logChatError("address_form", err));
     const result = await runChatTurn({
       route: "POST /api/conversations/[id]",
       db,
       conversationId: conversation.id,
       prompt: body.prompt,
-      // הוראות המערכת לפי הכלי שנבחר (lib/ai/assistants.ts — אותו מקור שה-runner של ערכת הבדיקות בונה ממנו)
-      system: homeSystemPrompt(homeTask(body.task)).text,
+      // הוראות המערכת לפי הכלי והפרופיל שנבחרו, והקשר בלי פרויקט (lib/ai — אותו מקור שה-runner של ערכת הבדיקות בונה ממנו)
+      system: homeSystemPrompt(homeTask(body.task), workProfile(body.profile)).text,
+      context: copilotContext({ addressForm, project: null }),
     });
-    return NextResponse.json(result.body, { status: result.status });
+    // תשובה בזמן אמת (Response עם זרם), או שגיאה שקרתה לפני שהתחילה (JSON)
+    return result instanceof Response ? result : NextResponse.json(result.body, { status: result.status });
   } catch (err) {
     logChatError("POST /api/conversations/[id]", err);
     return NextResponse.json({ error: "הפעולה נכשלה. נסו שוב." }, { status: 500 });
