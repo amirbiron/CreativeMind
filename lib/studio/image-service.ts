@@ -4,8 +4,10 @@ import { isAdmin } from "../ai/admin.ts";
 import { reserveBudget, settleBudget } from "../ai/budget.ts";
 import { imageCostMicros, imageUsage, sumCosts } from "../ai/cost.ts";
 import { logAiError } from "../ai/model.ts";
-import { briefOrEmpty } from "../projects/brief-db.ts";
-import { projectForModel, type ProjectContext } from "../projects/context.ts";
+import type { ProjectContext, ProjectForModel } from "../projects/context.ts";
+import { projectContext, sceneEntry } from "../provenance/build.ts";
+import type { ContextManifest, ManifestEntry } from "../provenance/manifest.ts";
+import { isScene } from "./storyboard.ts";
 import {
   fallbackImagePrompt, imageGenerationBody, imageGenerationsUrl, imageModel, imageProviderProfile,
   type ImageFailureCode, type ImageRatio, type ImageStyle,
@@ -25,7 +27,14 @@ import { IMAGE_FALLBACK_NOTE, engineerImagePrompt } from "./image-prompt.ts";
  * כ-ok: false עם קוד; תקלה במסד או באחסון נזרקת, כמו שהייתה בנתיב. הקלט כבר נבדק אצל הקורא: תיאור עד 4,000 תווים, סגנון ויחס מהרשימות, ופרויקט של המשתמש או null.
  */
 
-export type ImageCreateInput = { description: string; style: ImageStyle; ratio: ImageRatio; project: ProjectContext | null };
+/**
+ * source — תמונת סצנה מלוח סיפור (D3): מזהה הסצנה (D1), ומזהה הסיפור כשהוא כבר נשמר (null — עוד לא נשמר). רק הסטודיו של לוחות
+ * הסיפור שולח את זה; תמונה מהגלריה, מה-Copilot או מריצה — בלי
+ */
+export type ImageCreateInput = {
+  description: string; style: ImageStyle; ratio: ImageRatio; project: ProjectContext | null;
+  source?: { storyboardId: string | null; sceneId: string };
+};
 
 /** cost — העלות של שתי הקריאות (המוח והמחולל) במיליוניות דולר, כשהיא ידועה (לשורת השלב בריצה; התקציב כבר נסגר כאן) */
 export type ImageCreateResult =
@@ -34,6 +43,8 @@ export type ImageCreateResult =
 
 /** route — שם הקורא, לשורות הלוג (למשל "POST /api/images" או "proposal generate_image") */
 export async function createImageAsset(db: SupabaseClient, userId: string, input: ImageCreateInput, route: string): Promise<ImageCreateResult> {
+  // רשומת הסצנה — לפני המכסה: קריאה זולה מהמסד, ותקלה בה לא צריכה לנצל תמונה מהמכסה
+  const scene = await sceneSourceEntry(db, userId, input);
   if (!isAdmin(userId)) {
     const { data: allowed, error: quotaError } = await db.rpc("reserve_image_generation");
     if (quotaError) throw quotaError;
@@ -48,8 +59,11 @@ export async function createImageAsset(db: SupabaseClient, userId: string, input
   let engineered: string | null;
   let request: ReturnType<typeof imageGenerationBody>;
   let encoded: string | null;
+  let context: Awaited<ReturnType<typeof projectContext>>;
   try {
-    engineered = await engineeredPrompt(ai, db, userId, input, route, costs);
+    // הפרויקט כפי שהוא נשלח למוח התמונות, ורשומת הבריף שלו — מאותה קריאה (D3). בתוך ה-try, כדי שהתקציב ייסגר גם אם היא נכשלת
+    context = await projectContext(db, userId, input.project, route);
+    engineered = await engineeredPrompt(ai, input, context.project, route, costs);
     request = imageGenerationBody({ prompt: engineered ?? fallbackImagePrompt(input.description, input.style), ratio: input.ratio });
     const generated = await generateImage(ai, request, route);
     costs.push(generated.cost);
@@ -64,7 +78,13 @@ export async function createImageAsset(db: SupabaseClient, userId: string, input
   const path = userId + "/" + name;
   const { error: uploadError } = await db.storage.from("creative-assets").upload(path, Buffer.from(encoded, "base64"), { contentType: "image/png", upsert: false });
   if (uploadError) throw uploadError;
-  const metadata = { prompt: input.description, style: input.style, ratio: input.ratio, size: request.size, ...(engineered ? { engineered_prompt: engineered } : {}) };
+  // ה-manifest (D3): הבריף — רק כשההנחיה של המוח שימשה ליצירה (בחזרה לתיאור המקורי הבריף לא השפיע על התמונה); הסצנה — כשהתמונה
+  // נוצרה מהתיאור החזותי שלה, בכל מקרה. scene_id — החיבור לסצנה בעורך, גם כשאין רשומה (הסיפור עוד לא נשמר, או שהסצנה שונה במסד)
+  const manifest: ContextManifest = { v: 1, entries: [...(engineered ? context.entries : []), ...(scene ? [scene] : [])] };
+  const metadata = {
+    prompt: input.description, style: input.style, ratio: input.ratio, size: request.size, ...(engineered ? { engineered_prompt: engineered } : {}),
+    ...(input.source ? { scene_id: input.source.sceneId } : {}), manifest,
+  };
   const { data: asset, error: insertError } = await db.from("assets")
     .insert({ user_id: userId, project_id: input.project?.id ?? null, asset_type: "image", storage_path: path, file_name: name, mime_type: "image/png", metadata })
     .select("id")
@@ -123,15 +143,14 @@ async function generateImage(ai: OpenAI, request: ReturnType<typeof imageGenerat
  * ההנחיה של מוח התמונות, או null כשצריך לחזור לתיאור המקורי. כל סיבה לחזרה נרשמת בלוג — בלי התיאור ובלי ההנחיה (K7) —
  * כי בלי זה הכשל נראה למשתמש רק כהערה, ואין ממנו עקבות בשרת. העלות של הקריאה למוח, כשהייתה, נוספת ל-costs (התקציב).
  */
-async function engineeredPrompt(ai: OpenAI, db: SupabaseClient, userId: string, input: ImageCreateInput, route: string, costs: (number | null)[]): Promise<string | null> {
+async function engineeredPrompt(ai: OpenAI, input: ImageCreateInput, project: ProjectForModel | null, route: string, costs: (number | null)[]): Promise<string | null> {
   const model = imageModel();
   const profile = imageProviderProfile(model);
   if (!profile) {
     console.error(`[ai] ${route}: אין פרופיל ספק למודל ${model} — התמונה נוצרת מהתיאור המקורי`);
     return null;
   }
-  // הפרויקט עם הבריף; כשל בקריאת הבריף נרשם בלוג, והמוח עובד בלעדיו (briefOrEmpty)
-  const project = input.project && projectForModel(input.project, await briefOrEmpty(db, userId, input.project.id, (err) => logAiError("brief", route, err)));
+  // הפרויקט עם הבריף (projectContext, אצל הקורא); כשל בקריאת הבריף נרשם בלוג שם, והמוח עובד בלעדיו
   const { result, cost } = await engineerImagePrompt(ai, { description: input.description, style: input.style, ratio: input.ratio, project, model, profile },
     `${route} (engineer)`, (err) => logAiError("ai", `${route} (engineer)`, err));
   costs.push(cost);
@@ -140,4 +159,21 @@ async function engineeredPrompt(ai: OpenAI, db: SupabaseClient, userId: string, 
     return null;
   }
   return result.prompt;
+}
+
+/**
+ * רשומת הסצנה של תמונת סצנה (D3): הסיפור שמור ושל המשתמש, הסצנה קיימת בו, והתיאור החזותי שלה במסד זהה למה שנשלח עכשיו. בכל מקרה
+ * אחר — הסיפור עוד לא נשמר, של משתמש אחר, הסצנה לא נמצאה, או שהמשתמש ערך ולא שמר — אין רשומה, והתמונה נשמרת כמו תמיד. ה-hash
+ * מחושב מהסצנה ששמורה במסד, לא ממה שהדפדפן שלח
+ */
+async function sceneSourceEntry(db: SupabaseClient, userId: string, input: ImageCreateInput): Promise<ManifestEntry | null> {
+  const storyboardId = input.source?.storyboardId;
+  if (!input.source || !storyboardId) return null;
+  const { data, error } = await db.from("storyboards").select("scenes").eq("id", storyboardId).eq("user_id", userId).maybeSingle();
+  if (error) throw error;
+  const scenes = (data as { scenes?: unknown } | null)?.scenes;
+  if (!Array.isArray(scenes)) return null;
+  const stored = scenes.find((s) => isScene(s) && s.id === input.source?.sceneId);
+  if (!stored || !isScene(stored) || stored.visual !== input.description) return null;
+  return sceneEntry(storyboardId, input.source.sceneId, stored.visual);
 }

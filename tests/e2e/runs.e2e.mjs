@@ -13,6 +13,7 @@
 import { BUDGET_MESSAGES } from "../../lib/ai/budget-messages.ts";
 import { parseChatEvent } from "../../lib/ai/chat-events.ts";
 import { STEP_LABELS } from "../../lib/runs/plan.ts";
+import { contentHash } from "../../lib/provenance/build.ts";
 import { CONVERSATION_ID, DOCUMENT_ID, FIXED_DECK_TITLE, PROJECT, PROJECT_ID, USER_ID, startFakeBackend } from "./fake-backend.mjs";
 
 const BASE = process.env.BASE || "http://127.0.0.1:3100";
@@ -206,6 +207,12 @@ async function documentFlow(fake) {
   const data = deckReq ? JSON.parse(deckReq.body.messages[1].content) : {};
   ok(data.source_document?.title === "תוכנית עסקית" && data.source_document.content === "בית קפה ברחוב הרצל, 40 מקומות ישיבה." && !String(data.topic).includes("השם שנבחר"),
     "מצגת ממסמך: המסמך נשלח כ-source_document, בלי שם שנבחר");
+  // D3: המצגת שנוצרה בריצה שומרת את מה שנשלח למודל כהקשר — המסמך (מזהה, גרסה, hash של מה שנשלח) והבריף
+  const deckId = step(done.run, "deck")?.artifact?.id;
+  const manifest = fake.runs.presentations.find((p) => p.id === deckId)?.source_manifest;
+  const docEntry = manifest?.entries?.find((e) => e.kind === "document");
+  ok(docEntry?.id === DOCUMENT_ID && docEntry.revision === 2 && docEntry.contentHash === contentHash(data.source_document) && manifest.entries.some((e) => e.kind === "brief" && e.id === PROJECT_ID),
+    "D3 מצגת ממסמך: נשמר manifest עם המסמך (גרסה ו-hash של מה שנשלח) ועם הבריף");
 }
 
 async function blockedAndControls(fake) {

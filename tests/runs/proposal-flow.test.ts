@@ -104,7 +104,7 @@ async function runWorkflow(documents: Row[], args: Row = FROM_DOC) {
 }
 
 test("run_workflow: יוצר ריצה עם השלבים וההערכה מהקוד, טוקן הביצוע וגרסאות הבלוקים; מחזיר את עמוד הריצה", async () => {
-  const r = await runWorkflow([{ id: DOC, user_id: USER, project_id: PROJECT, title: "תוכנית עסקית", content: "תוכן" }]);
+  const r = await runWorkflow([{ id: DOC, user_id: USER, project_id: PROJECT, title: "תוכנית עסקית", content: "תוכן", revision: 1 }]);
   assert.deepEqual(r.outcome, { ok: true, result: { runId: RUN, url: `/runs/${RUN}` } });
   const call = r.rpcCalls.find((c) => c.name === "create_workflow_run");
   const plan = parsePlan(FROM_DOC);
@@ -120,7 +120,7 @@ test("run_workflow: יוצר ריצה עם השלבים וההערכה מהקו�
 });
 
 test("run_workflow: המסמך נמחק, עבר פרויקט או ארוך מדי — הריצה לא נוצרת", async () => {
-  const doc = { id: DOC, user_id: USER, project_id: PROJECT, title: "תוכנית עסקית", content: "תוכן" };
+  const doc = { id: DOC, user_id: USER, project_id: PROJECT, title: "תוכנית עסקית", content: "תוכן", revision: 1 };
   for (const [documents, code] of [
     [[], "document_missing"],
     [[{ ...doc, project_id: "other" }], "document_missing"],

@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { IMAGE_ENGINEER_SYSTEM } from "../studio/image-prompt.ts";
 import { PRESENTATION_SYSTEM } from "../studio/presentation-prompt.ts";
 import { charCount } from "../documents/limits.ts";
+import type { ContextManifest } from "../provenance/manifest.ts";
 import { isUuid } from "../uuid.ts";
 import { DIRECTOR_SYSTEM } from "./director-prompt.ts";
 import { planEstimateMicros, planSteps, type StepKind, type WorkPlan } from "./plan.ts";
@@ -29,13 +30,15 @@ export function runPromptVersions(plan: WorkPlan): string[] {
 }
 
 /** מסמך של המשתמש בפרויקט (K12). null — לא נמצא, או לא שלו, או בפרויקט אחר */
-export async function loadProjectDocument(db: SupabaseClient, userId: string, projectId: string, documentId: string): Promise<{ id: string; title: string; content: string } | null> {
+export async function loadProjectDocument(db: SupabaseClient, userId: string, projectId: string, documentId: string): Promise<{ id: string; revision: number; title: string; content: string } | null> {
   if (!isUuid(documentId)) return null;
-  const { data, error } = await db.from("documents").select("id, title, content").eq("id", documentId).eq("user_id", userId).eq("project_id", projectId).maybeSingle();
+  const { data, error } = await db.from("documents").select("id, title, content, revision").eq("id", documentId).eq("user_id", userId).eq("project_id", projectId).maybeSingle();
   if (error) throw error;
   if (!data) return null;
-  const d = data as { id: unknown; title: unknown; content: unknown };
-  return { id: String(d.id), title: String(d.title), content: String(d.content) };
+  const d = data as { id: unknown; title: unknown; content: unknown; revision: unknown };
+  // הגרסה — לרשומת המסמך ב-manifest (D3); עמודה not null במסד, ולכן ערך אחר הוא תקלה ולא "אין גרסה"
+  if (typeof d.revision !== "number" || !Number.isInteger(d.revision)) throw new Error("documents.revision לא תקין במסד");
+  return { id: String(d.id), revision: d.revision, title: String(d.title), content: String(d.content) };
 }
 
 /**
@@ -95,7 +98,8 @@ export async function markDispatched(db: SupabaseClient, stepId: string, leaseOw
 
 export type StepArtifact =
   | { type: "document"; title: string; content: string }
-  | { type: "presentation"; title: string; slides: unknown; id?: string }
+  /** source_manifest — רק ביצירה (D3): עדכון של מצגת קיימת (סבב התיקון) לא נוגע ב-manifest שנשמר כשהיא נוצרה */
+  | { type: "presentation"; title: string; slides: unknown; id?: string; source_manifest?: ContextManifest }
   | { type: "asset"; id: string };
 
 export type StepResult =

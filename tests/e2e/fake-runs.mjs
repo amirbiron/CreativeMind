@@ -98,7 +98,7 @@ export function createRunsStore({ userId, proposals, documents, assets }) {
         if (p_artifact) {
           if (artType === "document") {
             artId = crypto.randomUUID();
-            documents.push({ id: artId, user_id: userId, project_id: run.project_id, title: p_artifact.title, content: p_artifact.content, updated_at: now() });
+            documents.push({ id: artId, user_id: userId, project_id: run.project_id, title: p_artifact.title, content: p_artifact.content, revision: 1, updated_at: now() });
           } else if (artType === "presentation" && p_artifact.id) {
             const p = presentations.find((x) => x.id === p_artifact.id && x.user_id === userId && x.project_id === run.project_id);
             if (!p) throw new RpcError("presentation not found");
@@ -106,7 +106,9 @@ export function createRunsStore({ userId, proposals, documents, assets }) {
             artId = p.id;
           } else if (artType === "presentation") {
             artId = crypto.randomUUID();
-            presentations.push({ id: artId, user_id: userId, project_id: run.project_id, title: p_artifact.title, slides: p_artifact.slides, theme: "light", updated_at: now() });
+            // ה-manifest (D3) — רק ביצירה, כמו במסד; העדכון (למעלה) לא נוגע בו
+            const manifest = p_artifact.source_manifest && typeof p_artifact.source_manifest === "object" && !Array.isArray(p_artifact.source_manifest) ? p_artifact.source_manifest : null;
+            presentations.push({ id: artId, user_id: userId, project_id: run.project_id, title: p_artifact.title, slides: p_artifact.slides, theme: "light", source_manifest: manifest, updated_at: now() });
           } else if (artType === "asset") {
             if (!assets.some((a) => a.id === p_artifact.id && a.user_id === userId)) throw new RpcError("asset not found");
             artId = p_artifact.id;

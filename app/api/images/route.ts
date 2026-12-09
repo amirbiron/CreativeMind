@@ -4,6 +4,7 @@ import {IMAGE_FAILURE_MESSAGES,imageRatio,imageStyle} from "@/lib/studio/image";
 import {createImageAsset} from "@/lib/studio/image-service";
 import {logAiError} from "@/lib/ai/model";
 import {loadOwnedProject} from "@/lib/projects/context";
+import {isUuid} from "@/lib/uuid";
 export const runtime="nodejs";
 export async function GET(){
  try{
@@ -39,8 +40,15 @@ export async function POST(req:NextRequest){
  // הבעלות (user_id, ולא מחוק) והמזהה נבדקים ב-loadOwnedProject — אותה פונקציה של שאר הסטודיו. הכותרת והתיאור נשלחים למוח
  const project=body.projectId?await loadOwnedProject(db,user.id,body.projectId):null;
  if(body.projectId&&!project)return NextResponse.json({error:"הפרויקט לא נמצא"},{status:404});
+ // תמונת סצנה מלוח סיפור (D3): מזהה הסצנה, ומזהה הסיפור כשהוא כבר נשמר. צורה לא תקינה — 400, ולא התעלמות בשקט
+ let source:{storyboardId:string|null;sceneId:string}|undefined;
+ if(body.source!==undefined){
+  const s=body.source;
+  if(typeof s!=="object"||s===null||!isUuid(s.sceneId)||(s.storyboardId!==undefined&&s.storyboardId!==null&&!isUuid(s.storyboardId)))return NextResponse.json({error:"בקשה לא תקינה"},{status:400});
+  source={storyboardId:isUuid(s.storyboardId)?s.storyboardId:null,sceneId:s.sceneId};
+ }
  // המכסות, מוח התמונות, המחולל והשמירה — lib/studio/image-service.ts, אותה פונקציה של הכלי generate_image של ה-Copilot
- const result=await createImageAsset(db,user.id,{description:prompt,style,ratio,project},"POST /api/images");
+ const result=await createImageAsset(db,user.id,{description:prompt,style,ratio,project,source},"POST /api/images");
  if(!result.ok)return NextResponse.json({error:IMAGE_FAILURE_MESSAGES[result.code]},{status:result.code==="provider_failed"?502:429});
  return NextResponse.json({ok:true,warnings:result.warnings});
  }catch(err){logAiError("ai","POST /api/images",err);return NextResponse.json({error:"יצירת התמונה או שמירתה נכשלה"},{status:500});}

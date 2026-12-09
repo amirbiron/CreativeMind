@@ -6,8 +6,10 @@
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { executeNextStep } from "../../lib/runs/execute.ts";
+import { loadProjectDocument } from "../../lib/runs/store.ts";
 import type { WorkPlan } from "../../lib/runs/plan.ts";
 import { isUuid } from "../../lib/uuid.ts";
+import { contentHash } from "../../lib/provenance/build.ts";
 import { DECK, DOC, PROJECT, REPLY_COST, RUN, STEP, USER, fakeDb, model, quietly, resetEnv, slides, type FakeDbOpts, type Row } from "./fakes.ts";
 
 const brief = { objective: "להשיק בית קפה", audience: "תושבי השכונה", message: "המקום הקבוע שלך", tone: "חם", constraints: "", success: "100 לקוחות בחודש" };
@@ -116,7 +118,11 @@ test("שמות: התקציב היומי נוצל — budget (או global_quota),
 test("מצגת בהשקה: מהשם שנבחר ומהבריף; מכסת המצגות והתקציב; התוצר — מצגת חדשה בפרויקט", async () => {
   const r = await advance({
     claim: claimed("deck", "presentation"),
-    tables: { workflow_runs: [runRow(LAUNCH)], workflow_steps: [stepRow("names", "names", { approval: { name: "פינה" } }), stepRow("deck", "presentation", { status: "running" })] },
+    tables: {
+      workflow_runs: [runRow(LAUNCH)], workflow_steps: [stepRow("names", "names", { approval: { name: "פינה" } }), stepRow("deck", "presentation", { status: "running" })],
+      // בריף הפרויקט במסד (עמודות brief_*) — נשלח למודל, ונרשם ב-manifest (D3)
+      projects: [{ id: PROJECT, user_id: USER, title: "בית קפה", description: "", status: "active", brief_version: 3, brief_goal: "להשיק בית קפה", brief_audience: "", brief_message: "", brief_tone: "חם", brief_constraints: "", brief_rejected: "" }],
+    },
   });
   assert.deepEqual(r.outcome, { status: "ran", key: "deck", ok: true });
   const req = model.requests[0];
@@ -132,9 +138,13 @@ test("מצגת בהשקה: מהשם שנבחר ומהבריף; מכסת המצג
   assert.ok(r.events.indexOf("rpc:reserve_presentation_generation") < r.events.indexOf("rpc:reserve_ai_budget"));
   const f = r.finishes[0];
   // המזהים מהשרת (D1): לכל שקופית UUID משלה, והתוכן כמו שהמודל החזיר
-  const art = f.p_artifact as { type: string; title: string; slides: { id: string }[] };
+  const { source_manifest: manifest, ...art } = f.p_artifact as { type: string; title: string; slides: { id: string }[]; source_manifest: unknown };
   assert.deepEqual({ ...art, slides: art.slides.map(({ id: _, ...rest }) => rest) }, { type: "presentation", title: "בית הקפה השכונתי", slides: slides(3) });
   assert.ok(art.slides.every((x) => isUuid(x.id)) && new Set(art.slides.map((x) => x.id)).size === 3, "מזהה ייחודי לכל שקופית");
+  // D3: הבריף שנשלח נרשם עם המצגת — ה-hash הוא של שדה ה-brief כפי שהגיע למודל
+  const sentBrief = (req.data?.project as Row).brief;
+  assert.deepEqual(sentBrief, { goal: "להשיק בית קפה", tone: "חם" });
+  assert.deepEqual(manifest, { v: 1, entries: [{ kind: "brief", id: PROJECT, revision: 3, contentHash: contentHash(sentBrief), parts: ["goal", "tone"] }] });
   assert.deepEqual(f.p_output, { title: "בית הקפה השכונתי", slides: 3, warnings: [] });
   assert.equal(f.p_cost, REPLY_COST);
 });
@@ -152,12 +162,16 @@ test("מצגת בהשקה בלי שם שנבחר — name_missing, בלי קרי
 });
 
 test("מצגת ממסמך: המסמך נטען מהמסד (של המשתמש ובפרויקט) ונשלח כ-source_document; נמחק — document_missing; ארוך מדי — document_too_long", async () => {
-  const doc = { id: DOC, user_id: USER, project_id: PROJECT, title: "תוכנית עסקית", content: "בית קפה ברחוב הרצל, 40 מקומות." };
+  const doc = { id: DOC, user_id: USER, project_id: PROJECT, title: "תוכנית עסקית", content: "בית קפה ברחוב הרצל, 40 מקומות.", revision: 4 };
   const base = { workflow_runs: [runRow(FROM_DOC)], workflow_steps: [stepRow("deck", "presentation", { status: "running" })] };
   const r = await advance({ claim: claimed("deck", "presentation"), tables: { ...base, documents: [doc] } });
   assert.deepEqual(r.outcome, { status: "ran", key: "deck", ok: true });
   assert.deepEqual(model.requests[0].data?.source_document, { title: "תוכנית עסקית", content: "בית קפה ברחוב הרצל, 40 מקומות." });
   assert.ok(!String(model.requests[0].data?.topic).includes("השם שנבחר"));
+  // D3: המסמך נרשם כמקור — המזהה, הגרסה, וה-hash של מה שנשלח (הכותרת והתוכן). בלי בריף בפרויקט — בלי רשומת בריף
+  assert.deepEqual((r.finishes[0].p_artifact as { source_manifest: unknown }).source_manifest, {
+    v: 1, entries: [{ kind: "document", id: DOC, revision: 4, contentHash: contentHash({ title: "תוכנית עסקית", content: "בית קפה ברחוב הרצל, 40 מקומות." }) }],
+  });
 
   const cases: [Row[], string][] = [
     [[], "document_missing"],
@@ -174,6 +188,15 @@ test("מצגת ממסמך: המסמך נטען מהמסד (של המשתמש ו�
   // בדיוק בתקרה — עובר
   const edge = await advance({ claim: claimed("deck", "presentation"), tables: { ...base, documents: [{ ...doc, content: "א".repeat(60_000) }] } });
   assert.equal(edge.finishes[0].p_ok, true);
+});
+
+test("loadProjectDocument: גרסת המסמך (לרשומה ב-manifest) — מספר שלם; ערך אחר במסד הוא תקלה שנזרקת, ולא מסמך בלי גרסה", async () => {
+  const doc = { id: DOC, user_id: USER, project_id: PROJECT, title: "ת", content: "ג", revision: 3 };
+  const good = await loadProjectDocument(fakeDb({ tables: { documents: [doc] } }).db, USER, PROJECT, DOC);
+  assert.deepEqual(good, { id: DOC, revision: 3, title: "ת", content: "ג" });
+  for (const revision of [null, undefined, "3", 1.5]) {
+    await assert.rejects(loadProjectDocument(fakeDb({ tables: { documents: [{ ...doc, revision }] } }).db, USER, PROJECT, DOC), /documents\.revision/, String(revision));
+  }
 });
 
 // ---------- תמונה
@@ -283,6 +306,8 @@ test("תיקון שלא שינה את מספר השקופיות: כל שקופי
   const art = r.finishes[0].p_artifact as { slides: { id: string; title: string }[] };
   assert.deepEqual(art.slides.map((x) => x.id), DECK_SLIDE_IDS);
   assert.equal(art.slides[0].title, "טענה מתוקנת");
+  // D3: עדכון של מצגת קיימת לא נוגע ב-manifest שנשמר כשהיא נוצרה — התוצר של התיקון בלי source_manifest
+  assert.equal("source_manifest" in (r.finishes[0].p_artifact as object), false);
 });
 
 test("מזהים שהמודל החזיר לא נשמרים (D1): ביצירת המצגת, ובתיקון שבו מספר השקופיות השתנה — כל שקופית מקבלת מזהה מהשרת", async () => {
