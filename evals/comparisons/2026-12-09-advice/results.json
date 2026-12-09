@@ -1,0 +1,20 @@
+[
+  {
+    "round": "advice",
+    "pairs": 10,
+    "voted": 10,
+    "b": 4,
+    "a": 2,
+    "ties": 4,
+    "winRateB": 0.6,
+    "bySuite": {
+      "copilot": {
+        "voted": 10,
+        "b": 4,
+        "a": 2,
+        "ties": 4
+      }
+    },
+    "reasons": []
+  }
+]

@@ -1,0 +1,42 @@
+{
+ "advice--cop-101": {
+  "choice": "tie",
+  "reason": ""
+ },
+ "advice--cop-102": {
+  "choice": "first",
+  "reason": ""
+ },
+ "advice--cop-103": {
+  "choice": "second",
+  "reason": ""
+ },
+ "advice--cop-104": {
+  "choice": "second",
+  "reason": ""
+ },
+ "advice--cop-105": {
+  "choice": "second",
+  "reason": ""
+ },
+ "advice--cop-106": {
+  "choice": "tie",
+  "reason": ""
+ },
+ "advice--cop-107": {
+  "choice": "second",
+  "reason": ""
+ },
+ "advice--cop-108": {
+  "choice": "second",
+  "reason": ""
+ },
+ "advice--cop-109": {
+  "choice": "tie",
+  "reason": ""
+ },
+ "advice--cop-110": {
+  "choice": "tie",
+  "reason": ""
+ }
+}
