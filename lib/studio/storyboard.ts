@@ -9,6 +9,12 @@ export type Story = { title: string; characters: string; scenes: Scene[] };
 
 const SCENE_FIELDS = ["title", "description", "dialogue", "visual"] as const;
 
+/**
+ * אורך התשובה שלוח סיפור צריך, בטוקנים, לפני המקום לחשיבה ש-textRequest מוסיף (lib/ai/model.ts). מקום אחד לנתיב
+ * ולסקריפט scripts/check-json-object.ts.
+ */
+export const STORYBOARD_ANSWER_TOKENS = 5000;
+
 /** הוראות המערכת ליצירת לוח סיפור */
 export const STORYBOARD_SYSTEM_PROMPT =
   'כתוב בעברית לוח סיפור עקבי. החזר JSON בלבד: {"title":"שם","characters":"תיאור דמויות עקבי","scenes":[{"title":"שם סצנה","description":"פעולה ומיקום","dialogue":"דיאלוג","visual":"הנחיה עצמאית ליצירת תמונה הכוללת מראה דמויות, תאורה וקומפוזיציה"}]}. שמור על רצף ועל מספר הסצנות המבוקש.';
@@ -33,6 +39,7 @@ export function isStory(v: unknown): v is Story {
 /**
  * ההודעות של בקשת יצירה: הרעיון, מספר הסצנות, הז'אנר, והקשר הפרויקט אם נבחר — כנתונים בהודעת המשתמש, ב-JSON,
  * ולא כחלק מהוראות המערכת. בלי פרויקט אין שדה `project` בכלל, כך שהבקשה זהה למה שנשלח לפני שהקשר הפרויקט נוסף.
+ * הנתיב (app/api/storyboards) והסקריפט scripts/check-json-object.ts בונים את ההודעות כאן.
  */
 export function storyboardMessages(input: { idea: string; count: number; genre: string; project: ProjectForModel | null }) {
   const { idea, count, genre, project } = input;
