@@ -14,8 +14,8 @@ import { VOICE } from "./layers/voice.ts";
  *   Voice — שפה, Markdown וסגנון עברית: למי שכותב טקסט עברי חדש שאנשים יקראו.
  *   Conversation — שיקול דעת, אמת, פורמט ופנייה למשתמש: רק למי שמדבר איתו.
  *
- * ההרכבה תמיד בסדר Base ← Voice ← Conversation ← כרטיס התפקיד: הקבוע בהתחלה, בשביל ה-caching של OpenAI. הסדר נקבע
- * כאן (LAYER_ORDER) ולא לפי הסדר שבו התפקיד רשום בטבלה.
+ * ההרכבה תמיד באותו סדר — Base, אחריה Voice, אחריה Conversation, ובסוף כרטיס התפקיד: הקבוע בהתחלה, בשביל
+ * ה-caching של OpenAI. הסדר נקבע כאן (LAYER_ORDER) ולא לפי הסדר שבו השכבות רשומות בשורה של התפקיד בטבלה.
  */
 
 export const LAYER_ORDER = ["base", "voice", "conversation"] as const;

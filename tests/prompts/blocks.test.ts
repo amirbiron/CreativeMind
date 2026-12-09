@@ -113,7 +113,7 @@ const ROUTES = [
   { name: "פעולות העורך", role: "document-actions", system: DOCUMENT_SYSTEM, card: "document-editor@2" },
 ] as const;
 
-test("כל נתיב מקבל בדיוק את השכבות שלו, בסדר Base ← Voice ← Conversation, ואחריהן הכרטיס", () => {
+test("כל נתיב מקבל בדיוק את השכבות שלו, בסדר Base, ‏Voice, ‏Conversation, ואחריהן הכרטיס", () => {
   for (const route of ROUTES) {
     const wanted = EXPECTED_TABLE[route.role];
     const layers = LAYER_ORDER.filter((name) => wanted.includes(name)).map((name) => LAYERS[name]);
