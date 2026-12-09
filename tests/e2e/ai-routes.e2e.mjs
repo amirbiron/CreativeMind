@@ -22,8 +22,8 @@ import {
   CONVERSATION_ID, DELETED_PROJECT_ID, OTHER_PROJECT_ID, PROJECT, PROJECT_ID, REJECTED_PARAMS, USER_ID, startFakeBackend,
 } from "./fake-backend.mjs";
 import { DEFAULT_TEXT_MODEL, REASONING_ALLOWANCE_TOKENS } from "../../lib/ai/model.ts";
-import { PRESENTATION_SYSTEM_PROMPT } from "../../lib/studio/presentation.ts";
-import { STORYBOARD_SYSTEM_PROMPT } from "../../lib/studio/storyboard.ts";
+import { PRESENTATION_SYSTEM } from "../../lib/studio/presentation-prompt.ts";
+import { STORYBOARD_SYSTEM } from "../../lib/studio/storyboard-prompt.ts";
 import { homeSystemPrompt, projectSystemPrompt } from "../../lib/ai/assistants.ts";
 import { chatMessages } from "../../lib/ai/chat.ts";
 import { DOCUMENT_ACTIONS, documentActionMessages } from "../../lib/documents/ai-actions.ts";
@@ -57,17 +57,17 @@ const ROUTES = [
   { label: "לוחות סיפור", path: "/api/storyboards", body: { action: "generate", idea: "ים", count: 3 }, answer: 5000, check: (d) => d.story?.scenes?.length === 1 },
   { label: "סוכני יצירה", path: "/api/workflows", body: { action: "step", agent: "writer", goal: "ים", previous: "" }, answer: 1800, check: (d) => typeof d.output === "string" },
   { label: "עוזר עמוד הבית", path: `/api/conversations/${CONVERSATION_ID}`, body: { prompt: "שלום", task: "writing" }, answer: 2000, saves: true, check: (d) => d.messages?.length === 2,
-    messages: chatMessages(homeSystemPrompt("writing"), [], "שלום") },
+    messages: chatMessages(homeSystemPrompt("writing").text, [], "שלום") },
   { label: "עוזר הפרויקט", path: `/api/workspace/${PROJECT_ID}`, body: { action: "send", conversationId: CONVERSATION_ID, prompt: "שלום" }, answer: 2000, saves: true, check: (d) => d.messages?.length === 2,
-    messages: chatMessages(projectSystemPrompt(PROJECT), [], "שלום") },
+    messages: chatMessages(projectSystemPrompt(PROJECT).text, [], "שלום") },
 ];
 
 const post = (path, body) => fetch(BASE + path, { method: "POST", headers: { "content-type": "application/json", cookie }, body: JSON.stringify(body) });
 
 // הקשר הפרויקט ביצירה של מצגת ולוח סיפור: מה הגיע למודל, ומה קורה עם פרויקט שאינו של המשתמש
 const STUDIOS = [
-  { label: "מצגות", path: "/api/presentations", body: { action: "generate", topic: "ים", count: 3 }, system: PRESENTATION_SYSTEM_PROMPT, save: { action: "save", deck: { title: "מצגת", slides: [{ title: "א", bullets: [], notes: "" }] } } },
-  { label: "לוחות סיפור", path: "/api/storyboards", body: { action: "generate", idea: "ים", count: 3 }, system: STORYBOARD_SYSTEM_PROMPT, save: { action: "save", story: { title: "סיפור", characters: "", scenes: [{ title: "ס", description: "", dialogue: "", visual: "" }] } } },
+  { label: "מצגות", path: "/api/presentations", body: { action: "generate", topic: "ים", count: 3 }, system: PRESENTATION_SYSTEM.text, save: { action: "save", deck: { title: "מצגת", slides: [{ title: "א", bullets: [], notes: "" }] } } },
+  { label: "לוחות סיפור", path: "/api/storyboards", body: { action: "generate", idea: "ים", count: 3 }, system: STORYBOARD_SYSTEM.text, save: { action: "save", story: { title: "סיפור", characters: "", scenes: [{ title: "ס", description: "", dialogue: "", visual: "" }] } } },
 ];
 
 async function projectContextChecks(fake) {

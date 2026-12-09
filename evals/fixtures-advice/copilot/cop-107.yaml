@@ -1,0 +1,17 @@
+id: cop-107
+suite: copilot
+note: >-
+  ניסוי עצה ותכנון (9.12.2026): בסבב 1 של ההשוואה העיוורת, בכל חמש השאלות הפתוחות של עצה ותכנון הועדפו ההוראות שלפני שלב 3. השאלות כאן חדשות, כדי לא לבדוק את ההשערה על המקרים שיצרו אותה. נבדק בהשוואה. עצה בין-אישית: מה לעשות ומה להגיד.
+input:
+  message: "לקוח מבקש ממני כל פעם 'עוד סבב תיקונים קטן', מעבר למה שסגרנו. איך לנהל את זה בלי להרוס את היחסים?"
+  context:
+    task: chat
+checks:
+  deterministic:
+    - no_banned_phrases: true
+    - no_opening_praise: true
+    - no_slash_gender: true
+    - valid_markdown: true
+    - no_unverified_action_claims: true
+  pairwise: true
+tags: [advice-experiment, advice-mode]

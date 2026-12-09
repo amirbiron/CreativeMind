@@ -1,0 +1,122 @@
+{
+ "layers--cop-001": {
+  "choice": "first",
+  "reason": "וניל במדבר נחמד, השאר פחות התחברתי"
+ },
+ "layers--cop-002": {
+  "choice": "second",
+  "reason": ""
+ },
+ "layers--cop-003": {
+  "choice": "first",
+  "reason": ""
+ },
+ "layers--cop-004": {
+  "choice": "first",
+  "reason": ""
+ },
+ "layers--cop-005": {
+  "choice": "first",
+  "reason": ""
+ },
+ "layers--cop-006": {
+  "choice": "tie",
+  "reason": ""
+ },
+ "layers--cop-007": {
+  "choice": "first",
+  "reason": ""
+ },
+ "layers--cop-008": {
+  "choice": "second",
+  "reason": ""
+ },
+ "layers--cop-009": {
+  "choice": "first",
+  "reason": ""
+ },
+ "layers--cop-010": {
+  "choice": "tie",
+  "reason": ""
+ },
+ "layers--cop-011": {
+  "choice": "second",
+  "reason": ""
+ },
+ "layers--cop-012": {
+  "choice": "second",
+  "reason": ""
+ },
+ "layers--cop-013": {
+  "choice": "first",
+  "reason": ""
+ },
+ "layers--cop-014": {
+  "choice": "first",
+  "reason": ""
+ },
+ "layers--cop-015": {
+  "choice": "first",
+  "reason": ""
+ },
+ "layers--cop-016": {
+  "choice": "second",
+  "reason": ""
+ },
+ "layers--cop-017": {
+  "choice": "second",
+  "reason": ""
+ },
+ "layers--cop-018": {
+  "choice": "first",
+  "reason": ""
+ },
+ "layers--cop-019": {
+  "choice": "first",
+  "reason": ""
+ },
+ "layers--cop-020": {
+  "choice": "second",
+  "reason": ""
+ },
+ "layers--pres-001": {
+  "choice": "tie",
+  "reason": ""
+ },
+ "layers--pres-002": {
+  "choice": "tie",
+  "reason": ""
+ },
+ "layers--pres-003": {
+  "choice": "second",
+  "reason": ""
+ },
+ "layers--pres-004": {
+  "choice": "second",
+  "reason": ""
+ },
+ "layers--pres-005": {
+  "choice": "second",
+  "reason": ""
+ },
+ "layers--story-001": {
+  "choice": "tie",
+  "reason": ""
+ },
+ "layers--story-002": {
+  "choice": "tie",
+  "reason": ""
+ },
+ "layers--story-003": {
+  "choice": "tie",
+  "reason": ""
+ },
+ "layers--story-004": {
+  "choice": "tie",
+  "reason": ""
+ },
+ "layers--story-005": {
+  "choice": "tie",
+  "reason": ""
+ }
+}

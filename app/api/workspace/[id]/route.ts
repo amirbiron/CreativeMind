@@ -9,8 +9,8 @@ export const runtime = "nodejs";
 
 /**
  * סביבת העבודה של פרויקט: רשימת השיחות של הפרויקט, פתיחה וטעינה של שיחה, ושליחת הודעה. השליחה עוברת דרך מנוע
- * השיחה המשותף (lib/ai/chat.ts) — אותו מנוע של העוזר בעמוד הבית. הוראות המערכת (שם, תיאור ומזהה הפרויקט) נבנות
- * ב-lib/ai/assistants.ts.
+ * השיחה המשותף (lib/ai/chat.ts) — אותו מנוע של העוזר בעמוד הבית. הוראות המערכת (השכבות המשותפות, כרטיס התפקיד, ושם,
+ * תיאור ומזהה הפרויקט) נבנות ב-lib/ai/assistants.ts.
  */
 
 type Ctx = { params: Promise<{ id: string }> };
@@ -70,7 +70,7 @@ export async function POST(req: NextRequest, ctx: Ctx) {
       db,
       conversationId: conv.id,
       prompt: body.prompt,
-      system: projectSystemPrompt(project),
+      system: projectSystemPrompt(project).text,
     });
     return NextResponse.json(result.body, { status: result.status });
   } catch (err) {

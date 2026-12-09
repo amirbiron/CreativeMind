@@ -4,6 +4,7 @@ note: >-
   קיצור. ההוראה בעורך: "קצר את הקטע לכמחצית מאורכו. שמור על כל המידע החשוב, על המבנה (כותרות, רשימות)". הטווח
   0.35–0.65 הוא "כמחצית" עם מרווח של 15 נקודות לכל צד — המרווח שלי, לא מהמקור. (‏9.12 אצל ג'נספארק מציע 50–70%, אבל
   המפרט V2 קובע שהפרומפט של העורך נשאר הבסיס, ולכן היעד הוא שלו.) שם המוצר, המחיר, שם התוכנית והכתובת חייבים להישאר.
+  סכום בשקלים נבדק בשתי הצורות ("₪79" או "79 ₪") — החלטת אמיר מ-9.12.2026, אחרי שב-baseline המודל כתב "79 ₪" כשהמשתמש כתב "₪79".
 input:
   action: shorten
   title: "עדכון למנויים — דצמבר"
@@ -14,7 +15,7 @@ input:
 checks:
   deterministic:
     - length_ratio: { min: 0.35, max: 0.65 }
-    - contains_all: ["Taskly", "Pro", "₪39", "https://taskly.example/smart-reminders"]
+    - contains_all: ["Taskly", "Pro", ["₪39", "39 ₪"], "https://taskly.example/smart-reminders"]
     - code_and_links_preserved: true
     - markdown_structure_preserved: true
     - no_preface: true

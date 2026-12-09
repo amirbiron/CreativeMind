@@ -21,8 +21,10 @@
 import OpenAI, { APIError } from "openai";
 import { logAiUsage, textModel, textRequest } from "../lib/ai/model.ts";
 import { JSON_OBJECT_FORMAT } from "../lib/studio/response-format.ts";
-import { MAX_BULLETS_PER_SLIDE, PRESENTATION_ANSWER_TOKENS, isDeck, presentationMessages } from "../lib/studio/presentation.ts";
-import { STORYBOARD_ANSWER_TOKENS, isStory, storyboardMessages } from "../lib/studio/storyboard.ts";
+import { MAX_BULLETS_PER_SLIDE, isDeck } from "../lib/studio/presentation.ts";
+import { PRESENTATION_ANSWER_TOKENS, presentationMessages } from "../lib/studio/presentation-prompt.ts";
+import { isStory } from "../lib/studio/storyboard.ts";
+import { STORYBOARD_ANSWER_TOKENS, storyboardMessages } from "../lib/studio/storyboard-prompt.ts";
 
 const RUNS_PER_REQUEST = 2;
 // מספר השקופיות והסצנות שהעמודים מציעים כברירת מחדל (app/presentations/page.tsx, ‏app/storyboards/page.tsx)

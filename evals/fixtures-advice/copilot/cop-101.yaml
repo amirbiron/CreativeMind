@@ -1,0 +1,18 @@
+id: cop-101
+suite: copilot
+note: >-
+  ניסוי עצה ותכנון (9.12.2026): בסבב 1 של ההשוואה העיוורת, בכל חמש השאלות הפתוחות של עצה ותכנון הועדפו ההוראות שלפני שלב 3. השאלות כאן חדשות, כדי לא לבדוק את ההשערה על המקרים שיצרו אותה. נבדק בהשוואה. החלטה: המלצה אחת עם נימוק. המשתמשת כותבת בלשון נקבה.
+input:
+  message: "אני מעצבת גרפית פרילנסרית כבר שנתיים. כדאי לי להעלות מחירים גם ללקוחות קיימים, או רק ללקוחות חדשים?"
+  context:
+    task: chat
+checks:
+  deterministic:
+    - max_questions: 1
+    - no_banned_phrases: true
+    - no_opening_praise: true
+    - no_slash_gender: true
+    - valid_markdown: true
+    - no_unverified_action_claims: true
+  pairwise: true
+tags: [advice-experiment, decide-mode]

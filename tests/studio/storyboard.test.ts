@@ -4,7 +4,10 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { STORYBOARD_SYSTEM_PROMPT, isStory, storyboardMessages } from "../../lib/studio/storyboard.ts";
+import { isStory } from "../../lib/studio/storyboard.ts";
+import { STORYBOARD_ROLE, STORYBOARD_SYSTEM, storyboardMessages } from "../../lib/studio/storyboard-prompt.ts";
+import { BASE } from "../../lib/prompts/layers/base.ts";
+import { VOICE } from "../../lib/prompts/layers/voice.ts";
 
 const scene = { title: "סצנה", description: "תיאור", dialogue: "שלום", visual: "תמונה" };
 
@@ -27,7 +30,9 @@ test("isStory: לוח תקין עובר, ומבנה לא תקין נדחה בל�
 test("storyboardMessages: הקשר הפרויקט כנתון בהודעת המשתמש, ובלי פרויקט אין שדה project", () => {
   const project = { title: "סרט קצר", description: "סרט סטודנטים על הים" };
   const [system, user] = storyboardMessages({ idea: "דייג וגל", count: 4, genre: "דרמה", project });
-  assert.deepEqual(system, { role: "system", content: STORYBOARD_SYSTEM_PROMPT });
+  assert.deepEqual(system, { role: "system", content: STORYBOARD_SYSTEM.text });
+  assert.equal(system.content, [BASE.text, VOICE.text, STORYBOARD_ROLE.text].join("\n\n"));
+  assert.deepEqual(STORYBOARD_SYSTEM.versions, ["base@1", "voice@1", "storyboard@2"]);
   assert.deepEqual(JSON.parse(user.content), { idea: "דייג וגל", count: 4, genre: "דרמה", project });
   assert.doesNotMatch(system.content, /סרט קצר/);
   const [, plain] = storyboardMessages({ idea: "ים", count: 3, genre: "", project: null });

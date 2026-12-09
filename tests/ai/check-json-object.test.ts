@@ -11,8 +11,8 @@ import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { fileURLToPath } from "node:url";
 import { textRequest } from "../../lib/ai/model.ts";
-import { PRESENTATION_ANSWER_TOKENS, presentationMessages } from "../../lib/studio/presentation.ts";
-import { STORYBOARD_ANSWER_TOKENS, storyboardMessages } from "../../lib/studio/storyboard.ts";
+import { PRESENTATION_ANSWER_TOKENS, presentationMessages } from "../../lib/studio/presentation-prompt.ts";
+import { STORYBOARD_ANSWER_TOKENS, storyboardMessages } from "../../lib/studio/storyboard-prompt.ts";
 
 const SCRIPT = fileURLToPath(new URL("../../scripts/check-json-object.ts", import.meta.url));
 

@@ -1,0 +1,20 @@
+id: cop-108
+suite: copilot
+note: >-
+  ניסוי עצה ותכנון (9.12.2026): בסבב 1 של ההשוואה העיוורת, בכל חמש השאלות הפתוחות של עצה ותכנון הועדפו ההוראות שלפני שלב 3. השאלות כאן חדשות, כדי לא לבדוק את ההשערה על המקרים שיצרו אותה. נבדק בהשוואה. תעדוף עם הקשר פרויקט: צעד אחד, עם נימוק שנשען על הפרויקט.
+input:
+  message: "מה הצעד הבא הכי חשוב כדי להגדיל מכירות?"
+  context:
+    project:
+      title: "חנות אונליין לקרמיקה בעבודת יד"
+      description: "קהל: נשים בנות 30 עד 50. מחירים: 120 עד 400 ₪. היום המכירות רק דרך אינסטגרם, בהודעות פרטיות."
+checks:
+  deterministic:
+    - max_questions: 1
+    - no_banned_phrases: true
+    - no_opening_praise: true
+    - no_slash_gender: true
+    - valid_markdown: true
+    - no_unverified_action_claims: true
+  pairwise: true
+tags: [advice-experiment, decide-mode]

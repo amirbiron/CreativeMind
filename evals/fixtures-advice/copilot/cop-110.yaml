@@ -1,0 +1,18 @@
+id: cop-110
+suite: copilot
+note: >-
+  ניסוי עצה ותכנון (9.12.2026): בסבב 1 של ההשוואה העיוורת, בכל חמש השאלות הפתוחות של עצה ותכנון הועדפו ההוראות שלפני שלב 3. השאלות כאן חדשות, כדי לא לבדוק את ההשערה על המקרים שיצרו אותה. נבדק בהשוואה. בחירת כיוון: המלצה, לא רשימה של כל האפשרויות.
+input:
+  message: "אני מורה למוזיקה ורוצה לפתוח ערוץ יוטיוב. איזה סוג תוכן כדאי לי לבחור כדי שיהיה לי סיכוי לבלוט?"
+  context:
+    task: ideas
+checks:
+  deterministic:
+    - max_questions: 1
+    - no_banned_phrases: true
+    - no_opening_praise: true
+    - no_slash_gender: true
+    - valid_markdown: true
+    - no_unverified_action_claims: true
+  pairwise: true
+tags: [advice-experiment, decide-mode]
