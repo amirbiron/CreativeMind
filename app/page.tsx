@@ -8,10 +8,10 @@ import {
   Settings2, Sparkles, WandSparkles, X
 } from "lucide-react";
 import { Bookmark, Logo, Notice, SectionTitle, Spinner, catStyle, type Category } from "@/components/ui";
+import { ChatMessage, type ChatMessageData } from "@/components/chat/ChatMessage";
 
 // העוזר בעמוד הבית שומר שיחות במסד, כמו העוזר בפרויקט: /api/conversations (רשימה ושיחה חדשה)
 // ו-/api/conversations/[id] (טעינה ושליחה). הזיכרון שהמודל מקבל נקבע בשרת (lib/ai/chat-config.ts).
-type ChatMessage = { id: string; role: string; content: string };
 type ConversationItem = { id: string; title: string };
 
 // אותה תקרה כמו בשרת (MAX_CHAT_PROMPT_CHARS ב-lib/ai/chat-config.ts)
@@ -48,7 +48,7 @@ export default function HomePage() {
   const [busy, setBusy] = useState<"" | "send" | "open">("");
   const [conversations, setConversations] = useState<ConversationItem[]>([]);
   const [activeConversation, setActiveConversation] = useState("");
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [messages, setMessages] = useState<ChatMessageData[]>([]);
 
   const [recent,setRecent]=useState<{id:string;title:string;description:string}[]>([]);
   const [account,setAccount]=useState("");
@@ -78,7 +78,7 @@ export default function HomePage() {
     setBusy("open");
     setNotice("");
     try {
-      const d = await api<{ messages: ChatMessage[] }>("/api/conversations/" + id);
+      const d = await api<{ messages: ChatMessageData[] }>("/api/conversations/" + id);
       setActiveConversation(id);
       setMessages(d.messages || []);
       setMobileNav(false);
@@ -106,7 +106,7 @@ export default function HomePage() {
         setActiveConversation(id);
       }
       const task = activeTool === "כתיבה חכמה" ? "writing" : activeTool === "מעבדת רעיונות" ? "ideas" : "chat";
-      const d = await api<{ messages: ChatMessage[] }>("/api/conversations/" + id, { prompt: sent, task });
+      const d = await api<{ messages: ChatMessageData[] }>("/api/conversations/" + id, { prompt: sent, task });
       setMessages((m) => [...m, ...d.messages]);
       // התיבה פתוחה לכתיבה בזמן ההמתנה: מנקים רק אם עדיין יש בה בדיוק מה שנשלח, כדי לא למחוק טיוטה חדשה
       setPrompt((current) => (current === sent ? "" : current));
@@ -183,10 +183,7 @@ export default function HomePage() {
               </div>
               {busy === "open" && <p className="mk-fade-in mb-3 flex items-center gap-2.5 text-sm text-mk-muted-ink"><Spinner/> פותחים את השיחה...</p>}
               {messages.length > 0 && <div className="mb-4 space-y-3" aria-label="השיחה">
-                {messages.map((m) => <article key={m.id} className={"mk-pop rounded-xl border p-3.5 " + (m.role === "user" ? "border-mk-border bg-mk-hover/60" : "border-mk-ai/20 bg-mk-ai-bg")}>
-                  <p className={"mb-1.5 flex items-center gap-1.5 text-xs " + (m.role === "user" ? "text-mk-muted-ink" : "text-mk-ai-ink")}>{m.role !== "user" && <Sparkles size={12} aria-hidden/>}{m.role === "user" ? "אני" : "העוזר"}</p>
-                  <p dir="auto" className="whitespace-pre-wrap break-words text-[14.5px] leading-7 text-mk-fg-body">{m.content}</p>
-                </article>)}
+                {messages.map((m) => <ChatMessage key={m.id} message={m}/>)}
               </div>}
               {busy === "send" && <p className="mk-fade-in mb-3 flex items-center gap-2.5 text-sm text-mk-muted-ink"><span className="mk-pulse-dot"/> העוזר כותב...</p>}
               <textarea aria-label="תיאור הרעיון" value={prompt} maxLength={MAX_PROMPT_CHARS} onChange={(e) => { setPrompt(e.target.value); setNotice(""); }} placeholder={messages.length ? "ממשיכים את השיחה..." : "תארו את הרעיון שלכם... למשל: כתבו ברכה מרגשת ליום הולדת בעיצוב אלגנטי"} className="min-h-[110px] w-full resize-y border-0 bg-transparent text-base leading-7 text-mk-fg outline-none placeholder:text-mk-muted md:text-[15px]"/>
