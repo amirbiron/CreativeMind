@@ -2,8 +2,7 @@
 import {useEffect,useState} from "react";
 import {Download, FilePlus2, Plus, Save, Sparkles, Trash2} from "lucide-react";
 import {Notice, PageIntro, Spinner, StudioHeader} from "@/components/ui";
-type Slide={title:string;bullets:string[];notes:string};
-type Deck={title:string;slides:Slide[]};
+import {MAX_BULLETS_PER_SLIDE, bulletsFromText, type Deck, type Slide} from "@/lib/studio/presentation";
 type Saved=Deck&{id:string;theme:string;project_id:string|null};
 const themes:Record<string,{bg:string;fg:string;accent:string}>={light:{bg:"FFFFFF",fg:"171717",accent:"737373"},dark:{bg:"171717",fg:"FFFFFF",accent:"BBBBBB"},warm:{bg:"F7F2E9",fg:"40352D",accent:"987653"}};
 export default function Presentations(){
@@ -50,7 +49,7 @@ export default function Presentations(){
   <section className="mk-card space-y-4 p-4 md:p-5">
    <h2 className="flex items-center justify-between gap-2 text-[15px] text-mk-fg">עריכת שקופית <span className="mk-meta">{index+1} / {deck.slides.length}</span></h2>
    <label className="block"><span className="mk-label">כותרת</span><input aria-label="כותרת" maxLength={200} value={slide.title} onChange={e=>edit({title:e.target.value})} className="mk-input"/></label>
-   <label className="block"><span className="mk-label">נקודות (נקודה בכל שורה, עד 8)</span><textarea aria-label="נקודות" value={slide.bullets.join("\n")} onChange={e=>edit({bullets:e.target.value.split("\n").slice(0,8).map(x=>x.slice(0,500))})} placeholder="נקודה בכל שורה" className="mk-input min-h-40"/></label>
+   <label className="block"><span className="mk-label">נקודות (נקודה בכל שורה, עד {MAX_BULLETS_PER_SLIDE})</span><textarea aria-label="נקודות" value={slide.bullets.join("\n")} onChange={e=>edit({bullets:bulletsFromText(e.target.value)})} placeholder="נקודה בכל שורה" className="mk-input min-h-40"/></label>
    <label className="block"><span className="mk-label">הערות מרצה</span><textarea aria-label="הערות מרצה" maxLength={3000} value={slide.notes} onChange={e=>edit({notes:e.target.value})} placeholder="הערות מרצה" className="mk-input min-h-24"/></label>
    <button disabled={deck.slides.length===1} onClick={()=>{setIndex(Math.max(0,index-1));setDeck({...deck,slides:deck.slides.filter((_,i)=>i!==index)});}} className="mk-btn mk-btn-danger mk-btn-sm -ms-2"><Trash2 size={14}/>הסרת שקופית</button>
   </section>
