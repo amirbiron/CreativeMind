@@ -1,8 +1,9 @@
 import {NextRequest,NextResponse} from "next/server";
 import {createSupabaseServerClient} from "@/lib/supabase/server";
 import OpenAI from "openai";
-import {logAiError,textRequest} from "@/lib/ai/model";
-import {isDeck,presentationMessages} from "@/lib/studio/presentation";
+import {logAiError,logAiUsage,textRequest} from "@/lib/ai/model";
+import {PRESENTATION_ANSWER_TOKENS,isDeck,presentationMessages} from "@/lib/studio/presentation";
+import {JSON_OBJECT_FORMAT} from "@/lib/studio/response-format";
 import {loadOwnedProject,projectForModel} from "@/lib/projects/context";
 export const runtime="nodejs";
 export async function GET(){
@@ -30,7 +31,8 @@ export async function POST(req:NextRequest){
  if(globalError)throw globalError;
  if(!globalAllowed)return NextResponse.json({error:"מכסת השימוש הכללית נוצלה"},{status:429});
  const ai=new OpenAI({apiKey:process.env.OPENAI_API_KEY});
- const result=await ai.chat.completions.create({...textRequest(4000),response_format:{type:"json_object"},messages:presentationMessages({topic,count,audience:String(b.audience||"").slice(0,300),project:project&&projectForModel(project)})});
+ const result=await ai.chat.completions.create({...textRequest(PRESENTATION_ANSWER_TOKENS),response_format:JSON_OBJECT_FORMAT,messages:presentationMessages({topic,count,audience:String(b.audience||"").slice(0,300),project:project&&projectForModel(project)})});
+ logAiUsage("POST /api/presentations",result);
  const deck=JSON.parse(result.choices[0]?.message?.content||"{}");
  if(!isDeck(deck))throw Error("invalid deck");
  return NextResponse.json({deck});

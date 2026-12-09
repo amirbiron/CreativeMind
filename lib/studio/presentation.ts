@@ -11,6 +11,12 @@ import type { ProjectForModel } from "../projects/context.ts";
  */
 export const MAX_BULLETS_PER_SLIDE = 5;
 
+/**
+ * אורך התשובה שהמצגת צריכה, בטוקנים, לפני המקום לחשיבה ש-textRequest מוסיף (lib/ai/model.ts). מקום אחד לנתיב
+ * ולסקריפט scripts/check-json-object.ts.
+ */
+export const PRESENTATION_ANSWER_TOKENS = 4000;
+
 /** אורך נקודה אחת, בתווים */
 export const MAX_BULLET_CHARS = 500;
 
@@ -56,7 +62,7 @@ export function bulletsFromText(text: string): string[] {
 /**
  * ההודעות של בקשת יצירה. כל מה שהמשתמש מסר — הנושא, מספר השקופיות, הקהל, והקשר הפרויקט אם נבחר — נכנס כנתונים
  * בהודעת המשתמש, ב-JSON, ולא כחלק מהוראות המערכת. בלי פרויקט אין שדה `project` בכלל, כך שהבקשה זהה למה שנשלח
- * לפני שהקשר הפרויקט נוסף. הנתיב (app/api/presentations) בונה את ההודעות כאן.
+ * לפני שהקשר הפרויקט נוסף. הנתיב (app/api/presentations) והסקריפט scripts/check-json-object.ts בונים את ההודעות כאן.
  */
 export function presentationMessages(input: { topic: string; count: number; audience: string; project: ProjectForModel | null }) {
   const { topic, count, audience, project } = input;

@@ -56,6 +56,49 @@ export function textRequest(answerTokens: number) {
 }
 
 /**
+ * שורת לוג אחת על השימוש בטוקנים של קריאה למודל. בלי תוכן ההודעות: רק הנתיב, המודל שענה, והמספרים.
+ *
+ * למה: בשלב 7 המכסה עוברת ממספר קריאות ליחידות עלות, וכדי לקבוע יחידה ותקציב צריך נתונים אמיתיים. וגם
+ * REASONING_ALLOWANCE_TOKENS (למעלה) נקבע לפי המלצה ולא לפי מדידה: ‏reasoning_tokens כאן הוא מה שיראה אם אפשר
+ * להוריד אותו. נרשם רק ללוג של השרת; שמירה במסד שייכת לשלב 7, כשיוחלט איך נראית יחידת העלות.
+ *
+ * השדות לפי CompletionUsage ב-openai 4.104 (node_modules/openai/resources/completions.d.ts): ‏`usage` עצמו אופציונלי
+ * ב-ChatCompletion, וגם `completion_tokens_details` ו-`reasoning_tokens` שבתוכו. ‏`cached_tokens`
+ * (‏`prompt_tokens_details.cached_tokens`) נרשם גם הוא: טוקני קלט מהמטמון מתומחרים אחרת, ולכן יחידת עלות צריכה אותם,
+ * ובשלב 3 הוא יראה אם החלק הקבוע של הפרומפט באמת נשמר במטמון. שדה שחסר או שאינו מספר נרשם כ-null, ולא כ-0,
+ * כדי שלא ייראה כמו מדידה.
+ *
+ * נקרא אחרי כל קריאה למודל שחזרה, גם כשהתשובה ריקה או לא תקינה — גם עליהן משלמים. הבדיקה tests/ai/model.test.ts
+ * שומרת שכל קובץ שקורא למודל קורא גם לפונקציה הזו. לא זורקת: לוג לא יפיל נתיב.
+ */
+export function logAiUsage(route: string, completion: unknown) {
+  const c = isRecord(completion) ? completion : {};
+  const usage = isRecord(c.usage) ? c.usage : {};
+  const completionDetails = isRecord(usage.completion_tokens_details) ? usage.completion_tokens_details : {};
+  const promptDetails = isRecord(usage.prompt_tokens_details) ? usage.prompt_tokens_details : {};
+  const choices = Array.isArray(c.choices) ? c.choices : [];
+  const first = isRecord(choices[0]) ? choices[0] : {};
+  console.info("[ai-usage]", JSON.stringify({
+    route,
+    model: typeof c.model === "string" ? c.model : null,
+    prompt_tokens: count(usage.prompt_tokens),
+    completion_tokens: count(usage.completion_tokens),
+    reasoning_tokens: count(completionDetails.reasoning_tokens),
+    cached_tokens: count(promptDetails.cached_tokens),
+    finish_reason: typeof first.finish_reason === "string" ? first.finish_reason : null,
+  }));
+}
+
+function isRecord(v: unknown): v is Record<string, unknown> {
+  return typeof v === "object" && v !== null;
+}
+
+/** מספר טוקנים: מספר שלם סופי ולא שלילי, אחרת null */
+function count(v: unknown): number | null {
+  return typeof v === "number" && Number.isInteger(v) && v >= 0 ? v : null;
+}
+
+/**
  * רושם תקלה של AI בלוג של השרת, בלי תוכן ההודעות. בלי זה כל כישלון נבלע בהודעה כללית למשתמש ולא נשאר ממנו כלום.
  * tag הוא הקידומת בלוג — למשל "chat" נרשם כ-[chat].
  */
