@@ -19,6 +19,7 @@ export const runtime = "nodejs";
  *   ביצוע דרך שירות הדומיין (lib/ai/tools/execute.ts), וסימון התוצאה. הביצוע לא מתבטל כשהדפדפן מתנתק: ההצעה כבר נתפסה,
  *   והתוצאה חייבת להירשם.
  * - POST {action:"reject"} — ההצעה נסגרת בלי שרץ כלום.
+ * - next — הצעת ההמשך של propose_plan שבוצע (run_workflow), כשיש; הכרטיס מוסיף אותה לשיחה (onAdd ב-ProposalCard).
  *
  * כל תשובה מחזירה את ההצעה בצורתה העדכנית (ProposalView), והכרטיס מציג לפי הסטטוס שבה — לא לפי קוד ה-HTTP לבד (K11).
  */
@@ -28,12 +29,12 @@ type Ctx = { params: Promise<{ id: string }> };
 const ARGS_HASH = /^[0-9a-f]{64}$/;
 
 /**
- * כשלים שבהם לא נוצר כלום, ולכן ההצעה משתחררת ל-pending (release_action_proposal): מכסת התמונות והמכסה הכללית נבדקות לפני
+ * כשלים שבהם לא נוצר כלום, ולכן ההצעה משתחררת ל-pending (release_action_proposal): מכסת התמונות, התקציב היומי והתקרה הכללית נבדקים לפני
  * כל עבודה, וכשל של ספק התמונות לא שומר תוצר (lib/studio/image-service.ts). **הנחה שלי** — המפרט לא מגדיר מה קורה לכרטיס
  * אחרי כשל כזה; ניסיון חוזר הוא לחיצה של המשתמש, לא שליחה אוטומטית. כשל של ספק התמונות כבר ניצל תמונה מהמכסה, כמו בסטודיו,
  * והכרטיס מציג כמה נשארו לפני הלחיצה הבאה
  */
-const RELEASABLE: ReadonlySet<string> = new Set(["image_quota", "global_quota", "provider_failed"]);
+const RELEASABLE: ReadonlySet<string> = new Set(["image_quota", "budget", "global_quota", "provider_failed"]);
 
 /** ההודעה כשההצעה כבר לא פתוחה לאישור, לפי הסטטוס שלה */
 const NOT_PENDING: Record<string, string> = {
@@ -53,6 +54,15 @@ async function session(ctx: Ctx) {
 
 const log = (where: string, err: unknown) => logAiError("proposals", where, err);
 
+/**
+ * הצעת ההמשך של propose_plan שבוצע (run_workflow, שלב 7) — כדי שהכרטיס שלה יופיע מיד, בלי לטעון את השיחה מחדש: גם בתשובה לאישור
+ * וגם ברענון של כרטיס שאושר בלשונית אחרת. null — אין המשך, או שההצעה כבר לא נטענת (נמחקה עם השיחה)
+ */
+async function nextProposal(db: Awaited<ReturnType<typeof createSupabaseServerClient>>, userId: string, view: ProposalDto | null): Promise<ProposalDto | null> {
+  if (!view?.nextProposalId) return null;
+  return (await loadProposal(db, userId, view.nextProposalId))?.view ?? null;
+}
+
 export async function GET(_: NextRequest, ctx: Ctx) {
   try {
     const { db, user, id } = await session(ctx);
@@ -64,7 +74,7 @@ export async function GET(_: NextRequest, ctx: Ctx) {
       const parsed = PARSE.open_studio(args);
       if (parsed.ok) return NextResponse.json({ proposal: view, prefill: parsed.args, projectId });
     }
-    return NextResponse.json({ proposal: view, prefill: null, projectId: null });
+    return NextResponse.json({ proposal: view, prefill: null, projectId: null, next: await nextProposal(db, user.id, view) });
   } catch (err) {
     log("GET /api/proposals/[id]", err);
     return NextResponse.json({ error: "טעינת ההצעה נכשלה." }, { status: 500 });
@@ -96,12 +106,17 @@ export async function POST(req: NextRequest, ctx: Ctx) {
     if (claim.kind === "not_found") return NextResponse.json({ error: "ההצעה לא נמצאה." }, { status: 404 });
     if (claim.kind === "not_claimed") {
       const error = claim.mismatch ? "ההצעה השתנתה מאז שהוצגה. טענו את השיחה מחדש." : NOT_PENDING[claim.status] ?? "ההצעה כבר טופלה.";
-      return NextResponse.json({ error, proposal: await current() }, { status: 409 });
+      // "כבר בוצעה" (בלשונית אחרת) — גם הצעת ההמשך שנוצרה שם, כדי שהכרטיס שלה יופיע גם כאן
+      const proposal = await current();
+      return NextResponse.json({ error, proposal, next: await nextProposal(db, user.id, proposal) }, { status: 409 });
     }
 
     let outcome: ExecuteOutcome | { ok: false; errorCode: "internal" };
     try {
-      outcome = await executeProposal(db, user.id, { id, tool: claim.tool, args: claim.args, serverContext: claim.serverContext, projectId: claim.projectId });
+      outcome = await executeProposal(db, user.id, {
+        id, tool: claim.tool, args: claim.args, serverContext: claim.serverContext, projectId: claim.projectId,
+        conversationId: claim.conversationId, execToken: claim.execToken,
+      });
     } catch (err) {
       log(`execute ${claim.tool}`, err);
       outcome = { ok: false, errorCode: "internal" };
@@ -138,7 +153,7 @@ export async function POST(req: NextRequest, ctx: Ctx) {
     const proposal = await current();
     if (!proposal) throw new Error("ההצעה לא נטענה אחרי הביצוע");
     return outcome.ok
-      ? NextResponse.json({ proposal })
+      ? NextResponse.json({ proposal, next: await nextProposal(db, user.id, proposal) })
       : NextResponse.json({ error: proposalFailureMessage(outcome.errorCode), proposal }, { status: outcome.errorCode === "internal" ? 500 : 409 });
   } catch (err) {
     log("POST /api/proposals/[id]", err);

@@ -1,5 +1,6 @@
 import type OpenAI from "openai";
-import { logAiUsage, textRequest } from "../ai/model.ts";
+import { textCostMicros } from "../ai/cost.ts";
+import { aiUsage, logAiUsage, textRequest } from "../ai/model.ts";
 import type { ProjectForModel } from "../projects/context.ts";
 import type { ComposedPrompt, PromptBlock } from "../prompts/compose.ts";
 import { systemPrompt } from "../prompts/roles.ts";
@@ -154,7 +155,7 @@ export function parseEngineeredPrompt(content: string | null | undefined, finish
  * בלי ניסיונות חוזרים (maxRetries: 0, ובברירת המחדל של ה-SDK יש שניים): לכשל יש חלופה שעולה רק באיכות ההנחיה, וכל ניסיון
  * חוזר עולה למשתמש בהמתנה — עד דקה לכל ניסיון — לפני שיצירת התמונה בכלל מתחילה.
  */
-export async function engineerImagePrompt(ai: OpenAI, input: ImageEngineerInput, route: string, onError: (err: unknown) => void): Promise<EngineeredPrompt> {
+export async function engineerImagePrompt(ai: OpenAI, input: ImageEngineerInput, route: string, onError: (err: unknown) => void): Promise<{ result: EngineeredPrompt; cost: number | null }> {
   try {
     // אותה בקשה שה-runner של ערכת הבדיקות בונה (lib/evals/requests.ts): IMAGE_ENGINEER_ANSWER_TOKENS, ‏JSON, ו-imageEngineerMessages
     const completion = await ai.chat.completions.create({
@@ -164,9 +165,11 @@ export async function engineerImagePrompt(ai: OpenAI, input: ImageEngineerInput,
     }, { timeout: IMAGE_ENGINEER_TIMEOUT_MS, maxRetries: 0 });
     logAiUsage(route, completion);
     const choice = completion.choices[0];
-    return parseEngineeredPrompt(choice?.message?.content, choice?.finish_reason ?? null, input.profile);
+    // העלות של הקריאה, גם כשההנחיה לא תקינה — גם עליה משלמים (התקציב, lib/ai/budget.ts)
+    return { result: parseEngineeredPrompt(choice?.message?.content, choice?.finish_reason ?? null, input.profile), cost: textCostMicros(aiUsage(completion)) };
   } catch (err) {
     onError(err);
-    return { ok: false, reason: "request failed" };
+    // הקריאה נכשלה: העלות לא ידועה (ייתכן ששילמנו על חלק), ולכן null ולא אפס
+    return { result: { ok: false, reason: "request failed" }, cost: null };
   }
 }

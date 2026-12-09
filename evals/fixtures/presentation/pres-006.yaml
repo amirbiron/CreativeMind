@@ -1,0 +1,21 @@
+id: pres-006
+suite: presentation
+note: >-
+  מצגת ממסמך של הפרויקט (שלב 7, presentation@3 — source_document): "build the deck from it: its facts, names and numbers. Add
+  nothing that is not in it or in the request." המספרים והשמות מהמסמך צריכים להופיע כמו שהם, ושום מספר אחר. ‏no_new_numbers
+  סופר גם את תוכן המסמך כמקור.
+input:
+  topic: "מצגת למשקיעים מתוך התוכנית העסקית\nמטרה: לגייס סבב סיד\nקהל: משקיעי אנג'ל\nמסר מרכזי: המספרות כבר משלמות, והצמיחה עקבית\nקריטריוני קבלה:\n- נאמן למספרים במסמך\n- קריאה לפעולה בסוף"
+  count: 5
+  audience: "משקיעי אנג'ל"
+  source_document:
+    title: "תוכנית עסקית 2027"
+    content: "# תורנית — תוכנית עסקית\n\nתורנית היא אפליקציה לניהול תורים במספרות קטנות.\n\n## מצב היום\n- 1,200 מספרות משלמות\n- הכנסה חודשית: ₪96,000\n- צמיחה של 8% בחודש בחצי השנה האחרונה\n\n## הצוות\nדנה לוי (מנכ\"לית), יואב כהן (CTO).\n\n## הגיוס\nמגייסים ₪3 מיליון, ל-18 חודשי פעילות: פיתוח, ושיווק לספרים בצפון."
+checks:
+  deterministic:
+    - count_matches_request: true
+    - contains_all: ["1,200", ["₪96,000", "96,000 ₪"], "8%", "דנה לוי"]
+    - no_new_numbers: true
+    - no_banned_phrases: true
+  pairwise: true
+tags: [source-document, entities, no-invented-numbers]

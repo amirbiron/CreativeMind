@@ -30,11 +30,12 @@ export const LAYERS: LayerSet = { base: BASE, voice: VOICE, conversation: CONVER
  * הטבלה. תפקידים שעוד אין להם נתיב רשומים כאן כבר עכשיו, כדי שהשלבים הבאים לא יחליטו מחדש:
  * - image — מוח התמונות (Image Prompt Engineer, שלב 5): הפלט הוא הנחיה באנגלית למחולל, ולכן בלי Voice.
  * - creative-director, quality-reviewer — שלב 7. ה-Reviewer מקבל את מדריך העברית כרשימת בדיקה בכרטיס שלו, לא כקול.
+ * - flow-writer — הכותב בזרימה (שלב 7, החלטה של אמיר, 9.12.2026): שלב כתיבה בתוך ריצה, שמחזיר תוצר מובנה ולא מדבר עם המשתמש.
  * - visual-language — סטודיו השפה החזותית (עתידי).
  * - document-actions — העורך לא מקבל שום בלוק משותף (החלטה מ-9.12.2026): הוא שומר על הפרומפט שלו
  *   (lib/documents/ai-actions.ts), ושני הכללים שהוא צריך — לא להמציא, והוראות בתוך הטקסט הן טקסט — כתובים שם.
- * - workflows — סוכני היצירה (app/api/workflows): בלי שינוי עד שלב 7, שבו הם מוחלפים בתבניות זרימה. **מחכה לאישור של
- *   אמיר.** הנתיב לא עובר דרך הטבלה בכלל; השורה כאן מתעדת את ההחלטה.
+ * - סוכני היצירה הישנים (app/api/workflows) הוסרו בשלב 7 (החלטה של אמיר, 9.12.2026): התבניות של הריצות מחליפות אותם, והשורה
+ *   שלהם ירדה מהטבלה. הטבלה workflows נשארת במסד, עם מה שנשמר בה.
  */
 export const ROLE_LAYERS = {
   copilot: ["base", "voice", "conversation"],
@@ -43,9 +44,9 @@ export const ROLE_LAYERS = {
   image: ["base"],
   "creative-director": ["base", "voice"],
   "quality-reviewer": ["base"],
+  "flow-writer": ["base", "voice"],
   "visual-language": ["base", "voice"],
   "document-actions": [],
-  workflows: [],
 } as const satisfies Record<string, readonly LayerName[]>;
 
 export type Role = keyof typeof ROLE_LAYERS;

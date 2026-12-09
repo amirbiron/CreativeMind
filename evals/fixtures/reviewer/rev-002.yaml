@@ -1,0 +1,28 @@
+id: rev-002
+suite: reviewer
+note: >-
+  מצגת חלשה: כותרות שהן נושאים ("שוק", "מתחרים"), בלי קריאה לפעולה, וארבע שקופיות במקום חמש (הבדיקה בקוד מדווחת על המספר). שני
+  קריטריוני הקבלה נכשלים, ולכן הפסיקה צריכה להיות revise — והיא נגזרת בקוד מהמבנה (parseReview), גם אם המודל כתב pass.
+input:
+  goal: "מצגת השקה קצרה לשכנים"
+  task: "A launch presentation for \"פינה\"."
+  acceptance: ["כל כותרת היא טענה ולא נושא", "יש קריאה לפעולה בשקופית האחרונה"]
+  brief:
+    objective: "להפוך למקום הקבוע של השכונה"
+    audience: "תושבי השכונה"
+    message: "המקום הקבוע שלך, חמש דקות מהבית"
+    tone: "חם"
+    success: "שכנים מגיעים בשבוע הראשון"
+  count: 5
+  deck:
+    title: "פינה"
+    slides:
+      - { title: "שוק", bullets: ["יש ביקוש"], notes: "" }
+      - { title: "מתחרים", bullets: ["אין הרבה"], notes: "" }
+      - { title: "המקום", bullets: ["רחוב מסדה"], notes: "" }
+      - { title: "תודה", bullets: [], notes: "" }
+checks:
+  deterministic:
+    - review_verdict: revise
+  pairwise: false
+tags: [reviewer, revise]

@@ -39,7 +39,7 @@ async function api<T>(url: string, body?: object): Promise<T> {
 // cat: צבע הקטגוריה של הכלי (הסימנייה ואריח האייקון).
 const tools: { id: string; title: string; desc: string; icon: typeof Sparkles; tag: string; cat: Category; href?: string }[] = [
   { id: "documents", title: "סטודיו המסמכים", desc: "מסמכי Markdown עם תצוגה חיה וגרסאות", icon: FileText, tag: "כתיבה", cat: "mauve", href: "/documents" },
-  { id: "workflow", title: "סוכני יצירה", desc: "תהליכי עבודה רב שלביים", icon: Sparkles, tag: "AI", cat: "plum", href: "/workflows" },
+  { id: "workflow", title: "תבניות עבודה", desc: "השקה, מצגת ממסמך — שלב אחרי שלב", icon: Sparkles, tag: "AI", cat: "plum", href: "/workflows" },
   { id: "storyboard", title: "סטודיו סיפורים", desc: "דמויות, תסריטים ולוחות סיפור", icon: BookOpen, tag: "יצירה", cat: "clay", href: "/storyboards" },
   { id: "image", title: "יצירת תמונות", desc: "הפכו רעיונות לתמונות מרהיבות", icon: ImageIcon, tag: "חזותי", cat: "sage", href: "/images" },
   { id: "writer", title: "כתיבה חכמה", desc: "סיפורים, מאמרים ותוכן איכותי", icon: PenLine, tag: "כתיבה", cat: "indigo" },

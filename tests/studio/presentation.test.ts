@@ -64,7 +64,7 @@ test("presentationMessages: הקשר הפרויקט נכנס כנתון בהוד
   assert.deepEqual(system, { role: "system", content: PRESENTATION_SYSTEM.text });
   // הסדר: Base, ‏Voice, ואז כרטיס התפקיד (הקבוע ראשון, בשביל המטמון). בלי Conversation — המצגות לא מדברות עם המשתמש
   assert.equal(system.content, [BASE.text, VOICE.text, PRESENTATION_ROLE.text].join("\n\n"));
-  assert.deepEqual(PRESENTATION_SYSTEM.versions, ["base@1", "voice@1", "presentation@2"]);
+  assert.deepEqual(PRESENTATION_SYSTEM.versions, ["base@1", "voice@1", "presentation@3"]);
   assert.equal(user.role, "user");
   assert.deepEqual(JSON.parse(user.content), { topic: "תוכנית שיווק", count: 6, audience: "תושבי השכונה", project });
   assert.doesNotMatch(system.content, /בית קפה/);
@@ -73,4 +73,14 @@ test("presentationMessages: הקשר הפרויקט נכנס כנתון בהוד
 test("presentationMessages: בלי פרויקט אין שדה project — הבקשה זהה למה שנשלח קודם", () => {
   const [, user] = presentationMessages({ topic: "ים", count: 3, audience: "", project: null });
   assert.equal(user.content, JSON.stringify({ topic: "ים", count: 3, audience: "" }));
+});
+
+test("presentationMessages (שלב 7): מסמך המקור וסבב התיקון נכנסים כנתונים, אחרי הבקשה — ורק כשהריצה שולחת אותם", () => {
+  const project = { title: "בית קפה", description: "" };
+  const deck = { title: "מצגת", slides: [{ title: "א", bullets: [], notes: "" }] };
+  const [, user] = presentationMessages({ topic: "השקה", count: 3, audience: "", project, source_document: { title: "תוכנית", content: "נפתח ב-1.3" }, revise: { deck, issues: [{ fix: "לשנות כותרת" }] } });
+  assert.equal(user.content, JSON.stringify({ topic: "השקה", count: 3, audience: "", project, source_document: { title: "תוכנית", content: "נפתח ב-1.3" }, revise: { deck, issues: [{ fix: "לשנות כותרת" }] } }));
+  // בלי השדות — בדיוק מה שהסטודיו שולח (הבייטים לא השתנו)
+  const [, plain] = presentationMessages({ topic: "השקה", count: 3, audience: "", project });
+  assert.equal(plain.content, JSON.stringify({ topic: "השקה", count: 3, audience: "", project }));
 });

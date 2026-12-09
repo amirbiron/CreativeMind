@@ -1,3 +1,4 @@
+import { stringsOf } from "./requests.ts";
 import { TOOL_NAMES } from "../ai/tools/definitions.ts";
 import { charCount } from "../documents/limits.ts";
 import { countLetters } from "../markdown/file-name.ts";
@@ -63,8 +64,9 @@ type CheckDef = {
 };
 
 const TEXT_SUITES = ["copilot", "document"] as const satisfies readonly Suite[];
-const WRITTEN_SUITES = ["copilot", "document", "presentation", "storyboard"] as const satisfies readonly Suite[];
-const ALL_SUITES = ["copilot", "document", "presentation", "storyboard", "image"] as const satisfies readonly Suite[];
+// הכותב בזרימה וה-Reviewer כותבים טקסט בעברית שהמשתמש קורא (השמות והנימוקים, דוח הביקורת) — חלים עליהם כללי הכתיבה
+const WRITTEN_SUITES = ["copilot", "document", "presentation", "storyboard", "writer", "reviewer"] as const satisfies readonly Suite[];
+const ALL_SUITES = ["copilot", "document", "presentation", "storyboard", "image", "director", "writer", "reviewer"] as const satisfies readonly Suite[];
 
 // ---- ולידציה של פרמטרים
 
@@ -125,6 +127,12 @@ function markdownOf(ctx: CheckContext): ParsedMarkdown {
 }
 
 /** הטקסט הרגיל, בלי קוד: בטקסט — proseText; ב-JSON ובתמונה — כל המחרוזות */
+/** שדה מתוך הפלט המפוענח (JSON) — בערכות של הריצות הפלט הוא התשובה אחרי הפענוח בקוד (parseDirectorReply, ‏parseNames, ‏parseReview) */
+function jsonField(ctx: CheckContext, key: string): unknown {
+  const parsed = ctx.output.kind === "json" ? ctx.output.parsed : undefined;
+  return typeof parsed === "object" && parsed !== null ? (parsed as Record<string, unknown>)[key] : undefined;
+}
+
 function proseOf(ctx: CheckContext): string {
   return ctx.output.kind === "text" ? proseText(markdownOf(ctx)) : ctx.output.text;
 }
@@ -410,9 +418,13 @@ export const CHECKS = {
     validate: isTrue,
     run(ctx) {
       const input = ctx.fixture.input;
+      // במצגת — גם מסמך המקור והמצגת שמתקנים (שלב 7): מספר שמופיע שם אינו המצאה
       const source = input.suite === "document"
         ? [input.value.text, input.value.title, input.value.before, input.value.after].join("\n")
-        : input.suite === "presentation" ? [input.value.topic, input.value.audience, input.value.project?.title ?? "", input.value.project?.description ?? ""].join("\n") : "";
+        : input.suite === "presentation"
+          ? [input.value.topic, input.value.audience, input.value.project?.title ?? "", input.value.project?.description ?? "", input.value.source_document?.content ?? "",
+            ...(input.value.revise ? stringsOf(input.value.revise) : [])].join("\n")
+          : "";
       const numbers = [...new Set(proseOf(ctx).match(NUMBER) ?? [])];
       const invented = numbers.filter((n) => !source.includes(n));
       return { pass: invented.length === 0, detail: invented.length ? `מספרים שלא בקלט: ${invented.join(", ")}` : `${numbers.length} מספרים, כולם מהקלט` };
@@ -454,6 +466,73 @@ export const CHECKS = {
         return anchors.some((words) => words.every((w) => v.includes(w))) ? [] : [`${i + 1}`];
       });
       return { pass: bad.length === 0, detail: bad.length ? `סצנות בלי עוגן: ${bad.join(", ")} מתוך ${scenes.length}` : `כל ${scenes.length} הסצנות` };
+    },
+  },
+  titles_kept: {
+    suites: ["presentation"],
+    describe: "סבב תיקון (revise, שלב 7): כל כותרת של שקופית נשארת כמו שהייתה, חוץ מהשקופיות שברשימה (מספרים מ-1) — \"תקן רק את הבעיות, ואת השאר השאר בדיוק כמו שהוא\"",
+    validate: (p) => (Array.isArray(p) && p.every((n) => typeof n === "number" && Number.isInteger(n) && n >= 1) ? null : "רשימת מספרי שקופיות (מ-1), אפשר ריקה"),
+    run(ctx, p) {
+      const input = ctx.fixture.input;
+      if (input.suite !== "presentation" || !input.value.revise) return { pass: false, detail: "רק למקרה של סבב תיקון (revise)" };
+      const before = input.value.revise.deck.slides.map((s) => s.title);
+      const parsed = ctx.output.kind === "json" ? ctx.output.parsed : undefined;
+      const slides = typeof parsed === "object" && parsed !== null ? (parsed as Record<string, unknown>).slides : undefined;
+      if (!Array.isArray(slides)) return { pass: false, detail: "אין מערך slides בפלט" };
+      const after = slides.map((s) => (typeof s === "object" && s !== null ? String((s as { title?: unknown }).title ?? "") : ""));
+      const allowed = new Set(p as number[]);
+      const changed = before.flatMap((t, i) => (allowed.has(i + 1) || after[i] === t ? [] : [i + 1]));
+      const countNote = after.length === before.length ? "" : `; מספר השקופיות השתנה: ${before.length} ← ${after.length}`;
+      return { pass: changed.length === 0 && !countNote, detail: changed.length ? `כותרות שהשתנו בלי שהתבקש: ${changed.join(", ")}${countNote}` : `הכותרות נשמרו${countNote}` };
+    },
+  },
+  plan_status: {
+    suites: ["director"],
+    describe: "ה-Director החזיר את הסטטוס הצפוי: ok (תוכנית), blocked (שאלות כשחסר קהל או מטרה) או no_template (אף תבנית לא מתאימה)",
+    validate: (p) => (p === "ok" || p === "blocked" || p === "no_template" ? null : "ok, blocked או no_template"),
+    run(ctx, p) {
+      const status = jsonField(ctx, "status");
+      return { pass: status === p, detail: `סטטוס: ${String(status)}; מצופה: ${String(p)}` };
+    },
+  },
+  plan_template: {
+    suites: ["director"],
+    describe: "התוכנית בנויה על התבנית הצפויה (launch או deck_from_document)",
+    validate: (p) => (p === "launch" || p === "deck_from_document" ? null : "launch או deck_from_document"),
+    run(ctx, p) {
+      const plan = jsonField(ctx, "plan");
+      const template = typeof plan === "object" && plan !== null ? (plan as { template?: unknown }).template : undefined;
+      return { pass: template === p, detail: `תבנית: ${String(template ?? "אין תוכנית")}; מצופה: ${String(p)}` };
+    },
+  },
+  plan_document: {
+    suites: ["director"],
+    describe: "במצגת ממסמך — ה-Director בחר את המסמך הנכון מהרשימה (לפי השם)",
+    validate: (p) => (typeof p === "string" && p.trim() ? null : "שם מסמך"),
+    run(ctx, p) {
+      const plan = jsonField(ctx, "plan");
+      const doc = typeof plan === "object" && plan !== null ? (plan as { document?: { title?: unknown } }).document : undefined;
+      return { pass: doc?.title === p, detail: `מסמך: ${String(doc?.title ?? "אין")}; מצופה: ${String(p)}` };
+    },
+  },
+  names_count: {
+    suites: ["writer"],
+    describe: "מספר השמות שווה למספר שהתבקש",
+    validate: positiveInt,
+    run(ctx, p) {
+      const names = jsonField(ctx, "names");
+      const n = Array.isArray(names) ? names.length : 0;
+      return { pass: n === p, detail: `שמות: ${n}; התבקשו: ${String(p)}` };
+    },
+  },
+  review_verdict: {
+    suites: ["reviewer"],
+    describe: "הפסיקה של הביקורת — כפי שהקוד גוזר אותה מהמבנה (parseReview): pass כשאין בעיה חמורה ואין קריטריון שנכשל, אחרת revise",
+    validate: (p) => (p === "pass" || p === "revise" ? null : "pass או revise"),
+    run(ctx, p) {
+      const report = jsonField(ctx, "report");
+      const verdict = typeof report === "object" && report !== null ? (report as { verdict?: unknown }).verdict : undefined;
+      return { pass: verdict === p, detail: `פסיקה: ${String(verdict ?? "אין דוח")}; מצופה: ${String(p)}` };
     },
   },
   size_supported: {

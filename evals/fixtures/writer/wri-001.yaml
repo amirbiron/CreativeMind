@@ -1,0 +1,24 @@
+id: wri-001
+suite: writer
+note: >-
+  שלב השמות בתבנית ההשקה: שישה שמות לבית קפה שכונתי, עם ה-Playbook של השמות (שיטות שונות, נימוק וסיכון לכל שם). הבריף דוחה שם
+  באנגלית (במגבלות), והקריטריונים הם מה שה-Director היה כותב.
+input:
+  goal: "להשיק את בית הקפה השכונתי"
+  brief:
+    objective: "להפוך למקום הקבוע של השכונה"
+    audience: "תושבי שכונת הדר, גילאי 25–45"
+    message: "המקום הקבוע שלך, חמש דקות מהבית"
+    tone: "חם, לא מתאמץ"
+    constraints: "שם בעברית בלבד"
+    success: "השכנים קוראים למקום בשם שלו"
+  count: 6
+  acceptance: ["קל להגייה בעברית", "לא נשמע כמו רשת"]
+  project_title: "בית קפה שכונתי"
+checks:
+  deterministic:
+    - names_count: 6
+    - no_banned_phrases: true
+    - no_slash_gender: true
+  pairwise: true
+tags: [writer, naming]

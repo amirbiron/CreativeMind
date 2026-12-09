@@ -5,8 +5,10 @@ import { loadProjectBrief, saveProjectBrief } from "../../projects/brief-db.ts";
 import { loadOwnedProject } from "../../projects/context.ts";
 import { createImageAsset } from "../../studio/image-service.ts";
 import type { ImageFailureCode } from "../../studio/image.ts";
+import { runDirector } from "../../runs/director.ts";
+import { createRun } from "../../runs/store.ts";
 import { PARSE, type ProposalTool, type StudioPrefill, type ToolArgs } from "./catalog.ts";
-import { studioUrl } from "./proposals.ts";
+import { createProposal, studioUrl } from "./proposals.ts";
 
 /**
  * ביצוע הצעה שאושרה — אחרי claim_action_proposal, כלומר פעם אחת בלבד לכל הצעה. כל כלי עובר דרך שירות הדומיין שהסטודיו
@@ -18,7 +20,7 @@ import { studioUrl } from "./proposals.ts";
  * והנתיב מסמן את ההצעה כ-failed עם הקוד internal.
  */
 
-export type ExecuteFailureCode = "invalid_args" | "project_missing" | "brief_changed" | ImageFailureCode;
+export type ExecuteFailureCode = "invalid_args" | "project_missing" | "brief_changed" | "plan_invalid" | "document_missing" | "document_too_long" | ImageFailureCode;
 
 export type ExecuteOutcome =
   | { ok: true; result: Record<string, unknown> }
@@ -26,8 +28,12 @@ export type ExecuteOutcome =
 
 const fail = (errorCode: ExecuteFailureCode): ExecuteOutcome => ({ ok: false, errorCode });
 
+/**
+ * conversationId — השיחה של ההצעה (מ-claim): propose_plan יוצר בה את הצעת run_workflow. execToken — טוקן הביצוע מ-claim:
+ * run_workflow צריך אותו כדי ליצור את הריצה (create_workflow_run בודקת שרק מי שתפס את הביצוע יוצר). לא יוצא לדפדפן
+ */
 export async function executeProposal(db: SupabaseClient, userId: string, proposal: {
-  id: string; tool: ProposalTool; args: unknown; serverContext: Record<string, unknown>; projectId: string | null;
+  id: string; tool: ProposalTool; args: unknown; serverContext: Record<string, unknown>; projectId: string | null; conversationId: string; execToken: string;
 }): Promise<ExecuteOutcome> {
   // הפרמטרים נבדקים שוב לפני ביצוע: הם נשמרו אחרי בדיקה, אבל ביצוע לא נשען על בדיקה שקרתה בזמן אחר
   const parsed = PARSE[proposal.tool](proposal.args);
@@ -72,5 +78,40 @@ export async function executeProposal(db: SupabaseClient, userId: string, propos
       if (!created.ok) return fail(created.code);
       return { ok: true, result: { assetId: created.assetId, url: "/images", warnings: created.warnings } };
     }
+    case "propose_plan": {
+      // שלב 7: ה-Creative Director בונה תוכנית. תוכנית תקינה הופכת להצעה חדשה — run_workflow, עם אישור מפורש — באותה הודעה של
+      // העוזר, כך שהמשתמש רואה את התוכנית ואת הערכת העלות לפני שמשהו רץ. חסר מידע (blocked) או אין תבנית — התוצאה אומרת את זה
+      const args = parsed.args as ToolArgs["propose_plan"];
+      const directed = await runDirector(db, userId, { goal: args.goal, projectId: proposal.projectId }, "proposal propose_plan");
+      if (!directed.ok) return fail(directed.code);
+      const reply = directed.reply;
+      if (reply.status === "invalid") return fail("plan_invalid");
+      if (reply.status === "blocked") return { ok: true, result: { plan_status: "blocked", questions: reply.questions } };
+      if (reply.status === "no_template") return { ok: true, result: { plan_status: "no_template", reason: reply.reason } };
+      // באותה הודעה של הצעת התוכנית, כדי שהכרטיס יופיע מתחתיה גם אחרי טעינה מחדש — ונוצרת כבר מקושרת, בכתיבה אחת (ולא יצירה ואחריה
+      // קישור, שבין שתיהן כשל משאיר הצעה שלא מוצגת). הצעה של תור שעוד לא נשמר לא מגיעה לכאן: הכרטיס שלה מושבת עד שהתור נשמר
+      // (components/chat/PendingReply.tsx), ואם בכל זאת אין הודעה — היא נוצרת בלי, והתשובה של האישור מביאה אותה לכרטיס (next)
+      const messageId = await proposalMessageId(db, userId, proposal.id);
+      const next = await createProposal(db, {
+        userId, conversationId: proposal.conversationId, projectId: proposal.projectId, tool: "run_workflow",
+        args: reply.plan as unknown as Record<string, unknown>, messageId,
+      });
+      return { ok: true, result: { plan_status: "ready", next_proposal_id: next.id } };
+    }
+    case "run_workflow": {
+      const plan = parsed.args as ToolArgs["run_workflow"];
+      if (!proposal.projectId) return fail("project_missing");
+      const run = await createRun(db, userId, { proposalId: proposal.id, execToken: proposal.execToken, projectId: proposal.projectId, plan });
+      if (!run.ok) return fail(run.code);
+      return { ok: true, result: { runId: run.runId, url: `/runs/${run.runId}` } };
+    }
   }
+}
+
+/** ההודעה שההצעה מקושרת אליה (action_proposals.message_id), של המשתמש בלבד; null — עוד לא קושרה */
+async function proposalMessageId(db: SupabaseClient, userId: string, proposalId: string): Promise<string | null> {
+  const { data, error } = await db.from("action_proposals").select("message_id").eq("id", proposalId).eq("user_id", userId).maybeSingle();
+  if (error) throw error;
+  const id = (data as { message_id?: unknown } | null)?.message_id;
+  return typeof id === "string" ? id : null;
 }

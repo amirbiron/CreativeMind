@@ -1,0 +1,291 @@
+/*
+ * הרצת שלב בריצה (lib/runs/execute.ts, ‏executeNextStep): לכל סוג שלב — מה נשלח למודל, אילו שירותים רצו ובאיזה סדר, ומה נרשם
+ * בסיום (finish_workflow_step: הצלחה או קוד כשל, הפלט, העלות והתוצר). המסד והמודל — הדמויות ב-tests/runs/fakes.ts.
+ *     npm test   (או: node --test "tests/runs/*.test.ts")
+ */
+import { test, beforeEach } from "node:test";
+import assert from "node:assert/strict";
+import { executeNextStep } from "../../lib/runs/execute.ts";
+import type { WorkPlan } from "../../lib/runs/plan.ts";
+import { DECK, DOC, PROJECT, REPLY_COST, RUN, STEP, USER, fakeDb, model, quietly, resetEnv, slides, type FakeDbOpts, type Row } from "./fakes.ts";
+
+const brief = { objective: "להשיק בית קפה", audience: "תושבי השכונה", message: "המקום הקבוע שלך", tone: "חם", constraints: "", success: "100 לקוחות בחודש" };
+const LAUNCH: WorkPlan = {
+  template: "launch", goal: "השקת בית קפה בשכונה", brief, deck: { count: 3, audience: "משקיעים" }, assumptions: [],
+  names: { count: 4 },
+  images: [{ description: "כוס קפה על שולחן עץ", style: "photo", ratio: "landscape" }, { description: "חזית בית הקפה", style: "illustration", ratio: "square" }],
+  acceptance: { names: ["קל להגייה", "בעברית"], deck: ["כותרות טענה", "קריאה לפעולה"], images: ["בלי טקסט", "אור טבעי"] },
+};
+const FROM_DOC: WorkPlan = {
+  template: "deck_from_document", goal: "מצגת מהתוכנית העסקית", brief, deck: { count: 3, audience: "" }, assumptions: [],
+  document: { id: DOC, title: "תוכנית עסקית" }, acceptance: { deck: ["נאמן למסמך", "שלוש שקופיות"] },
+};
+
+const claimed = (key: string, kind: string, input: Row = {}) => ({ status: "claimed", step: { id: STEP, key, kind, input, attempt: 1 } });
+const stepRow = (key: string, kind: string, extra: Row = {}): Row => ({
+  id: `step-${key}`, run_id: RUN, seq: 1, key, kind, status: "succeeded", input: {}, output: null, approval: null,
+  artifact_type: null, artifact_id: null, cost_micros: null, error_code: null, condition: null, requires_approval: false, ...extra,
+});
+const runRow = (plan: WorkPlan): Row => ({ id: RUN, user_id: USER, project_id: PROJECT, template: plan.template, plan, status: "running", estimate_micros: 0 });
+
+async function advance(opts: FakeDbOpts) {
+  const fake = fakeDb(opts);
+  const { value: outcome, errors } = await quietly(() => executeNextStep(fake.db, USER, RUN));
+  return { outcome, ...fake, errors };
+}
+
+beforeEach(resetEnv);
+
+// ---------- תפיסה
+
+test("תפיסה: ריצה שלא של המשתמש — null; מצב שאין בו שלב לתפוס — עובר כמו שהוא, בלי לגעת בשום דבר", async () => {
+  const none = await advance({ claim: null });
+  assert.equal(none.outcome, null);
+  for (const status of ["busy", "blocked", "awaiting_approval", "succeeded", "failed", "cancelled"]) {
+    const r = await advance({ claim: { status } });
+    assert.deepEqual(r.outcome, { status });
+    assert.deepEqual(r.events, ["rpc:claim_workflow_step"]);
+    assert.equal(model.requests.length, 0);
+  }
+});
+
+// ---------- שמות
+
+test("שמות: הכותב בזרימה מקבל את המטרה, הבריף, המספר והקריטריונים; הסיום רושם את השמות ומסמך בפרויקט, עם העלות", async () => {
+  const r = await advance({ claim: claimed("names", "names", { count: 4 }), tables: { workflow_runs: [runRow(LAUNCH)], workflow_steps: [stepRow("names", "names", { status: "running" })] } });
+  assert.deepEqual(r.outcome, { status: "ran", key: "names", ok: true });
+  assert.equal(model.requests.length, 1);
+  const req = model.requests[0];
+  assert.equal(req.role, "writer");
+  assert.equal(req.data?.goal, LAUNCH.goal);
+  assert.deepEqual(req.data?.brief, brief);
+  assert.deepEqual(req.data?.acceptance_criteria, LAUNCH.template === "launch" ? LAUNCH.acceptance.names : []);
+  assert.match(String((req.data?.task as Row).instruction), /Propose 4 name options/);
+  assert.deepEqual(req.data?.inputs, { project: { title: "בית קפה" } });
+  assert.deepEqual(req.body.response_format, { type: "json_object" });
+
+  assert.equal(r.finishes.length, 1);
+  const f = r.finishes[0];
+  assert.equal(f.p_step_id, STEP);
+  assert.equal(f.p_ok, true);
+  assert.equal(f.p_error_code, null);
+  const out = f.p_output as { names: { name: string }[]; warnings: string[] };
+  assert.deepEqual(out.names.map((x) => x.name), ["אורן", "פינה", "הבית", "שחר"]);
+  assert.deepEqual(out.warnings, []);
+  const art = f.p_artifact as { type: string; title: string; content: string };
+  assert.equal(art.type, "document");
+  assert.equal(art.title, "שמות: בית קפה");
+  assert.match(art.content, /\*\*אורן\*\*/);
+  assert.equal(f.p_cost, REPLY_COST);
+  assert.ok(r.events.includes("rpc:reserve_ai_budget") && r.events.includes("rpc:settle_ai_budget"));
+  // הלקוח של ה-lease: אותו מזהה בתפיסה ובסיום
+  assert.equal(typeof f.p_lease_owner, "string");
+});
+
+test("שמות: מספר אחר ממה שהתבקש — הערה, לא כשל; תשובה שאינה JSON — invalid_output עם העלות, ובלי תוצר", async () => {
+  model.replies.writer = JSON.stringify({ names: ["א1", "ב1", "ג1", "ד1", "ה1"].map((name) => ({ name, method: "m", why: "w", risk: "r" })) });
+  const tables = { workflow_runs: [runRow(LAUNCH)], workflow_steps: [stepRow("names", "names", { status: "running" })] };
+  const more = await advance({ claim: claimed("names", "names"), tables });
+  assert.deepEqual((more.finishes[0].p_output as { warnings: string[] }).warnings, ["התבקשו 4 שמות, והתקבלו 5."]);
+
+  model.replies.writer = "לא JSON";
+  const bad = await advance({ claim: claimed("names", "names"), tables });
+  assert.deepEqual(bad.outcome, { status: "ran", key: "names", ok: false });
+  const f = bad.finishes[0];
+  assert.equal(f.p_ok, false);
+  assert.equal(f.p_error_code, "invalid_output");
+  assert.equal(f.p_cost, REPLY_COST);
+  assert.equal(f.p_artifact, null);
+  assert.ok(bad.errors.some((e) => e.includes("השמות לא תקינים (reply is not JSON)")), bad.errors.join(" | "));
+  assert.ok(!bad.errors.some((e) => e.includes("לא JSON")), "התוכן עצמו לא נרשם בלוג (K7)");
+});
+
+test("שמות: התקציב היומי נוצל — budget (או global_quota), בלי קריאה למודל", async () => {
+  const tables = { workflow_runs: [runRow(LAUNCH)], workflow_steps: [stepRow("names", "names", { status: "running" })] };
+  for (const [budget, code] of [["user", "budget"], ["global", "global_quota"]] as const) {
+    const r = await advance({ claim: claimed("names", "names"), tables, budget });
+    assert.equal(r.finishes[0].p_error_code, code);
+    assert.equal(r.finishes[0].p_cost, null);
+  }
+  assert.equal(model.requests.length, 0);
+});
+
+// ---------- מצגת
+
+test("מצגת בהשקה: מהשם שנבחר ומהבריף; מכסת המצגות והתקציב; התוצר — מצגת חדשה בפרויקט", async () => {
+  const r = await advance({
+    claim: claimed("deck", "presentation"),
+    tables: { workflow_runs: [runRow(LAUNCH)], workflow_steps: [stepRow("names", "names", { approval: { name: "פינה" } }), stepRow("deck", "presentation", { status: "running" })] },
+  });
+  assert.deepEqual(r.outcome, { status: "ran", key: "deck", ok: true });
+  const req = model.requests[0];
+  assert.equal(req.role, "presentation");
+  const topic = String(req.data?.topic);
+  assert.match(topic, /^השקת בית קפה בשכונה\nהשם שנבחר: פינה\nמטרה: להשיק בית קפה/);
+  assert.match(topic, /קריטריוני קבלה:\n- כותרות טענה\n- קריאה לפעולה$/);
+  assert.ok(!topic.includes("מגבלות:"), "שדה ריק בבריף לא נכנס");
+  assert.equal(req.data?.count, 3);
+  assert.equal(req.data?.audience, "משקיעים");
+  assert.equal((req.data?.project as Row).title, "בית קפה");
+  assert.ok(!("source_document" in (req.data ?? {})) && !("revise" in (req.data ?? {})));
+  assert.ok(r.events.indexOf("rpc:reserve_presentation_generation") < r.events.indexOf("rpc:reserve_ai_budget"));
+  const f = r.finishes[0];
+  assert.deepEqual(f.p_artifact, { type: "presentation", title: "בית הקפה השכונתי", slides: slides(3) });
+  assert.deepEqual(f.p_output, { title: "בית הקפה השכונתי", slides: 3, warnings: [] });
+  assert.equal(f.p_cost, REPLY_COST);
+});
+
+test("מצגת בהשקה בלי שם שנבחר — name_missing, בלי קריאה למודל ובלי מכסה", async () => {
+  for (const approval of [null, {}, { name: "   " }, { name: "א".repeat(61) }]) {
+    const r = await advance({
+      claim: claimed("deck", "presentation"),
+      tables: { workflow_runs: [runRow(LAUNCH)], workflow_steps: [stepRow("names", "names", { approval }), stepRow("deck", "presentation", { status: "running" })] },
+    });
+    assert.equal(r.finishes[0].p_error_code, "name_missing");
+    assert.ok(!r.events.includes("rpc:reserve_presentation_generation"));
+  }
+  assert.equal(model.requests.length, 0);
+});
+
+test("מצגת ממסמך: המסמך נטען מהמסד (של המשתמש ובפרויקט) ונשלח כ-source_document; נמחק — document_missing; ארוך מדי — document_too_long", async () => {
+  const doc = { id: DOC, user_id: USER, project_id: PROJECT, title: "תוכנית עסקית", content: "בית קפה ברחוב הרצל, 40 מקומות." };
+  const base = { workflow_runs: [runRow(FROM_DOC)], workflow_steps: [stepRow("deck", "presentation", { status: "running" })] };
+  const r = await advance({ claim: claimed("deck", "presentation"), tables: { ...base, documents: [doc] } });
+  assert.deepEqual(r.outcome, { status: "ran", key: "deck", ok: true });
+  assert.deepEqual(model.requests[0].data?.source_document, { title: "תוכנית עסקית", content: "בית קפה ברחוב הרצל, 40 מקומות." });
+  assert.ok(!String(model.requests[0].data?.topic).includes("השם שנבחר"));
+
+  const cases: [Row[], string][] = [
+    [[], "document_missing"],
+    [[{ ...doc, user_id: "99999999-9999-4999-8999-999999999999" }], "document_missing"],
+    [[{ ...doc, project_id: "99999999-9999-4999-8999-999999999999" }], "document_missing"],
+    [[{ ...doc, content: "א".repeat(60_001) }], "document_too_long"],
+  ];
+  model.requests = [];
+  for (const [documents, code] of cases) {
+    const x = await advance({ claim: claimed("deck", "presentation"), tables: { ...base, documents } });
+    assert.equal(x.finishes[0].p_error_code, code);
+  }
+  assert.equal(model.requests.length, 0);
+  // בדיוק בתקרה — עובר
+  const edge = await advance({ claim: claimed("deck", "presentation"), tables: { ...base, documents: [{ ...doc, content: "א".repeat(60_000) }] } });
+  assert.equal(edge.finishes[0].p_ok, true);
+});
+
+// ---------- תמונה
+
+test("תמונה: dispatched לפני המכסה, המוח והמחולל; התוצר — השורה ב-assets, עם הפרויקט", async () => {
+  const input = { description: "כוס קפה על שולחן עץ", style: "photo", ratio: "landscape", acceptance: ["בלי טקסט"] };
+  const r = await advance({ claim: claimed("image_1", "image", input), tables: { workflow_runs: [runRow(LAUNCH)], workflow_steps: [stepRow("image_1", "image", { status: "running" })] } });
+  assert.deepEqual(r.outcome, { status: "ran", key: "image_1", ok: true });
+  const order = ["rpc:mark_workflow_step_dispatched", "rpc:reserve_image_generation", "rpc:reserve_ai_budget", "storage:upload", "table:assets", "rpc:finish_workflow_step"];
+  assert.deepEqual(r.events.filter((e) => order.includes(e)), order);
+  assert.deepEqual(model.requests.map((m) => m.role), ["image", "generator"]);
+  const asset = r.inserts.find((i) => i.table === "assets")?.row;
+  assert.equal(asset?.project_id, PROJECT);
+  assert.equal((asset?.metadata as Row).prompt, "כוס קפה על שולחן עץ");
+  const f = r.finishes[0];
+  assert.deepEqual(f.p_artifact, { type: "asset", id: (r.tables.assets[0] as Row).id });
+  assert.deepEqual(f.p_output, { warnings: [] });
+  assert.equal(typeof f.p_cost, "number");
+});
+
+test("תמונה: ה-lease כבר לא של הקריאה (dispatched נכשל) — lease_lost, בלי מכסה, בלי מחולל ובלי סיום", async () => {
+  const input = { description: "חזית", style: "illustration", ratio: "square" };
+  const r = await advance({ claim: claimed("image_2", "image", input), dispatched: false, tables: { workflow_runs: [runRow(LAUNCH)], workflow_steps: [] } });
+  assert.deepEqual(r.outcome, { status: "lease_lost", key: "image_2" });
+  assert.ok(!r.events.includes("rpc:reserve_image_generation"));
+  assert.equal(r.finishes.length, 0);
+  assert.equal(model.requests.length, 0);
+});
+
+test("תמונה: input לא תקין במסד — internal, בלי dispatched ובלי קריאה", async () => {
+  for (const input of [{}, { description: "x", style: "neon", ratio: "square" }, { description: "x", style: "photo", ratio: "wide" }, { description: 5, style: "photo", ratio: "square" }]) {
+    const r = await advance({ claim: claimed("image_1", "image", input), tables: { workflow_runs: [runRow(LAUNCH)], workflow_steps: [] } });
+    assert.equal(r.finishes[0].p_error_code, "internal");
+    assert.ok(!r.events.includes("rpc:mark_workflow_step_dispatched"));
+  }
+});
+
+// ---------- ביקורת ותיקון
+
+const deckRow = { id: DECK, user_id: USER, project_id: PROJECT, title: "בית הקפה השכונתי", slides: slides(2) };
+const reviewTables = (extra: Row[] = []) => ({
+  workflow_runs: [runRow(LAUNCH)],
+  workflow_steps: [stepRow("names", "names", { approval: { name: "פינה" } }), stepRow("deck", "presentation", { artifact_type: "presentation", artifact_id: DECK }), ...extra],
+  presentations: [deckRow],
+});
+
+test("ביקורת: הקשר נקי — הבקשה, הקריטריונים, הבריף, המצגת מהמסד והבדיקות בקוד; הדוח נשמר בשלב, בלי תוצר", async () => {
+  model.replies.reviewer = JSON.stringify({ verdict: "pass", criteria: [{ criterion: "כותרות טענה", pass: false, evidence: "שקופית 2" }], issues: [] });
+  // ה-input של השלב לא נקרא: הקריטריונים מהתוכנית בלבד (ערך אחר כאן — כדי שקריאה ממנו תיתפס)
+  const r = await advance({ claim: claimed("review", "review", { target: "deck", acceptance: ["קריטריון שלא מהתוכנית", "עוד אחד"] }), tables: reviewTables() });
+  assert.deepEqual(r.outcome, { status: "ran", key: "review", ok: true });
+  const req = model.requests[0];
+  assert.equal(req.role, "reviewer");
+  assert.deepEqual(req.data?.request, { goal: LAUNCH.goal, task: 'A launch presentation for "פינה".' });
+  assert.deepEqual(req.data?.acceptance_criteria, ["כותרות טענה", "קריאה לפעולה"]);
+  assert.deepEqual((req.data?.artifact as Row).deck, { title: deckRow.title, slides: deckRow.slides });
+  // התבקשו 3 שקופיות ונמצאו 2 — הבדיקה בקוד מגיעה ל-Reviewer
+  assert.equal((req.data?.automated_checks as string[]).length, 1);
+  const f = r.finishes[0];
+  // הפסיקה נגזרת מהמבנה: קריטריון שנכשל — revise, גם כשהמודל כתב pass
+  assert.equal((f.p_output as { verdict: string }).verdict, "revise");
+  assert.equal(f.p_artifact, null);
+});
+
+test("ביקורת: המצגת לא נמצאה (נמחקה, של משתמש אחר, או לא מצגת) — deck_missing, בלי קריאה", async () => {
+  const variants: Row[][] = [
+    [],
+    [{ ...deckRow, user_id: "99999999-9999-4999-8999-999999999999" }],
+    [{ ...deckRow, slides: "לא מערך" }],
+  ];
+  for (const presentations of variants) {
+    const r = await advance({ claim: claimed("review", "review"), tables: { ...reviewTables(), presentations } });
+    assert.equal(r.finishes[0].p_error_code, "deck_missing");
+  }
+  assert.equal(model.requests.length, 0);
+});
+
+test("תיקון: הכותב מקבל את המצגת ואת הבעיות והקריטריונים שנכשלו; התוצר — עדכון של אותה מצגת", async () => {
+  const report = {
+    verdict: "revise",
+    criteria: [{ criterion: "קריאה לפעולה", pass: false, evidence: "אין שקופית סיום" }, { criterion: "כותרות טענה", pass: true, evidence: "" }],
+    issues: [{ severity: "major", location: "שקופית 1", evidence: "שוק", why: "כותרת נושא", fix: "לנסח כטענה" }, { severity: "minor", fix: 5 }],
+  };
+  const r = await advance({ claim: claimed("fix", "fix"), tables: reviewTables([stepRow("review", "review", { output: report })]) });
+  assert.deepEqual(r.outcome, { status: "ran", key: "fix", ok: true });
+  const revise = model.requests[0].data?.revise as { deck: unknown; issues: unknown[] };
+  assert.deepEqual(revise.deck, { title: deckRow.title, slides: deckRow.slides });
+  assert.deepEqual(revise.issues, [
+    { severity: "major", location: "שקופית 1", evidence: "שוק", why: "כותרת נושא", fix: "לנסח כטענה" },
+    { failed_criterion: "קריאה לפעולה", evidence: "אין שקופית סיום" },
+  ]);
+  const f = r.finishes[0];
+  assert.deepEqual(f.p_artifact, { type: "presentation", id: DECK, title: "בית הקפה השכונתי", slides: slides(3) });
+  assert.equal((f.p_output as { fixed: number }).fixed, 2);
+});
+
+// ---------- כשלים כלליים
+
+test("חריגה באמצע (תקלה במסד) — internal, נרשם בלוג; הפרויקט נמחק — project_missing", async () => {
+  const r = await advance({ claim: claimed("review", "review"), tables: reviewTables(), failTable: "presentations" });
+  assert.equal(r.finishes[0].p_error_code, "internal");
+  assert.ok(r.errors.some((e) => e.includes("[runs] run review") && e.includes("boom for test")), r.errors.join(" | "));
+
+  const gone = await advance({ claim: claimed("names", "names"), tables: { workflow_runs: [runRow(LAUNCH)], workflow_steps: [], projects: [] } });
+  assert.equal(gone.finishes[0].p_error_code, "project_missing");
+});
+
+test("תוכנית שמורה שלא עוברת בדיקה — internal, בלי קריאה למודל", async () => {
+  const r = await advance({ claim: claimed("names", "names"), tables: { workflow_runs: [{ ...runRow(LAUNCH), plan: { template: "launch" } }], workflow_steps: [] } });
+  assert.equal(r.finishes[0].p_error_code, "internal");
+  assert.equal(model.requests.length, 0);
+  assert.ok(r.errors.some((e) => e.includes("התוכנית השמורה לא עוברת בדיקה")));
+});
+
+test("הסיום לא נרשם (ה-lease פג בזמן הביצוע) — lease_lost, ולא דיווח על הצלחה", async () => {
+  const r = await advance({ claim: claimed("names", "names"), finished: false, tables: { workflow_runs: [runRow(LAUNCH)], workflow_steps: [] } });
+  assert.deepEqual(r.outcome, { status: "lease_lost", key: "names" });
+  assert.ok(r.errors.some((e) => e.includes("התוצאה לא נרשמה")));
+});

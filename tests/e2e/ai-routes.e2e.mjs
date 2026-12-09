@@ -26,6 +26,8 @@ import { copilotTools } from "../../lib/ai/tools/definitions.ts";
 import { argsHash } from "../../lib/ai/tools/proposals.ts";
 import { PLAYBOOKS } from "../../lib/prompts/playbooks.ts";
 import { MAX_TOOL_ROUNDS } from "../../lib/ai/tool-rounds.ts";
+import { BUDGET_ESTIMATES } from "../../lib/ai/budget.ts";
+import { BUDGET_MESSAGES } from "../../lib/ai/budget-messages.ts";
 import { briefForModel } from "../../lib/projects/brief.ts";
 import { projectForModel } from "../../lib/projects/context.ts";
 import { DEFAULT_IMAGE_MODEL, fallbackImagePrompt, imageProviderProfile } from "../../lib/studio/image.ts";
@@ -73,7 +75,6 @@ const ROUTES = [
     messages: documentActionMessages({ instruction: DOCUMENT_ACTIONS.expand, text: "שלום עולם" }) },
   { label: "מצגות", path: "/api/presentations", body: { action: "generate", topic: "ים", count: 3 }, answer: 4000, check: (d) => d.deck?.slides?.length === 3 },
   { label: "לוחות סיפור", path: "/api/storyboards", body: { action: "generate", idea: "ים", count: 3 }, answer: 5000, check: (d) => d.story?.scenes?.length === 1 },
-  { label: "סוכני יצירה", path: "/api/workflows", body: { action: "step", agent: "writer", goal: "ים", previous: "" }, answer: 1800, check: (d) => typeof d.output === "string" },
   { label: "עוזר עמוד הבית", path: `/api/conversations/${CONVERSATION_ID}`, body: { prompt: "שלום", task: "writing", profile: "deep" }, answer: 2000, saves: true, stream: true, check: completed,
     input: chatTurnInput(homeSystemPrompt("writing", "deep").text, copilotContext({ addressForm: ADDRESS_FORM, project: null, tools: "home" }), [], "שלום"), tools: copilotTools("home") },
   { label: "עוזר הפרויקט", path: `/api/workspace/${PROJECT_ID}`, body: { action: "send", conversationId: CONVERSATION_ID, prompt: "שלום" }, answer: 2000, saves: true, stream: true, check: completed,
@@ -137,7 +138,21 @@ async function studioBrainChecks(fake) {
   const story = await sent("/api/storyboards", { action: "generate", idea: "ים", count: 3 });
   ok(story.status === 200 && JSON.stringify(story.data.warnings) === JSON.stringify(["התבקשו 3 סצנות, ולוח הסיפור כולל 1."]),
     `לוחות סיפור: מספר סצנות שונה — התוצר חוזר, ולצידו הערה (${JSON.stringify(story.data.warnings)})`);
+  // התקציב היומי (שלב 7): כל נתיב שומר בצד הערכה מהסוג שלו לפני הקריאה למודל
+  const reservedKinds = (calls) => calls.filter((c) => c.path === "/rest/v1/rpc/reserve_ai_budget").map((c) => `${c.body.p_kind}:${c.body.p_estimate}`);
+  ok(JSON.stringify(reservedKinds(story.calls)) === JSON.stringify([`storyboard:${BUDGET_ESTIMATES.storyboard}`]), `לוחות סיפור: שמירה בצד מהסוג storyboard (${reservedKinds(story.calls)})`);
   const deck = await sent("/api/presentations", { action: "generate", topic: "ים", count: 3 });
+  ok(JSON.stringify(reservedKinds(deck.calls)) === JSON.stringify([`presentation:${BUDGET_ESTIMATES.presentation}`]), `מצגות: שמירה בצד מהסוג presentation (${reservedKinds(deck.calls)})`);
+  // סירוב של התקציב — 429 עם ההודעה של המשתמש, ובלי קריאה למודל
+  fake.state.budgetRefusal = "user";
+  const refused = await sent("/api/presentations", { action: "generate", topic: "ים", count: 3 });
+  fake.state.budgetRefusal = "global";
+  const refusedGlobal = await sent("/api/storyboards", { action: "generate", idea: "ים", count: 3 });
+  fake.state.budgetRefusal = null;
+  ok(refused.status === 429 && refused.data.error === BUDGET_MESSAGES.user && !refused.calls.some((c) => c.path === "/v1/chat/completions"),
+    `תקציב שנוצל: 429 עם ההודעה של המשתמש, בלי קריאה למודל (${refused.status} ${refused.data.error})`);
+  ok(refusedGlobal.status === 429 && refusedGlobal.data.error === BUDGET_MESSAGES.global && !refusedGlobal.calls.some((c) => c.path === "/v1/chat/completions"),
+    `תקרה כללית שנוצלה: 429 עם ההודעה הכללית (${refusedGlobal.status} ${refusedGlobal.data.error})`);
   ok(deck.status === 200 && Array.isArray(deck.data.warnings) && deck.data.warnings.length === 0, "מצגות: בדיוק המספר שהתבקש — בלי הערות");
 
   // מוח התמונות: קריאה אחת למודל הטקסט לפני המחולל, עם הפרויקט והבריף; ההנחיה שלו נשלחת למחולל ונשמרת עם התמונה

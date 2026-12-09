@@ -245,6 +245,8 @@ await page.route("**/api/**", async (route) => {
   if (path === `/api/workspace/${PROJECT_ID}`) return json(200, { project: { id: PROJECT_ID, title: "פרויקט בדיקה", description: "" }, conversations: [] });
   // בריף הפרויקט (שלב 4) נטען בעמוד הפרויקט בנתיב משלו
   if (path === `/api/projects/${PROJECT_ID}/brief`) return json(200, { brief: { goal: "", audience: "", message: "", tone: "", constraints: "", rejected: "" }, version: 0 });
+  // רשימת הריצות של הפרויקט (שלב 7) נטענת בעמוד הפרויקט
+  if (path === "/api/runs" && url.searchParams.get("projectId") === PROJECT_ID) return json(200, { runs: [] });
   if (path === "/api/account") return json(401, { error: "יש להתחבר" });
   return json(404, { error: "not mocked: " + path });
 });

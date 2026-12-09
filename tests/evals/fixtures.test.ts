@@ -12,10 +12,10 @@ import { buildRequest } from "../../lib/evals/requests.ts";
 
 const FIXTURES = fileURLToPath(new URL("../../evals/fixtures", import.meta.url));
 
-test("כל המקרים נטענים: 25 ל-Copilot — 20 ועוד חמישה לכלים של שלב 6 — 5 לכל מוח סטודיו (המפרט V2, \"מדידה\") ו-8 לעורך — 5 ועוד אחד לכל פעולה של שלב 5 — מזהים ייחודיים, ולכל אחד נבנית בקשה", () => {
+test("כל המקרים נטענים: 25 ל-Copilot — 20 ועוד חמישה לכלים של שלב 6 — 5 לכל מוח סטודיו (המפרט V2, \"מדידה\"), ולמצגות עוד שניים של שלב 7 (מסמך מקור, סבב תיקון); 8 לעורך — 5 ועוד אחד לכל פעולה של שלב 5; ולתפקידי הריצות של שלב 7: 4 ל-Director, 2 לכותב, 3 ל-Reviewer — מזהים ייחודיים, ולכל אחד נבנית בקשה", () => {
   const fixtures = loadFixtures(FIXTURES);
   const bySuite = Object.fromEntries(SUITES.map((s) => [s, fixtures.filter((f) => f.suite === s).length]));
-  assert.deepEqual(bySuite, { copilot: 25, presentation: 5, storyboard: 5, image: 5, document: 8 });
+  assert.deepEqual(bySuite, { copilot: 25, presentation: 7, storyboard: 5, image: 5, document: 8, director: 4, writer: 2, reviewer: 3 });
   assert.equal(new Set(fixtures.map((f) => f.id)).size, fixtures.length);
   for (const f of fixtures) {
     const request = buildRequest(f);
@@ -117,4 +117,101 @@ test("parseFixture: קלט שהנתיב היה דוחה או קוטע — נדח
   rejects(img("toString"), /style/, "img-900.yaml");
   const custom = `id: doc-900\nsuite: document\nnote: x\ninput:\n  action: custom\n  text: טקסט\nchecks:\n  deterministic:\n    - no_preface: true\n  pairwise: false\n`;
   rejects(custom, /instruction: צריך להיות מחרוזת/, "doc-900.yaml");
+});
+
+// ---------- שלב 7: הערכות של הריצות, ומצגת עם מסמך מקור או סבב תיקון
+
+const DIR_VALID = `id: dir-900
+suite: director
+note: בדיקה
+input:
+  goal: "השקה"
+  project: { title: "פרויקט", description: "" }
+  documents: ["תוכנית"]
+checks:
+  deterministic:
+    - plan_status: ok
+  pairwise: false
+`;
+
+test("director / writer / reviewer: מקרה תקין נטען; קלט שהריצה הייתה דוחה — נדחה בטעינה", () => {
+  const f = parseFixture(DIR_VALID, "dir-900.yaml");
+  assert.ok(f.input.suite === "director" && f.input.value.documents[0] === "תוכנית");
+  rejects(DIR_VALID.replace('  project: { title: "פרויקט", description: "" }\n', ""), /רק בפרויקט/, "dir-900.yaml");
+  rejects(DIR_VALID.replace("plan_status: ok", "plan_status: maybe"), /ok, blocked או no_template/, "dir-900.yaml");
+  rejects(DIR_VALID.replace("plan_status: ok", "names_count: 4"), /לא מתאימה לערכה director/, "dir-900.yaml");
+  const writer = `id: wri-900
+suite: writer
+note: בדיקה
+input:
+  goal: "השקה"
+  brief: { objective: "o", audience: "a", message: "m", success: "s" }
+  count: 11
+  acceptance: ["א", "ב"]
+  project_title: "פ"
+checks:
+  deterministic:
+    - names_count: 11
+  pairwise: false
+`;
+  rejects(writer, /בין 4 ל-10/, "wri-900.yaml");
+  rejects(writer.replace("count: 11", "count: 5").replace('acceptance: ["א", "ב"]', 'acceptance: ["א"]'), /2–4 קריטריונים/, "wri-900.yaml");
+  const reviewer = `id: rev-900
+suite: reviewer
+note: בדיקה
+input:
+  goal: "g"
+  task: "t"
+  acceptance: ["א", "ב"]
+  brief: { objective: "o", audience: "a", message: "m", success: "s" }
+  count: 3
+  deck: { title: "מצגת", slides: "לא מערך" }
+checks:
+  deterministic:
+    - review_verdict: pass
+  pairwise: false
+`;
+  rejects(reviewer, /מצגת תקינה/, "rev-900.yaml");
+});
+
+test("מצגת: מסמך מקור מעל 60,000 תווים, או revise בלי בעיות — נדחים; בלי השדות — הקלט כמו קודם (בלי מפתחות חדשים)", () => {
+  const base = `id: pres-900
+suite: presentation
+note: בדיקה
+input:
+  topic: "נושא"
+  count: 3
+checks:
+  deterministic:
+    - count_matches_request: true
+  pairwise: false
+`;
+  const plain = parseFixture(base, "pres-900.yaml");
+  assert.deepEqual(Object.keys(plain.input.value).sort(), ["audience", "count", "project", "topic"]);
+  rejects(base.replace("  count: 3\n", `  count: 3\n  source_document: { title: "ת", content: "${"א".repeat(60_001)}" }\n`), /ארוך מדי \(60001 מתוך 60000\)/, "pres-900.yaml");
+  rejects(base.replace("  count: 3\n", '  count: 3\n  revise: { deck: { title: "מ", slides: [] }, issues: [] }\n'), /רשימה לא ריקה/, "pres-900.yaml");
+});
+
+test("routeOutcome בתפקידי הריצות: מה שהשלב היה עושה עם התשובה — תוכנית לא תקינה, שמות או ביקורת שלא עוברים — לא מתקבלים", async () => {
+  const { routeOutcome, directorDocuments } = await import("../../lib/evals/requests.ts");
+  const fixtures = loadFixtures(FIXTURES);
+  const dir = fixtures.find((f) => f.id === "dir-002")!;
+  const docs = directorDocuments(["פרוטוקול ישיבת צוות 3.12", "תוכנית עסקית 2027", "רעיונות לשמות"]);
+  const plan = { status: "ok", template: "deck_from_document", brief: { objective: "o", audience: "a", message: "m", tone: "", constraints: "", success: "s" }, document_id: docs[1].id, deck: { count: 5, audience: "" }, acceptance: { deck: ["א", "ב"] } };
+  const ok = routeOutcome(dir, JSON.stringify(plan), "stop");
+  assert.equal(ok.accepted, true);
+  assert.equal((ok.output as { parsed: { plan: { document: { title: string } } } }).parsed.plan.document.title, "תוכנית עסקית 2027");
+  const foreign = routeOutcome(dir, JSON.stringify({ ...plan, document_id: "99999999-9999-4999-8999-999999999999" }), "stop");
+  assert.equal(foreign.accepted, false);
+  assert.match(foreign.reason, /plan_invalid/);
+  assert.equal(routeOutcome(dir, JSON.stringify(plan), "length").accepted, false, "תשובה שנחתכה");
+  const blocked = routeOutcome(dir, JSON.stringify({ status: "blocked", questions: ["מי הקהל?"] }), "stop");
+  assert.equal(blocked.accepted, true, "blocked מגיע למשתמש — זו תשובה, לא כשל");
+
+  const wri = fixtures.find((f) => f.id === "wri-002")!;
+  assert.equal(routeOutcome(wri, JSON.stringify({ names: [{ name: "א" }] }), "stop").accepted, false);
+  const rev = fixtures.find((f) => f.id === "rev-002")!;
+  assert.equal(routeOutcome(rev, JSON.stringify({ verdict: "maybe" }), "stop").accepted, false);
+  const revOk = routeOutcome(rev, JSON.stringify({ verdict: "pass", criteria: [{ criterion: "כותרות", pass: false, evidence: "" }], issues: [] }), "stop");
+  assert.equal((revOk.output as { parsed: { report: { verdict: string } } }).parsed.report.verdict, "revise", "הפסיקה נגזרת מהמבנה, גם כשהמודל כתב pass");
 });

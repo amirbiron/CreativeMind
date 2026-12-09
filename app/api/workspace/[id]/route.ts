@@ -85,6 +85,7 @@ export async function POST(req: NextRequest, ctx: Ctx) {
     const result = await runChatTurn({
       route: "POST /api/workspace/[id]",
       db,
+      userId: user.id,
       conversationId: conv.id,
       prompt: body.prompt,
       system: projectSystemPrompt(workProfile(body.profile)).text,

@@ -56,6 +56,7 @@ export async function POST(req: NextRequest, ctx: Ctx) {
     const result = await runChatTurn({
       route: "POST /api/conversations/[id]",
       db,
+      userId: user.id,
       conversationId: conversation.id,
       prompt: body.prompt,
       // הוראות המערכת לפי הכלי והפרופיל שנבחרו, והקשר בלי פרויקט (lib/ai — אותו מקור שה-runner של ערכת הבדיקות בונה ממנו)

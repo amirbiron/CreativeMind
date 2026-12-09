@@ -17,6 +17,7 @@ import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { runChatTurn, type ChatResult } from "../../lib/ai/chat.ts";
 import { parseChatEvent, type ChatEvent } from "../../lib/ai/chat-events.ts";
+import { BUDGET_ESTIMATES, BUDGET_MESSAGES } from "../../lib/ai/budget.ts";
 
 type Row = { role: "user" | "assistant"; content: string };
 /**
@@ -35,11 +36,18 @@ let replyQueue: OpenAiReply[] = [];
 /** האם השרת המדומה ראה את החיבור נסגר לפני שסיים לשלוח */
 let clientClosedEarly = false;
 
+/**
+ * המודל שעונה בבדיקות — שונה במכוון מהמודל שהתבקש, כדי לבדוק שנשמר המודל שענה. אין לו מחיר במחירון (lib/ai/cost.ts מחפש שם
+ * מדויק), ולכן בבדיקות האלה העלות לא ידועה וההזמנה לא נסגרת. הסגירה לפי עלות נבדקת עם PRICED_MODEL
+ */
 const MODEL = "gpt-6.2-sol-2026-11-01";
+/** השם שה-API האמיתי מחזיר ("gpt-6.2-sol" בכל הקריאות שנשמרו בריצות של ערכת הבדיקות), ויש לו מחיר */
+const PRICED_MODEL = "gpt-6.2-sol";
+const BUDGET_ID = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 /** התשובה הסופית, כמו באירוע response.completed / response.incomplete (Response ב-resources/responses/responses.d.ts) */
-function finalResponse(status: "completed" | "incomplete", text: string, usage: Record<string, unknown>) {
+function finalResponse(status: "completed" | "incomplete", text: string, usage: Record<string, unknown>, model = MODEL) {
   return {
-    id: "resp_test", object: "response", created_at: 0, model: MODEL, status, error: null,
+    id: "resp_test", object: "response", created_at: 0, model, status, error: null,
     incomplete_details: status === "incomplete" ? { reason: "max_output_tokens" } : null,
     output: text ? [{ type: "message", id: "msg_1", role: "assistant", status: "completed", content: [{ type: "output_text", text, annotations: [] }] }] : [],
     usage,
@@ -52,16 +60,16 @@ const delta = (text: string) => ({ type: "response.output_text.delta", item_id: 
  * תשובה בזרם: response.created, כמה חתיכות טקסט, ובסוף response.completed (או response.incomplete עם max_output_tokens,
  * כש-finish הוא "length") עם ה-usage. finish הוא במונחים של chat.completions, כמו שהמנוע גוזר אותו (responseFinishReason)
  */
-function answer(content: string, finish: "stop" | "length" = "stop", usage: Record<string, unknown> = { input_tokens: 10, output_tokens: 5, total_tokens: 15 }): OpenAiReply {
+function answer(content: string, finish: "stop" | "length" = "stop", usage: Record<string, unknown> = { input_tokens: 10, output_tokens: 5, total_tokens: 15 }, model = MODEL): OpenAiReply {
   const parts = content ? [content.slice(0, Math.ceil(content.length / 2)), content.slice(Math.ceil(content.length / 2))].filter(Boolean) : [];
   return {
     kind: "sse",
     events: [
-      { type: "response.created", response: { id: "resp_test", object: "response", status: "in_progress", model: MODEL } },
+      { type: "response.created", response: { id: "resp_test", object: "response", status: "in_progress", model } },
       ...parts.map(delta),
       finish === "stop"
-        ? { type: "response.completed", response: finalResponse("completed", content, usage) }
-        : { type: "response.incomplete", response: finalResponse("incomplete", content, usage) },
+        ? { type: "response.completed", response: finalResponse("completed", content, usage, model) }
+        : { type: "response.incomplete", response: finalResponse("incomplete", content, usage, model) },
     ],
   };
 }
@@ -100,10 +108,12 @@ before(async () => {
 after(() => { server.closeAllConnections(); server.close(); });
 
 /** התוצאה של המנוע: זרם (כל האירועים, אחרי קריאה עד הסוף) או ChatResult (שגיאה לפני הזרם) */
-type TurnOpts = Omit<Parameters<typeof runChatTurn>[0], "requestSignal"> & { requestSignal?: AbortSignal };
+type TurnOpts = Omit<Parameters<typeof runChatTurn>[0], "requestSignal" | "userId"> & { requestSignal?: AbortSignal; userId?: string };
+/** המשתמש של הבדיקות. לא ב-ADMIN_USER_IDS, ולכן עובר דרך התקציב */
+const USER = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 async function run(opts: TurnOpts): Promise<{ status: number; events: ChatEvent[]; result: ChatResult | null }> {
   // בלי signal מהבדיקה — signal של בקשה שלא מתנתקת
-  const res = await runChatTurn({ ...opts, requestSignal: opts.requestSignal ?? new AbortController().signal });
+  const res = await runChatTurn({ userId: USER, ...opts, requestSignal: opts.requestSignal ?? new AbortController().signal });
   if (!(res instanceof Response)) return { status: res.status, events: [], result: res };
   assert.match(res.headers.get("content-type") ?? "", /^application\/x-ndjson/);
   const text = await res.text();
@@ -113,14 +123,21 @@ async function run(opts: TurnOpts): Promise<{ status: number; events: ChatEvent[
 const deltas = (events: ChatEvent[]) => events.filter((e) => e.type === "text_delta").map((e) => (e as { text: string }).text).join("");
 const CTX = "<context>הקשר</context>";
 /** דמה של לקוח Supabase: שרשרת שאילתות שרושמת מה התבקש, ומחזירה היסטוריה מהחדשה לישנה לפי limit */
-function fakeDb(opts: { history?: Row[]; allowed?: boolean; failInsert?: boolean; attach?: (ids: string[]) => { data: unknown; error: unknown }; linked?: (ids: string[]) => string[] } = {}) {
+function fakeDb(opts: { history?: Row[]; allowed?: boolean; refusal?: "user" | "global"; failInsert?: boolean; attach?: (ids: string[]) => { data: unknown; error: unknown }; linked?: (ids: string[]) => string[] } = {}) {
   // הצעות שנוצרו (action_proposals, שלב 6): insert(...).select(...).single() מחזיר את השורה, כמו PostgREST
   const newestFirst = [...(opts.history ?? [])].reverse();
-  const log = { historyQuery: null as null | Record<string, unknown>, inserts: [] as unknown[], updates: [] as unknown[], rpc: [] as string[], linkedQueries: [] as Record<string, unknown>[] };
+  const log = { historyQuery: null as null | Record<string, unknown>, inserts: [] as unknown[], updates: [] as unknown[], rpc: [] as string[], rpcArgs: [] as Record<string, unknown>[], linkedQueries: [] as Record<string, unknown>[] };
   let seq = 100;
   const db = {
     rpc(name: string, args?: Record<string, unknown>) {
       log.rpc.push(name);
+      log.rpcArgs.push({ name, ...(args ?? {}) });
+      // התקציב (supabase/schema.sql): שמירה בצד מחזירה מזהה, או סירוב עם סיבה; סגירה מחזירה true
+      if (name === "reserve_ai_budget") {
+        const refused = opts.refusal ?? (opts.allowed === false ? "user" : null);
+        return Promise.resolve({ data: refused ? { ok: false, reason: refused } : { ok: true, id: BUDGET_ID }, error: null });
+      }
+      if (name === "settle_ai_budget") return Promise.resolve({ data: true, error: null });
       // attach_action_proposals מחזירה כמה הצעות קושרו (supabase/schema.sql); כברירת מחדל — כולן
       if (name === "attach_action_proposals") return Promise.resolve(opts.attach ? opts.attach(args?.p_ids as string[]) : { data: (args?.p_ids as string[]).length, error: null });
       return Promise.resolve({ data: opts.allowed ?? true, error: null });
@@ -169,7 +186,7 @@ function fakeDb(opts: { history?: Row[]; allowed?: boolean; failInsert?: boolean
 
 function setEnv(env: Record<string, string | undefined>) {
   replyQueue = [];
-  for (const k of ["OPENAI_API_KEY", "OPENAI_TEXT_MODEL", "AI_CHAT_HISTORY_MESSAGES", "AI_CHAT_HISTORY_MAX_CHARS"]) delete process.env[k];
+  for (const k of ["OPENAI_API_KEY", "OPENAI_TEXT_MODEL", "AI_CHAT_HISTORY_MESSAGES", "AI_CHAT_HISTORY_MAX_CHARS", "ADMIN_USER_IDS"]) delete process.env[k];
   Object.assign(process.env, { OPENAI_API_KEY: "test-key", OPENAI_TEXT_MODEL: "gpt-6.2-sol", ...env });
   requests = [];
 }
@@ -216,7 +233,8 @@ test("תור ראשון: מה נשלח למודל, האירועים שהוזרמ
   assert.equal(messages[1].content, "שלום! איך אפשר לעזור?");
   assert.equal("seq" in messages[0], false);
 
-  assert.deepEqual(log.rpc, ["reserve_global_ai"]);
+  // התקציב: שמירה בצד לפני הקריאה. המודל שענה כאן בלי מחיר, ולכן העלות לא ידועה — אין סגירה, וההערכה נשארת
+  assert.deepEqual(log.rpcArgs, [{ name: "reserve_ai_budget", p_kind: "chat", p_estimate: BUDGET_ESTIMATES.chat }]);
   assert.deepEqual(log.historyQuery?.order, ["seq", false], "ההיסטוריה ממוינת לפי seq, מהחדשה");
   assert.deepEqual(log.inserts, [[
     { conversation_id: "c1", role: "user", content: "כתוב לי\nשיר קצר" },
@@ -320,7 +338,7 @@ test("ביטול מהדפדפן באמצע: הקריאה ל-OpenAI נסגרת, �
   clientClosedEarly = false;
   reply = { ...answer("חלק ראשון וחלק שני"), pauseAfter: 2 } as OpenAiReply;
   const { db, log } = fakeDb();
-  const res = await runChatTurn({ route: "test", db, conversationId: "c1", prompt: "שאלה", system: "ס", context: CTX, requestSignal: new AbortController().signal });
+  const res = await runChatTurn({ route: "test", db, userId: USER, conversationId: "c1", prompt: "שאלה", system: "ס", context: CTX, requestSignal: new AbortController().signal });
   assert.ok(res instanceof Response);
   const reader = res.body!.getReader();
   const decoder = new TextDecoder();
@@ -340,7 +358,7 @@ test("ניתוק לפני שהזרם עובר לדפדפן (התגובה נסג�
   reply = { ...answer("חלק ראשון וחלק שני"), pauseAfter: 2 } as OpenAiReply;
   const { db, log } = fakeDb();
   const request = new AbortController();
-  const res = await runChatTurn({ route: "test", db, conversationId: "c1", prompt: "שאלה", system: "ס", context: CTX, requestSignal: request.signal });
+  const res = await runChatTurn({ route: "test", db, userId: USER, conversationId: "c1", prompt: "שאלה", system: "ס", context: CTX, requestSignal: request.signal });
   assert.ok(res instanceof Response);
   // לא קוראים את הגוף ולא מבטלים אותו — כמו pipeToNodeResponse ב-Next כשהתגובה כבר נסגרה. רק הבקשה מתבטלת
   request.abort();
@@ -394,9 +412,38 @@ test("סירובים לפני המודל: הודעה ריקה, ארוכה מדי
 
   setEnv({});
   ({ db, log } = fakeDb({ allowed: false }));
-  assert.equal((await turn("שאלה")).status, 429);
+  const refused = await turn("שאלה");
+  assert.equal(refused.status, 429);
+  assert.deepEqual(refused.result?.body, { error: BUDGET_MESSAGES.user }, "התקציב של המשתמש נוצל — ההודעה שלו");
   assert.equal(requests.length, 0);
   assert.deepEqual(log.inserts, []);
+
+  ({ db, log } = fakeDb({ refusal: "global" }));
+  const globalRefused = await turn("שאלה");
+  assert.equal(globalRefused.status, 429);
+  assert.deepEqual(globalRefused.result?.body, { error: BUDGET_MESSAGES.global }, "התקרה של כל המשתמשים נוצלה — הודעה אחרת");
+  assert.equal(requests.length, 0);
+});
+
+test("התקציב: תור שהושלם נסגר לפי העלות בפועל — סכום כל הסבבים; אדמין לא עובר דרך התקציב בכלל", async () => {
+  setEnv({});
+  // שני סבבים: קריאה לכלי (4 טוקני קלט, 2 פלט), ואז תשובה (10 קלט, 5 פלט) — במחיר של gpt-6.2-sol: ‏(4×2 + 2×10) + (10×2 + 5×10) = 98
+  replyQueue = [toolRound("use_playbook", { name: "naming" }, "", PRICED_MODEL), answer("שמות", "stop", { input_tokens: 10, output_tokens: 5, total_tokens: 15 }, PRICED_MODEL)];
+  let { db, log } = fakeDb();
+  const { events } = await run({ route: "test", db, conversationId: "c1", prompt: "שמות לבית קפה", system: "ס", context: CTX, tools: { userId: USER, projectId: null, scope: "home", briefVersion: null } });
+  assert.equal(events.at(-1)?.type, "completed");
+  assert.deepEqual(log.rpcArgs.filter((r) => r.name !== "attach_action_proposals"), [
+    { name: "reserve_ai_budget", p_kind: "chat", p_estimate: BUDGET_ESTIMATES.chat },
+    { name: "settle_ai_budget", p_id: BUDGET_ID, p_actual: 98 },
+  ]);
+
+  // אדמין: בלי שמירה ובלי סגירה במסד
+  setEnv({ ADMIN_USER_IDS: ` ${USER.toUpperCase()} , not-a-uuid` });
+  reply = answer("ת", "stop", { input_tokens: 10, output_tokens: 5, total_tokens: 15 }, PRICED_MODEL);
+  ({ db, log } = fakeDb({ allowed: false }));
+  const admin = await run({ route: "test", db, conversationId: "c1", prompt: "שאלה", system: "ס", context: CTX });
+  assert.equal(admin.status, 200, "אדמין לא מסורב גם כשהתקציב נוצל");
+  assert.deepEqual(log.rpc.filter((n) => n.includes("budget")), []);
 });
 
 test("שורת שימוש בטוקנים בלוג, מתוך חתיכת ה-usage של הזרם, עם הנתיב — גם כשהתשובה ריקה", async () => {
@@ -423,16 +470,16 @@ test("שורת שימוש בטוקנים בלוג, מתוך חתיכת ה-usage 
 // ---------- שלב 6: לולאת הכלים ----------
 
 /** סבב שבו המודל קורא לכלי — ואולי כותב קודם טקסט — ובסוף response.completed שה-output שלו כולל את הקריאה */
-function toolRound(name: string, args: Record<string, unknown>, text = ""): OpenAiReply {
+function toolRound(name: string, args: Record<string, unknown>, text = "", model = MODEL): OpenAiReply {
   const call = { type: "function_call", id: "fc_1", call_id: "call_1", name, arguments: JSON.stringify(args), status: "completed" };
   const output = [...(text ? [{ type: "message", id: "msg_0", role: "assistant", status: "completed", content: [{ type: "output_text", text, annotations: [] }] }] : []), call];
   return {
     kind: "sse",
     events: [
-      { type: "response.created", response: { id: "resp_tool", object: "response", status: "in_progress", model: MODEL } },
+      { type: "response.created", response: { id: "resp_tool", object: "response", status: "in_progress", model } },
       ...(text ? [delta(text)] : []),
       { type: "response.output_item.done", output_index: output.length - 1, item: call },
-      { type: "response.completed", response: { ...finalResponse("completed", "", { input_tokens: 4, output_tokens: 2, total_tokens: 6 }), output } },
+      { type: "response.completed", response: { ...finalResponse("completed", "", { input_tokens: 4, output_tokens: 2, total_tokens: 6 }, model), output } },
     ],
   };
 }

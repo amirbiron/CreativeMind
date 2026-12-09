@@ -478,7 +478,7 @@ create table if not exists public.action_proposals (
  conversation_id uuid not null references public.conversations(id) on delete cascade,
  project_id uuid references public.projects(id) on delete set null,
  message_id uuid references public.messages(id) on delete set null,
- tool text not null check (tool in ('open_studio','save_document','update_brief','generate_image')),
+ tool text not null check (tool in ('open_studio','save_document','update_brief','generate_image','propose_plan','run_workflow')),
  args jsonb not null check (jsonb_typeof(args) = 'object'),
  args_hash text not null check (args_hash ~ '^[0-9a-f]{64}$'),
  server_context jsonb not null default '{}'::jsonb check (jsonb_typeof(server_context) = 'object'),
@@ -494,15 +494,25 @@ create table if not exists public.action_proposals (
 -- דורשים את הטוקן, ולכן רק מי שתפס את הביצוע יכול לסיים או לשחרר אותו. בלעדיו משתמש יכול היה לקרוא ל-release ישירות (הדפדפן
 -- מחזיק את הסשן) בזמן שהשרת מבצע, לאשר שוב, ולקבל ביצוע כפול. ה-hash גלוי בקריאה של השורה, ואי אפשר לגזור ממנו את הטוקן
 alter table public.action_proposals add column if not exists exec_token_hash bytea;
+-- שלב 7: שני כלים חדשים — propose_plan (תוכנית מה-Director) ו-run_workflow (הפעלת ריצה). במסד קיים האילוץ נוצר עם הרשימה
+-- הישנה (שם ברירת המחדל של Postgres לאילוץ שבתוך העמודה), ולכן מוחלף כאן
+alter table public.action_proposals drop constraint if exists action_proposals_tool_check;
+alter table public.action_proposals add constraint action_proposals_tool_check
+ check (tool in ('open_studio','save_document','update_brief','generate_image','propose_plan','run_workflow'));
 create index if not exists action_proposals_conversation_idx on public.action_proposals(conversation_id, created_at desc, id desc);
 create index if not exists action_proposals_message_idx on public.action_proposals(message_id);
 alter table public.action_proposals enable row level security;
 drop policy if exists "Own proposals read" on public.action_proposals;
 create policy "Own proposals read" on public.action_proposals for select using (auth.uid() = user_id);
--- יצירה בשרת, בסשן של המשתמש: רק בשבילו, רק בשיחה שלו, עם הפרויקט של השיחה, וכהצעה פתוחה בלי תוצאה
+-- יצירה בשרת, בסשן של המשתמש: רק בשבילו, רק בשיחה שלו, עם הפרויקט של השיחה, וכהצעה פתוחה בלי תוצאה.
+-- message_id ביצירה — רק הודעת עוזר מאותה שיחה (אותם תנאים של attach_action_proposals). הצעה שנוצרת באמצע תור נוצרת בלי הודעה
+-- ומקושרת כשהתור נשמר; הצעת המשך (run_workflow שנוצרת מאישור של propose_plan, שלב 7) נוצרת כבר מקושרת להודעה של ההצעה שיצרה
+-- אותה — בכתיבה אחת, כדי שלא תישאר הצעה בלי הודעה (שלא מוצגת) אם הקישור נכשל אחרי היצירה
 drop policy if exists "Own proposals create" on public.action_proposals;
 create policy "Own proposals create" on public.action_proposals for insert with check (
- auth.uid() = user_id and status = 'pending' and result is null and error_code is null and message_id is null
+ auth.uid() = user_id and status = 'pending' and result is null and error_code is null
+ and (message_id is null or exists (select 1 from public.messages m
+  where m.id = message_id and m.role = 'assistant' and m.conversation_id = action_proposals.conversation_id))
  and decided_at is null and finished_at is null and exec_token_hash is null
  and expires_at > now() and expires_at <= now() + interval '7 days'
  and exists (select 1 from public.conversations c where c.id = conversation_id and c.user_id = auth.uid()
@@ -615,3 +625,350 @@ begin
 end; $$;
 revoke all on function public.image_quota_remaining() from public, anon;
 grant execute on function public.image_quota_remaining() to authenticated;
+
+-- שלב 7: התקציב היומי של ה-AI לפי עלות, במיליוניות דולר (lib/ai/budget.ts, ‏lib/ai/cost.ts). מחליף את reserve_global_ai, שספר
+-- קריאות. לפני כל קריאה למודל נשמרת בצד הערכה (reserved_micros); אחרי התשובה השרת סוגר את השורה לפי העלות בפועל
+-- (actual_micros). הספירה היא על 24 השעות האחרונות, כמו במכסות הקיימות: מה שנסגר — לפי העלות בפועל; מה שעוד פתוח — לפי ההערכה.
+-- התקרות (אמיר, 9.12.2026): ‏$1 למשתמש, ‏$10 לכל המשתמשים יחד. הן כאן ולא בפרמטר, כי הפונקציה פתוחה למשתמש מחובר.
+-- אדמין (ADMIN_USER_IDS בשרת) לא מגיע לכאן בכלל.
+-- reserve_global_ai ו-global_ai_events נשארים במסד בלי שימוש משלב 7, כדי שהגרסה הקודמת של האתר תמשיך לעבוד עד שהחדשה עולה.
+create table if not exists public.ai_cost_events (
+ id uuid primary key default gen_random_uuid(),
+ user_id uuid not null references auth.users(id) on delete cascade,
+ kind text not null check (kind in ('chat','document','presentation','storyboard','image','workflow','director','writer','review')),
+ reserved_micros bigint not null check (reserved_micros between 1000 and 1000000),
+ actual_micros bigint check (actual_micros is null or actual_micros between 0 and 10000000),
+ created_at timestamptz not null default now(),
+ settled_at timestamptz
+);
+alter table public.ai_cost_events enable row level security;
+revoke all on public.ai_cost_events from anon, authenticated;
+create index if not exists ai_cost_user_time on public.ai_cost_events(user_id, created_at);
+create index if not exists ai_cost_time on public.ai_cost_events(created_at);
+
+-- שמירה בצד: בודקת את התקרה של המשתמש ואת התקרה הכללית ומוסיפה שורה — הכול תחת נעילה אחת, כך ששתי בקשות מקבילות לא
+-- עוברות שתיהן את הבדיקה (U1). הנעילה כללית ולא לפי משתמש, כי גם התקרה הכללית נבדקת כאן. ההערכה חייבת להיות חיובית ובטווח:
+-- הערכה שלילית מהדפדפן הייתה מורידה את הסכום. מחזיר {ok, id} או {ok: false, reason: 'user' | 'global'}
+create or replace function public.reserve_ai_budget(p_kind text, p_estimate bigint)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare uid uuid := auth.uid(); spent bigint; total bigint; rid uuid;
+begin
+ if uid is null then raise exception 'not authenticated'; end if;
+ if p_kind is null or p_kind not in ('chat','document','presentation','storyboard','image','workflow','director','writer','review')
+  or p_estimate is null or p_estimate < 1000 or p_estimate > 1000000 then
+  raise exception 'invalid budget reservation';
+ end if;
+ perform pg_catalog.pg_advisory_xact_lock(810011::bigint);
+ select coalesce(sum(coalesce(e.actual_micros, e.reserved_micros)), 0) into spent
+  from public.ai_cost_events e where e.user_id = uid and e.created_at > now() - interval '24 hours';
+ if spent + p_estimate > 1000000 then return jsonb_build_object('ok', false, 'reason', 'user'); end if;
+ select coalesce(sum(coalesce(e.actual_micros, e.reserved_micros)), 0) into total
+  from public.ai_cost_events e where e.created_at > now() - interval '24 hours';
+ if total + p_estimate > 10000000 then return jsonb_build_object('ok', false, 'reason', 'global'); end if;
+ insert into public.ai_cost_events(user_id, kind, reserved_micros) values (uid, p_kind, p_estimate) returning id into rid;
+ return jsonb_build_object('ok', true, 'id', rid);
+end; $$;
+revoke all on function public.reserve_ai_budget(text, bigint) from public, anon;
+grant execute on function public.reserve_ai_budget(text, bigint) to authenticated;
+
+-- סגירה לפי העלות בפועל: פעם אחת לכל שורה, רק של הקורא. מחזיר true כשהשורה עודכנה. המזהה מגיע רק לשרת (הטבלה סגורה
+-- לקריאה), ולכן הדפדפן לא יכול לסגור שורה של השרת בסכום נמוך
+create or replace function public.settle_ai_budget(p_id uuid, p_actual bigint)
+returns boolean language plpgsql security definer set search_path = '' as $$
+declare uid uuid := auth.uid();
+begin
+ if uid is null or p_actual is null or p_actual < 0 or p_actual > 10000000 then return false; end if;
+ update public.ai_cost_events set actual_micros = p_actual, settled_at = now()
+  where id = p_id and user_id = uid and actual_micros is null;
+ return found;
+end; $$;
+revoke all on function public.settle_ai_budget(uuid, bigint) from public, anon;
+grant execute on function public.settle_ai_budget(uuid, bigint) to authenticated;
+
+-- כמה מהתקציב נוצל ב-24 השעות האחרונות, לתצוגה (למשל הערכת העלות בכרטיס של תוכנית). התקרה מוחזרת מכאן, ממקור אחד
+create or replace function public.ai_budget_status()
+returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare uid uuid := auth.uid(); spent bigint;
+begin
+ if uid is null then return null; end if;
+ select coalesce(sum(coalesce(e.actual_micros, e.reserved_micros)), 0) into spent
+  from public.ai_cost_events e where e.user_id = uid and e.created_at > now() - interval '24 hours';
+ return jsonb_build_object('spent_micros', spent, 'limit_micros', 1000000);
+end; $$;
+revoke all on function public.ai_budget_status() from public, anon;
+grant execute on function public.ai_budget_status() to authenticated;
+
+-- שלב 7: ריצות של תבניות זרימה — run ו-step עם מצב שמור בשרת (מפרט התשתית, סעיף 6). הריצה מתקדמת שלב אחרי שלב: הדפדפן קורא
+-- לנתיב שמבצע שלב אחד (executeNextStep ב-lib/runs), והמצב נשמר כאן — כך שרענון של הדף או חזרה מחר ממשיכים מאותה נקודה. כתיבה
+-- רק דרך הפונקציות למטה: למשתמש יש קריאה בלבד (RLS), ואין לו insert / update / delete.
+create table if not exists public.workflow_runs (
+ id uuid primary key default gen_random_uuid(),
+ user_id uuid not null references auth.users(id) on delete cascade,
+ project_id uuid not null references public.projects(id) on delete cascade,
+ conversation_id uuid references public.conversations(id) on delete set null,
+ proposal_id uuid unique references public.action_proposals(id) on delete set null,
+ template text not null check (template in ('launch','deck_from_document')),
+ plan jsonb not null check (jsonb_typeof(plan) = 'object'),
+ prompt_versions jsonb not null default '[]'::jsonb check (jsonb_typeof(prompt_versions) = 'array'),
+ estimate_micros bigint not null default 0 check (estimate_micros >= 0),
+ status text not null default 'queued' check (status in ('queued','running','awaiting_approval','succeeded','failed','cancelled')),
+ error_code text check (char_length(error_code) <= 64),
+ created_at timestamptz not null default now(),
+ updated_at timestamptz not null default now(),
+ finished_at timestamptz
+);
+create index if not exists workflow_runs_project_idx on public.workflow_runs(project_id, created_at desc, id desc);
+create index if not exists workflow_runs_user_idx on public.workflow_runs(user_id, created_at desc, id desc);
+alter table public.workflow_runs enable row level security;
+revoke insert, update, delete on public.workflow_runs from anon, authenticated;
+drop policy if exists "Own workflow runs" on public.workflow_runs;
+create policy "Own workflow runs" on public.workflow_runs for select using (auth.uid() = user_id);
+
+-- שלב בריצה. depends_on — המפתחות של השלבים שצריכים להסתיים (succeeded או skipped) לפניו. condition = 'review_revise' — שלב
+-- שרץ רק כשהביקורת ביקשה תיקון (סבב תיקון אחד); כשהביקורת עברה הוא מסומן skipped. requires_approval — שלב שעוצר אחרי שהצליח,
+-- עד שהמשתמש בוחר (שמות). dispatched — יצא לספק חיצוני (תמונה): אם ה-lease פג במצב הזה, התוצאה לא ידועה, ואין ניסיון חוזר אוטומטי
+create table if not exists public.workflow_steps (
+ id uuid primary key default gen_random_uuid(),
+ run_id uuid not null references public.workflow_runs(id) on delete cascade,
+ seq integer not null check (seq between 1 and 20),
+ key text not null check (key ~ '^[a-z][a-z0-9_]{0,31}$'),
+ kind text not null check (kind in ('names','presentation','image','review','fix')),
+ depends_on text[] not null default '{}',
+ condition text check (condition is null or condition = 'review_revise'),
+ requires_approval boolean not null default false,
+ input jsonb not null default '{}'::jsonb check (jsonb_typeof(input) = 'object'),
+ status text not null default 'queued' check (status in ('queued','running','dispatched','awaiting_approval','succeeded','failed','skipped','cancelled','outcome_unknown')),
+ output jsonb,
+ approval jsonb,
+ artifact_type text check (artifact_type is null or artifact_type in ('document','presentation','asset')),
+ artifact_id uuid,
+ attempt integer not null default 0,
+ lease_owner uuid,
+ lease_until timestamptz,
+ cost_micros bigint check (cost_micros is null or cost_micros >= 0),
+ error_code text check (char_length(error_code) <= 64),
+ started_at timestamptz,
+ finished_at timestamptz,
+ unique (run_id, key),
+ unique (run_id, seq)
+);
+alter table public.workflow_steps enable row level security;
+revoke insert, update, delete on public.workflow_steps from anon, authenticated;
+drop policy if exists "Own workflow steps" on public.workflow_steps;
+create policy "Own workflow steps" on public.workflow_steps for select
+ using (exists (select 1 from public.workflow_runs r where r.id = run_id and r.user_id = auth.uid()));
+
+-- יצירת ריצה, מתוך ביצוע של הצעת run_workflow שהמשתמש אישר: רק מי שתפס את הביצוע (טוקן הביצוע מ-claim_action_proposal), רק
+-- בפרויקט של ההצעה שעדיין שלו. ניסיון חוזר על אותה הצעה מחזיר את אותה ריצה (proposal_id ייחודי), ולא יוצר שנייה
+create or replace function public.create_workflow_run(p_proposal_id uuid, p_token text, p_template text, p_plan jsonb, p_steps jsonb, p_estimate bigint, p_versions jsonb)
+returns uuid language plpgsql security definer set search_path = '' as $$
+declare uid uuid := auth.uid(); prop record; rid uuid; st jsonb;
+begin
+ if uid is null then raise exception 'not authenticated'; end if;
+ select ap.* into prop from public.action_proposals ap where ap.id = p_proposal_id and ap.user_id = uid for update;
+ if not found or prop.tool <> 'run_workflow' or prop.status <> 'executing' or prop.project_id is null or p_token is null
+  or prop.exec_token_hash is distinct from pg_catalog.sha256(pg_catalog.convert_to(p_token, 'UTF8'))
+  or not exists (select 1 from public.projects p where p.id = prop.project_id and p.user_id = uid) then
+  raise exception 'invalid run proposal';
+ end if;
+ select r.id into rid from public.workflow_runs r where r.proposal_id = p_proposal_id;
+ if found then return rid; end if;
+ if p_steps is null or jsonb_typeof(p_steps) <> 'array' or jsonb_array_length(p_steps) < 1 or jsonb_array_length(p_steps) > 12 then
+  raise exception 'invalid steps';
+ end if;
+ insert into public.workflow_runs(user_id, project_id, conversation_id, proposal_id, template, plan, prompt_versions, estimate_micros)
+  values (uid, prop.project_id, prop.conversation_id, p_proposal_id, p_template, p_plan, coalesce(p_versions, '[]'::jsonb), greatest(coalesce(p_estimate, 0), 0))
+  returning id into rid;
+ for st in select value from pg_catalog.jsonb_array_elements(p_steps) loop
+  insert into public.workflow_steps(run_id, seq, key, kind, depends_on, condition, requires_approval, input)
+   values (rid, (st->>'seq')::integer, st->>'key', st->>'kind',
+    coalesce(array(select pg_catalog.jsonb_array_elements_text(coalesce(st->'depends_on', '[]'::jsonb))), '{}'::text[]),
+    st->>'condition', coalesce((st->>'requires_approval')::boolean, false), coalesce(st->'input', '{}'::jsonb));
+ end loop;
+ return rid;
+end; $$;
+revoke all on function public.create_workflow_run(uuid, text, text, jsonb, jsonb, bigint, jsonb) from public, anon;
+grant execute on function public.create_workflow_run(uuid, text, text, jsonb, jsonb, bigint, jsonb) to authenticated;
+
+-- תפיסת השלב הבא (executeNextStep): נועלת את שורת הריצה, כך ששתי קריאות במקביל לאותה ריצה (שתי לשוניות) לא תופסות שתיהן שלב —
+-- השנייה מחכה, ואז רואה שלב שרץ ומקבלת busy. קודם מטפלת ב-lease שפג: שלב של מודל בלבד חוזר לתור (עד שני ניסיונות); שלב שיצא
+-- לספק חיצוני (dispatched) מסומן outcome_unknown, בלי ניסיון חוזר אוטומטי (מפרט התשתית, סעיף 6: "אל תנסה שוב אוטומטית פעולה
+-- חיצונית שתוצאתה אינה ידועה"). מחזירה {status} — claimed (עם השלב), busy, awaiting_approval, succeeded, failed, cancelled או blocked;
+-- null — הריצה לא של הקורא
+create or replace function public.claim_workflow_step(p_run_id uuid, p_lease_owner uuid)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare uid uuid := auth.uid(); run record; nxt record;
+begin
+ if uid is null or p_lease_owner is null then return null; end if;
+ select r.* into run from public.workflow_runs r where r.id = p_run_id and r.user_id = uid for update;
+ if not found then return null; end if;
+ if run.status in ('succeeded','failed','cancelled','awaiting_approval') then return jsonb_build_object('status', run.status); end if;
+ update public.workflow_steps s set
+   status = case when s.status = 'dispatched' then 'outcome_unknown' when s.attempt >= 2 then 'failed' else 'queued' end,
+   error_code = case when s.status = 'dispatched' then 'outcome_unknown' when s.attempt >= 2 then 'timeout' else null end,
+   finished_at = case when s.status = 'dispatched' or s.attempt >= 2 then now() else null end,
+   lease_owner = null, lease_until = null
+  where s.run_id = p_run_id and s.status in ('running','dispatched') and s.lease_until < now();
+ if exists (select 1 from public.workflow_steps s where s.run_id = p_run_id and s.status in ('failed','outcome_unknown')) then
+  update public.workflow_runs set status = 'failed', updated_at = now(), finished_at = now(),
+   error_code = (select s.error_code from public.workflow_steps s where s.run_id = p_run_id and s.status in ('failed','outcome_unknown') order by s.seq limit 1)
+   where id = p_run_id;
+  return jsonb_build_object('status', 'failed');
+ end if;
+ if exists (select 1 from public.workflow_steps s where s.run_id = p_run_id and s.status in ('running','dispatched')) then
+  return jsonb_build_object('status', 'busy');
+ end if;
+ select s.* into nxt from public.workflow_steps s
+  where s.run_id = p_run_id and s.status = 'queued'
+   and not exists (select 1 from unnest(s.depends_on) d
+    where not exists (select 1 from public.workflow_steps x where x.run_id = p_run_id and x.key = d and x.status in ('succeeded','skipped')))
+  order by s.seq limit 1;
+ if not found then
+  if not exists (select 1 from public.workflow_steps s where s.run_id = p_run_id and s.status not in ('succeeded','skipped')) then
+   update public.workflow_runs set status = 'succeeded', updated_at = now(), finished_at = now() where id = p_run_id;
+   return jsonb_build_object('status', 'succeeded');
+  end if;
+  return jsonb_build_object('status', 'blocked');
+ end if;
+ update public.workflow_steps set status = 'running', attempt = attempt + 1, lease_owner = p_lease_owner,
+  lease_until = now() + interval '5 minutes', started_at = now(), error_code = null
+  where id = nxt.id;
+ update public.workflow_runs set status = 'running', updated_at = now() where id = p_run_id;
+ return jsonb_build_object('status', 'claimed', 'step', jsonb_build_object('id', nxt.id, 'key', nxt.key, 'kind', nxt.kind, 'input', nxt.input, 'attempt', nxt.attempt + 1));
+end; $$;
+revoke all on function public.claim_workflow_step(uuid, uuid) from public, anon;
+grant execute on function public.claim_workflow_step(uuid, uuid) to authenticated;
+
+-- לפני קריאה לספק חיצוני (תמונה): השלב עובר ל-dispatched. רק מי שמחזיק את ה-lease
+create or replace function public.mark_workflow_step_dispatched(p_step_id uuid, p_lease_owner uuid)
+returns boolean language plpgsql security definer set search_path = '' as $$
+declare uid uuid := auth.uid();
+begin
+ if uid is null then return false; end if;
+ update public.workflow_steps s set status = 'dispatched', lease_until = now() + interval '5 minutes'
+  from public.workflow_runs r
+  where s.id = p_step_id and r.id = s.run_id and r.user_id = uid and s.lease_owner = p_lease_owner and s.status = 'running';
+ return found;
+end; $$;
+revoke all on function public.mark_workflow_step_dispatched(uuid, uuid) from public, anon;
+grant execute on function public.mark_workflow_step_dispatched(uuid, uuid) to authenticated;
+
+-- סיום שלב — והתוצר שלו באותה טרנזקציה: מסמך (שמות) ומצגת נוצרים כאן, כך שאם השרת נפל לפני הסיום, לא נשמר כלום וניסיון חוזר לא
+-- יוצר כפילות. מצגת עם id — עדכון של המצגת שהריצה יצרה (סבב התיקון). תמונה כבר נוצרה בשירות התמונות (קובץ ושורה), וכאן רק
+-- נרשמת — אחרי בדיקה שהיא של הקורא. ביקורת שעברה (verdict = 'pass') מדלגת על סבב התיקון. ריצה שבוטלה לא חוזרת לחיים: השלב נרשם,
+-- והסטטוס שלה נשאר cancelled. מחזירה true כשהשלב עודכן (רק מי שמחזיק את ה-lease)
+create or replace function public.finish_workflow_step(p_step_id uuid, p_lease_owner uuid, p_ok boolean, p_output jsonb, p_error_code text, p_cost bigint, p_artifact jsonb)
+returns boolean language plpgsql security definer set search_path = '' as $$
+declare uid uuid := auth.uid(); st record; run record; art_id uuid; art_type text; code text;
+begin
+ if uid is null then return false; end if;
+ select s.* into st from public.workflow_steps s join public.workflow_runs r on r.id = s.run_id
+  where s.id = p_step_id and r.user_id = uid and s.lease_owner = p_lease_owner and s.status in ('running','dispatched')
+  for update of s;
+ if not found then return false; end if;
+ select r.* into run from public.workflow_runs r where r.id = st.run_id for update;
+ if p_cost is not null and p_cost < 0 then raise exception 'invalid cost'; end if;
+ if p_ok then
+  if p_artifact is not null then
+   art_type := p_artifact->>'type';
+   if art_type = 'document' then
+    insert into public.documents(user_id, project_id, title, content)
+     values (uid, run.project_id, p_artifact->>'title', p_artifact->>'content') returning id into art_id;
+   elsif art_type = 'presentation' and p_artifact ? 'id' then
+    update public.presentations set title = p_artifact->>'title', slides = p_artifact->'slides', updated_at = now()
+     where id = (p_artifact->>'id')::uuid and user_id = uid and project_id = run.project_id returning id into art_id;
+    if art_id is null then raise exception 'presentation not found'; end if;
+   elsif art_type = 'presentation' then
+    insert into public.presentations(user_id, project_id, title, slides)
+     values (uid, run.project_id, p_artifact->>'title', p_artifact->'slides') returning id into art_id;
+   elsif art_type = 'asset' then
+    select a.id into art_id from public.assets a where a.id = (p_artifact->>'id')::uuid and a.user_id = uid;
+    if art_id is null then raise exception 'asset not found'; end if;
+   else
+    raise exception 'invalid artifact';
+   end if;
+  end if;
+  update public.workflow_steps set
+    status = case when st.requires_approval then 'awaiting_approval' else 'succeeded' end,
+    output = p_output, artifact_type = art_type, artifact_id = art_id, cost_micros = p_cost, error_code = null,
+    lease_owner = null, lease_until = null, finished_at = case when st.requires_approval then null else now() end
+   where id = p_step_id;
+  if st.kind = 'review' and coalesce(p_output->>'verdict', '') = 'pass' then
+   update public.workflow_steps set status = 'skipped', finished_at = now()
+    where run_id = st.run_id and condition = 'review_revise' and status = 'queued';
+  end if;
+  if run.status <> 'cancelled' then
+   if st.requires_approval then
+    update public.workflow_runs set status = 'awaiting_approval', updated_at = now() where id = run.id;
+   elsif not exists (select 1 from public.workflow_steps s where s.run_id = run.id and s.status not in ('succeeded','skipped')) then
+    update public.workflow_runs set status = 'succeeded', updated_at = now(), finished_at = now() where id = run.id;
+   else
+    update public.workflow_runs set status = 'running', updated_at = now() where id = run.id;
+   end if;
+  end if;
+ else
+  code := left(coalesce(nullif(p_error_code, ''), 'internal'), 64);
+  update public.workflow_steps set status = 'failed', output = p_output, error_code = code, cost_micros = p_cost,
+    lease_owner = null, lease_until = null, finished_at = now()
+   where id = p_step_id;
+  if run.status <> 'cancelled' then
+   update public.workflow_runs set status = 'failed', error_code = code, updated_at = now(), finished_at = now() where id = run.id;
+  end if;
+ end if;
+ return true;
+end; $$;
+revoke all on function public.finish_workflow_step(uuid, uuid, boolean, jsonb, text, bigint, jsonb) from public, anon;
+grant execute on function public.finish_workflow_step(uuid, uuid, boolean, jsonb, text, bigint, jsonb) to authenticated;
+
+-- אישור של נקודת עצירה (שלב שמות: השם שנבחר): רק כשהשלב והריצה מחכים לאישור. הריצה חוזרת ל-running, והשלב הבא יכול לרוץ
+create or replace function public.approve_workflow_step(p_step_id uuid, p_approval jsonb)
+returns boolean language plpgsql security definer set search_path = '' as $$
+declare uid uuid := auth.uid(); rid uuid;
+begin
+ if uid is null or p_approval is null or jsonb_typeof(p_approval) <> 'object' or pg_catalog.pg_column_size(p_approval) > 4000 then return false; end if;
+ update public.workflow_steps s set approval = p_approval, status = 'succeeded', finished_at = now()
+  from public.workflow_runs r
+  where s.id = p_step_id and r.id = s.run_id and r.user_id = uid and s.status = 'awaiting_approval' and r.status = 'awaiting_approval'
+  returning s.run_id into rid;
+ if rid is null then return false; end if;
+ update public.workflow_runs set status = 'running', updated_at = now() where id = rid;
+ return true;
+end; $$;
+revoke all on function public.approve_workflow_step(uuid, jsonb) from public, anon;
+grant execute on function public.approve_workflow_step(uuid, jsonb) to authenticated;
+
+-- עצירה: שלבים שעוד לא התחילו מבוטלים. שלב שכבר רץ לא נעצר — הקריאה שלו כבר יצאה ("ביטול מונע התחלת שלבים חדשים ואינו
+-- מבטיח ביטול קריאה שכבר נשלחה", מפרט התשתית, סעיף 6) — ותוצאתו תירשם, אבל הריצה נשארת cancelled. מחזירה את הסטטוס אחרי הפעולה
+create or replace function public.cancel_workflow_run(p_run_id uuid)
+returns text language plpgsql security definer set search_path = '' as $$
+declare uid uuid := auth.uid(); st text;
+begin
+ if uid is null then return null; end if;
+ select r.status into st from public.workflow_runs r where r.id = p_run_id and r.user_id = uid for update;
+ if not found then return null; end if;
+ if st in ('succeeded','cancelled') then return st; end if;
+ update public.workflow_runs set status = 'cancelled', updated_at = now(), finished_at = now() where id = p_run_id;
+ update public.workflow_steps set status = 'cancelled', finished_at = now() where run_id = p_run_id and status in ('queued','awaiting_approval');
+ return 'cancelled';
+end; $$;
+revoke all on function public.cancel_workflow_run(uuid) from public, anon;
+grant execute on function public.cancel_workflow_run(uuid) to authenticated;
+
+-- ניסיון חוזר, בלחיצה של המשתמש: שלב שנכשל או שתוצאתו לא ידועה חוזר לתור, והריצה ל-running. זו ההחלטה של המשתמש — אחרי
+-- outcome_unknown ייתכן שתמונה כבר נוצרה, והכרטיס בעמוד הריצה אומר את זה לפני הלחיצה
+create or replace function public.retry_workflow_step(p_step_id uuid)
+returns boolean language plpgsql security definer set search_path = '' as $$
+declare uid uuid := auth.uid(); rid uuid;
+begin
+ if uid is null then return false; end if;
+ update public.workflow_steps s set status = 'queued', error_code = null, attempt = 0, lease_owner = null, lease_until = null,
+   started_at = null, finished_at = null
+  from public.workflow_runs r
+  where s.id = p_step_id and r.id = s.run_id and r.user_id = uid and s.status in ('failed','outcome_unknown') and r.status = 'failed'
+  returning s.run_id into rid;
+ if rid is null then return false; end if;
+ update public.workflow_runs set status = 'running', error_code = null, finished_at = null, updated_at = now() where id = rid;
+ return true;
+end; $$;
+revoke all on function public.retry_workflow_step(uuid) from public, anon;
+grant execute on function public.retry_workflow_step(uuid) to authenticated;

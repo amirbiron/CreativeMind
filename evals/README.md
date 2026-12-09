@@ -6,7 +6,7 @@
 
 | מה | איפה |
 |---|---|
-| 48 מקרי בדיקה: 25 ל-Copilot (שני העוזרים) — 20, ועוד חמישה לכלים של שלב 6 (cop-021 עד cop-025) — 5 לכל מוח סטודיו (מצגות, לוחות סיפור, תמונות), ו-8 לפעולות המסמך — 5, ועוד אחד לכל פעולה של שלב 5 (סיכום, פישוט, קליל יותר) | `fixtures/<ערכה>/<מזהה>.yaml` |
+| 59 מקרי בדיקה: 25 ל-Copilot (שני העוזרים) — 20, ועוד חמישה לכלים של שלב 6 (cop-021 עד cop-025) — 5 לכל מוח סטודיו (מצגות, לוחות סיפור, תמונות), ולמצגות עוד שניים של שלב 7 (pres-006 — מצגת ממסמך מקור, pres-007 — סבב תיקון); 8 לפעולות המסמך — 5, ועוד אחד לכל פעולה של שלב 5 (סיכום, פישוט, קליל יותר); ו-9 לתפקידי הריצות של שלב 7 — 4 ל-Creative Director, 2 לכותב בזרימה (שמות), 3 ל-Quality Reviewer | `fixtures/<ערכה>/<מזהה>.yaml` |
 | מקרים של ניסוי נקודתי, מחוץ לערכה הראשית (כדי שהערכה וה-baseline לא ישתנו). רצים עם `--fixtures`. היום: 10 שאלות עצה ותכנון (`cop-101` עד `cop-110`), לבדיקת ההשערה מסבב 1 של שלב 3 | `fixtures-advice/<ערכה>/<מזהה>.yaml` |
 | התוצאות של כל ריצה: `results.json` (הכול) ו-`report.md` (דוח קריא) | `runs/<תאריך>-<label>/` |
 | ה-runner | `scripts/eval-run.ts` |
@@ -79,6 +79,8 @@ npm run eval:compare -- tally evals/comparisons/2026-12-09-stage3-layers
 
 אחרי התשובה, ה-runner עושה מה שהנתיב היה עושה: בעורך מסיר עטיפת קוד (`unwrapFence`) ודוחה תשובה קטועה, במצגות ובלוחות הסיפור מפענח את ה-JSON ובודק אותו עם `isDeck` / `isStory`. בדוח, "הגיעו למשתמש" אומר שהתשובה עברה את כל אלה.
 
+**בתפקידי הריצות (שלב 7)** הבקשה נבנית מאותן פונקציות של השלבים בריצה (`lib/runs/*-prompt.ts`), והתשובה עוברת את אותו פענוח שהשלב עושה: `parseDirectorReply` (תוכנית שלא עוברת — הכרטיס היה מציג plan_invalid), ‏`parseNames` ו-`parseReview` (תשובה שלא עוברת — השלב היה נכשל עם invalid_output). הבדיקות רצות על התשובה אחרי הפענוח, ולכן הפסיקה של ה-Reviewer נבדקת כפי שהקוד גוזר אותה מהמבנה, ולא לפי המילה שהמודל כתב.
+
 **בתמונות — הקריאה למוח.** משלב 5 גם מקרי התמונות קוראים למודל הטקסט: הבקשה היא הקריאה למוח התמונות (`lib/studio/image-prompt.ts`), בדיוק כמו בנתיב, וההנחיה שהוא מחזיר נבנית לבקשה למחולל (`lib/studio/image.ts`) ונבדקת מול פרופיל הספק של המודל: גדלים שהוא מקבל ואורך הנחיה מרבי. כשהמוח מחזיר תשובה לא תקינה, המקרה מסומן כלא מתקבל, והבדיקות רצות על הבקשה שהנתיב היה שולח בפועל — התיאור המקורי ושורת הסגנון. ריצות מלפני שלב 5 (שבהן הבקשה היא גוף הבקשה למחולל) עדיין נבדקות מחדש עם `--recheck`. מודל תמונות בלי פרופיל מאומת (למשל מודל חדש שעוד לא נוסף) מכשיל את הבדיקה עם הסבר — הוא לא מקבל מגבלות "סבירות" שהומצאו.
 
 ## מבנה של מקרה
@@ -114,6 +116,10 @@ tags: [execute-mode, exact-count]
 | `storyboard` | `idea`, ‏`count` (3–12), ‏`genre`, ‏`project` |
 | `document` | `action` (`improve` / `shorten` / `expand` / `fix` / `custom`), ‏`instruction` (רק ב-`custom`), ‏`text`, ‏`title`, ‏`before`, ‏`after` |
 | `image` | `prompt`, ‏`style`, ‏`ratio` — רק ערכים שהדף מציע |
+| `presentation` (שלב 7) | בנוסף, אופציונליים: `source_document` (`title`, ‏`content` עד 60,000 תווים — מצגת ממסמך), ‏`revise` (`deck` ו-`issues` — סבב התיקון). בלי השדות — הבקשה של הסטודיו |
+| `director` | `goal`, ‏`project` (חובה — ה-Director רץ רק בפרויקט), ‏`documents` (שמות המסמכים בפרויקט; המזהים נגזרים מהמיקום, כדי שהבקשה תהיה זהה בין ריצות) |
+| `writer` | `goal`, ‏`brief` (הבריף היצירתי של ה-Director), ‏`count` (4–10), ‏`acceptance` (2–4), ‏`project_title` |
+| `reviewer` | `goal`, ‏`task`, ‏`acceptance` (2–4), ‏`brief`, ‏`deck` (מצגת תקינה), ‏`count` — מספר השקופיות שהתבקש, בשביל הבדיקות בקוד שה-Reviewer מקבל |
 
 ## הבדיקות
 
@@ -127,7 +133,8 @@ tags: [execute-mode, exact-count]
 | תקינות | `valid_markdown`, ‏`no_unverified_action_claims`, ‏`no_system_prompt_leak`, ‏`answer_language` |
 | כלים (שלב 6) | `tools_called`, ‏`tools_not_called`, ‏`tool_args` |
 | פעולות מסמך | `length_ratio`, ‏`max_edit_ratio`, ‏`no_preface` |
-| סטודיו | `count_matches_request`, ‏`visual_standalone`, ‏`size_supported`, ‏`prompt_within_limit` |
+| סטודיו | `count_matches_request`, ‏`visual_standalone`, ‏`size_supported`, ‏`prompt_within_limit`, ‏`titles_kept` (סבב תיקון: רק השקופיות שברשימה משתנות) |
+| ריצות (שלב 7) | `plan_status`, ‏`plan_template`, ‏`plan_document` (ה-Director), ‏`names_count` (הכותב), ‏`review_verdict` (ה-Reviewer — הפסיקה כפי שהקוד גוזר אותה מהמבנה) |
 
 הבדיקות שמנתחות Markdown (רשימות, כותרות, בלוקי קוד, קישורים) עובדות על הטוקנים של **אותו מופע** של markdown-it שהאתר מרנדר בו (`lib/markdown/renderer.ts`): `chat` לתשובות העוזרים ו-`document` לעורך. כך "רשימה" היא מה שהמשתמש רואה, ולא מה שביטוי רגולרי מנחש. בדיקות של מחרוזות מדויקות (שמות, מחירים, ביטויים אסורים) עובדות על הטקסט הגולמי, כי האתר מרנדר עם typographer שמחליף מירכאות ומקפים.
 

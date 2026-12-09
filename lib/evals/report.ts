@@ -75,6 +75,9 @@ const SUITE_LABELS: Record<Suite, string> = {
   storyboard: "לוחות סיפור",
   image: "תמונות",
   document: "פעולות מסמך",
+  director: "Creative Director (תוכניות)",
+  writer: "כותב בזרימה (שמות)",
+  reviewer: "Quality Reviewer (ביקורת)",
 };
 
 const sum = (xs: (number | null | undefined)[]) => xs.reduce<number>((a, x) => a + (typeof x === "number" ? x : 0), 0);

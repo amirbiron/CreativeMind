@@ -206,6 +206,17 @@ ok((await row(p1)).status === "pending", "read back: B's attempts changed nothin
   ok(await asA(() => rpc("select public.attach_action_proposals($1, $2) as r", [[p], msg])) === 1, "attaching to the assistant message of the same conversation succeeds");
   ok((await row(p)).message_id === msg, "read back: attached to the message");
   ok(await asA(() => rpc("select public.attach_action_proposals($1, $2) as r", [[p], msg])) === 0, "an attached proposal is not attached again");
+
+  // הצעת המשך נוצרת כבר מקושרת (שלב 7: run_workflow מאישור של propose_plan) — באותם תנאים של הקישור
+  const insertLinked = (message) => db.query(
+    "insert into public.action_proposals(user_id, conversation_id, project_id, tool, args, args_hash, expires_at, message_id) values ($1, $2, $3, 'save_document', $4, $5, now() + interval '1 day', $6) returning id",
+    [A, convA, project, JSON.stringify({ title: "כותרת", content: "תוכן" }), HASH, message]).then((r) => r.rows[0].id);
+  ok(await asA(() => fails(() => insertLinked(otherMsg))), "creating a proposal linked to a message from another conversation is refused");
+  ok(await asA(() => fails(() => insertLinked(userMsg))), "creating a proposal linked to a user message is refused");
+  const bMsg = (await db.query("insert into public.messages(conversation_id, role, content) values ($1, 'assistant', 'של B') returning id", [convB])).rows[0].id;
+  ok(await asA(() => fails(() => insertLinked(bMsg))), "creating a proposal linked to B's message is refused");
+  const linked = await asA(() => insertLinked(msg));
+  ok((await row(linked)).message_id === msg, "read back: a proposal created linked to the assistant message of the same conversation");
 }
 
 // ---------- מכסת התמונות ----------

@@ -1,5 +1,6 @@
 "use client";
-import {Suspense,useEffect,useState} from "react";
+import {Suspense,useEffect,useRef,useState} from "react";
+import {useSearchParams} from "next/navigation";
 import {Download, FilePlus2, Plus, Save, Sparkles, Trash2} from "lucide-react";
 import {AiWarnings, Loading, Notice, PageIntro, Spinner, StudioHeader, warningsFrom} from "@/components/ui";
 import {useProposalPrefill} from "@/components/studio/useProposalPrefill";
@@ -13,8 +14,13 @@ function PresentationsStudio(){
  // פתיחה מהצעה של העוזר (?proposal=): הנושא, מספר השקופיות, הקהל והפרויקט של השיחה נכנסים לטופס; "יצירה" נשארת לחיצה שלכם
  // prefilling — המילוי בדרך: השדות שהוא כותב אליהם, בחירת מצגת שמורה והפרויקט נעולים עד שהוא מסתיים
  const prefilling=useProposalPrefill("presentations",(p,project)=>{setTopic(p.topic);setCount(p.count);setAudience(p.audience);if(project)setProjectId(project);setMessage("הטופס מולא מההצעה של העוזר. בדקו את הפרטים ולחצו על יצירה.");},setMessage);
+ // פתיחה של מצגת שמורה מקישור (?id= — מעמוד הריצה, שלב 7): אחרי שהרשימה נטענה, פעם אחת לכל מזהה. מצגת שלא ברשימה (לא של המשתמש,
+ // או ישנה מ-100 האחרונות) — הודעה, בלי לפתוח כלום
+ const openId=useSearchParams().get("id");const opened=useRef<string|null>(null);const [listLoaded,setListLoaded]=useState(false);
+ useEffect(()=>{if(!openId||!listLoaded||opened.current===openId)return;opened.current=openId;const s=saved.find(x=>x.id===openId);if(s)openSaved(s);else setMessage("המצגת מהקישור לא נמצאה ברשימת המצגות השמורות.");},[openId,listLoaded,saved]);
  const slide=deck.slides[index];const colors=themes[theme]||themes.light;
- async function refresh(){const res=await fetch("/api/presentations");const d=await res.json();if(!res.ok)throw Error(d.error);setSaved(d.presentations);}
+ async function refresh(){const res=await fetch("/api/presentations");const d=await res.json();if(!res.ok)throw Error(d.error);setSaved(d.presentations);setListLoaded(true);}
+ function openSaved(s:Saved){setWarnings([]);setDeck({title:s.title,slides:s.slides});setTheme(s.theme);setProjectId(s.project_id||"");setId(s.id);setIndex(0);}
  useEffect(()=>{refresh().catch(e=>setMessage(e.message));fetch("/api/projects").then(r=>r.json()).then(d=>setProjects(d.projects||[])).catch(()=>{});},[]);
  async function run(fn:()=>Promise<void>){setBusy(true);setMessage("");try{await fn();}catch(e){setMessage(e instanceof Error?e.message:"שגיאה");}finally{setBusy(false);}}
  async function request(body:object){const res=await fetch("/api/presentations",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const d=await res.json();if(!res.ok)throw Error(d.error);return d;}
@@ -37,7 +43,7 @@ function PresentationsStudio(){
  <AiWarnings warnings={warnings} className="mt-4"/>
 
  <div className="mk-card my-5 flex flex-wrap items-center gap-2 p-3">
-  <select aria-label="מצגות שמורות" disabled={prefilling} value={id} onChange={e=>{const s=saved.find(x=>x.id===e.target.value);if(s){setWarnings([]);setDeck({title:s.title,slides:s.slides});setTheme(s.theme);setProjectId(s.project_id||"");setId(s.id);setIndex(0);}}} className="mk-input w-auto min-w-[170px]"><option value="">מצגות שמורות</option>{saved.map(s=><option key={s.id} value={s.id}>{s.title}</option>)}</select>
+  <select aria-label="מצגות שמורות" disabled={prefilling} value={id} onChange={e=>{const s=saved.find(x=>x.id===e.target.value);if(s)openSaved(s);}} className="mk-input w-auto min-w-[170px]"><option value="">מצגות שמורות</option>{saved.map(s=><option key={s.id} value={s.id}>{s.title}</option>)}</select>
   <button disabled={busy} onClick={()=>{setWarnings([]);setId("");setDeck({title:"מצגת חדשה",slides:[{title:"שקופית ראשונה",bullets:[],notes:""}]});setIndex(0);}} className="mk-btn mk-btn-ghost"><FilePlus2 size={15}/>מצגת חדשה</button>
   <span className="mx-1 hidden h-6 w-px bg-mk-border sm:block" aria-hidden/>
   <select aria-label="פרויקט" disabled={prefilling} value={projectId} onChange={e=>setProjectId(e.target.value)} className="mk-input w-auto min-w-[150px]"><option value="">ללא פרויקט</option>{projects.map(p=><option key={p.id} value={p.id}>{p.title}</option>)}</select>

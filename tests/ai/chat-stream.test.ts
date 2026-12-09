@@ -70,7 +70,7 @@ test("זרם מלא: thinking, הטקסט שהצטבר בכל שלב, וההוד
 test("completed (שלב 6): ההצעות שהשרת קישר ומספר ההצעות שלא קושרו; שרת ישן בלי השדות — בלי הצעות; שדה פגום — שגיאה", () => {
   const proposal = {
     id: "p1", tool: "save_document", level: "click", label: "שמירת מסמך חדש: א", details: [{ label: "שם", value: "א" }], argsHash: "a".repeat(64),
-    status: "pending", messageId: "m2", url: null, warnings: [], errorCode: null, expiresAt: "2026-12-10T00:00:00Z",
+    status: "pending", messageId: "m2", url: null, warnings: [], errorCode: null, expiresAt: "2026-12-10T00:00:00Z", planStatus: null, notes: [], nextProposalId: null,
   };
   assert.deepEqual(parseChatEvent(JSON.stringify({ type: "completed", messages: saved, proposals: [proposal], unattachedProposals: 1 })),
     { type: "completed", messages: saved, proposals: [proposal], unattachedProposals: 1 });

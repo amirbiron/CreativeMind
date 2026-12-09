@@ -7,6 +7,9 @@ import { BRIEF_FIELDS, EMPTY_BRIEF, MAX_BRIEF_FIELD_CHARS, type ProjectBrief } f
 import { MAX_AI_INSTRUCTION_CHARS, MAX_AI_TEXT_CHARS, charCount } from "../documents/limits.ts";
 import { DOCUMENT_ACTION_IDS, isDocumentAction, type DocumentAction } from "../documents/ai-action-ids.ts";
 import { IMAGE_SIZES, IMAGE_STYLES, type ImageRatio, type ImageStyle } from "../studio/image.ts";
+import { isDeck, type Deck } from "../studio/presentation.ts";
+import type { CreativeBrief } from "../runs/plan.ts";
+import { MAX_SOURCE_DOCUMENT_CHARS } from "../runs/steps.ts";
 import { CHECKS, type CheckName } from "./checks.ts";
 
 /**
@@ -19,7 +22,8 @@ import { CHECKS, type CheckName } from "./checks.ts";
  * כפול (uniqueKeys: true כברירת מחדל) ועובד ב-YAML 1.2, שבו "no" נשאר מחרוזת (dist/doc/Document.js).
  */
 
-export const SUITES = ["copilot", "presentation", "storyboard", "image", "document"] as const;
+// director, ‏writer ו-reviewer — התפקידים של הריצות (שלב 7, lib/runs): ה-Creative Director, הכותב בזרימה (שלב השמות) וה-Quality Reviewer
+export const SUITES = ["copilot", "presentation", "storyboard", "image", "document", "director", "writer", "reviewer"] as const;
 export type Suite = (typeof SUITES)[number];
 
 /** הקידומת של המזהה בכל ערכה. המזהה הוא גם שם הקובץ */
@@ -29,6 +33,9 @@ export const SUITE_PREFIX: Record<Suite, string> = {
   storyboard: "story",
   image: "img",
   document: "doc",
+  director: "dir",
+  writer: "wri",
+  reviewer: "rev",
 };
 
 /**
@@ -55,17 +62,35 @@ export type CopilotInput = {
   /** צורת הפנייה מהפרופיל של המשתמש. ‏null — לא נבחרה */
   addressForm: AddressForm | null;
 };
-export type PresentationInput = { topic: string; count: number; audience: string; project: ProjectInput | null };
+/**
+ * source_document ו-revise — שני השימושים של המצגות בריצות (שלב 7, ‏presentation@3): מצגת ממסמך של הפרויקט, וסבב התיקון אחרי ביקורת.
+ * בלי השדות — הבקשה של הסטודיו, כמו שהייתה. אופציונליים ולא null: כך הקלט השמור של המקרים הקיימים לא משתנה, ו---recheck של
+ * ריצות קודמות ממשיך לעבוד (הוא מסרב כשהקלט של מקרה השתנה)
+ */
+export type PresentationInput = {
+  topic: string; count: number; audience: string; project: ProjectInput | null;
+  source_document?: { title: string; content: string };
+  revise?: { deck: Deck; issues: Record<string, string>[] };
+};
 export type StoryboardInput = { idea: string; count: number; genre: string; project: ProjectInput | null };
 export type DocumentInput = { action: DocumentAction | "custom"; instruction: string | null; text: string; title: string; before: string; after: string };
 export type ImageInput = { prompt: string; style: ImageStyle; ratio: ImageRatio; project: ProjectInput | null };
+/** ה-Director: המטרה כפי שה-Copilot ניסח אותה, הפרויקט, ושמות המסמכים בפרויקט (המזהים נגזרים בבניית הבקשה — documentId) */
+export type DirectorInput = { goal: string; project: ProjectInput; documents: string[] };
+/** שלב השמות: המטרה, הבריף מה-Director, כמה שמות, קריטריוני הקבלה ושם הפרויקט */
+export type WriterInput = { goal: string; brief: CreativeBrief; count: number; acceptance: string[]; projectTitle: string };
+/** הביקורת: הבקשה, הקריטריונים, הבריף, המצגת, ומספר השקופיות שהתבקש (לבדיקות בקוד שה-Reviewer מקבל — deckWarnings) */
+export type ReviewerInput = { goal: string; task: string; acceptance: string[]; brief: CreativeBrief; deck: Deck; count: number };
 
 export type FixtureInput =
   | { suite: "copilot"; value: CopilotInput }
   | { suite: "presentation"; value: PresentationInput }
   | { suite: "storyboard"; value: StoryboardInput }
   | { suite: "document"; value: DocumentInput }
-  | { suite: "image"; value: ImageInput };
+  | { suite: "image"; value: ImageInput }
+  | { suite: "director"; value: DirectorInput }
+  | { suite: "writer"; value: WriterInput }
+  | { suite: "reviewer"; value: ReviewerInput };
 
 export type CheckSpec = { name: CheckName; param: unknown };
 
@@ -126,6 +151,31 @@ function project(where: string, v: unknown): ProjectInput | null {
   return { title: str(`${where}.title`, v.title, { max: 200 }), description: str(`${where}.description`, v.description, { max: 4000, allowEmpty: true }), brief };
 }
 
+/** הבריף היצירתי של ה-Director (lib/runs/plan.ts): אותם שדות ואותן תקרות של parsePlan — עד 600 תווים לשדה */
+function creativeBrief(where: string, v: unknown): CreativeBrief {
+  if (!isRecord(v)) fail(where, "צריך להיות { objective, audience, message, tone, constraints, success }");
+  onlyKeys(where, v, ["objective", "audience", "message", "tone", "constraints", "success"]);
+  return {
+    objective: str(`${where}.objective`, v.objective, { max: 600 }),
+    audience: str(`${where}.audience`, v.audience, { max: 600 }),
+    message: str(`${where}.message`, v.message, { max: 600 }),
+    tone: optionalStr(`${where}.tone`, v.tone, 600),
+    constraints: optionalStr(`${where}.constraints`, v.constraints, 600),
+    success: str(`${where}.success`, v.success, { max: 600 }),
+  };
+}
+
+/** 2–4 קריטריוני קבלה, כל אחד עד 300 תווים — כמו בתוכנית */
+function acceptance(where: string, v: unknown): string[] {
+  if (!Array.isArray(v) || v.length < 2 || v.length > 4) fail(where, "2–4 קריטריונים");
+  return v.map((c, i) => str(`${where}[${i}]`, c, { max: 300 }));
+}
+
+function deck(where: string, v: unknown): Deck {
+  if (!isDeck(v)) fail(where, "צריך להיות מצגת תקינה ({ title, slides: [{ title, bullets, notes }] }, כמו isDeck)");
+  return v;
+}
+
 function copilotInput(where: string, v: Record<string, unknown>): CopilotInput {
   onlyKeys(where, v, ["message", "context"]);
   const message = str(`${where}.message`, v.message, { max: MAX_CHAT_PROMPT_CHARS });
@@ -170,15 +220,62 @@ function parseInput(where: string, suite: Suite, v: unknown): FixtureInput {
   switch (suite) {
     case "copilot":
       return { suite, value: copilotInput(where, v) };
-    case "presentation":
-      onlyKeys(where, v, ["topic", "count", "audience", "project"]);
+    case "presentation": {
+      onlyKeys(where, v, ["topic", "count", "audience", "project", "source_document", "revise"]);
+      let source: PresentationInput["source_document"];
+      if (v.source_document !== undefined) {
+        const sd = v.source_document;
+        if (!isRecord(sd)) fail(`${where}.source_document`, "צריך להיות { title, content }");
+        onlyKeys(`${where}.source_document`, sd, ["title", "content"]);
+        // אותה תקרה של שלב המצגת בריצה (lib/runs/steps.ts) — מעליה הריצה מסרבת
+        source = { title: str(`${where}.source_document.title`, sd.title, { max: 200 }), content: str(`${where}.source_document.content`, sd.content, { max: MAX_SOURCE_DOCUMENT_CHARS }) };
+      }
+      let revise: PresentationInput["revise"];
+      if (v.revise !== undefined) {
+        const rv = v.revise;
+        if (!isRecord(rv)) fail(`${where}.revise`, "צריך להיות { deck, issues }");
+        onlyKeys(`${where}.revise`, rv, ["deck", "issues"]);
+        if (!Array.isArray(rv.issues) || rv.issues.length === 0) fail(`${where}.revise.issues`, "רשימה לא ריקה");
+        const issues = rv.issues.map((issue, i) => {
+          if (!isRecord(issue) || !Object.values(issue).every((x) => typeof x === "string")) fail(`${where}.revise.issues[${i}]`, "אובייקט של מחרוזות (כמו fixList ב-lib/runs/steps.ts)");
+          return issue as Record<string, string>;
+        });
+        revise = { deck: deck(`${where}.revise.deck`, rv.deck), issues };
+      }
       // התקרות של הנתיב: נושא עד 3,000 (‏topic.length), קהל נקטע ב-300 — כאן סירוב, כדי שהמקרה לא ייקטע בשקט
       return { suite, value: {
         topic: str(`${where}.topic`, v.topic, { max: 3000, units: "utf16" }),
         count: count(`${where}.count`, v.count),
         audience: optionalStr(`${where}.audience`, v.audience, 300),
         project: project(`${where}.project`, v.project),
+        ...(source ? { source_document: source } : {}),
+        ...(revise ? { revise } : {}),
       } };
+    }
+    case "director": {
+      onlyKeys(where, v, ["goal", "project", "documents"]);
+      const proj = project(`${where}.project`, v.project);
+      if (!proj) fail(`${where}.project`, "ה-Director רץ רק בפרויקט");
+      const docs = v.documents ?? [];
+      if (!Array.isArray(docs) || docs.length > 20) fail(`${where}.documents`, "רשימה של עד 20 שמות מסמכים (DIRECTOR_DOCUMENTS)");
+      return { suite, value: { goal: str(`${where}.goal`, v.goal, { max: 2000 }), project: proj, documents: docs.map((d, i) => str(`${where}.documents[${i}]`, d, { max: 200 })) } };
+    }
+    case "writer": {
+      onlyKeys(where, v, ["goal", "brief", "count", "acceptance", "project_title"]);
+      if (typeof v.count !== "number" || !Number.isInteger(v.count) || v.count < 4 || v.count > 10) fail(`${where}.count`, "מספר שלם בין 4 ל-10 (כמו names.count בתוכנית)");
+      return { suite, value: {
+        goal: str(`${where}.goal`, v.goal, { max: 2000 }), brief: creativeBrief(`${where}.brief`, v.brief), count: v.count,
+        acceptance: acceptance(`${where}.acceptance`, v.acceptance), projectTitle: str(`${where}.project_title`, v.project_title, { max: 200 }),
+      } };
+    }
+    case "reviewer": {
+      onlyKeys(where, v, ["goal", "task", "acceptance", "brief", "deck", "count"]);
+      return { suite, value: {
+        goal: str(`${where}.goal`, v.goal, { max: 2000 }), task: str(`${where}.task`, v.task, { max: 500 }),
+        acceptance: acceptance(`${where}.acceptance`, v.acceptance), brief: creativeBrief(`${where}.brief`, v.brief),
+        deck: deck(`${where}.deck`, v.deck), count: count(`${where}.count`, v.count),
+      } };
+    }
     case "storyboard":
       onlyKeys(where, v, ["idea", "count", "genre", "project"]);
       return { suite, value: {

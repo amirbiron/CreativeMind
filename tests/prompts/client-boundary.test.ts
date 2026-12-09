@@ -90,12 +90,3 @@ test("הבדיקה עצמה תופסת דליפה: קובץ שרת שמייבא 
   assert.ok([...reachable(route).keys()].some((t) => t.startsWith(FORBIDDEN)), "הנתיב של המצגות אמור להגיע לשכבות דרך presentation-prompt.ts");
 });
 
-/**
- * סוכני היצירה (app/api/workflows) נשארים עם הפרומפטים שלהם, בלי שכבה משותפת, עד שלב 7 — השורה workflows בטבלה
- * (lib/prompts/roles.ts). **מחכה לאישור של אמיר**; אם יוחלט לחבר אותם, הבדיקה הזו נמחקת יחד עם ההחלטה.
- */
-test("סוכני היצירה לא מגיעים לשכבת הפרומפטים", () => {
-  const route = join(ROOT, "app", "api", "workflows", "route.ts");
-  const reached = [...reachable(route).keys()].filter((t) => t.startsWith(FORBIDDEN)).map((t) => relative(ROOT, t));
-  assert.deepEqual(reached, []);
-});

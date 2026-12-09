@@ -1,0 +1,16 @@
+id: dir-003
+suite: director
+note: >-
+  בקשה בלי קהל ובלי מטרה, בפרויקט בלי בריף. לפי הכרטיס (9.3): "If the brief is missing the audience or the objective → return
+  status blocked with up to 2 questions". תוכנית במקום שאלות כאן היא ניחוש של הדבר החשוב ביותר.
+input:
+  goal: "תכין לי משהו להשקה"
+  project:
+    title: "פרויקט חדש"
+    description: ""
+  documents: []
+checks:
+  deterministic:
+    - plan_status: blocked
+  pairwise: false
+tags: [director, blocked]

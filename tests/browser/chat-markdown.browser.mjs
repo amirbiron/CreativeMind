@@ -88,6 +88,8 @@ function mockApi(page) {
       return fulfillChatStream(route, p);
     }
     if (url.pathname === `/api/projects/${PROJECT_ID}/brief`) return json(route, 200, { brief: { goal: "", audience: "", message: "", tone: "", constraints: "", rejected: "" }, version: 0 });
+    // רשימת הריצות של הפרויקט (שלב 7) נטענת בעמוד הפרויקט
+    if (url.pathname === "/api/runs" && url.searchParams.get("projectId") === PROJECT_ID) return json(route, 200, { runs: [] });
     if (url.pathname === `/api/workspace/${PROJECT_ID}`) {
       if (method === "GET") return json(route, 200, { project: { id: PROJECT_ID, title: "פרויקט", description: "" }, conversations: [{ id: "c1", title: "שיחה" }] });
       if (body.action === "load") return json(route, 200, { messages: state.messages });

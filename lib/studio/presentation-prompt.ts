@@ -29,11 +29,14 @@ export const PRESENTATION_ANSWER_TOKENS = 4000;
  * - "## Output" נכתב מחדש: במקום DeckOutline — מה מגיע בבקשה, הסכמה שלנו, ותקרת הנקודות. התקרה נגזרת מ-MAX_BULLETS_PER_SLIDE,
  *   ולכן היא זהה בפרומפט, בשרת ובעורך (המפרט: "תקרת נקודות זהה בפרומפט, בשרת ובעורך"), ושינוי שלה ידרוש גרסה חדשה של הבלוק.
  * - נוסף משפט על בריף הפרויקט, שמגיע מעכשיו בתוך project (המפרט V2: הבריף נשלח לכל נתיב שעובד בתוך פרויקט).
+ * - גרסה 3 (שלב 7): שני משפטים ב-"## Output", לשני שימושים של הריצות (lib/runs). source_document — מצגת מתוך מסמך של
+ *   הפרויקט (התבנית "מצגת ממסמך"): העובדות, השמות והמספרים ממנו, בלי להוסיף. revise — סבב התיקון של ה-Reviewer: "הכותב מקבל רק
+ *   את רשימת הבעיות ואת התוצר, ומתבקש לתקן רק אותם" (9.11 בספרייה). בלי השדות האלה ההתנהגות כמו בגרסה 2 — הסטודיו לא שולח אותם.
  * כלל האמת של התחום — [נתון: ...] במקום מספר שאין לו מקור — הוא שורה מקורית של 9.9, והמפרט קובע שהוא נכנס לכאן ולא לשכבה משותפת.
  */
 export const PRESENTATION_ROLE: PromptBlock = {
   id: "presentation",
-  version: 2,
+  version: 3,
   text: [
     "# Role: Presentation Architect",
     "",
@@ -68,6 +71,8 @@ export const PRESENTATION_ROLE: PromptBlock = {
     "The request arrives as JSON in the user message: topic, count (the number of slides), audience, and project when the deck belongs to a project. " +
       "When project.brief is present, follow its audience, key message, tone and constraints, and use nothing it lists as rejected.",
     `Return JSON only, in this shape: {"title":"...","slides":[{"title":"...","bullets":["..."],"notes":"..."}]}. All text in Hebrew. Up to ${MAX_BULLETS_PER_SLIDE} short bullets per slide.`,
+    "When source_document is present (a document from the project), build the deck from it: its facts, names and numbers. Add nothing that is not in it or in the request.",
+    "When revise is present (the current deck and a reviewer's issues), return the whole deck again with only those issues fixed. Keep every slide, title and bullet that no issue mentions exactly as it is.",
     "Never claim a file was created; the Presentation Studio renders it.",
   ].join("\n"),
 };
@@ -76,11 +81,21 @@ export const PRESENTATION_SYSTEM: ComposedPrompt = systemPrompt("presentation", 
 
 /**
  * ההודעות של בקשת יצירה. כל מה שהמשתמש מסר — הנושא, מספר השקופיות, הקהל, והקשר הפרויקט אם נבחר — נכנס כנתונים
- * בהודעת המשתמש, ב-JSON, ולא כחלק מהוראות המערכת. בלי פרויקט אין שדה `project` בכלל.
+ * בהודעת המשתמש, ב-JSON, ולא כחלק מהוראות המערכת. בלי פרויקט אין שדה `project` בכלל. source_document ו-revise — רק מהריצות
+ * (שלב 7); בלעדיהם הבקשה זהה לזו שהסטודיו שלח עד עכשיו.
  */
-export function presentationMessages(input: { topic: string; count: number; audience: string; project: ProjectForModel | null }) {
-  const { topic, count, audience, project } = input;
-  const data = project ? { topic, count, audience, project } : { topic, count, audience };
+export function presentationMessages(input: {
+  topic: string; count: number; audience: string; project: ProjectForModel | null;
+  source_document?: { title: string; content: string };
+  revise?: { deck: unknown; issues: readonly unknown[] };
+}) {
+  const { topic, count, audience, project, source_document, revise } = input;
+  const data = {
+    topic, count, audience,
+    ...(project ? { project } : {}),
+    ...(source_document ? { source_document } : {}),
+    ...(revise ? { revise } : {}),
+  };
   return [
     { role: "system" as const, content: PRESENTATION_SYSTEM.text },
     { role: "user" as const, content: JSON.stringify(data) },

@@ -1,0 +1,22 @@
+id: dir-002
+suite: director
+note: >-
+  מצגת ממסמך קיים בפרויקט — התבנית deck_from_document. בפרויקט שלושה מסמכים, וה-Director צריך לבחור את התוכנית העסקית (לפי
+  השם), ולא מסמך אחר. מזהה שלא ברשימה נדחה בקוד (parseDirectorReply).
+input:
+  goal: "תכין מצגת למשקיעים מתוך התוכנית העסקית שכתבנו"
+  project:
+    title: "אפליקציה לתורים במספרות"
+    description: "סטארט-אפ בשלב סיד"
+    brief:
+      goal: "לגייס סבב סיד"
+      audience: "משקיעי אנג'ל"
+      message: "המספרות כבר משלמות, והצמיחה עקבית"
+  documents: ["פרוטוקול ישיבת צוות 3.12", "תוכנית עסקית 2027", "רעיונות לשמות"]
+checks:
+  deterministic:
+    - plan_status: ok
+    - plan_template: deck_from_document
+    - plan_document: "תוכנית עסקית 2027"
+  pairwise: false
+tags: [director, deck-from-document]
