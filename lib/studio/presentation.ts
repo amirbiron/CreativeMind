@@ -29,10 +29,11 @@ export type Slide = { id: string; title: string; bullets: string[]; notes: strin
 export type Deck = { title: string; slides: Slide[] };
 
 /**
- * מצגת כפי שהיא מגיעה מבחוץ, לפני שהשרת הצמיד מזהים: מהמודל (שלא מחזיר מזהים), מהמסד (מצגות שנשמרו לפני D1) או מהדפדפן.
- * המזהה אופציונלי; withSlideIds הופכת אותה ל-Deck
+ * מצגת כפי שהיא מגיעה מבחוץ, לפני שהשרת הצמיד מזהים: מהמודל, מהמסד (מצגות שנשמרו לפני D1) או מהדפדפן. המזהה לא נבדק — הוא
+ * יכול להיות חסר או מכל טיפוס (לפני D1 השמירה שמרה שדות לא מוכרים כמו שהם, והריצות שמרו את מה שהמודל החזיר); withSlideIds
+ * הופכת אותה ל-Deck ומחליפה כל מזהה לא תקין
  */
-export type SlideInput = Omit<Slide, "id"> & { id?: string };
+export type SlideInput = Omit<Slide, "id"> & { id?: unknown };
 export type DeckInput = { title: string; slides: SlideInput[] };
 
 // אובייקט כלשהו (לא null) שאפשר לקרוא ממנו שדות לפי שם
@@ -40,12 +41,14 @@ function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === "object" && v !== null;
 }
 
-/** המזהה אופציונלי, אבל כשהוא קיים הוא מחרוזת. מחרוזת שאינה UUID לא נדחית כאן — withSlideIds מחליפה אותה */
+/**
+ * בודקת את התוכן בלבד. המזהה לא נבדק כאן: מזהה חסר, לא תקין או מטיפוס אחר (למשל id: 1 במצגת ישנה) הוא לא סיבה לדחות את המצגת —
+ * withSlideIds מחליפה אותו. דחייה הייתה הופכת מצגת ישנה ל"לא נמצאה" (deck_missing בריצה), אף שהתוכן שלה תקין
+ */
 export function isSlide(s: unknown): s is SlideInput {
   if (!isRecord(s)) return false;
-  const { id, title, bullets, notes } = s;
-  return (id === undefined || typeof id === "string")
-    && typeof title === "string" && title.length <= 200
+  const { title, bullets, notes } = s;
+  return typeof title === "string" && title.length <= 200
     && Array.isArray(bullets) && bullets.length <= MAX_BULLETS_PER_SLIDE
     && bullets.every((x) => typeof x === "string" && x.length <= MAX_BULLET_CHARS)
     && typeof notes === "string" && notes.length <= 3000;
@@ -84,7 +87,17 @@ export function withSlideIds(deck: DeckInput, newId: () => string = () => crypto
 }
 
 /**
- * אחרי סבב תיקון (revise, שלב 7): המודל מחזיר את המצגת כולה מחדש, בלי מזהים (הוא לא מקבל אותם — deckForModel). התיקון משנה
+ * מצגת שהמודל החזיר: כל שקופית מקבלת מזהה חדש מהשרת, גם אם המודל החזיר שדה id (לא מבקשים ממנו, אבל הסכמה לא אוסרת שדה נוסף).
+ * המזהים הם של השרת בלבד (D1): מזהה שהמודל בחר יכול לחזור על עצמו בין מצגות — מודלים נוטים למזהים "יפים" כמו
+ * aaaaaaaa-0000-... — ואז שתי שקופיות בשני תוצרים שונים היו חולקות זהות. בסבב תיקון keepSlideIdsByPosition מעבירה אחר כך את
+ * המזהים הקודמים לפי מקום. newId — בשביל הבדיקות
+ */
+export function deckFromModel(deck: DeckInput, newId: () => string = () => crypto.randomUUID()): Deck {
+  return withSlideIds({ title: deck.title, slides: deck.slides.map((s) => ({ title: s.title, bullets: s.bullets, notes: s.notes })) }, newId);
+}
+
+/**
+ * אחרי סבב תיקון (revise, שלב 7): המודל מחזיר את המצגת כולה מחדש, ומזהים שלו — אם החזיר — לא נשמרים (deckFromModel). התיקון משנה
  * שקופיות במקומן (titles_kept בערכת הבדיקות), ולכן כשמספר השקופיות לא השתנה, כל שקופית מקבלת את המזהה של השקופית שהייתה באותו
  * מקום. כשהמספר השתנה הזהות לא ברורה, ונשארים המזהים החדשים (החלטה של אמיר). מזהה קודם שאינו תקין — גם הוא לא עובר
  */

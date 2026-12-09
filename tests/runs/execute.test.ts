@@ -285,6 +285,36 @@ test("תיקון שלא שינה את מספר השקופיות: כל שקופי
   assert.equal(art.slides[0].title, "טענה מתוקנת");
 });
 
+test("מזהים שהמודל החזיר לא נשמרים (D1): ביצירת המצגת, ובתיקון שבו מספר השקופיות השתנה — כל שקופית מקבלת מזהה מהשרת", async () => {
+  const MODEL_ID = "aaaaaaaa-0000-4000-8000-000000000001";
+  const withIds = (n: number) => JSON.stringify({ title: "בית הקפה השכונתי", slides: slides(n).map((x, i) => ({ id: i ? `aaaaaaaa-0000-4000-8000-00000000000${i + 1}` : MODEL_ID, ...x })) });
+  model.replies.presentation = withIds(3);
+  const made = await advance({
+    claim: claimed("deck", "presentation"),
+    tables: { workflow_runs: [runRow(LAUNCH)], workflow_steps: [stepRow("names", "names", { approval: { name: "פינה" } }), stepRow("deck", "presentation", { status: "running" })] },
+  });
+  const created = (made.finishes[0].p_artifact as { slides: { id: string }[] }).slides;
+  assert.ok(created.length === 3 && created.every((x) => isUuid(x.id) && !x.id.startsWith("aaaaaaaa-")), JSON.stringify(created));
+  // תיקון: היו 2, המודל מחזיר 3 עם מזהים משלו
+  const report = { verdict: "revise", criteria: [], issues: [{ severity: "major", fix: "להוסיף שקופית סיום" }] };
+  const fixed = await advance({ claim: claimed("fix", "fix"), tables: reviewTables([stepRow("review", "review", { output: report })]) });
+  const after = (fixed.finishes[0].p_artifact as { slides: { id: string }[] }).slides;
+  assert.ok(after.length === 3 && after.every((x) => isUuid(x.id) && !x.id.startsWith("aaaaaaaa-") && !DECK_SLIDE_IDS.includes(x.id)), JSON.stringify(after));
+});
+
+test("מצגת ישנה עם מזהה מטיפוס אחר (id: 1, id: null — נשמרה לפני D1): הביקורת והתיקון עובדים, ולא deck_missing; התיקון נותן מזהים תקינים", async () => {
+  const legacy = { ...deckRow, slides: slides(2).map((x, i) => ({ id: i ? null : 1, ...x })) };
+  model.replies.reviewer = JSON.stringify({ verdict: "pass", criteria: [], issues: [] });
+  const reviewed = await advance({ claim: claimed("review", "review"), tables: { ...reviewTables(), presentations: [legacy] } });
+  assert.deepEqual(reviewed.outcome, { status: "ran", key: "review", ok: true });
+  assert.deepEqual((model.requests[0].data?.artifact as Row).deck, { title: deckRow.title, slides: slides(2) }, "בלי המזהים הישנים");
+  model.replies.presentation = JSON.stringify({ title: "בית הקפה השכונתי", slides: slides(2) });
+  const report = { verdict: "revise", criteria: [], issues: [{ severity: "major", fix: "לנסח כטענה" }] };
+  const fixed = await advance({ claim: claimed("fix", "fix"), tables: { ...reviewTables([stepRow("review", "review", { output: report })]), presentations: [legacy] } });
+  const after = (fixed.finishes[0].p_artifact as { slides: { id: string }[] }).slides;
+  assert.ok(after.length === 2 && after.every((x) => isUuid(x.id)) && after[0].id !== after[1].id, JSON.stringify(after));
+});
+
 // ---------- כשלים כלליים
 
 test("חריגה באמצע (תקלה במסד) — internal, נרשם בלוג; הפרויקט נמחק — project_missing", async () => {

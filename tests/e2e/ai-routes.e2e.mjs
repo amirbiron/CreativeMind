@@ -19,7 +19,7 @@
  * מה שלא נבדק כאן: Supabase ו-OpenAI האמיתיים (סכמה, RLS ותשובות אמיתיות של המודל).
  */
 import {
-  ADDRESS_FORM, BRIEF_VERSION, CONVERSATION_ID, DELETED_PROJECT_ID, DOCUMENT_ID, ENGINEER_FAILS, ENGINEERED_PROMPT, OTHER_PROJECT_ID,
+  ADDRESS_FORM, BRIEF_VERSION, CONVERSATION_ID, DELETED_PROJECT_ID, DOCUMENT_ID, ENGINEER_FAILS, ENGINEERED_PROMPT, MODEL_ID, MODEL_IDS, OTHER_PROJECT_ID,
   PROJECT, PROJECT_BRIEF, PROJECT_ID, REJECTED_PARAMS, STREAM_GAP_MS, TOOL_ANSWER, TOOL_LOOP, TOOL_SCENARIOS, USER_ID, startFakeBackend,
 } from "./fake-backend.mjs";
 import { copilotTools } from "../../lib/ai/tools/definitions.ts";
@@ -470,6 +470,19 @@ async function idChecks(fake) {
   const scenes = savedStory.data.story?.scenes ?? [];
   ok(savedStory.status === 200 && scenes[0]?.id === A && scenes.slice(1).every((x) => UUID.test(x.id) && x.id !== A) && JSON.stringify(fake.storyboards.at(-1)?.scenes) === JSON.stringify(scenes),
     "D1 לוח סיפור: בשמירה מזהה תקין נשמר, כפול וחסר מקבלים חדש — ומה שחזר הוא מה שנשמר");
+
+  // מזהה שהמודל החזיר — גם UUID תקין — לא נשמר: השרת מחליף אותו (deckFromModel, ‏storyFromModel)
+  const ownDeck = await read("/api/presentations", { action: "generate", topic: `ים ${MODEL_IDS}`, count: 3 });
+  const ownIds = ownDeck.data.deck?.slides?.map((x) => x.id) ?? [];
+  ok(ownDeck.status === 200 && ownIds.length === 3 && ownIds.every((x) => UUID.test(x) && x !== MODEL_ID) && new Set(ownIds).size === 3,
+    `D1 מצגת: מזהה שהמודל החזיר לא נשמר — כל שקופית מקבלת מזהה מהשרת (${ownIds.map((x) => x?.slice(0, 8)).join(", ")})`);
+  const ownStory = await read("/api/storyboards", { action: "generate", idea: `ים ${MODEL_IDS}`, count: 3 });
+  const ownScene = ownStory.data.story?.scenes?.[0]?.id;
+  ok(ownStory.status === 200 && UUID.test(ownScene ?? "") && ownScene !== MODEL_ID, `D1 לוח סיפור: מזהה שהמודל החזיר לא נשמר (${ownScene?.slice(0, 8)})`);
+  // מצגת ישנה עם מזהה מטיפוס אחר (נשמרה לפני D1) — נשמרת, והמזהים מוחלפים, ולא 400
+  const legacy = await read("/api/presentations", { action: "save", deck: { title: "ישנה", slides: [slide("א", { id: 1 }), slide("ב", { id: null })] } });
+  const legacyIds = legacy.data.presentation?.slides?.map((x) => x.id) ?? [];
+  ok(legacy.status === 200 && legacyIds.length === 2 && legacyIds.every((x) => UUID.test(x)) && legacyIds[0] !== legacyIds[1], `D1 מצגת ישנה עם id: 1 / null: נשמרת עם מזהים חדשים (${legacy.status})`);
 }
 
 const fake = await startFakeBackend(FAKE_PORT);

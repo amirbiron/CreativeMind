@@ -18,8 +18,11 @@ export const DEFAULT_STORY_GENRE = "דרמה";
  */
 export type Scene = { id: string; title: string; description: string; dialogue: string; visual: string };
 export type Story = { title: string; characters: string; scenes: Scene[] };
-/** לוח סיפור כפי שהוא מגיע מבחוץ — מהמודל, מהמסד (מלפני D1) או מהדפדפן: המזהה אופציונלי; withSceneIds הופכת אותו ל-Story */
-export type SceneInput = Omit<Scene, "id"> & { id?: string };
+/**
+ * לוח סיפור כפי שהוא מגיע מבחוץ — מהמודל, מהמסד (מלפני D1) או מהדפדפן. המזהה לא נבדק — חסר או מכל טיפוס; withSceneIds הופכת
+ * אותו ל-Story ומחליפה כל מזהה לא תקין (כמו בשקופיות, lib/studio/presentation.ts)
+ */
+export type SceneInput = Omit<Scene, "id"> & { id?: unknown };
 export type StoryInput = { title: string; characters: string; scenes: SceneInput[] };
 
 const SCENE_FIELDS = ["title", "description", "dialogue", "visual"] as const;
@@ -28,9 +31,9 @@ function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === "object" && v !== null;
 }
 
-/** המזהה אופציונלי, אבל כשהוא קיים הוא מחרוזת. מחרוזת שאינה UUID לא נדחית כאן — withSceneIds מחליפה אותה */
+/** בודקת את התוכן בלבד: מזהה חסר, לא תקין או מטיפוס אחר הוא לא סיבה לדחות סצנה — withSceneIds מחליפה אותו */
 export function isScene(x: unknown): x is SceneInput {
-  return isRecord(x) && (x.id === undefined || typeof x.id === "string")
+  return isRecord(x)
     && SCENE_FIELDS.every((k) => typeof x[k] === "string" && (x[k] as string).length <= 4000);
 }
 
@@ -56,4 +59,16 @@ export function withSceneIds(story: StoryInput, newId: () => string = () => cryp
     return { id, title: s.title, description: s.description, dialogue: s.dialogue, visual: s.visual };
   });
   return { title: story.title, characters: story.characters, scenes };
+}
+
+/**
+ * לוח סיפור שהמודל החזיר: כל סצנה מקבלת מזהה חדש מהשרת, גם אם המודל החזיר שדה id — אותה סיבה של deckFromModel
+ * (lib/studio/presentation.ts). כאן זה חשוב במיוחד: החיבור של תמונה לסצנה שלה נשען על מזהה הסצנה (metadata.scene_id), ומזהה
+ * שחוזר בין שני סיפורים היה מחבר תמונה של סצנה אחת לסצנה בסיפור אחר. newId — בשביל הבדיקות
+ */
+export function storyFromModel(story: StoryInput, newId: () => string = () => crypto.randomUUID()): Story {
+  return withSceneIds({
+    title: story.title, characters: story.characters,
+    scenes: story.scenes.map((s) => ({ title: s.title, description: s.description, dialogue: s.dialogue, visual: s.visual })),
+  }, newId);
 }

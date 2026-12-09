@@ -8,7 +8,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { MAX_BULLETS_PER_SLIDE, bulletsFromText, deckForModel, isDeck, isSlide, keepSlideIdsByPosition, withSlideIds } from "../../lib/studio/presentation.ts";
+import { MAX_BULLETS_PER_SLIDE, bulletsFromText, deckForModel, deckFromModel, isDeck, isSlide, keepSlideIdsByPosition, withSlideIds } from "../../lib/studio/presentation.ts";
 import { isUuid } from "../../lib/uuid.ts";
 import { PRESENTATION_ROLE, PRESENTATION_SYSTEM, presentationMessages } from "../../lib/studio/presentation-prompt.ts";
 import { BASE } from "../../lib/prompts/layers/base.ts";
@@ -113,12 +113,29 @@ test("withSlideIds: מזהה כפול גם באותיות גדולות נחשב 
   assert.deepEqual(Object.keys(junk.slides[0]).sort(), ["bullets", "id", "notes", "title"]);
 });
 
-test("isSlide / isDeck: עם מזהה ובלעדיו — תקין; מזהה שאינו מחרוזת — נדחה", () => {
+test("isSlide / isDeck: המזהה לא נבדק — בלעדיו, מחרוזת או טיפוס אחר (מצגת ישנה עם id: 1) — תקין; withSlideIds מחליפה מזהה שאינו UUID", () => {
   assert.equal(isSlide(sl("א")), true);
   assert.equal(isSlide(sl("א", A)), true);
-  assert.equal(isSlide(sl("א", "לא UUID")), true, "מחרוזת שאינה UUID לא נדחית — withSlideIds מחליפה אותה");
-  for (const id of [5, null, {}, ["x"]]) assert.equal(isSlide({ ...sl("א"), id }), false, `id=${JSON.stringify(id)}`);
-  assert.equal(isDeck({ title: "מ", slides: [sl("א", A), sl("ב")] }), true);
+  assert.equal(isSlide(sl("א", "לא UUID")), true);
+  const odd = [5, null, {}, ["x"], true];
+  for (const id of odd) assert.equal(isSlide({ ...sl("א"), id }), true, `id=${JSON.stringify(id)}`);
+  const legacy = { title: "מ", slides: odd.map((id, i) => ({ ...sl(String(i)), id })) };
+  assert.equal(isDeck(legacy), true);
+  assert.deepEqual(withSlideIds(legacy, counter()).slides.map((s) => s.id), odd.map((_, i) => `cccccccc-0000-4000-8000-${String(i + 1).padStart(12, "0")}`));
+  // התוכן עדיין נבדק
+  assert.equal(isSlide({ id: A, title: 5, bullets: [], notes: "" }), false);
+});
+
+test("deckFromModel: מזהה שהמודל החזיר — גם UUID תקין — לא נשמר; כל שקופית מקבלת מזהה חדש מהשרת, והתוכן והסדר לא משתנים", () => {
+  const fromModel = { title: "מ", slides: [sl("א", A), sl("ב", B), { ...sl("ג", A), extra: 1 } as never] };
+  const out = deckFromModel(fromModel, counter());
+  assert.deepEqual(out.slides.map((s) => s.id), ["cccccccc-0000-4000-8000-000000000001", "cccccccc-0000-4000-8000-000000000002", "cccccccc-0000-4000-8000-000000000003"]);
+  assert.deepEqual(out.slides.map((s) => s.title), ["א", "ב", "ג"]);
+  assert.deepEqual(Object.keys(out.slides[2]).sort(), ["bullets", "id", "notes", "title"]);
+  // סבב תיקון שבו מספר השקופיות השתנה: גם כאן המזהים של המודל לא עוברים
+  const previous = { title: "מ", slides: [sl("א", "dddddddd-0000-4000-8000-000000000001")] };
+  const revised = keepSlideIdsByPosition(previous, deckFromModel(fromModel));
+  assert.ok(revised.slides.every((s) => isUuid(s.id) && s.id !== A && s.id !== B));
 });
 
 test("keepSlideIdsByPosition (סבב תיקון): אותו מספר שקופיות — המזהים לפי מקום; מספר אחר — מזהים חדשים; מזהה קודם לא תקין לא עובר", () => {

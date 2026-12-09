@@ -5,7 +5,7 @@ import {aiUsage,logAiError,logAiUsage,textRequest} from "@/lib/ai/model";
 import {isAdmin} from "@/lib/ai/admin";
 import {BUDGET_MESSAGES,reserveBudget,settleBudget} from "@/lib/ai/budget";
 import {textCostMicros} from "@/lib/ai/cost";
-import {isStory,withSceneIds} from "@/lib/studio/storyboard";
+import {isStory,storyFromModel,withSceneIds} from "@/lib/studio/storyboard";
 import {STORYBOARD_ANSWER_TOKENS,storyboardMessages} from "@/lib/studio/storyboard-prompt";
 import {JSON_OBJECT_FORMAT} from "@/lib/studio/response-format";
 import {loadOwnedProject,projectForModel} from "@/lib/projects/context";
@@ -48,8 +48,8 @@ export async function POST(req:NextRequest){
   cost=textCostMicros(aiUsage(result));content=result.choices[0]?.message?.content;
  }finally{await settleBudget(db,reserved.ticket,cost,"POST /api/storyboards");}
  const parsed=JSON.parse(content||"{}");if(!isStory(parsed))throw Error("invalid story");
- // מזהה יציב לכל סצנה — מהשרת, לא מהמודל (D1)
- const story=withSceneIds(parsed);
+ // מזהה יציב לכל סצנה — מהשרת, לא מהמודל (D1): גם מזהה שהמודל החזיר, אם החזיר, מוחלף
+ const story=storyFromModel(parsed);
  // בדיקה שנכשלת היא הערה ליד התוצר, לא שגיאה (lib/studio/checks.ts)
  return NextResponse.json({story,warnings:storyWarnings(story,count)});
  }

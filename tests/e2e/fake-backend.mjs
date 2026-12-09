@@ -39,6 +39,10 @@ export const DOCUMENT_ID = "66666666-6666-4666-8666-666666666666";
 // ההנחיה שמוח התמונות המדומה מחזיר. תיאור שמכיל ENGINEER_FAILS — המוח מחזיר JSON בלי prompt, והנתיב חוזר לתיאור
 export const ENGINEERED_PROMPT = "A fox cub in a red scarf on a tiled roof, full moon, soft illustration";
 export const ENGINEER_FAILS = "תקלה-במוח";
+// D1: נושא של מצגת או רעיון של לוח סיפור שמכיל MODEL_IDS — המודל המדומה מחזיר שקופיות וסצנות עם מזהה משלו (MODEL_ID, UUID תקין),
+// כדי לבדוק שהשרת מחליף אותו במזהה שלו. מודל אמיתי לא מתבקש להחזיר מזהים, אבל הסכמה לא אוסרת שדה נוסף
+export const MODEL_IDS = "מזהים-מהמודל";
+export const MODEL_ID = "aaaaaaaa-0000-4000-8000-0000000000aa";
 // תמונה של פיקסל אחד (PNG), בשביל תשובת המחולל המדומה
 const PIXEL_PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
 // title ו-content — בשביל התבנית "מצגת ממסמך" (שלב 7): ה-Director רואה את השם, ושלב המצגת את התוכן
@@ -132,7 +136,8 @@ function completion(body) {
   let content = "תשובה מהמודל המדומה";
   const data = (() => { try { return JSON.parse(user); } catch { return {}; } })();
   if (body.response_format?.type === "json_object" && system.includes("# Role: Presentation Architect")) {
-    const slide = (title) => ({ title, bullets: ["נקודה"], notes: "" });
+    const own = String(data.topic ?? "").includes(MODEL_IDS) ? { id: MODEL_ID } : {};
+    const slide = (title) => ({ ...own, title, bullets: ["נקודה"], notes: "" });
     content = JSON.stringify({ title: data.revise ? FIXED_DECK_TITLE : "מצגת", slides: [slide("א"), slide("ב"), slide("ג")] });
   } else if (body.response_format?.type === "json_object" && system.includes("# Role: Creative Director")) {
     content = JSON.stringify(directorReply(data));
@@ -144,7 +149,8 @@ function completion(body) {
   } else if (body.response_format?.type === "json_object" && system.includes("# Role: Image Prompt Engineer")) {
     content = JSON.stringify(user.includes(ENGINEER_FAILS) ? { text: "בלי prompt" } : { prompt: ENGINEERED_PROMPT });
   } else if (body.response_format?.type === "json_object") {
-    content = JSON.stringify({ title: "סיפור", characters: "דמות", scenes: [{ title: "סצנה", description: "תיאור", dialogue: "שלום", visual: "תמונה" }] });
+    const own = String(data.idea ?? "").includes(MODEL_IDS) ? { id: MODEL_ID } : {};
+    content = JSON.stringify({ title: "סיפור", characters: "דמות", scenes: [{ ...own, title: "סצנה", description: "תיאור", dialogue: "שלום", visual: "תמונה" }] });
   }
   return {
     id: "chatcmpl-e2e", object: "chat.completion", created: 0, model: `${body.model}-e2e`,
