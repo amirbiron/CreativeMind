@@ -195,7 +195,7 @@ async function streamFunctionCall(res, body, call) {
   res.end();
 }
 
-/** סינון שורות לפי הפילטרים של PostgREST שהנתיבים שולחים: eq, ‏neq, ‏is.null ו-not.is.null; select, ‏order ו-limit אינם פילטרים */
+/** סינון שורות לפי הפילטרים של PostgREST שהנתיבים שולחים: eq, ‏neq, ‏in.(...), ‏is.null ו-not.is.null; select, ‏order ו-limit אינם פילטרים */
 function pgrstFilter(rows, url) {
   return rows.filter((row) => [...url.searchParams].every(([key, value]) => {
     if (key === "select" || key === "order" || key === "limit") return true;
@@ -203,6 +203,8 @@ function pgrstFilter(rows, url) {
     if (value.startsWith("neq.")) return String(row[key]) !== value.slice(4);
     if (value === "is.null") return row[key] === null || row[key] === undefined;
     if (value === "not.is.null") return row[key] !== null && row[key] !== undefined;
+    // in.(a,b,c) — supabase-js שולח מזהים (UUID) בלי מירכאות
+    if (value.startsWith("in.(") && value.endsWith(")")) return value.slice(4, -1).split(",").includes(String(row[key]));
     throw new Error(`fake-backend: פילטר לא מוכר ${key}=${value}`);
   }));
 }
@@ -239,8 +241,11 @@ export function startFakeBackend(port) {
   // הצעות הפעולה (action_proposals) — בזיכרון, עם אותם כללים של הפונקציות במסד (claim / finish / reject / release / attach)
   const proposals = [];
   let proposalClock = 0;
+  // ההודעות שנשמרו — בשביל טעינת שיחה (loadMessages), שממנה נגזרות ההצעות שמוצגות (loadProposalsForMessages)
+  const messages = [];
   // מכסת התמונות: הבדיקה משנה אותה (fake.imageQuota) כדי לבדוק חסימה
-  const state = { imageQuota: true, imageRemaining: 5 };
+  // imageDelayMs — השהיה של המחולל, כדי שבדיקה תראה הצעה במצב "בביצוע"
+  const state = { imageQuota: true, imageRemaining: 5, imageDelayMs: 0 };
   const rpcHandlers = {
     claim_action_proposal: ({ p_id, p_args_hash }) => {
       const cur = proposals.find((p) => p.id === p_id && p.user_id === USER_ID);
@@ -248,13 +253,14 @@ export function startFakeBackend(port) {
       if (cur.status !== "pending") return { claimed: false, status: cur.status };
       if (Date.parse(cur.expires_at) <= Date.now()) { cur.status = "expired"; cur.decided_at = new Date().toISOString(); return { claimed: false, status: "expired" }; }
       if (cur.args_hash !== p_args_hash) return { claimed: false, status: "pending", mismatch: true };
-      cur.status = "executing"; cur.decided_at = new Date().toISOString();
-      return { claimed: true, tool: cur.tool, args: cur.args, server_context: cur.server_context, project_id: cur.project_id, conversation_id: cur.conversation_id };
+      // טוקן הביצוע, כמו במסד: רק מי שתפס יכול לסיים או לשחרר (כאן נשמר הטוקן עצמו; במסד — ה-sha256 שלו)
+      cur.status = "executing"; cur.decided_at = new Date().toISOString(); cur.exec_token = crypto.randomUUID();
+      return { claimed: true, tool: cur.tool, args: cur.args, server_context: cur.server_context, project_id: cur.project_id, conversation_id: cur.conversation_id, exec_token: cur.exec_token };
     },
-    finish_action_proposal: ({ p_id, p_ok, p_result, p_error_code }) => {
-      const cur = proposals.find((p) => p.id === p_id && p.user_id === USER_ID && p.status === "executing");
+    finish_action_proposal: ({ p_id, p_token, p_ok, p_result, p_error_code }) => {
+      const cur = proposals.find((p) => p.id === p_id && p.user_id === USER_ID && p.status === "executing" && p_token && p.exec_token === p_token);
       if (!cur) return false;
-      Object.assign(cur, { status: p_ok ? "done" : "failed", result: p_result, error_code: p_error_code, finished_at: new Date().toISOString() });
+      Object.assign(cur, { status: p_ok ? "done" : "failed", result: p_result, error_code: p_error_code, finished_at: new Date().toISOString(), exec_token: null });
       return true;
     },
     reject_action_proposal: ({ p_id }) => {
@@ -264,10 +270,10 @@ export function startFakeBackend(port) {
       cur.status = "rejected"; cur.decided_at = new Date().toISOString();
       return "rejected";
     },
-    release_action_proposal: ({ p_id }) => {
-      const cur = proposals.find((p) => p.id === p_id && p.user_id === USER_ID && p.status === "executing");
+    release_action_proposal: ({ p_id, p_token }) => {
+      const cur = proposals.find((p) => p.id === p_id && p.user_id === USER_ID && p.status === "executing" && p_token && p.exec_token === p_token);
       if (!cur) return false;
-      cur.status = "pending"; cur.decided_at = null;
+      cur.status = "pending"; cur.decided_at = null; cur.exec_token = null;
       return true;
     },
     attach_action_proposals: ({ p_ids, p_message_id }) => {
@@ -323,7 +329,7 @@ export function startFakeBackend(port) {
         return send(res, 400, { error: { message: "fake-backend: רק זרם ב-/v1/responses", type: "invalid_request_error", param: "stream", code: null } });
       }
       // המחולל: התשובה של images/generations עם b64_json, כמו ש-gpt-image-1 מחזיר
-      if (url.pathname === "/v1/images/generations") return send(res, 200, { created: 0, data: [{ b64_json: PIXEL_PNG }] });
+      if (url.pathname === "/v1/images/generations") return void setTimeout(() => send(res, 200, { created: 0, data: [{ b64_json: PIXEL_PNG }] }), state.imageDelayMs);
       // העלאה ל-Storage (supabase-js: ‏POST /storage/v1/object/<bucket>/<path>)
       if (url.pathname.startsWith("/storage/v1/object/") && req.method === "POST") {
         return send(res, 200, { Id: "e2e", Key: url.pathname.replace("/storage/v1/object/", "") });
@@ -351,7 +357,13 @@ export function startFakeBackend(port) {
         return send(res, 201, single ? pick(row, url) : [pick(row, url)]);
       }
       if (req.method === "GET") {
-        if (table === "messages") return send(res, 200, []);
+        if (table === "messages") {
+          // טעינת שיחה לתצוגה (loadMessages בוחר גם id ו-created_at) — ההודעות שנשמרו. ההיסטוריה שהמנוע שולח למודל (בוחר רק
+          // role ו-content) נשארת ריקה בכוונה: בדיקות הנתיבים משוות את הקלט למודל לקלט בלי היסטוריה
+          const select = url.searchParams.get("select") || "";
+          if (!select.includes("created_at")) return send(res, 200, []);
+          return send(res, 200, pgrstOrder(pgrstFilter(messages, url), url).map((r) => pick(r, url)));
+        }
         if (table === "profiles") {
           const row = { display_name: "בודקת", address_form: ADDRESS_FORM };
           return send(res, 200, single ? row : [row]);
@@ -373,7 +385,9 @@ export function startFakeBackend(port) {
       // upsert של הפרופיל (app/api/account): ‏PostgREST מחזיר 201
       if (req.method === "POST" && table === "profiles") return send(res, 201, []);
       if (req.method === "POST" && table === "messages") {
-        return send(res, 201, body.map((r) => ({ id: `m${++seq}`, role: r.role, content: r.content, created_at: "2026-12-08T00:00:00Z", seq })));
+        const rows = body.map((r) => ({ id: crypto.randomUUID(), conversation_id: r.conversation_id, role: r.role, content: r.content, created_at: "2026-12-08T00:00:00Z", seq: ++seq }));
+        messages.push(...rows);
+        return send(res, 201, rows.map(({ id, role, content, created_at, seq: n }) => ({ id, role, content, created_at, seq: n })));
       }
       if (req.method === "POST" && table === "assets") {
         // createImageAsset מבקש את המזהה של השורה (select("id").single()); בקשה בלי single מקבלת מערך ריק, כמו קודם

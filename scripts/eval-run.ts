@@ -40,6 +40,7 @@ import { REASONING_ALLOWANCE_TOKENS, aiUsage, logAiUsage, responsesRequest, text
 import { runToolRounds, toolChoiceFor } from "../lib/ai/tool-rounds.ts";
 import { copilotTools } from "../lib/ai/tools/definitions.ts";
 import { prepareToolCall, proposedOutput } from "../lib/ai/tools/gateway.ts";
+import { PLAYBOOKS } from "../lib/prompts/playbooks.ts";
 import { runChecks, type ToolCallRecord } from "../lib/evals/checks.ts";
 import { FixtureError, SUITES, type Fixture, type Suite } from "../lib/evals/fixtures.ts";
 import { loadFixtures } from "../lib/evals/load.ts";
@@ -169,14 +170,14 @@ async function runCase(ai: OpenAI | null, fixture: Fixture): Promise<CaseResult>
   if (!ai) return { ...base, systemPromptHash, response: null, error: null, durationMs: null, route: null, output: null, checks: null };
 
   const started = Date.now();
-  let turn: { content: string; usage: AiUsage; toolCalls: ToolCallRecord[]; rounds: number };
+  let turn: { content: string; usage: AiUsage; toolCalls: ToolCallRecord[]; rounds: number; sentBlocks: string[] };
   try {
     if (request.kind === "responses") {
       turn = await callResponses(ai, request, fixture.id);
     } else {
       const completion = await callModel(ai, request, fixture.id);
       // aiUsage מכיר את שתי הצורות, ונותן finish_reason באותם ערכים (lib/ai/model.ts)
-      turn = { content: completion.choices[0]?.message?.content ?? "", usage: aiUsage(completion), toolCalls: [], rounds: 1 };
+      turn = { content: completion.choices[0]?.message?.content ?? "", usage: aiUsage(completion), toolCalls: [], rounds: 1, sentBlocks: [] };
     }
   } catch (err) {
     return { ...base, systemPromptHash, response: null, error: describeError(err), durationMs: Date.now() - started, route: null, output: null, checks: null };
@@ -185,8 +186,12 @@ async function runCase(ai: OpenAI | null, fixture: Fixture): Promise<CaseResult>
   const outcome = routeOutcome(fixture, turn.content, turn.usage.finish_reason);
   // toolEvents ריק גם כשהיו הצעות: הצעה לא מתבצעת בתוך התור (lib/evals/checks.ts, CheckContext)
   const checks = runChecks({ fixture, output: outcome.output, systemPrompt: system, toolEvents: [], toolCalls: turn.toolCalls });
+  // בלוקים שנשלחו בתוך התור (הטקסט של Playbook שחזר כתוצאת כלי) — נוספים לגרסאות של הבקשה, כדי שתמונת המצב תכלול את מה
+  // שהמודל קיבל בפועל, ולא את כל מה שהיה זמין
+  const sent = turn.sentBlocks.filter((key) => !base.request.promptVersions.includes(key));
   return {
-    ...base, systemPromptHash, response: { content: turn.content, usage: turn.usage }, error: null, durationMs,
+    ...base, request: sent.length ? { ...base.request, promptVersions: [...base.request.promptVersions, ...sent] } : base.request,
+    systemPromptHash, response: { content: turn.content, usage: turn.usage }, error: null, durationMs,
     route: { accepted: outcome.accepted, reason: outcome.reason }, output: outcome.output.text, checks,
     ...(request.kind === "responses" ? { toolCalls: turn.toolCalls, rounds: turn.rounds } : {}),
   };
@@ -208,13 +213,16 @@ function systemOf(request: EvalRequest): string | null {
  * בדיוק את מה שהוא מקבל בפרודקשן ("הוצע", עם מזהה מדומה), ושגיאה — את השגיאה. בפרויקט הגרסה של הבריף מדומה (1): במקרים אין
  * מסד, וה-runner לא מבצע הצעות.
  *
- * השימוש בטוקנים — סכום של כל הסבבים, וה-finish_reason של האחרון (שלפיו המנוע מחליט אם לשמור)
+ * השימוש בטוקנים — סכום של כל הסבבים, וה-finish_reason של האחרון (שלפיו המנוע מחליט אם לשמור). sentBlocks — הגרסאות של
+ * ה-Playbooks שהטקסט שלהם חזר למודל כתוצאה. תשובה בסטטוס failed נזרקת, כמו response.failed בזרם של המנוע (lib/ai/chat.ts,
+ * ‏readAnswer), ונרשמת כקריאה שנכשלה — ולא כ"תשובה ריקה"
  */
 async function callResponses(ai: OpenAI, request: ResponsesRequest, fixtureId: string) {
   const scope = request.tools ?? null;
   const tools = scope ? copilotTools(scope) : null;
   const usages: AiUsage[] = [];
   const toolCalls: ToolCallRecord[] = [];
+  const sentBlocks: string[] = [];
   const result = await runToolRounds({
     input: request.input,
     withTools: tools !== null,
@@ -225,6 +233,7 @@ async function callResponses(ai: OpenAI, request: ResponsesRequest, fixtureId: s
         ...(tools ? { tools, ...toolChoiceFor(round) } : {}),
       });
       logAiUsage(`script eval-run (${fixtureId})`, response);
+      if (response.status === "failed") throw new Error(`response.failed: ${response.error?.code ?? "-"} ${response.error?.message ?? ""}`.trim());
       const usage = aiUsage(response);
       usages.push(usage);
       return { text: response.output_text, response: response as unknown as Record<string, unknown>, finishReason: usage.finish_reason, model: response.model };
@@ -234,6 +243,7 @@ async function callResponses(ai: OpenAI, request: ResponsesRequest, fixtureId: s
       const prepared = prepareToolCall({ scope, projectId: scope === "project" ? "eval-project" : null, briefVersion: scope === "project" ? 1 : null }, call);
       if (prepared.kind === "output") {
         toolCalls.push({ name: call.name, arguments: call.arguments, result: prepared.error ? "error" : "output" });
+        if (prepared.playbook) sentBlocks.push(blockKey(PLAYBOOKS[prepared.playbook].block));
         return prepared.output;
       }
       toolCalls.push({ name: call.name, arguments: call.arguments, result: "proposed" });
@@ -242,7 +252,7 @@ async function callResponses(ai: OpenAI, request: ResponsesRequest, fixtureId: s
   });
   // בלי זרם אין ביטול באמצע, ולכן runToolRounds תמיד מחזיר תוצאה
   if (!result) throw new Error("runToolRounds החזיר null בלי ביטול");
-  return { content: result.text, usage: sumUsage(usages), toolCalls, rounds: result.rounds };
+  return { content: result.text, usage: sumUsage(usages), toolCalls, rounds: result.rounds, sentBlocks };
 }
 
 /** סכום השימוש בטוקנים של כמה סבבים. שדה שחסר בכל הסבבים — null; ה-finish_reason והמודל — של הסבב האחרון */

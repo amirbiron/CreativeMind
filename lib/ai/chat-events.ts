@@ -9,7 +9,9 @@
  *   שהוא מכיר (allowlist), כמו בחוזה.
  * - text_delta — חלק מהתשובה, לפי הסדר.
  * - completed — נשלח רק אחרי שהשאלה והתשובה נשמרו. בחוזה יש messageId; כאן שתי ההודעות שנשמרו (מזהה, תפקיד, תוכן,
- *   שעה), כי הדפדפן מחליף בהן את מה שהציג בזמן הכתיבה.
+ *   שעה), כי הדפדפן מחליף בהן את מה שהציג בזמן הכתיבה. משלב 6 גם proposals — ההצעות של התור שקושרו להודעת העוזר (עם
+ *   messageId), לפי השרת ולא לפי מה שהדפדפן קיבל בזרם — ו-unattachedProposals: כמה הצעות נוצרו בתור ולא קושרו (תקלה במסד),
+ *   כדי שהדף יגיד את זה במפורש ולא יציג כרטיס שלא יופיע בשיחה אחרי טעינה.
  * - error — קוד ו-retryable, כמו בחוזה. ההודעה בעברית לפי הקוד, כאן (CHAT_ERROR_MESSAGES), ולא מהשרת.
  * - proposal (שלב 6) — הצעת פעולה שנשמרה בשרת (action_proposals), "לא פקודה מהטקסט". בחוזה: actionId, ‏label
  *   ו-requiresApproval; כאן ההצעה כולה (ProposalView) — המזהה, הכותרת, הפרטים שהכרטיס מציג, רמת האישור וה-hash של
@@ -65,7 +67,7 @@ export type ChatEvent =
   | { type: "status"; code: ChatStatusCode }
   | { type: "text_delta"; text: string }
   | { type: "proposal"; proposal: ProposalView }
-  | { type: "completed"; messages: ChatMessageWire[] }
+  | { type: "completed"; messages: ChatMessageWire[]; proposals: ProposalView[]; unattachedProposals: number }
   | { type: "error"; code: ChatErrorCode; retryable: boolean };
 
 /** שורה אחת בזרם */
@@ -121,9 +123,15 @@ export function parseChatEvent(line: string): ChatEvent | null {
     case "proposal":
       if (isProposalView(v.proposal)) return { type: "proposal", proposal: v.proposal };
       break;
-    case "completed":
-      if (Array.isArray(v.messages) && v.messages.every(isMessage)) return { type: "completed", messages: v.messages };
-      break;
+    case "completed": {
+      if (!Array.isArray(v.messages) || !v.messages.every(isMessage)) break;
+      // שרת מלפני שלב 6 לא שולח את השדות של ההצעות: בלי הצעות. שדה שקיים בצורה לא נכונה — שגיאה, כמו בשאר האירועים
+      const proposals = v.proposals === undefined ? [] : v.proposals;
+      const unattached = v.unattachedProposals === undefined ? 0 : v.unattachedProposals;
+      if (!Array.isArray(proposals) || !proposals.every(isProposalView)) break;
+      if (typeof unattached !== "number" || !Number.isInteger(unattached) || unattached < 0) break;
+      return { type: "completed", messages: v.messages, proposals, unattachedProposals: unattached };
+    }
     case "error":
       if (typeof v.code === "string" && typeof v.retryable === "boolean") {
         const code = Object.hasOwn(CHAT_ERROR_MESSAGES, v.code) ? (v.code as ChatErrorCode) : "model_failed";

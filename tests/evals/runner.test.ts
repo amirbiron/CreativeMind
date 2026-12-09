@@ -28,8 +28,8 @@ import { LAYERS } from "../../lib/prompts/roles.ts";
 import { copilotTools } from "../../lib/ai/tools/definitions.ts";
 import { PLAYBOOKS } from "../../lib/prompts/playbooks.ts";
 
-// משלב 6: התיאורים של הכלים של עמוד הבית ושל ה-Playbooks נכנסים לגרסאות של כל מקרה עוזר
-const HOME_TOOL_VERSIONS = ["tool-use-playbook@1", "tool-open-studio@1", "tool-save-document@1", "tool-generate-image@1", "playbook-naming@1"];
+// משלב 6: התיאורים של הכלים של עמוד הבית נכנסים לגרסאות של כל מקרה עוזר. Playbook — רק כשהטקסט שלו נשלח בפועל
+const HOME_TOOL_VERSIONS = ["tool-use-playbook@1", "tool-open-studio@1", "tool-save-document@1", "tool-generate-image@1"];
 
 const SCRIPT = fileURLToPath(new URL("../../scripts/eval-run.ts", import.meta.url));
 const FIXTURES = fileURLToPath(new URL("../../evals/fixtures", import.meta.url));
@@ -40,7 +40,7 @@ let server: Server;
 let url = "";
 let tmp = "";
 let fixturesDir = "";
-let mode: "ok" | "bad-image" | "error-doc" | "truncated-doc" | "tool" = "ok";
+let mode: "ok" | "bad-image" | "error-doc" | "truncated-doc" | "tool" | "failed" = "ok";
 let bodies: Record<string, unknown>[] = [];
 
 const deck = { title: "השקה", slides: Array.from({ length: 6 }, (_, i) => ({ title: `אדמה ${i + 1}`, bullets: ["נקודה"], notes: "" })) };
@@ -61,6 +61,14 @@ before(async () => {
         const text = "1. **שורש** — לחם חם\n2. **קמח וחלום**\n3. **המאפייה של המדבר**\n4. **בצק ירוק**";
         // שלב 6: במצב tool הסבב הראשון הוא קריאה ל-Playbook ולכלי שמחייב אישור, והשני — התשובה (כשהקלט כבר כולל את התוצאות)
         const hasOutput = (body.input as { type?: string }[]).some((i) => i.type === "function_call_output");
+        // במצב failed: תשובה בסטטוס failed עם error (Response ב-resources/responses/responses.d.ts), בלי שגיאת HTTP
+        if (mode === "failed") {
+          return send(200, {
+            id: "resp_f", object: "response", created_at: 0, model: `${body.model}-fake`, status: "failed", incomplete_details: null,
+            error: { code: "server_error", message: "The model failed for test" }, output: [],
+            usage: { input_tokens: 100, input_tokens_details: { cached_tokens: 0 }, output_tokens: 0, output_tokens_details: { reasoning_tokens: 0 }, total_tokens: 100 },
+          });
+        }
         if (mode === "tool" && !hasOutput) {
           return send(200, {
             id: "resp_t", object: "response", created_at: 0, model: `${body.model}-fake`, status: "completed", error: null, incomplete_details: null,
@@ -353,4 +361,17 @@ test("כלים (שלב 6): הסבבים כמו במנוע — Playbook חוזר 
   assert.equal(cop.response?.usage.cached_tokens, 10);
   assert.equal(cop.response?.usage.finish_reason, "stop", "finish_reason של הסבב האחרון");
   assert.match(readFileSync(join(dir, "report.md"), "utf8"), /\*\*כלים \(2 סבבים\):\*\* `use_playbook` — תוצאה מיידית · `save_document` — הוצע/);
+  // ה-Playbook שהטקסט שלו נשלח נכנס לגרסאות של המקרה ולתמונת המצב של הריצה; בריצה בלי use_playbook — לא (המבחן למעלה)
+  assert.deepEqual(cop.request.promptVersions.slice(-1), ["playbook-naming@1"]);
+  assert.ok(results(dir).promptBlocks?.["playbook-naming@1"]?.length === 64);
+});
+
+test("תשובה בסטטוס failed (Responses API, בלי זרם): נרשמת כקריאה שנכשלה, וקוד היציאה 1 — לא 'תשובה ריקה'", async () => {
+  mode = "failed";
+  const { code, out, dir } = await runScript(["--label", "failed", "--only", "cop-001"], { OPENAI_API_KEY: "fake" });
+  mode = "ok";
+  assert.equal(code, 1, out);
+  const cop = results(dir).cases[0];
+  assert.match(cop.error ?? "", /^response\.failed: server_error/);
+  assert.equal(cop.checks, null);
 });

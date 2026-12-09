@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { loadMessages, logChatError, runChatTurn } from "@/lib/ai/chat";
 import { homeSystemPrompt, homeTask } from "@/lib/ai/assistants";
 import { copilotContext } from "@/lib/ai/context";
-import { loadConversationProposals, recentActionsOrEmpty } from "@/lib/ai/tools/proposals";
+import { loadProposalsForMessages, recentActionsOrEmpty } from "@/lib/ai/tools/proposals";
 import { workProfile } from "@/lib/ai/work-profiles";
 import { loadAddressForm } from "@/lib/profile/address";
 import { isFail, isUuid, readBody } from "@/lib/documents/server";
@@ -33,8 +33,9 @@ export async function GET(_: NextRequest, ctx: Ctx) {
   try {
     const { db, user, conversation, status } = await homeConversation(ctx);
     if (!conversation || !user) return denied(status as 401 | 404);
-    // ההצעות שקושרו להודעות — הכרטיסים מוצגים מתחת להודעת העוזר שהציעה אותן (lib/ai/tools/proposals.ts)
-    const [messages, proposals] = await Promise.all([loadMessages(db, conversation.id), loadConversationProposals(db, user.id, conversation.id)]);
+    // ההצעות של ההודעות שמוצגות — הכרטיסים מוצגים מתחת להודעת העוזר שהציעה אותן (lib/ai/tools/proposals.ts)
+    const messages = await loadMessages(db, conversation.id);
+    const proposals = await loadProposalsForMessages(db, user.id, conversation.id, messages.filter((m) => m.role === "assistant").map((m) => String(m.id)));
     return NextResponse.json({ messages, proposals });
   } catch (err) {
     logChatError("GET /api/conversations/[id]", err);

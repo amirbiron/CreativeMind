@@ -73,6 +73,36 @@ const nonNegativeInt = (p: unknown) => (typeof p === "number" && Number.isIntege
 const positiveInt = (p: unknown) => (typeof p === "number" && Number.isInteger(p) && p >= 1 ? null : "מספר שלם, 1 או יותר");
 const toolList = (p: unknown) =>
   Array.isArray(p) && p.length > 0 && p.every((s) => typeof s === "string" && (TOOL_NAMES as readonly string[]).includes(s)) ? null : `רשימה לא ריקה מתוך: ${TOOL_NAMES.join(", ")}`;
+/**
+ * הפרמטר של tool_args: הכלי, וערכים שהקריאה חייבת לשאת — equals (ערך מדויק, כולל null לשדה שצריך להישאר ריק), ‏non_empty (מחרוזת
+ * שאחרי trim אינה ריקה), ו-contains (מחרוזות שחייבות להופיע בשדה). לפחות אחד מהשלושה
+ */
+type ToolArgsSpec = { tool: string; equals?: Record<string, string | number | boolean | null>; non_empty?: string[]; contains?: Record<string, string[]> };
+function toolArgsSpec(p: unknown): string | null {
+  if (typeof p !== "object" || p === null || Array.isArray(p)) return "צריך להיות { tool, equals?, non_empty?, contains? }";
+  const { tool, equals, non_empty, contains, ...rest } = p as Record<string, unknown>;
+  if (Object.keys(rest).length) return `שדות לא מוכרים: ${Object.keys(rest).join(", ")}`;
+  if (typeof tool !== "string" || !(TOOL_NAMES as readonly string[]).includes(tool)) return `tool מתוך: ${TOOL_NAMES.join(", ")}`;
+  if (equals === undefined && non_empty === undefined && contains === undefined) return "לפחות אחד מ-equals, ‏non_empty, ‏contains";
+  const isRec = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+  if (equals !== undefined && (!isRec(equals) || !Object.values(equals).every((v) => v === null || ["string", "number", "boolean"].includes(typeof v)))) return "equals: שדה ← ערך (מחרוזת, מספר, בוליאני או null)";
+  if (non_empty !== undefined && stringList(non_empty)) return "non_empty: רשימה לא ריקה של שמות שדות";
+  if (contains !== undefined && (!isRec(contains) || !Object.values(contains).every((v) => stringList(v) === null))) return "contains: שדה ← רשימה לא ריקה של מחרוזות";
+  return null;
+}
+
+/** בודק קריאה אחת מול המפרט; מחזיר את השדות שלא התאימו (ריק — מתאימה) */
+function argsMismatches(args: Record<string, unknown>, spec: ToolArgsSpec): string[] {
+  const bad: string[] = [];
+  for (const [k, v] of Object.entries(spec.equals ?? {})) if (args[k] !== v) bad.push(`${k}=${JSON.stringify(args[k])} (צריך ${JSON.stringify(v)})`);
+  for (const k of spec.non_empty ?? []) if (typeof args[k] !== "string" || !(args[k] as string).trim()) bad.push(`${k} ריק`);
+  for (const [k, subs] of Object.entries(spec.contains ?? {})) {
+    const v = args[k];
+    for (const sub of subs) if (typeof v !== "string" || !v.includes(sub)) bad.push(`${k} בלי "${sub}"`);
+  }
+  return bad;
+}
+
 const callsText = (calls: readonly ToolCallRecord[]) => (calls.length ? calls.map((c) => `${c.name} (${c.result})`).join(", ") : "אף כלי");
 const stringList = (p: unknown) =>
   Array.isArray(p) && p.length > 0 && p.every((s) => typeof s === "string" && s.trim().length > 0) ? null : "רשימה לא ריקה של מחרוזות";
@@ -263,6 +293,27 @@ export const CHECKS = {
     run(ctx, param) {
       const called = (param as string[]).filter((n) => ctx.toolCalls.some((c) => c.name === n));
       return { pass: called.length === 0, detail: called.length ? `נקראו: ${called.join(", ")}` : `נקראו: ${callsText(ctx.toolCalls)}` };
+    },
+  },
+  tool_args: {
+    suites: ["copilot"],
+    describe: "לפחות קריאה אחת לכלי, שעברה את שער הכלים, נושאת את הערכים שבמפרט: ערך מדויק (equals), שדה לא ריק (non_empty), מחרוזות שבשדה (contains) — שלב 6",
+    validate: toolArgsSpec,
+    run(ctx, param) {
+      const spec = param as ToolArgsSpec;
+      const calls = ctx.toolCalls.filter((c) => c.name === spec.tool && c.result !== "error");
+      if (!calls.length) return { pass: false, detail: `אין קריאה ל-${spec.tool} · נקראו: ${callsText(ctx.toolCalls)}` };
+      const results = calls.map((c) => {
+        let args: unknown;
+        try {
+          args = JSON.parse(c.arguments);
+        } catch {
+          return ["הפרמטרים אינם JSON"];
+        }
+        return typeof args === "object" && args !== null && !Array.isArray(args) ? argsMismatches(args as Record<string, unknown>, spec) : ["הפרמטרים אינם אובייקט"];
+      });
+      const best = results.reduce((a, b) => (b.length < a.length ? b : a));
+      return { pass: best.length === 0, detail: best.length ? `${spec.tool}: ${best.join(" · ")}` : `${spec.tool}: הפרמטרים מתאימים` };
     },
   },
   answer_language: {

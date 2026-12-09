@@ -85,12 +85,13 @@ function text(v: unknown, field: string, max: number, units: "chars" | "utf16" =
   return value;
 }
 
-/** מחרוזת או null (שדה שלא מולא). null, מחרוזת ריקה או רווחים — "" */
-function optionalText(v: unknown, field: string, max: number): string | { error: string } {
+/** מחרוזת או null (שדה שלא מולא). null, מחרוזת ריקה או רווחים — "". units — כמו ב-text: באותן יחידות של הנתיב שהשדה מגיע אליו */
+function optionalText(v: unknown, field: string, max: number, units: "chars" | "utf16" = "chars"): string | { error: string } {
   if (v === null || v === undefined) return "";
   if (typeof v !== "string") return { error: `${field} must be a string or null` };
   const value = v.trim();
-  if (charCount(value) > max) return { error: `${field} is too long (${charCount(value)} > ${max})` };
+  const length = units === "utf16" ? value.length : charCount(value);
+  if (length > max) return { error: `${field} is too long (${length} > ${max})` };
   return value;
 }
 
@@ -120,7 +121,9 @@ export const PARSE: { [T in ProposalTool]: (raw: unknown) => ParseResult<ToolArg
     if (studio === "presentations") {
       const topic = text(raw.text, "text (the presentation topic)", 3000, "utf16");
       const n = count(raw.count);
-      const audience = optionalText(raw.audience, "audience", 300);
+      // נתיב המצגות חותך את הקהל ל-300 יחידות UTF-16 (app/api/presentations, ‏slice(0,300)) — כאן אותה יחידה, וסירוב: קהל ארוך
+      // יותר חוזר למודל כשגיאה לתיקון, במקום שסופו ייחתך בשקט אחרי האישור
+      const audience = optionalText(raw.audience, "audience", 300, "utf16");
       for (const r of [topic, n, audience]) if (failed(r)) return { ok: false, error: r.error };
       return { ok: true, args: { studio, topic: topic as string, count: n as number, audience: audience as string } };
     }

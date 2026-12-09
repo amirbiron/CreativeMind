@@ -3,12 +3,16 @@
 import { useEffect, useRef, useState } from "react";
 import { sendChatTurn } from "@/lib/ai/chat-stream-client";
 import type { ChatMessageWire, ProposalView } from "@/lib/ai/chat-events";
+// ההצעות שהשרת קישר להודעה מגיעות ב-completed (lib/ai/chat-stream-client.ts) — לא נגזרות כאן ממה שהגיע בזרם
 
 /** מה שמוצג בזמן שהתשובה נכתבת: ההודעה שנשלחה, הטקסט שהגיע עד עכשיו, וההצעות שנוצרו בתור (שלב 6) */
 export type PendingTurn = { prompt: string; text: string; proposals: ProposalView[] };
 
-/** תור שנשמר: שתי ההודעות, וההצעות של התור — מקושרות כבר להודעת העוזר (messageId), כמו כשהשיחה נטענת מהשרת */
-export type SavedTurn = { messages: ChatMessageWire[]; proposals: ProposalView[] };
+/**
+ * תור שנשמר: שתי ההודעות, וההצעות שהשרת קישר להודעת העוזר (messageId) — כמו כשהשיחה נטענת מהשרת. unattachedProposals — כמה
+ * הצעות נוצרו בתור ולא קושרו (תקלה במסד): הן לא מוצגות, והדף אומר את זה
+ */
+export type SavedTurn = { messages: ChatMessageWire[]; proposals: ProposalView[]; unattachedProposals: number };
 
 /**
  * שליחת הודעה לעוזר עם תשובה בזמן אמת — hook אחד לעמוד הבית ולעמוד הפרויקט.
@@ -46,7 +50,7 @@ export function useStreamingReply() {
     setPending({ prompt, text: "", proposals: [] });
     const proposals: ProposalView[] = [];
     try {
-      const messages = await sendChatTurn(url, body, {
+      return await sendChatTurn(url, body, {
         onProposal: (proposal) => {
           proposals.push(proposal);
           if (mounted.current) setPending((p) => (p ? { ...p, proposals: [...proposals] } : p));
@@ -60,10 +64,6 @@ export function useStreamingReply() {
           });
         },
       }, abort.current.signal);
-      // השרת קישר את ההצעות להודעת העוזר אחרי השמירה (attach_action_proposals); כאן אותו קישור, כדי שהכרטיסים יופיעו
-      // מתחת לתשובה בלי לטעון את השיחה מחדש
-      const reply = messages.find((m) => m.role === "assistant");
-      return { messages, proposals: reply ? proposals.map((p) => ({ ...p, messageId: reply.id })) : [] };
     } finally {
       cancelAnimationFrame(frame.current);
       frame.current = 0;

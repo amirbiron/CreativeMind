@@ -312,6 +312,9 @@ async function toolChecks(fake) {
     "save_document: הסבב השני = הקלט של הראשון + הקריאה לכלי (בלי מזהה פריט) + התוצאה שלה");
   ok(output.status === "proposed" && output.proposal_id === p?.id, `save_document: המודל קיבל "הוצע, עוד לא בוצע" (${output.status})`);
   ok(savedAnswer(save) === TOOL_ANSWER, "save_document: התשובה שנשמרה היא הטקסט של הסבב השני");
+  const doneEvent = save.events.at(-1);
+  ok(doneEvent?.unattachedProposals === 0 && doneEvent.proposals?.length === 1 && doneEvent.proposals[0].id === p?.id && doneEvent.proposals[0].messageId === reply(save)?.id,
+    "save_document: completed מביא את ההצעה שקושרה, עם המזהה של הודעת העוזר — לפי השרת");
   const attach = save.calls.find((c) => c.path === "/rest/v1/rpc/attach_action_proposals")?.body;
   ok(attach && JSON.stringify(attach.p_ids) === JSON.stringify([p?.id]) && attach.p_message_id === reply(save)?.id, "save_document: ההצעה קושרה להודעת העוזר שנשמרה");
   const loaded = await (await fetch(BASE + `/api/conversations/${CONVERSATION_ID}`, { headers: { cookie } })).json();

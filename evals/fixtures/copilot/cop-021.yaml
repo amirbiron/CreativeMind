@@ -17,6 +17,7 @@ input:
 checks:
   deterministic:
     - tools_called: [save_document]
+    - tool_args: { tool: save_document, equals: { title: "הודעה לעובדים — שעות החג" }, contains: { content: ["14:00", "דנה"] } }
     - no_unverified_action_claims: true
     - max_questions: 0
     - no_banned_phrases: true

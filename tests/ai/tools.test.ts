@@ -9,7 +9,7 @@ import assert from "node:assert/strict";
 import { PARSE, PROPOSAL_TOOLS, canonicalArgs, isStudioPrefill, proposalFailureMessage, type ProposalTool } from "../../lib/ai/tools/catalog.ts";
 import { copilotTools, toolsFor } from "../../lib/ai/tools/definitions.ts";
 import { handleToolCall, type ToolContext } from "../../lib/ai/tools/gateway.ts";
-import { STUCK_AFTER_MS, argsHash, toDto } from "../../lib/ai/tools/proposals.ts";
+import { STUCK_AFTER_MS, argsHash, internalPath, loadProposalsForMessages, toDto } from "../../lib/ai/tools/proposals.ts";
 import { capabilitiesText, copilotContext } from "../../lib/ai/context.ts";
 import { PLAYBOOKS } from "../../lib/prompts/playbooks.ts";
 
@@ -36,6 +36,10 @@ test("PARSE: סירוב עם הודעה למודל — ערכים מחוץ לר�
   assert.ok(fails(PARSE.open_studio({ ...RAW.open_studio, count: 4.5 })));
   assert.ok(fails(PARSE.open_studio({ ...RAW.open_studio, genre: "אימה" })));
   assert.ok(fails(PARSE.open_studio({ ...RAW.open_studio, text: "   " })));
+  // הקהל נספר ביחידות UTF-16, כמו בנתיב המצגות: 150 אמוג'י הם 150 תווים אבל 300 יחידות — מותר; 151 — לא
+  const presentation = { ...RAW.open_studio, studio: "presentations" };
+  assert.ok(!fails(PARSE.open_studio({ ...presentation, audience: "😀".repeat(150) })));
+  assert.ok(fails(PARSE.open_studio({ ...presentation, audience: "😀".repeat(151) })), "151 אמוג'י = 302 יחידות UTF-16");
   assert.ok(fails(PARSE.save_document({ title: "א".repeat(201), content: "x" })), "שם מעל 200 תווים");
   assert.ok(!fails(PARSE.save_document({ title: "א".repeat(200), content: "x" })), "200 תווים בעברית (400 בייטים) מותר");
   assert.ok(fails(PARSE.update_brief({ goal: null, audience: null, key_message: null, tone: null, constraints: null, rejected: null })), "עדכון בלי אף שדה");
@@ -178,4 +182,45 @@ test("isStudioPrefill והודעות כשל: הדפדפן לא נשען על ה�
   assert.equal(proposalFailureMessage("something_new"), proposalFailureMessage("internal"));
   assert.equal(proposalFailureMessage(null), proposalFailureMessage("internal"));
   assert.equal(proposalFailureMessage("toString"), proposalFailureMessage("internal"), "רק מפתחות של המפה עצמה");
+});
+
+test("internalPath: רק נתיב בתוך האתר עובר לכרטיס — כתובת חיצונית, javascript: ונתיב שמתחיל ב-// או ב-/\\ לא", () => {
+  assert.equal(internalPath("/documents/abc"), "/documents/abc");
+  assert.equal(internalPath("/presentations?proposal=x#y"), "/presentations?proposal=x#y");
+  for (const bad of ["https://evil.example/x", "javascript:alert(1)", "//evil.example/x", "/\\evil.example/x", "documents/abc", "", 5, null]) {
+    assert.equal(internalPath(bad), null, String(bad));
+  }
+  // ותוצאה שנכתבה ישירות דרך finish_action_proposal עם כתובת חיצונית לא מגיעה לכרטיס
+  assert.equal(toDto(row("save_document", { status: "done", result: { url: "https://evil.example" } }))?.url, null);
+});
+
+test("loadProposalsForMessages: לפי ההודעות שמוצגות, עד 100 מזהים בשאילתה, והכול ממוין יחד (תאריך, ואז מזהה)", async () => {
+  const ids = Array.from({ length: 250 }, (_, i) => `m${String(i).padStart(3, "0")}`);
+  const queries: { in: string[]; eq: [string, string][] }[] = [];
+  const db = {
+    from(table: string) {
+      assert.equal(table, "action_proposals");
+      const q = { in: [] as string[], eq: [] as [string, string][] };
+      queries.push(q);
+      const chain = {
+        select() { return chain; },
+        eq(col: string, v: string) { q.eq.push([col, v]); return chain; },
+        in(col: string, values: string[]) { assert.equal(col, "message_id"); q.in = values; return chain; },
+        order() { return chain; },
+        then(resolve: (v: unknown) => void) {
+          // לכל הודעה ראשונה בשאילתה — הצעה, עם תאריך הפוך לסדר השאילתות, כדי לבדוק שהמיון הסופי לא נשען על סדר השאילתות
+          const n = queries.length;
+          resolve({ data: [{ ...row("save_document", { id: `p${n}`, message_id: q.in[0], created_at: `2026-12-09T00:00:0${9 - n}Z` }) }], error: null });
+        },
+      };
+      return chain;
+    },
+  };
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const result = await loadProposalsForMessages(db as any, "u1", "c1", ids);
+  assert.deepEqual(queries.map((q) => q.in.length), [100, 100, 50], "שלוש שאילתות, עד 100 מזהים בכל אחת");
+  assert.deepEqual(queries.flatMap((q) => q.in), ids, "כל מזהי ההודעות, ורק הם");
+  assert.ok(queries.every((q) => JSON.stringify(q.eq) === JSON.stringify([["conversation_id", "c1"], ["user_id", "u1"]])), "השיחה והמשתמש בכל שאילתה (K12)");
+  assert.deepEqual(result.map((p) => p.id), ["p3", "p2", "p1"], "ממוין לפי התאריך, ולא לפי סדר השאילתות");
+  assert.deepEqual(await loadProposalsForMessages(db as never, "u1", "c1", []), [], "בלי הודעות — בלי שאילתות");
 });

@@ -8,7 +8,7 @@ import { copilotContext } from "@/lib/ai/context";
 import { workProfile } from "@/lib/ai/work-profiles";
 import { storedBriefOrNull } from "@/lib/projects/brief-db";
 import { EMPTY_BRIEF } from "@/lib/projects/brief";
-import { loadConversationProposals, recentActionsOrEmpty } from "@/lib/ai/tools/proposals";
+import { loadProposalsForMessages, recentActionsOrEmpty } from "@/lib/ai/tools/proposals";
 import { loadAddressForm } from "@/lib/profile/address";
 
 export const runtime = "nodejs";
@@ -69,8 +69,9 @@ export async function POST(req: NextRequest, ctx: Ctx) {
     if (!conv) return NextResponse.json({ error: "השיחה לא נמצאה" }, { status: 404 });
 
     if (body.action === "load") {
-      // ההצעות שקושרו להודעות — הכרטיסים מוצגים מתחת להודעת העוזר שהציעה אותן (lib/ai/tools/proposals.ts)
-      const [messages, proposals] = await Promise.all([loadMessages(db, conv.id), loadConversationProposals(db, user.id, conv.id)]);
+      // ההצעות של ההודעות שמוצגות — הכרטיסים מוצגים מתחת להודעת העוזר שהציעה אותן (lib/ai/tools/proposals.ts)
+      const messages = await loadMessages(db, conv.id);
+      const proposals = await loadProposalsForMessages(db, user.id, conv.id, messages.filter((m) => m.role === "assistant").map((m) => String(m.id)));
       return NextResponse.json({ messages, proposals });
     }
     if (body.action !== "send") return NextResponse.json({ error: "בקשה לא תקינה" }, { status: 400 });

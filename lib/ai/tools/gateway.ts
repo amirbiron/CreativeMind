@@ -43,10 +43,11 @@ export type ToolCallOutcome = { output: string; proposal: ProposalView | null };
  * פונקציה, כדי שהמודל יקבל בבדיקות את אותן תוצאות ואותן שגיאות כמו בפרודקשן.
  */
 export type PreparedCall =
-  | { kind: "output"; output: string; error: boolean }
+  /** playbook — ה-Playbook שהטקסט שלו חוזר כתוצאה (בשביל רשימת הגרסאות שנשלחו בערכת הבדיקות); null בשגיאה */
+  | { kind: "output"; output: string; error: boolean; playbook: PlaybookName | null }
   | { kind: "proposal"; tool: ProposalTool; args: Record<string, unknown>; serverContext: Record<string, unknown> };
 
-const errorCall = (error: string): PreparedCall => ({ kind: "output", output: JSON.stringify({ status: "error", error }), error: true });
+const errorCall = (error: string): PreparedCall => ({ kind: "output", output: JSON.stringify({ status: "error", error }), error: true, playbook: null });
 
 export function prepareToolCall(ctx: Pick<ToolContext, "scope" | "projectId" | "briefVersion">, call: { name: string; arguments: string }): PreparedCall {
   if (!(toolsFor(ctx.scope) as string[]).includes(call.name)) return errorCall(`unknown tool: ${call.name}`);
@@ -60,7 +61,7 @@ export function prepareToolCall(ctx: Pick<ToolContext, "scope" | "projectId" | "
   if (call.name === "use_playbook") {
     const name = typeof raw === "object" && raw !== null ? (raw as Record<string, unknown>).name : undefined;
     if (typeof name !== "string" || !(PLAYBOOK_NAMES as string[]).includes(name)) return errorCall(`unknown playbook; available: ${PLAYBOOK_NAMES.join(", ")}`);
-    return { kind: "output", output: PLAYBOOKS[name as PlaybookName].block.text, error: false };
+    return { kind: "output", output: PLAYBOOKS[name as PlaybookName].block.text, error: false, playbook: name as PlaybookName };
   }
 
   const tool = call.name;

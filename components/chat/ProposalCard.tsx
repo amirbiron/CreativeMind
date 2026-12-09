@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check, ClipboardList, ExternalLink, FileText, Image as ImageIcon, LayoutTemplate, X, type LucideIcon } from "lucide-react";
@@ -19,8 +19,16 @@ import { proposalFailureMessage, type ProposalTool } from "@/lib/ai/tools/catalo
  *
  * ההצעה עצמה (הסטטוס, הקישור) מגיעה מההורה ב-proposal, וכל תשובה מהשרת עוברת אליו ב-onChange — מקור אחד, בלי עותק מקומי
  * שמתיישן (U2). disabled — התור עוד לא נשמר (PendingReply): הכרטיס מוצג, אבל אי אפשר לאשר עד שהתשובה מסתיימת.
- * onDone — אחרי ביצוע מוצלח (למשל, עמוד הפרויקט טוען מחדש את הבריף אחרי update_brief).
+ * onDone — אחרי ביצוע מוצלח (למשל, עמוד הפרויקט טוען מחדש את הבריף אחרי update_brief) — גם כשהתברר שההצעה בוצעה במקום אחר
+ * (לשונית אחרת): בתשובת 409 "כבר בוצעה", או ברענון של הצעה שבביצוע.
+ *
+ * הצעה במצב "בביצוע" שהכרטיס לא מבצע בעצמו (אושרה בלשונית אחרת, או שהשיחה נטענה באמצע ביצוע) נטענת מחדש כל POLL_MS, עד מצב
+ * סופי. הרענון נעצר כשהכרטיס יורד מהמסך (מעבר שיחה), כשהסטטוס משתנה, ואחרי MAX_POLLS — יותר מ-STUCK_AFTER_MS (10 דקות, ‏
+ * lib/ai/tools/proposals.ts), שאחריהן השרת עצמו מציג הצעה תקועה כ"לא ידוע".
  */
+
+const POLL_MS = 4000;
+const MAX_POLLS = 200;
 
 const ICONS: Record<ProposalTool, LucideIcon> = {
   open_studio: LayoutTemplate,
@@ -70,6 +78,40 @@ export function ProposalCard({ proposal, onChange, onDone, disabled = false }: {
   const pending = proposal.status === "pending";
   const explicit = proposal.level === "explicit";
   const titleId = `proposal-${proposal.id}`;
+  // ה-handlers ב-ref: הרענון רץ לפי הסטטוס, ולא מתחיל מחדש בכל רינדור שבו ההורה מעביר פונקציה חדשה
+  const handlers = useRef({ onChange, onDone });
+  useEffect(() => { handlers.current = { onChange, onDone }; });
+
+  // רענון של הצעה שבביצוע במקום אחר. בזמן שהכרטיס עצמו מאשר (busy), התשובה לאישור היא שמעדכנת
+  useEffect(() => {
+    if (proposal.status !== "executing" || busy) return;
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let polls = 0;
+    const tick = async () => {
+      polls += 1;
+      try {
+        const res = await fetch(`/api/proposals/${encodeURIComponent(proposal.id)}`, { cache: "no-store" });
+        const data: unknown = await res.json().catch(() => null);
+        if (cancelled) return;
+        // ההצעה כבר לא קיימת (השיחה נמחקה) — אין מה לרענן
+        if (res.status === 404) return;
+        const view = typeof data === "object" && data !== null ? (data as { proposal?: unknown }).proposal : undefined;
+        if (res.ok && isProposalView(view) && view.status !== "executing") {
+          const next = { ...view, messageId: proposal.messageId };
+          handlers.current.onChange(next);
+          if (next.status === "done") handlers.current.onDone?.(next);
+          return;
+        }
+      } catch {
+        // תקלת רשת ברענון אחד אינה מצב של ההצעה: מנסים שוב בסבב הבא, עד MAX_POLLS
+        if (cancelled) return;
+      }
+      if (polls < MAX_POLLS) timer = setTimeout(() => void tick(), POLL_MS);
+    };
+    timer = setTimeout(() => void tick(), POLL_MS);
+    return () => { cancelled = true; if (timer) clearTimeout(timer); };
+  }, [proposal.status, proposal.id, proposal.messageId, busy]);
 
   // המכסה של התמונות — רק בכרטיס של אישור מפורש שעוד מחכה. נטענת שוב אחרי ניסיון שנחסם (quotaRev)
   useEffect(() => {
@@ -103,17 +145,16 @@ export function ProposalCard({ proposal, onChange, onDone, disabled = false }: {
       // הסטטוס שבה, ולא לפי קוד ה-HTTP לבד (K11)
       const updated = isProposalView(d.proposal) ? { ...d.proposal, messageId: proposal.messageId } : null;
       if (updated) onChange(updated);
+      // גם תשובת שגיאה יכולה לומר שההצעה כבר בוצעה (אושרה בלשונית אחרת) — אז מה שתלוי בה (הבריף בעמוד) צריך להתעדכן
+      if (updated?.status === "done") onDone?.(updated);
       if (!res.ok) {
         setError(typeof d.error === "string" ? d.error : "הפעולה נכשלה. נסו שוב.");
         if (updated?.status === "pending") setQuotaRev((n) => n + 1);
         return;
       }
       if (!updated) throw new Error("התשובה הגיעה פגומה. טענו את השיחה מחדש.");
-      if (updated.status === "done") {
-        onDone?.(updated);
-        // פתיחת סטודיו: הסטודיו טוען את הטופס הממולא לפי מזהה ההצעה (?proposal=)
-        if (updated.tool === "open_studio" && updated.url) router.push(updated.url);
-      }
+      // פתיחת סטודיו: הסטודיו טוען את הטופס הממולא לפי מזהה ההצעה (?proposal=). רק אחרי אישור שלנו שהצליח
+      if (updated.status === "done" && updated.tool === "open_studio" && updated.url) router.push(updated.url);
     } catch (e) {
       setError(e instanceof Error ? e.message : "הפעולה נכשלה. נסו שוב.");
     } finally {

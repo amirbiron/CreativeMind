@@ -21,6 +21,8 @@ import type { WorkProfile } from "@/lib/ai/work-profiles";
 // התשובה מגיעה בזמן אמת (components/chat/useStreamingReply.ts), עם פרופיל העבודה שנבחר בתגית.
 type ConversationItem = { id: string; title: string };
 
+const UNATTACHED_NOTICE = "התשובה נשמרה, אבל ההצעות שהעוזר הכין בה לא נשמרו בשיחה, ולכן הן לא מוצגות. אפשר לבקש מהעוזר שוב.";
+
 // אותה תקרה כמו בשרת (MAX_CHAT_PROMPT_CHARS ב-lib/ai/chat-config.ts)
 const MAX_PROMPT_CHARS = 12000;
 
@@ -128,6 +130,8 @@ export default function HomePage() {
       const saved = await send("/api/conversations/" + id, { prompt: sent, task, profile }, sent);
       setMessages((m) => [...m, ...saved.messages]);
       setProposals((p) => [...p, ...saved.proposals]);
+      // הצעות שנוצרו ולא נשמרו בשיחה (תקלה במסד) — לא מוצגות, כי הן לא יופיעו אחרי טעינה; אומרים את זה במפורש
+      if (saved.unattachedProposals > 0) setNotice(UNATTACHED_NOTICE);
       // התיבה פתוחה לכתיבה בזמן ההמתנה: מנקים רק אם עדיין יש בה בדיוק מה שנשלח, כדי לא למחוק טיוטה חדשה
       setPrompt((current) => (current === sent ? "" : current));
     } catch (error) {

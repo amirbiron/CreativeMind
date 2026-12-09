@@ -45,8 +45,8 @@ export function functionCalls(response: Record<string, unknown> | null): Functio
 
 /**
  * מה שחוזר למודל מהסבב הקודם, לפני תוצאות הכלים: הקריאות לכלים, והטקסט שכתב באותו סבב. בלי מזהי הפריטים ובלי פריטי
- * reasoning — אצל OpenAI לא נשמר כלום (store: false, ‏responsesRequest ב-lib/ai/model.ts), ולכן הקלט לא יכול להפנות לפריט
- * שמור. סבב מלא כזה (function_call בלי reasoning, ואחריו function_call_output) נבדק מול המודל האמיתי ב-9.12.2026 והחזיר
+ * reasoning — התשובה לא נשמרת לשליפה מאוחרת (store: false, ‏responsesRequest ב-lib/ai/model.ts), ולכן הקלט לא יכול להפנות
+ * לפריט שמור. סבב מלא כזה (function_call בלי reasoning, ואחריו function_call_output) נבדק מול המודל האמיתי ב-9.12.2026 והחזיר
  * תשובה תקינה.
  */
 export function replayItems(response: Record<string, unknown> | null): OpenAI.Responses.ResponseInputItem[] {

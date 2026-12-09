@@ -113,13 +113,18 @@ async function run(opts: TurnOpts): Promise<{ status: number; events: ChatEvent[
 const deltas = (events: ChatEvent[]) => events.filter((e) => e.type === "text_delta").map((e) => (e as { text: string }).text).join("");
 const CTX = "<context>הקשר</context>";
 /** דמה של לקוח Supabase: שרשרת שאילתות שרושמת מה התבקש, ומחזירה היסטוריה מהחדשה לישנה לפי limit */
-function fakeDb(opts: { history?: Row[]; allowed?: boolean; failInsert?: boolean } = {}) {
+function fakeDb(opts: { history?: Row[]; allowed?: boolean; failInsert?: boolean; attach?: (ids: string[]) => { data: unknown; error: unknown } } = {}) {
   // הצעות שנוצרו (action_proposals, שלב 6): insert(...).select(...).single() מחזיר את השורה, כמו PostgREST
   const newestFirst = [...(opts.history ?? [])].reverse();
   const log = { historyQuery: null as null | Record<string, unknown>, inserts: [] as unknown[], updates: [] as unknown[], rpc: [] as string[] };
   let seq = 100;
   const db = {
-    rpc(name: string) { log.rpc.push(name); return Promise.resolve({ data: opts.allowed ?? true, error: null }); },
+    rpc(name: string, args?: Record<string, unknown>) {
+      log.rpc.push(name);
+      // attach_action_proposals מחזירה כמה הצעות קושרו (supabase/schema.sql); כברירת מחדל — כולן
+      if (name === "attach_action_proposals") return Promise.resolve(opts.attach ? opts.attach(args?.p_ids as string[]) : { data: (args?.p_ids as string[]).length, error: null });
+      return Promise.resolve({ data: opts.allowed ?? true, error: null });
+    },
     from(table: string) {
       const q: Record<string, unknown> = { table, eq: [] as unknown[] };
       const chain = {
@@ -465,6 +470,34 @@ test("כלים: ההצעה נוצרה, אבל הסבב השני נקטע — ש�
   assert.ok(errors.some((e) => e.includes("התור נגמר בלי סיום")), errors.join(" | "));
 });
 
+test("כלים: הקישור להודעה נכשל — ניסיון חוזר אחד בלי לשמור שוב; ואם גם הוא נכשל, completed בלי ההצעה ועם המספר שלא קושר", async () => {
+  setEnv({});
+  replyQueue = [toolRound("save_document", { title: "מסמך", content: "תוכן" }), answer("הצעתי לשמור")];
+  let calls = 0;
+  // ניסיון ראשון: חריגה; שני: 0 שורות (כשל בערך החזרה, בלי חריגה — K11)
+  const { db, log } = fakeDb({ attach: () => (++calls === 1 ? { data: null, error: { message: "boom" } } : { data: 0, error: null }) });
+  const { value, errors } = await captureErrors(() => run({ route: "test", db, conversationId: "c1", prompt: "שמור", system: "ס", context: CTX, tools: TOOLS }));
+  const done = value.events.at(-1) as Extract<ChatEvent, { type: "completed" }>;
+  assert.equal(done.type, "completed", "התור עצמו הושלם — השאלה והתשובה נשמרו");
+  assert.deepEqual(done.proposals, [], "הצעה שלא קושרה לא נשלחת כאילו נשמרה");
+  assert.equal(done.unattachedProposals, 1);
+  assert.equal(log.rpc.filter((n) => n === "attach_action_proposals").length, 2, "בדיוק ניסיון חוזר אחד");
+  assert.equal(log.inserts.filter((i) => Array.isArray(i)).length, 1, "ההודעות נשמרו פעם אחת");
+  assert.ok(errors.some((e) => e.includes("קושרו 0 מתוך 1")), errors.join(" | "));
+
+  // ניסיון ראשון נכשל והשני מצליח — ההצעה נשלחת, מקושרת
+  setEnv({});
+  replyQueue = [toolRound("save_document", { title: "מסמך", content: "תוכן" }), answer("הצעתי לשמור")];
+  calls = 0;
+  const second = fakeDb({ attach: (ids) => (++calls === 1 ? { data: null, error: { message: "boom" } } : { data: ids.length, error: null }) });
+  const ok2 = await captureErrors(() => run({ route: "test", db: second.db, conversationId: "c1", prompt: "שמור", system: "ס", context: CTX, tools: TOOLS }));
+  const done2 = ok2.value.events.at(-1) as Extract<ChatEvent, { type: "completed" }>;
+  const reply = done2.messages.find((m) => m.role === "assistant");
+  assert.equal(done2.unattachedProposals, 0);
+  assert.equal(done2.proposals.length, 1);
+  assert.equal(done2.proposals[0].messageId, reply?.id, "ההצעה מגיעה עם המזהה של הודעת העוזר");
+});
+
 test("כלים: הצעה בתור שהושלם — מקושרת להודעת העוזר שנשמרה", async () => {
   setEnv({});
   replyQueue = [toolRound("save_document", { title: "מסמך", content: "תוכן" }), answer("הצעתי לשמור")];
@@ -473,6 +506,10 @@ test("כלים: הצעה בתור שהושלם — מקושרת להודעת ה�
   const created = log.inserts.find((i) => (i as { table?: string }).table === "action_proposals") as { row: Record<string, unknown> } | undefined;
   assert.deepEqual(created?.row.args, { title: "מסמך", content: "תוכן" }, "נשמרים הפרמטרים כפי שהמודל שלח");
   assert.equal(created?.row.conversation_id, "c1");
-  assert.equal(events.at(-1)?.type, "completed");
+  const done = events.at(-1) as Extract<ChatEvent, { type: "completed" }>;
+  assert.equal(done.type, "completed");
   assert.ok(log.rpc.includes("attach_action_proposals"));
+  assert.equal(done.proposals.length, 1);
+  assert.equal(done.proposals[0].messageId, done.messages.find((m) => m.role === "assistant")?.id);
+  assert.equal(done.unattachedProposals, 0);
 });

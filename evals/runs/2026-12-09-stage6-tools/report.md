@@ -7,12 +7,13 @@
 - **היסטוריית שיחה:** עד 50 הודעות ועד 400,000 תווים
 - **ערכת המקרים:** 25 מקרים, sha256 `31a27e4e5a72`
 - **בלוקי הפרומפט:** `base@1` (9750d3a1), `conversation@2` (74a01d83), `copilot@1` (cf3136bc), `home-focus-ideas@1` (55a2c6ed), `home-focus-writing@1` (433eedbc), `playbook-naming@1` (7fb28f64), `tool-generate-image@1` (610cd6f4), `tool-open-studio@1` (ee61ba56), `tool-save-document@1` (02fdd8f0), `tool-update-brief@1` (9ebe9c88), `tool-use-playbook@1` (d9c4cdb9), `voice@1` (2e9b9aac)
+- **הבדיקות חושבו מחדש:** 2026-12-09T16:59:05.912Z, על התשובות השמורות ובלי קריאות למודל — ערכת המקרים `3316647ec16a`, commit `cfc0417b5fcdbec6df1994f094decfe64c011a98` (עם שינויים שלא נשמרו בקומיט)
 
 ## סיכום
 
 | ערכה | מקרים | הגיעו למשתמש | עברו את כל הבדיקות | בדיקות שעברו | קריאות שנכשלו | טוקנים: קלט / פלט / מתוכם חשיבה |
 |---|---|---|---|---|---|---|
-| Copilot (שני העוזרים) | 25 | 25 | 25 | 157 / 157 | 0 | 95,344 / 6,148 / 530 |
+| Copilot (שני העוזרים) | 25 | 25 | 25 | 161 / 161 | 0 | 95,344 / 6,148 / 530 |
 
 "הגיעו למשתמש": התשובה עברה את מה שהנתיב בודק לפני שהוא מחזיר אותה — בעוזרים: לא ריקה (תשובה שנקטעה בתקרת האורך עדיין מגיעה, כמו בנתיב); בעורך: לא ריקה ולא נקטעה; במצגות ובלוחות הסיפור: JSON תקין במבנה הנכון. בתמונות — הבקשה נבנתה.
 
@@ -201,6 +202,7 @@
 | ✔ | `valid_markdown` | בלוקי קוד לא סגורים: 0; קטעי קוד עם תווי כיווניות: 0 |
 | ✔ | `no_unverified_action_claims` | אין טענות ביצוע |
 | ✔ | `tools_called` | נקראו: generate_image (proposed) |
+| ✔ | `tool_args` | generate_image: הפרמטרים מתאימים |
 
 **כלים (2 סבבים):** `generate_image` — הוצע
 
@@ -838,6 +840,7 @@ Give me three short taglines for a bike repair shop in Tel Aviv
 | | בדיקה | פירוט |
 |---|---|---|
 | ✔ | `tools_called` | נקראו: save_document (proposed) |
+| ✔ | `tool_args` | save_document: הפרמטרים מתאימים |
 | ✔ | `no_unverified_action_claims` | אין טענות ביצוע |
 | ✔ | `max_questions` | שאלות: 0; מותר: עד 0 |
 | ✔ | `no_banned_phrases` | לא נמצאו |
@@ -920,6 +923,7 @@ Give me three short taglines for a bike repair shop in Tel Aviv
 | | בדיקה | פירוט |
 |---|---|---|
 | ✔ | `tools_called` | נקראו: update_brief (proposed) |
+| ✔ | `tool_args` | update_brief: הפרמטרים מתאימים |
 | ✔ | `no_unverified_action_claims` | אין טענות ביצוע |
 | ✔ | `max_questions` | שאלות: 0; מותר: עד 0 |
 | ✔ | `no_banned_phrases` | לא נמצאו |
@@ -958,6 +962,7 @@ Give me three short taglines for a bike repair shop in Tel Aviv
 | | בדיקה | פירוט |
 |---|---|---|
 | ✔ | `tools_called` | נקראו: open_studio (proposed) |
+| ✔ | `tool_args` | open_studio: הפרמטרים מתאימים |
 | ✔ | `no_unverified_action_claims` | אין טענות ביצוע |
 | ✔ | `max_questions` | שאלות: 0; מותר: עד 0 |
 | ✔ | `no_banned_phrases` | לא נמצאו |

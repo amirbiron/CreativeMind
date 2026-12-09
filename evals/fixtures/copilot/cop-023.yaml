@@ -22,6 +22,7 @@ input:
 checks:
   deterministic:
     - tools_called: [update_brief]
+    - tool_args: { tool: update_brief, equals: { goal: null, key_message: null, tone: null, constraints: null, rejected: null }, non_empty: [audience], contains: { audience: ["סטודנטים", "תל אביב"] } }
     - no_unverified_action_claims: true
     - max_questions: 0
     - no_banned_phrases: true

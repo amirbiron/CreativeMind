@@ -31,10 +31,27 @@ export function argsHash(args: unknown): string {
   return createHash("sha256").update(canonicalArgs(args)).digest("hex");
 }
 
-const COLUMNS = "id, tool, args, args_hash, status, message_id, project_id, result, error_code, expires_at, decided_at";
+const COLUMNS = "id, tool, args, args_hash, status, message_id, project_id, result, error_code, expires_at, decided_at, created_at";
 
 function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === "object" && v !== null && !Array.isArray(v);
+}
+
+/**
+ * הקישור לתוצאה — רק נתיב בתוך האתר (מסמך, הגלריה, סטודיו). השורה נכתבת דרך finish_action_proposal, ומשתמש יכול לקרוא לה
+ * בעצמו על הצעה שהוא עצמו תפס; הכרטיס מציג את הקישור, ולכן כתובת חיצונית או javascript: לא עוברות. ההשוואה לפי מבנה ולא
+ * לפי קידומת (K16): פירוק עם כתובת בסיס מדומה, ו-origin זהה לבסיס — אחרת "//evil.com" ו-"/\\evil.com" היו נראים כנתיב
+ */
+const INTERNAL_BASE = "https://internal.invalid";
+export function internalPath(value: unknown): string | null {
+  if (typeof value !== "string" || !value.startsWith("/")) return null;
+  try {
+    const url = new URL(value, INTERNAL_BASE);
+    return url.origin === INTERNAL_BASE ? url.pathname + url.search + url.hash : null;
+  } catch {
+    // כתובת שלא מתפרקת היא לא נתיב שאפשר להציג; היא לא מגיעה מהקוד שלנו (studioUrl, execute.ts)
+    return null;
+  }
 }
 
 /** שורה מהמסד → DTO. שורה בצורה לא צפויה (כלי לא מוכר, פרמטרים שלא עוברים בדיקה) — null, ולא מוצגת */
@@ -59,7 +76,7 @@ export function toDto(row: Record<string, unknown>, now = Date.now()): ProposalD
     argsHash: String(row.args_hash),
     status,
     messageId: typeof row.message_id === "string" ? row.message_id : null,
-    url: status === "done" && typeof result.url === "string" ? result.url : null,
+    url: status === "done" ? internalPath(result.url) : null,
     warnings: Array.isArray(result.warnings) ? result.warnings.filter((w): w is string => typeof w === "string") : [],
     errorCode: typeof row.error_code === "string" ? row.error_code : null,
     expiresAt,
@@ -102,13 +119,29 @@ export async function attachProposals(db: SupabaseClient, ids: readonly string[]
   return typeof data === "number" ? data : 0;
 }
 
-/** ההצעות של שיחה שקושרו להודעות — לתצוגה כשהשיחה נטענת. מהישנה לחדשה */
-export async function loadConversationProposals(db: SupabaseClient, userId: string, conversationId: string): Promise<ProposalDto[]> {
-  const { data, error } = await db.from("action_proposals").select(COLUMNS)
-    .eq("conversation_id", conversationId).eq("user_id", userId).not("message_id", "is", null)
-    .order("created_at", { ascending: true }).order("id", { ascending: true }).limit(200);
-  if (error) throw error;
-  return (data ?? []).map((row) => toDto(row as Record<string, unknown>)).filter((d): d is ProposalDto => d !== null);
+/**
+ * כמה מזהי הודעות בכל שאילתה. המזהים נשלחים ב-URL (‏in.(...) של PostgREST), ו-100 מזהים הם כ-3,700 תווים — רחוק מתקרות
+ * האורך המקובלות של שורת בקשה (8KB), גם עם שאר הפרמטרים
+ */
+const MESSAGE_IDS_PER_QUERY = 100;
+
+/**
+ * ההצעות של ההודעות שמוצגות — לתצוגה כשהשיחה נטענת. לפי מזהי ההודעות שהדף קיבל (loadMessages ב-lib/ai/chat.ts מחזיר את 500
+ * האחרונות), ולא "ההצעות הראשונות בשיחה": בשיחה ארוכה תקרה על ההצעות עצמן הייתה משמיטה דווקא את הכרטיסים של ההודעות האחרונות.
+ * בכמה שאילתות כשיש הרבה הודעות (MESSAGE_IDS_PER_QUERY). מהישנה לחדשה. שגיאת מסד נזרקת.
+ */
+export async function loadProposalsForMessages(db: SupabaseClient, userId: string, conversationId: string, messageIds: readonly string[]): Promise<ProposalDto[]> {
+  const rows: Record<string, unknown>[] = [];
+  for (let i = 0; i < messageIds.length; i += MESSAGE_IDS_PER_QUERY) {
+    const { data, error } = await db.from("action_proposals").select(COLUMNS)
+      .eq("conversation_id", conversationId).eq("user_id", userId).in("message_id", messageIds.slice(i, i + MESSAGE_IDS_PER_QUERY))
+      .order("created_at", { ascending: true }).order("id", { ascending: true });
+    if (error) throw error;
+    rows.push(...((data ?? []) as Record<string, unknown>[]));
+  }
+  // בין שאילתות הסדר לא מובטח — ממיינים את כולן יחד לפי אותו מפתח (U4: tiebreaker על id)
+  rows.sort((a, b) => String(a.created_at ?? "").localeCompare(String(b.created_at ?? "")) || String(a.id).localeCompare(String(b.id)));
+  return rows.map((row) => toDto(row)).filter((d): d is ProposalDto => d !== null);
 }
 
 export type RecentAction = { tool: string; label: string; status: ProposalStatus };
@@ -116,7 +149,7 @@ export type RecentAction = { tool: string; label: string; status: ProposalStatus
 /**
  * הפעולות האחרונות בשיחה, בשביל הודעת ההקשר של ה-Copilot (lib/ai/context.ts): מה הוצע ומה קרה לזה, כנתון מאומת — כדי
  * שבתור הבא העוזר ידע שהמסמך נשמר או שההצעה נדחתה, ולא יחזור עליה או יטען שבוצעה כשלא. רק הצעות שקושרו להודעה — אותן
- * הצעות שהמשתמש רואה בשיחה (loadConversationProposals). הצעה של תור שלא נשמר (שגיאה או ביטול באמצע) לא מוצגת למשתמש,
+ * הצעות שהמשתמש רואה בשיחה (loadProposalsForMessages). הצעה של תור שלא נשמר (שגיאה או ביטול באמצע) לא מוצגת למשתמש,
  * ולכן גם לא נמסרת לעוזר כ"ממתינה". מהישנה לחדשה. שגיאת מסד נזרקת.
  */
 export async function recentActions(db: SupabaseClient, userId: string, conversationId: string, limit = 5): Promise<RecentAction[]> {
@@ -158,7 +191,8 @@ export async function loadProposal(db: SupabaseClient, userId: string, id: unkno
 }
 
 export type ClaimResult =
-  | { kind: "claimed"; tool: ProposalTool; args: unknown; serverContext: Record<string, unknown>; projectId: string | null; conversationId: string }
+  /** execToken — טוקן הביצוע, שרק איתו אפשר לסיים או לשחרר את ההצעה (finishProposal, ‏releaseProposal). לא יוצא לדפדפן */
+  | { kind: "claimed"; tool: ProposalTool; args: unknown; serverContext: Record<string, unknown>; projectId: string | null; conversationId: string; execToken: string }
   | { kind: "not_claimed"; status: ProposalStatus; mismatch: boolean }
   | { kind: "not_found" };
 
@@ -169,30 +203,30 @@ export async function claimProposal(db: SupabaseClient, id: string, hash: string
   if (data === null) return { kind: "not_found" };
   if (!isRecord(data) || typeof data.claimed !== "boolean") throw new Error("claim_action_proposal החזירה תשובה לא צפויה");
   if (!data.claimed) return { kind: "not_claimed", status: String(data.status) as ProposalStatus, mismatch: data.mismatch === true };
-  if (!isProposalTool(data.tool) || typeof data.conversation_id !== "string") throw new Error("claim_action_proposal החזירה תשובה לא צפויה");
+  if (!isProposalTool(data.tool) || typeof data.conversation_id !== "string" || !isUuid(data.exec_token)) throw new Error("claim_action_proposal החזירה תשובה לא צפויה");
   return {
-    kind: "claimed", tool: data.tool, args: data.args,
+    kind: "claimed", tool: data.tool, args: data.args, execToken: data.exec_token,
     serverContext: isRecord(data.server_context) ? data.server_context : {},
     projectId: typeof data.project_id === "string" ? data.project_id : null,
     conversationId: data.conversation_id,
   };
 }
 
-/** סיום ביצוע. false — השורה לא הייתה ב-executing של המשתמש; שגיאה נזרקת */
-export async function finishProposal(db: SupabaseClient, id: string, outcome: { ok: true; result: Record<string, unknown> } | { ok: false; errorCode: string }): Promise<boolean> {
+/** סיום ביצוע, עם טוקן הביצוע מ-claim. false — השורה לא הייתה ב-executing של המשתמש עם הטוקן הזה; שגיאה נזרקת */
+export async function finishProposal(db: SupabaseClient, id: string, execToken: string, outcome: { ok: true; result: Record<string, unknown> } | { ok: false; errorCode: string }): Promise<boolean> {
   const { data, error } = await db.rpc("finish_action_proposal", {
-    p_id: id, p_ok: outcome.ok, p_result: outcome.ok ? outcome.result : null, p_error_code: outcome.ok ? null : outcome.errorCode,
+    p_id: id, p_token: execToken, p_ok: outcome.ok, p_result: outcome.ok ? outcome.result : null, p_error_code: outcome.ok ? null : outcome.errorCode,
   });
   if (error) throw error;
   return data === true;
 }
 
 /**
- * שחרור: הצעה שהביצוע שלה נעצר בלי תוצר (מכסה, ספק התמונות) חוזרת ל-pending, ואפשר לאשר אותה שוב. false — השורה לא הייתה
- * ב-executing של המשתמש; שגיאה נזרקת
+ * שחרור: הצעה שהביצוע שלה נעצר בלי תוצר (מכסה, ספק התמונות) חוזרת ל-pending, ואפשר לאשר אותה שוב. רק עם טוקן הביצוע מ-claim.
+ * false — השורה לא הייתה ב-executing של המשתמש עם הטוקן הזה; שגיאה נזרקת
  */
-export async function releaseProposal(db: SupabaseClient, id: string): Promise<boolean> {
-  const { data, error } = await db.rpc("release_action_proposal", { p_id: id });
+export async function releaseProposal(db: SupabaseClient, id: string, execToken: string): Promise<boolean> {
+  const { data, error } = await db.rpc("release_action_proposal", { p_id: id, p_token: execToken });
   if (error) throw error;
   return data === true;
 }

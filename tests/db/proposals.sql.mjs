@@ -1,7 +1,8 @@
 /*
  * מריץ את supabase/schema.sql על Postgres אמיתי (PGlite) ובודק את הצעות הפעולה של ה-Copilot (שלב 6 במפרט V2): מי יכול
  * ליצור הצעה ולראות אותה, שהלקוח לא מעדכן ולא מוחק שורות ישירות, שאישור נקשר ל-hash של הפרמטרים ולתוקף, שאישור כפול
- * מבצע פעם אחת, שחרור ביצוע שנעצר בלי תוצר, דחייה, קישור להודעה, ומכסת התמונות שנשארה. בודק את המצב בקריאה חוזרת אחרי כל כתיבה.
+ * מבצע פעם אחת, שסיום ושחרור דורשים את טוקן הביצוע של ה-claim, שחרור ביצוע שנעצר בלי תוצר, דחייה, קישור להודעה, ומכסת
+ * התמונות שנשארה. בודק את המצב בקריאה חוזרת אחרי כל כתיבה.
  *
  * הרשאות: ב-Supabase הרשאות ברירת המחדל על טבלאות ב-public ניתנות כשהטבלה נוצרת, וה-revoke שב-schema.sql בא אחריהן.
  * לכן כאן ברירות המחדל מוגדרות **לפני** שהסכמה רצה — אחרת grant מאוחר היה מבטל את ה-revoke, והבדיקה הייתה עוברת על
@@ -43,6 +44,12 @@ insert into auth.users(id, email) values ('${A}','a@x'), ('${B}','b@x');
 grant usage on schema public to authenticated;
 alter default privileges in schema public grant select, insert, update, delete on tables to authenticated;
 `);
+// מסד שכבר רץ עליו שלב 6 לפני התיקון: הפונקציות בלי טוקן קיימות. ההרצה של הסכמה צריכה למחוק אותן, אחרת הן נשארות לצד החדשות
+// (create or replace עם רשימת פרמטרים אחרת יוצר פונקציה נוספת) — ומשתמש יכול היה לשחרר הצעה בלי טוקן
+await db.exec(`
+create function public.finish_action_proposal(p_id uuid, p_ok boolean, p_result jsonb, p_error_code text) returns boolean language sql as $$ select true $$;
+create function public.release_action_proposal(p_id uuid) returns boolean language sql as $$ select true $$;
+`);
 await db.exec(schema);
 await db.exec(schema);
 ok(true, "schema.sql ran twice end to end");
@@ -80,6 +87,12 @@ ok(await asA(() => fails(() => insert({ user: A, conversation: convA, project, s
 ok(await asA(() => fails(() => insert({ user: A, conversation: convA, project, expires: "now() + interval '30 days'" }))), "expiry more than 7 days ahead is refused");
 ok(await asA(() => fails(() => insert({ user: A, conversation: convA, project, hash: "not-a-hash" }))), "args_hash must be a sha256 hex string");
 ok(await asA(() => fails(() => insert({ user: A, conversation: convA, project, tool: "run_sql" }))), "an unknown tool is refused");
+ok(await asA(() => fails(() => db.query(
+  "insert into public.action_proposals(user_id, conversation_id, project_id, tool, args, args_hash, expires_at, exec_token_hash) values ($1, $2, $3, 'save_document', $4, $5, now() + interval '1 day', '\\x00')",
+  [A, convA, project, JSON.stringify({ title: "כותרת", content: "תוכן" }), HASH]))), "a proposal cannot be created with an execution token hash");
+for (const sig of ["finish_action_proposal(uuid, boolean, jsonb, text)", "release_action_proposal(uuid)"]) {
+  ok((await db.query("select to_regprocedure($1) as r", [`public.${sig}`])).rows[0].r === null, `the old signature without a token is gone: ${sig}`);
+}
 
 // ---------- הלקוח לא מעדכן ולא מוחק ישירות ----------
 ok(await asA(() => fails(() => db.query("update public.action_proposals set status='done' where id=$1", [p1]))), "A cannot update a proposal directly");
@@ -106,28 +119,36 @@ ok((await row(p1)).status === "pending", "read back: B's attempts changed nothin
   ok(claimed.length === 1, "two approvals of the same proposal: exactly one claim succeeds");
   ok(claimed[0].tool === "save_document" && claimed[0].args.title === "כותרת" && claimed[0].project_id === project && claimed[0].conversation_id === convA,
     "the successful claim returns the tool, the exact arguments, the project and the conversation");
+  const token = claimed[0].exec_token;
+  ok(typeof token === "string" && /^[0-9a-f-]{36}$/.test(token), "the successful claim returns an execution token");
+  ok([first, second].filter((r) => "exec_token" in r).length === 1, "only the successful claim gets a token");
+  const stored = (await asA(() => db.query("select exec_token_hash from public.action_proposals where id=$1", [p1]))).rows[0].exec_token_hash;
+  ok(stored && Buffer.from(stored).toString("utf8") !== token && Buffer.from(stored).length === 32, "the row keeps only the sha256 of the token, not the token itself");
   ok([first, second].some((r) => r.claimed === false && r.status === "executing"), "the second approval sees it executing and does nothing");
   const r1 = await row(p1);
   ok(r1.status === "executing" && r1.decided_at !== null, "read back: executing, with a decision time");
 
-  ok(await asA(() => rpc("select public.finish_action_proposal($1, true, $2, null) as r", [p1, JSON.stringify({ documentId: "d1" })])) === true, "finishing an executing proposal succeeds");
+  ok(await asA(() => rpc("select public.finish_action_proposal($1, $2, true, $3, null) as r", [p1, "00000000-0000-4000-8000-000000000000", JSON.stringify({ documentId: "evil" })])) === false, "finishing with a wrong token is refused");
+  ok(await asA(() => rpc("select public.finish_action_proposal($1, null, true, $2, null) as r", [p1, JSON.stringify({ documentId: "evil" })])) === false, "finishing without a token is refused");
+  ok((await row(p1)).status === "executing", "read back: still executing after the refused finishes");
+  ok(await asA(() => rpc("select public.finish_action_proposal($1, $2, true, $3, null) as r", [p1, token, JSON.stringify({ documentId: "d1" })])) === true, "finishing an executing proposal with its token succeeds");
   const r2 = await row(p1);
   ok(r2.status === "done" && r2.result.documentId === "d1" && r2.finished_at !== null, "read back: done, with the result");
-  ok(await asA(() => rpc("select public.finish_action_proposal($1, false, null, 'x') as r", [p1])) === false, "finishing again is refused");
+  ok(await asA(() => rpc("select public.finish_action_proposal($1, $2, false, null, 'x') as r", [p1, token])) === false, "finishing again (same token) is refused");
   ok((await row(p1)).status === "done", "read back: still done");
   const again = await asA(() => rpc("select public.claim_action_proposal($1, $2) as r", [p1, HASH]));
   ok(again.claimed === false && again.status === "done", "approving a done proposal does nothing");
-  ok(await asB(() => rpc("select public.finish_action_proposal($1, true, null, null) as r", [p1])) === false, "B cannot finish A's proposal");
+  ok(await asB(() => rpc("select public.finish_action_proposal($1, $2, true, null, null) as r", [p1, token])) === false, "B cannot finish A's proposal, even with the token");
 }
 
 // ---------- כשל בביצוע ----------
 {
   const p = await asA(() => insert({ user: A, conversation: convHome, tool: "generate_image" }));
-  await asA(() => rpc("select public.claim_action_proposal($1, $2) as r", [p, HASH]));
+  const { exec_token: token } = await asA(() => rpc("select public.claim_action_proposal($1, $2) as r", [p, HASH]));
   // הצעה של A בביצוע: B לא יכול לסיים אותה, ושום דבר לא משתנה
-  ok(await asB(() => rpc("select public.finish_action_proposal($1, true, $2, null) as r", [p, JSON.stringify({ assetId: "x" })])) === false, "B cannot finish A's executing proposal");
+  ok(await asB(() => rpc("select public.finish_action_proposal($1, $2, true, $3, null) as r", [p, token, JSON.stringify({ assetId: "x" })])) === false, "B cannot finish A's executing proposal");
   ok((await row(p)).status === "executing", "read back: still executing after B's attempt");
-  ok(await asA(() => rpc("select public.finish_action_proposal($1, false, null, 'quota') as r", [p])) === true, "finishing with failure succeeds");
+  ok(await asA(() => rpc("select public.finish_action_proposal($1, $2, false, null, 'quota') as r", [p, token])) === true, "finishing with failure succeeds");
   const r = await row(p);
   ok(r.status === "failed" && r.error_code === "quota" && r.result === null, "read back: failed, with the error code");
 }
@@ -135,17 +156,21 @@ ok((await row(p1)).status === "pending", "read back: B's attempts changed nothin
 // ---------- שחרור: ביצוע שנעצר בלי תוצר חוזר ל-pending ----------
 {
   const p = await asA(() => insert({ user: A, conversation: convHome, tool: "generate_image" }));
-  ok(await asA(() => rpc("select public.release_action_proposal($1) as r", [p])) === false, "releasing a pending proposal (not executing) is refused");
-  await asA(() => rpc("select public.claim_action_proposal($1, $2) as r", [p, HASH]));
-  ok(await asB(() => rpc("select public.release_action_proposal($1) as r", [p])) === false, "B cannot release A's executing proposal");
-  ok((await row(p)).status === "executing", "read back: still executing after B's attempt");
-  ok(await asA(() => rpc("select public.release_action_proposal($1) as r", [p])) === true, "releasing an executing proposal succeeds");
+  ok(await asA(() => rpc("select public.release_action_proposal($1, $2) as r", [p, "00000000-0000-4000-8000-000000000000"])) === false, "releasing a pending proposal (not executing) is refused");
+  const { exec_token: token } = await asA(() => rpc("select public.claim_action_proposal($1, $2) as r", [p, HASH]));
+  ok(await asB(() => rpc("select public.release_action_proposal($1, $2) as r", [p, token])) === false, "B cannot release A's executing proposal, even with the token");
+  // ההתקפה שהטוקן חוסם: הבעלים קורא ל-release ישירות (בלי הטוקן של השרת) בזמן שהשרת מבצע, כדי לאשר שוב ולקבל ביצוע כפול
+  ok(await asA(() => rpc("select public.release_action_proposal($1, $2) as r", [p, "00000000-0000-4000-8000-000000000000"])) === false, "the owner cannot release an executing proposal without its token");
+  ok(await asA(() => rpc("select public.release_action_proposal($1, null) as r", [p])) === false, "the owner cannot release with a null token");
+  ok((await row(p)).status === "executing", "read back: still executing after the refused releases");
+  ok(await asA(() => rpc("select public.release_action_proposal($1, $2) as r", [p, token])) === true, "releasing an executing proposal with its token succeeds");
   const r = await row(p);
   ok(r.status === "pending" && r.decided_at === null && r.result === null, "read back: pending again, with no decision time and no result");
   const claim = await asA(() => rpc("select public.claim_action_proposal($1, $2) as r", [p, HASH]));
-  ok(claim.claimed === true, "a released proposal can be approved again");
-  await asA(() => rpc("select public.finish_action_proposal($1, true, null, null) as r", [p]));
-  ok(await asA(() => rpc("select public.release_action_proposal($1) as r", [p])) === false, "a done proposal cannot be released");
+  ok(claim.claimed === true && claim.exec_token !== token, "a released proposal can be approved again, with a new token");
+  ok(await asA(() => rpc("select public.finish_action_proposal($1, $2, true, null, null) as r", [p, token])) === false, "the token of the earlier execution no longer works");
+  ok(await asA(() => rpc("select public.finish_action_proposal($1, $2, true, null, null) as r", [p, claim.exec_token])) === true, "the new token finishes it");
+  ok(await asA(() => rpc("select public.release_action_proposal($1, $2) as r", [p, claim.exec_token])) === false, "a done proposal cannot be released");
   ok((await row(p)).status === "done", "read back: still done");
 }
 

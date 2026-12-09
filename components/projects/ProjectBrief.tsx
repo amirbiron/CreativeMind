@@ -36,18 +36,37 @@ export function ProjectBrief({ projectId, revision = 0 }: { projectId: string; r
   const [conflict, setConflict] = useState(false);
   const [notice, setNotice] = useState("");
 
-  async function load(signal?: { cancelled: boolean }) {
+  // הטיוטה שונה מהבריף השמור — מסונכרן בכל רינדור (למטה), כדי שגם effect וגם load אחרי await יקראו את המצב העדכני
+  const dirtyRef = useRef(false);
+
+  /** בריף שהעוזר עדכן, והטופס מחזיק שינויים שלא נשמרו: לא מוחקים אותם בשקט — אותו מצב של שמירה בלשונית אחרת */
+  function keepDraftOnAssistantUpdate() {
+    setConflict(true);
+    setNotice("");
+    setError("העוזר עדכן את הבריף, והשינויים שבטופס עוד לא נשמרו. אפשר לטעון את הגרסה העדכנית (הטיוטה תוחלף).");
+  }
+
+  /**
+   * טוען את הבריף מהשרת. onlyIfClean — בטעינה שהעוזר הפעיל (revision): אם המשתמש התחיל לערוך בזמן שהבקשה הייתה בדרך, התשובה
+   * לא נכנסת — לא הטיוטה, לא הבריף השמור ולא הגרסה — ומוצג המצב של התנגשות. מחזיר אם הבריף הוחל
+   */
+  async function load(signal?: { cancelled: boolean }, opts: { onlyIfClean?: boolean } = {}): Promise<boolean> {
     setError("");
     const res = await fetch(url, { cache: "no-store" });
     const data = await res.json().catch(() => ({}));
-    if (signal?.cancelled) return;
+    if (signal?.cancelled) return false;
     if (!res.ok) throw new Error(typeof data.error === "string" ? data.error : "טעינת הבריף נכשלה.");
     const stored = storedFrom(data);
     if (!stored) throw new Error("טעינת הבריף נכשלה.");
+    if (opts.onlyIfClean && dirtyRef.current) {
+      keepDraftOnAssistantUpdate();
+      return false;
+    }
     setSaved(stored.brief);
     setDraft(stored.brief);
     setVersion(stored.version);
     setConflict(false);
+    return true;
   }
 
   useEffect(() => {
@@ -58,19 +77,17 @@ export function ProjectBrief({ projectId, revision = 0 }: { projectId: string; r
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [url]);
 
-  // revision עלה: העוזר עדכן את הבריף. הטיוטה נבדקת דרך ref, כדי שה-effect ירוץ רק כשהגרסה עולה ולא בכל הקלדה
-  const dirtyRef = useRef(false);
+  // revision עלה: העוזר עדכן את הבריף. הטיוטה נבדקת דרך ref, כדי שה-effect ירוץ רק כשהגרסה עולה ולא בכל הקלדה — לפני
+  // הבקשה, ושוב כשהתשובה חוזרת (onlyIfClean): המשתמש יכול להתחיל לערוך בזמן שהיא בדרך
   useEffect(() => {
     if (!revision) return;
     if (dirtyRef.current) {
-      setConflict(true);
-      setNotice("");
-      setError("העוזר עדכן את הבריף, והשינויים שבטופס עוד לא נשמרו. אפשר לטעון את הגרסה העדכנית (הטיוטה תוחלף).");
+      keepDraftOnAssistantUpdate();
       return;
     }
     const signal = { cancelled: false };
-    load(signal)
-      .then(() => { if (!signal.cancelled) setNotice("הבריף עודכן לפי ההצעה שאישרתם."); })
+    load(signal, { onlyIfClean: true })
+      .then((applied) => { if (applied && !signal.cancelled) setNotice("הבריף עודכן לפי ההצעה שאישרתם."); })
       .catch((e) => { if (!signal.cancelled) setError(e instanceof Error ? e.message : "טעינת הבריף נכשלה."); });
     return () => { signal.cancelled = true; };
     // load תלוי רק ב-url; הטריגר הוא revision בלבד

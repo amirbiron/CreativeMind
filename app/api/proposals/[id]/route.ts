@@ -112,7 +112,7 @@ export async function POST(req: NextRequest, ctx: Ctx) {
     if (!outcome.ok && RELEASABLE.has(outcome.errorCode)) {
       let released = false;
       try {
-        released = await releaseProposal(db, id);
+        released = await releaseProposal(db, id, claim.execToken);
       } catch (err) {
         log("release", err);
       }
@@ -126,7 +126,7 @@ export async function POST(req: NextRequest, ctx: Ctx) {
     // מוצגת "לא ידוע" — לא מבוצעת שוב (lib/ai/tools/proposals.ts). התשובה אומרת את זה במפורש, ולא מדווחת הצלחה
     let finished = false;
     try {
-      finished = await finishProposal(db, id, outcome.ok ? { ok: true, result: outcome.result } : { ok: false, errorCode: outcome.errorCode });
+      finished = await finishProposal(db, id, claim.execToken, outcome.ok ? { ok: true, result: outcome.result } : { ok: false, errorCode: outcome.errorCode });
     } catch (err) {
       log("finish", err);
     }

@@ -42,7 +42,7 @@ export default function Workspace(){
  function updateProposal(next:ProposalView){setProposals(list=>list.map(p=>p.id===next.id?next:p));}
  function proposalDone(p:ProposalView){if(p.tool==="update_brief")setBriefRevision(n=>n+1);}
  // התשובה בזמן אמת (components/chat/useStreamingReply.ts); השיחה מתעדכנת בהודעות שנשמרו, אחרי שהתור הושלם
- async function send(){if(!prompt.trim()||!active)return;const sent=prompt;await run(async()=>{const saved=await sendTurn(url,{action:"send",conversationId:active,prompt:sent,profile},sent);setMessages(m=>[...m,...saved.messages]);setProposals(p=>[...p,...saved.proposals]);setPrompt(p=>p===sent?"":p);await refresh();});}
+ async function send(){if(!prompt.trim()||!active)return;const sent=prompt;await run(async()=>{const saved=await sendTurn(url,{action:"send",conversationId:active,prompt:sent,profile},sent);setMessages(m=>[...m,...saved.messages]);setProposals(p=>[...p,...saved.proposals]);if(saved.unattachedProposals>0)setError("התשובה נשמרה, אבל ההצעות שהעוזר הכין בה לא נשמרו בשיחה, ולכן הן לא מוצגות. אפשר לבקש מהעוזר שוב.");setPrompt(p=>p===sent?"":p);await refresh();});}
  return <>
  <StudioHeader backHref="/projects" backLabel="חזרה לפרויקטים"/>
  <main className="mx-auto max-w-7xl px-4 py-8 md:px-8">

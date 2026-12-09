@@ -2,8 +2,6 @@ import { homeSystemPrompt, projectSystemPrompt } from "../ai/assistants.ts";
 import { CHAT_ANSWER_TOKENS, chatTurnInput } from "../ai/chat.ts";
 import { copilotContext } from "../ai/context.ts";
 import { toolVersions, type ToolScope } from "../ai/tools/definitions.ts";
-import { PLAYBOOK_BLOCKS } from "../prompts/playbooks.ts";
-import { blockKey } from "../prompts/compose.ts";
 import { fitHistory, readChatConfig } from "../ai/chat-config.ts";
 import { DOCUMENT_ACTIONS, customInstruction, documentActionMessages, documentAnswerTokens, documentPromptVersions, unwrapFence } from "../documents/ai-actions.ts";
 import { isDeck } from "../studio/presentation.ts";
@@ -77,8 +75,9 @@ export function buildRequest(fixture: Fixture, variant: VariantName | null = nul
       const history = fitHistory([...v.history].reverse(), config.historyMessages, config.historyMaxChars);
       return {
         kind: "responses", answerTokens: CHAT_ANSWER_TOKENS, input: chatTurnInput(system.text, context, history, v.message), tools: scope,
-        // גם התיאורים של הכלים ושל ה-Playbooks הם בלוקים עם גרסה (lib/ai/tools/definitions.ts, ‏lib/prompts/playbooks.ts)
-        promptVersions: [...system.versions, ...toolVersions(scope), ...PLAYBOOK_BLOCKS.map(blockKey)],
+        // גם התיאורים של הכלים הם בלוקים עם גרסה (lib/ai/tools/definitions.ts). ה-Playbooks לא כאן: הטקסט שלהם נשלח רק כשהמודל
+        // קורא ל-use_playbook, וה-runner מוסיף את הגרסה של מה שנשלח בפועל (scripts/eval-run.ts, ‏callResponses)
+        promptVersions: [...system.versions, ...toolVersions(scope)],
       };
     }
     case "presentation":

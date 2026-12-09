@@ -1,7 +1,7 @@
 import OpenAI from "openai";
 import type { Stream } from "openai/streaming";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { CHAT_STREAM_CONTENT_TYPE, encodeChatEvent, type ChatEvent, type ChatMessageWire } from "./chat-events.ts";
+import { CHAT_STREAM_CONTENT_TYPE, encodeChatEvent, type ChatEvent, type ChatMessageWire, type ProposalView } from "./chat-events.ts";
 import { charCount } from "../documents/limits.ts";
 import { MAX_CHAT_PROMPT_CHARS, fitHistory, readChatConfig, type HistoryMessage } from "./chat-config.ts";
 import { logAiError, logAiUsage, responseFinishReason, responsesRequest, textModel } from "./model.ts";
@@ -191,7 +191,7 @@ export async function runChatTurn(opts: {
         send({ type: "status", code: "thinking" });
         // הסבבים של התור (lib/ai/tool-rounds.ts): כל עוד המודל קורא לכלים, ולא עברנו את התקרה, התוצאות חוזרות אליו והוא
         // ממשיך באותו תור. הסבב הראשון כבר נפתח למעלה (completion), כדי ששגיאה על הבקשה עצמה תחזור כ-JSON לפני הזרם
-        const proposalIds: string[] = [];
+        const proposals: ProposalView[] = [];
         const rounds = await runToolRounds({
           input: baseInput,
           withTools: tools !== null,
@@ -210,7 +210,7 @@ export async function runChatTurn(opts: {
             if (!opts.tools) throw new Error("קריאה לכלי בתור בלי כלים");
             const outcome = await handleToolCall({ ...opts.tools, db, conversationId }, call);
             if (outcome.proposal) {
-              proposalIds.push(outcome.proposal.id);
+              proposals.push(outcome.proposal);
               send({ type: "proposal", proposal: outcome.proposal });
             }
             return outcome.output;
@@ -232,16 +232,11 @@ export async function runChatTurn(opts: {
         }
         const messages = await saveTurn(db, conversationId, prompt, result.answer, result.model ?? model, isFirstTurn);
         // ההצעות של התור מקושרות להודעת העוזר שנשמרה, כדי שיוצגו מתחתיה גם אחרי טעינה מחדש. כשל בקישור לא מבטל את התור
-        // (השאלה והתשובה כבר נשמרו), אבל נרשם: בלעדיו הכרטיסים לא יופיעו בטעינה הבאה
+        // (השאלה והתשובה כבר נשמרו, ולא נשמרות שוב). הדפדפן מקבל את ההצעות שקושרו בפועל, וכמה לא קושרו — ומציג את זה במפורש
         const reply = messages.find((m) => m.role === "assistant");
-        if (proposalIds.length && reply) {
-          try {
-            await attachProposals(db, proposalIds, reply.id);
-          } catch (err) {
-            logChatError("attach proposals", err);
-          }
-        }
-        send({ type: "completed", messages });
+        const attached = reply && proposals.length ? await attachWithRetry(db, proposals.map((p) => p.id), reply.id) : 0;
+        const linked = reply && attached === proposals.length ? proposals.map((p) => ({ ...p, messageId: reply.id })) : [];
+        send({ type: "completed", messages, proposals: linked, unattachedProposals: proposals.length - linked.length });
       } catch (err) {
         if (abort.signal.aborted) return;
         logChatError(err instanceof SaveError ? "save turn" : `model ${model}`, err instanceof SaveError ? err.cause : err);
@@ -259,6 +254,24 @@ export async function runChatTurn(opts: {
     },
   });
   return new Response(body, { status: 200, headers: { "Content-Type": CHAT_STREAM_CONTENT_TYPE, "Cache-Control": "no-store" } });
+}
+
+/**
+ * קישור ההצעות להודעה, עם ניסיון חוזר אחד. attach_action_proposals מחזירה כמה שורות קושרו, וזה הערוץ של הכשל (K11): פחות
+ * מהמספר המבוקש — לא כל ההצעות קושרו, גם בלי חריגה. בניסיון החוזר הפונקציה מקשרת רק את מה שעוד לא קושר (message_id is null),
+ * ולכן הספירה מצטברת. מחזיר כמה קושרו בסך הכול; כל כשל נרשם בלוג, וזה שנשאר אחרי הניסיון החוזר — גם עם המספרים
+ */
+async function attachWithRetry(db: SupabaseClient, ids: readonly string[], messageId: string): Promise<number> {
+  let attached = 0;
+  for (let attempt = 1; attempt <= 2 && attached < ids.length; attempt++) {
+    try {
+      attached += await attachProposals(db, ids, messageId);
+    } catch (err) {
+      logChatError(`attach proposals (ניסיון ${attempt})`, err);
+    }
+  }
+  if (attached < ids.length) logChatError("attach proposals", { message: `קושרו ${attached} מתוך ${ids.length} הצעות` });
+  return attached;
 }
 
 /** כשל בשמירה — כדי להבדיל אותו משגיאה של המודל, בהודעה למשתמש ובלוג. השגיאה של המסד ב-cause (ES2022) */

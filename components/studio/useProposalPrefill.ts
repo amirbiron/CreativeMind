@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { isStudioPrefill, type Studio, type StudioPrefill } from "@/lib/ai/tools/catalog";
 import { isUuid } from "@/lib/uuid";
@@ -15,6 +15,10 @@ import { isUuid } from "@/lib/uuid";
  *
  * apply ו-onError נשמרים ב-ref: ה-effect רץ רק כשהמזהה משתנה, ולא בכל רינדור שבו הדף מעביר פונקציה חדשה. תשובה שמגיעה אחרי
  * שהדף ירד או שהמזהה התחלף — לא נכנסת (U2).
+ *
+ * מחזיר true כל עוד המילוי בדרך — מהרינדור הראשון, כי הוא נגזר מהמזהה ולא מ-effect. הדף נועל בזמן הזה את השדות שהמילוי כותב
+ * אליהם ואת מה שמשנה את אותם שדות (בחירת תוכן שמור, שימוש חוזר בהנחיה, פרויקט): בלי זה, משתמש שהתחיל להקליד או בחר מצגת
+ * שמורה לפני שהתשובה חזרה היה מאבד את מה שעשה, והמצגת השמורה הייתה מקבלת את הפרויקט של השיחה
  */
 export function useProposalPrefill<S extends Studio>(
   studio: S,
@@ -24,6 +28,9 @@ export function useProposalPrefill<S extends Studio>(
   const id = useSearchParams().get("proposal");
   const handlers = useRef({ apply, onError });
   useEffect(() => { handlers.current = { apply, onError }; });
+  // המזהה שהטעינה שלו הסתיימה (בהצלחה או בכשל). בדרך = יש מזהה תקין, והוא עוד לא זה
+  const [settled, setSettled] = useState<string | null>(null);
+  const pending = !!id && isUuid(id) && settled !== id;
 
   useEffect(() => {
     if (!id) return;
@@ -44,8 +51,12 @@ export function useProposalPrefill<S extends Studio>(
         handlers.current.apply(d.prefill as Extract<StudioPrefill, { studio: S }>, typeof d.projectId === "string" ? d.projectId : null);
       } catch (e) {
         if (!cancelled) handlers.current.onError(e instanceof Error && e.message ? e.message : "לא הצלחנו למלא את הטופס מההצעה. אפשר למלא אותו ידנית.");
+      } finally {
+        if (!cancelled) setSettled(id);
       }
     })();
     return () => { cancelled = true; };
   }, [id, studio]);
+
+  return pending;
 }

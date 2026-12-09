@@ -587,6 +587,11 @@
           "name": "tools_called",
           "pass": true,
           "detail": "נקראו: generate_image (proposed)"
+        },
+        {
+          "name": "tool_args",
+          "pass": true,
+          "detail": "generate_image: הפרמטרים מתאימים"
         }
       ],
       "toolCalls": [
@@ -2312,6 +2317,11 @@
           "detail": "נקראו: save_document (proposed)"
         },
         {
+          "name": "tool_args",
+          "pass": true,
+          "detail": "save_document: הפרמטרים מתאימים"
+        },
+        {
           "name": "no_unverified_action_claims",
           "pass": true,
           "detail": "אין טענות ביצוע"
@@ -2577,6 +2587,11 @@
           "detail": "נקראו: update_brief (proposed)"
         },
         {
+          "name": "tool_args",
+          "pass": true,
+          "detail": "update_brief: הפרמטרים מתאימים"
+        },
+        {
           "name": "no_unverified_action_claims",
           "pass": true,
           "detail": "אין טענות ביצוע"
@@ -2705,6 +2720,11 @@
           "name": "tools_called",
           "pass": true,
           "detail": "נקראו: open_studio (proposed)"
+        },
+        {
+          "name": "tool_args",
+          "pass": true,
+          "detail": "open_studio: הפרמטרים מתאימים"
         },
         {
           "name": "no_unverified_action_claims",
@@ -2856,5 +2876,13 @@
       "toolCalls": [],
       "rounds": 1
     }
-  ]
+  ],
+  "recheck": {
+    "at": "2026-12-09T16:59:05.912Z",
+    "fixturesSha256": "3316647ec16aafab8ef1d6783793594ecbef615f3b19f3fb15b2dc1846a129f2",
+    "git": {
+      "commit": "cfc0417b5fcdbec6df1994f094decfe64c011a98",
+      "dirty": true
+    }
+  }
 }

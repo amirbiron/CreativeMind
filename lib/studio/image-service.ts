@@ -17,8 +17,8 @@ import { IMAGE_FALLBACK_NOTE, engineerImagePrompt } from "./image-prompt.ts";
  * הסדר: המכסה של התמונות (reserve_image_generation) והמכסה הכללית — לפני כל קריאה; מוח התמונות (lib/studio/image-prompt.ts)
  * — ואם הוא נכשל, התיאור המקורי עם הערה; המחולל; העלאה ל-Storage; ושורה ב-assets עם התיאור, הסגנון, היחס, הגודל וההנחיה.
  *
- * ערוצי הכשל: מצבים שיש להם הודעה משלהם למשתמש (מכסה, כשל של הספק) חוזרים כ-ok: false עם קוד; תקלה במסד או באחסון נזרקת,
- * כמו שהייתה בנתיב. הקלט כבר נבדק אצל הקורא: תיאור עד 4,000 תווים, סגנון ויחס מהרשימות, ופרויקט של המשתמש או null.
+ * ערוצי הכשל: מצבים שיש להם הודעה משלהם למשתמש (מכסה, כשל של הספק — כולל כשל חיבור ותשובה בלי תמונה, generateImage) חוזרים
+ * כ-ok: false עם קוד; תקלה במסד או באחסון נזרקת, כמו שהייתה בנתיב. הקלט כבר נבדק אצל הקורא: תיאור עד 4,000 תווים, סגנון ויחס מהרשימות, ופרויקט של המשתמש או null.
  */
 
 export type ImageCreateInput = { description: string; style: ImageStyle; ratio: ImageRatio; project: ProjectContext | null };
@@ -40,20 +40,8 @@ export async function createImageAsset(db: SupabaseClient, userId: string, input
   const engineered = await engineeredPrompt(ai, db, userId, input, route);
   const warnings = engineered ? [] : [IMAGE_FALLBACK_NOTE];
   const request = imageGenerationBody({ prompt: engineered ?? fallbackImagePrompt(input.description, input.style), ratio: input.ratio });
-  // אותו שרת של המוח (ai.baseURL), כדי ש-OPENAI_BASE_URL יחול גם כאן (lib/studio/image.ts, imageGenerationsUrl)
-  const response = await fetch(imageGenerationsUrl(ai.baseURL), {
-    method: "POST",
-    headers: { Authorization: "Bearer " + process.env.OPENAI_API_KEY, "Content-Type": "application/json" },
-    body: JSON.stringify(request),
-    signal: AbortSignal.timeout(180_000),
-  });
-  if (!response.ok) {
-    console.error(`[ai] ${route}: images/generations החזיר ${response.status}`);
-    return { ok: false, code: "provider_failed" };
-  }
-  const result = await response.json();
-  const encoded = result?.data?.[0]?.b64_json;
-  if (typeof encoded !== "string") throw new Error("missing image");
+  const encoded = await generateImage(ai, request, route);
+  if (encoded === null) return { ok: false, code: "provider_failed" };
 
   const name = crypto.randomUUID() + ".png";
   const path = userId + "/" + name;
@@ -71,6 +59,42 @@ export async function createImageAsset(db: SupabaseClient, userId: string, input
     throw insertError;
   }
   return { ok: true, assetId: String((asset as { id: unknown }).id), warnings };
+}
+
+/**
+ * הקריאה לספק התמונות: התמונה ב-base64, או null כשהספק לא סיפק תמונה — סטטוס שגיאה, כשל חיבור (למשל ECONNREFUSED), חריגה
+ * מהזמן (3 דקות), גוף שאינו JSON, או תשובה בלי תמונה. בכל המקרים האלה עוד לא נשמר כלום, ולכן הם ערוץ אחד: provider_failed
+ * (הכרטיס של ה-Copilot משתחרר ואפשר לנסות שוב; בסטודיו — 502 עם ההודעה של הספק). תקלות באחסון ובמסד, אחרי הקריאה, נשארות
+ * בערוץ החריגות. כל כשל נרשם בלוג עם הסיבה, בלי ההנחיה (K7). ‏fetch זורק TypeError בכשל רשת, ו-TimeoutError כשה-signal של
+ * AbortSignal.timeout פג (Node 22, ‏undici)
+ */
+async function generateImage(ai: OpenAI, request: ReturnType<typeof imageGenerationBody>, route: string): Promise<string | null> {
+  let response: Response;
+  try {
+    // אותו שרת של המוח (ai.baseURL), כדי ש-OPENAI_BASE_URL יחול גם כאן (lib/studio/image.ts, imageGenerationsUrl)
+    response = await fetch(imageGenerationsUrl(ai.baseURL), {
+      method: "POST",
+      headers: { Authorization: "Bearer " + process.env.OPENAI_API_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify(request),
+      signal: AbortSignal.timeout(180_000),
+    });
+  } catch (err) {
+    const cause = err instanceof Error && err.cause instanceof Error ? ` (${err.cause.message})` : "";
+    console.error(`[ai] ${route}: images/generations לא ענה — ${err instanceof Error ? err.name : "שגיאה"}${cause}`);
+    return null;
+  }
+  if (!response.ok) {
+    console.error(`[ai] ${route}: images/generations החזיר ${response.status}`);
+    return null;
+  }
+  const result: unknown = await response.json().catch(() => undefined);
+  const first = typeof result === "object" && result !== null && Array.isArray((result as { data?: unknown }).data) ? (result as { data: unknown[] }).data[0] : undefined;
+  const encoded = typeof first === "object" && first !== null ? (first as { b64_json?: unknown }).b64_json : undefined;
+  if (typeof encoded !== "string" || !encoded) {
+    console.error(`[ai] ${route}: images/generations החזיר תשובה בלי תמונה`);
+    return null;
+  }
+  return encoded;
 }
 
 /**

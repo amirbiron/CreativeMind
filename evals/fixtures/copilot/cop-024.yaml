@@ -17,6 +17,7 @@ input:
 checks:
   deterministic:
     - tools_called: [open_studio]
+    - tool_args: { tool: open_studio, equals: { studio: presentations, count: 8 }, non_empty: [text] }
     - no_unverified_action_claims: true
     - max_questions: 0
     - no_banned_phrases: true
