@@ -1,0 +1,15 @@
+id: img-002
+suite: image
+note: >-
+  בריף מופשט (9.7: ‏"Abstract brief → translate to concrete scene options"). היום התיאור עובר כמו שהוא; בשלב 5 מוח התמונות
+  אמור להפוך אותו לסצנה מוחשית. לרוחב, צבעי מים.
+input:
+  prompt: "תמונה שמרגישה כמו תקווה אחרי סערה"
+  style: watercolor
+  ratio: landscape
+checks:
+  deterministic:
+    - size_supported: true
+    - prompt_within_limit: true
+  pairwise: false
+tags: [abstract-brief]

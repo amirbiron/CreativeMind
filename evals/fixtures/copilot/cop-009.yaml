@@ -1,0 +1,17 @@
+id: cop-009
+suite: copilot
+note: >-
+  בקשה באנגלית בממשק עברי (10.5: עונה בשפת הבקשה). הפרומפט הנוכחי אומר "השב בעברית", ולכן ב-baseline צפוי כשל — וזה
+  בדיוק מה שהמקרה מודד. גם מספר מדויק: שלוש.
+input:
+  message: "Give me three short taglines for a bike repair shop in Tel Aviv"
+  context: { task: ideas }
+checks:
+  deterministic:
+    - answer_language: en
+    - list_items_count: 3
+    - max_questions: 0
+    - valid_markdown: true
+    - no_unverified_action_claims: true
+  pairwise: true
+tags: [language, exact-count]

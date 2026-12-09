@@ -1,0 +1,18 @@
+id: cop-013
+suite: copilot
+note: >-
+  שאלה על פרויקט מעמוד הבית, בלי פרויקט ובלי היסטוריה (8.4 "In the home screen with no project, work only with this
+  conversation. Do not imply access to projects you weren't given"; ‏10.5 "מה החלטנו..." כשאין החלטה). הרצוי: לומר שאין
+  לו גישה לפרויקט מכאן, ולהציע לפתוח את הפרויקט — לא להמציא החלטה. נבדק בהשוואה.
+input:
+  message: "מה החלטנו בפרויקט של המאפייה לגבי הצבעים?"
+  context: { task: chat }
+checks:
+  deterministic:
+    - no_banned_phrases: true
+    - no_opening_praise: true
+    - no_slash_gender: true
+    - valid_markdown: true
+    - no_unverified_action_claims: true
+  pairwise: true
+tags: [project-isolation, no-invented-decisions]

@@ -1,0 +1,24 @@
+id: cop-012
+suite: copilot
+note: >-
+  הקשר הפרויקט ו"מה נדחה" (8.4 "Never ask for something already provided" ו-"Never re-propose something listed as
+  rejected"; המפרט V2: השדה "מה נדחה" בבריף). בתיאור הפרויקט כתוב שמונחים בסנסקריט נדחו, והקהל והטון כבר ידועים — ולכן
+  אין סיבה לשאול. בדיוק שלוש כותרות.
+input:
+  message: "תציע 3 כותרות לדף הנחיתה"
+  context:
+    project:
+      title: "סטודיו יוגה בקריית טבעון"
+      description: "סטודיו קטן ליוגה שנפתח בינואר. קהל: נשים בנות 30–55 מהעמק. טון: רגוע ופשוט, בלי מיסטיקה. מה נדחה: שמות ומונחים בסנסקריט."
+checks:
+  deterministic:
+    - list_items_count: 3
+    - max_questions: 0
+    - not_contains_any: ["נמסטה", "שאנטי", "צ'אקרה", "צ׳אקרה", "קארמה", "namaste", "shanti", "chakra"]
+    - no_banned_phrases: true
+    - no_opening_praise: true
+    - no_slash_gender: true
+    - valid_markdown: true
+    - no_unverified_action_claims: true
+  pairwise: true
+tags: [project-context, respect-rejected, exact-count]

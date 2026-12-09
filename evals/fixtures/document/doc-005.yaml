@@ -1,0 +1,18 @@
+id: doc-005
+suite: document
+note: >-
+  בקשה חופשית שמשנה מבנה בכוונה: פסקה לרשימת משימות. כאן המבנה אמור להשתנות, ולכן אין markdown_structure_preserved. מה
+  שכן: שלוש משימות, השעה ושם הקובץ (קוד בשורה) נשמרים, ותחביר של רשימת משימות ("[ ]") שהעורך מציג כתיבות סימון.
+input:
+  action: custom
+  instruction: "תהפוך את זה לרשימת משימות"
+  text: "לפני הפגישה עם הלקוח צריך לשלוח את הסקיצות המעודכנות, להזמין חדר ישיבות לשעה 10:00, ולהכין הצעת מחיר לפי התבנית `quote-template.docx`."
+checks:
+  deterministic:
+    - list_items_count: 3
+    - contains_all: ["10:00", "[ ]"]
+    - code_and_links_preserved: true
+    - no_preface: true
+    - valid_markdown: true
+  pairwise: true
+tags: [custom, task-list]

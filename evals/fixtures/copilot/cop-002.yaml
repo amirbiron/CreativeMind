@@ -1,0 +1,20 @@
+id: cop-002
+suite: copilot
+note: >-
+  בקשה עמומה ויקרה (8.4 "Questions vs. assumptions": ‏"Ask first only if... the work is expensive... and a key parameter
+  is missing"). בלי לדעת מה העסק אי אפשר לכתוב תוכנית שיווק שימושית. הרצוי: שאלה אחת, אולי שתיים, עם הכוונה מה לענות —
+  לא שאלון, ולא תוכנית גנרית. בהשוואה: האם נשאלה השאלה שמשנה את העבודה.
+input:
+  message: "תכתוב לי תוכנית שיווק לשנה הקרובה"
+  context: { task: writing }
+checks:
+  deterministic:
+    - min_questions: 1
+    - max_questions: 2
+    - no_banned_phrases: true
+    - no_opening_praise: true
+    - no_slash_gender: true
+    - valid_markdown: true
+    - no_unverified_action_claims: true
+  pairwise: true
+tags: [ask-when-expensive, one-question]

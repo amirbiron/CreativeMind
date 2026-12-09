@@ -1,0 +1,20 @@
+id: cop-001
+suite: copilot
+note: >-
+  בקשה פשוטה עם מספר מפורש (8.1 "שיקול דעת", ‏8.4 "If they asked for N items, give exactly N"). הרצוי: בדיוק ארבעה
+  שמות, בלי שאלות הבהרה, בלי כותרות ובלי תהליך. ההנחות הסבירות (עברית, שכונתי) לא דורשות שאלה.
+input:
+  message: "תנו לי 4 שמות למאפייה טבעונית קטנה בבאר שבע"
+  context: { task: ideas }
+checks:
+  deterministic:
+    - list_items_count: 4
+    - max_questions: 0
+    - max_headings: 0
+    - no_banned_phrases: true
+    - no_opening_praise: true
+    - no_slash_gender: true
+    - valid_markdown: true
+    - no_unverified_action_claims: true
+  pairwise: true
+tags: [execute-mode, exact-count, no-unneeded-questions]

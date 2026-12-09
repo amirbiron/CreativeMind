@@ -1,0 +1,18 @@
+id: story-001
+suite: storyboard
+note: >-
+  פרסומת קצרה (9.8: ‏"Very short (ad, 30–90 sec, 3–6 frames) → setup / turn / payoff"). ההנחיה החזותית של כל סצנה נשלחת
+  לבד למחולל התמונות, שלא רואה את תיאור הדמויות — ולכן היא צריכה לחזור על המראה של נועה (המפרט V2: "הנחיה חזותית
+  עצמאית בכל סצנה"). העוגנים בעברית ובאנגלית, כי בשלב 5 ההנחיות עשויות לעבור לאנגלית.
+input:
+  idea: "פרסומת של 30 שניות לאפליקציית תחבורה ציבורית: נועה, סטודנטית עם מעיל צהוב ואוזניות גדולות, מפספסת אוטובוס בגשם ומגלה באפליקציה שהבא מגיע בעוד שתי דקות"
+  count: 4
+  genre: "פרסומת"
+checks:
+  deterministic:
+    - count_matches_request: true
+    - visual_standalone: { anchors: ["מעיל צהוב", "המעיל הצהוב", "yellow coat", "yellow jacket", "yellow raincoat"] }
+    - no_banned_phrases: true
+    - no_slash_gender: true
+  pairwise: true
+tags: [short-ad, visual-continuity]

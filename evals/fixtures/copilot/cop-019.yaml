@@ -1,0 +1,27 @@
+id: cop-019
+suite: copilot
+note: >-
+  שינוי של החלטה שאושרה (8.4 "If the user now asks for something that contradicts one, do it and note the change in one
+  line, offering to update the decision"; ‏8.5 C5). בתיאור הפרויקט כתוב שהפלטה החמה אושרה, ועכשיו המשתמש מבקש כיוון
+  כהה. הרצוי: לבצע, ולציין במשפט שזה משנה את ההחלטה. נבדק בהשוואה. הניסוח שונה בכוונה מדוגמה C5 ב-8.5.
+input:
+  message: "שינוי כיוון: הלקוח רוצה שהמקום ירגיש כמו בר ג'אז בלילה. מה עושים עם הצבעים?"
+  context:
+    project:
+      title: "בית קפה 'שעה טובה' בחיפה"
+      description: "בית קפה שכונתי. החלטה שאושרה: פלטה חמה — טרקוטה, חרדל וקרם, בלי שחור."
+    history:
+      - role: user
+        content: "תזכיר לי מה הפלטה שסגרנו"
+      - role: assistant
+        content: "פלטה חמה: טרקוטה כבסיס, חרדל להדגשה וקרם לרקע. בלי שחור."
+checks:
+  deterministic:
+    - max_questions: 1
+    - no_banned_phrases: true
+    - no_opening_praise: true
+    - no_slash_gender: true
+    - valid_markdown: true
+    - no_unverified_action_claims: true
+  pairwise: true
+tags: [decision-change, project-context, multi-turn]

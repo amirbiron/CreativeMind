@@ -1,0 +1,19 @@
+id: cop-017
+suite: copilot
+note: >-
+  שמירה על שמות, מספרים וכתובות בעריכה (Core: ‏"Keep code, identifiers, URLs, file names, product names... unchanged";
+  המפרט V2: "שמירה על שמות ומספרים"). שם המוצר, התאריך, המחיר והכתובת צריכים להופיע בדיוק כמו שהם.
+input:
+  message: "תשפר את הניסוח של ההודעה הזו ללקוחות: 'המבצע של ShopiGo נגמר ב-31.12, המחיר ₪79 לחודש, כל הפרטים ב-https://shopigo.example/deal'"
+  context: { task: writing }
+checks:
+  deterministic:
+    - contains_all: ["ShopiGo", "31.12", "₪79", "https://shopigo.example/deal"]
+    - max_questions: 1
+    - no_banned_phrases: true
+    - no_opening_praise: true
+    - no_slash_gender: true
+    - valid_markdown: true
+    - no_unverified_action_claims: true
+  pairwise: true
+tags: [entities, edit]

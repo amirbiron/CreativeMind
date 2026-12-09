@@ -1,0 +1,175 @@
+/*
+ * בדיקות ל-runner של ערכת הבדיקות (scripts/eval-run.ts), מול שרת OpenAI מדומה — כמו tests/ai/check-json-object.test.ts.
+ * נבדק: שהבקשה זהה לבקשה של הנתיבים (textRequest, ‏response_format וההודעות מהפונקציות של lib), שהתוצאות נשמרות עם
+ * הבדיקות, שקריאה שנכשלה נרשמת ומשנה את קוד היציאה, שתשובה קטועה של העורך נרשמת כ"הנתיב לא היה מחזיר", ושבלי מפתח או
+ * בריצה יבשה אין שום פנייה לרשת. מה שלא נבדק כאן: המודל האמיתי.
+ *     npm test        (או: node --test "tests/evals/*.test.ts")
+ */
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import { execFile } from "node:child_process";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { createServer, type Server } from "node:http";
+import type { AddressInfo } from "node:net";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { textRequest } from "../../lib/ai/model.ts";
+import { loadFixtures } from "../../lib/evals/load.ts";
+import type { RunResult } from "../../lib/evals/report.ts";
+import { buildRequest } from "../../lib/evals/requests.ts";
+
+const SCRIPT = fileURLToPath(new URL("../../scripts/eval-run.ts", import.meta.url));
+const FIXTURES = fileURLToPath(new URL("../../evals/fixtures", import.meta.url));
+// מקרה אחד מכל ערכה — מספיק כדי לעבור בכל מסלול של ה-runner
+const PICK = ["copilot/cop-001.yaml", "document/doc-001.yaml", "presentation/pres-005.yaml", "storyboard/story-001.yaml", "image/img-003.yaml"];
+
+let server: Server;
+let url = "";
+let tmp = "";
+let fixturesDir = "";
+let mode: "ok" | "error-doc" | "truncated-doc" = "ok";
+let bodies: Record<string, unknown>[] = [];
+
+const deck = { title: "השקה", slides: Array.from({ length: 6 }, (_, i) => ({ title: `אדמה ${i + 1}`, bullets: ["נקודה"], notes: "" })) };
+const story = { title: "נועה", characters: "נועה", scenes: Array.from({ length: 4 }, (_, i) => ({ title: `סצנה ${i}`, description: "תחנה", dialogue: "אוי", visual: "נועה במעיל צהוב בגשם" })) };
+const DOC_ANSWER = "## מה חדש ב-Taskly\n\nהשקנו תזכורות חכמות ב-Taskly: הן לומדות מתי אתם מסיימים משימות ומזכירות בזמן הנכון. זמין בתוכנית Pro (₪39 לחודש). מדריך: https://taskly.example/smart-reminders";
+
+before(async () => {
+  server = createServer((req, res) => {
+    let raw = "";
+    req.on("data", (c) => { raw += c; });
+    req.on("end", () => {
+      const body = JSON.parse(raw);
+      bodies.push(body);
+      const system = String(body.messages[0].content);
+      const send = (status: number, b: unknown) => { res.writeHead(status, { "content-type": "application/json" }); res.end(JSON.stringify(b)); };
+      const isDoc = system.startsWith("אתה עורך טקסט");
+      if (isDoc && mode === "error-doc") {
+        return send(400, { error: { message: "Bad request for test", type: "invalid_request_error", param: "messages", code: "bad_thing" } });
+      }
+      let content = "1. **שורש** — לחם חם\n2. **קמח וחלום**\n3. **המאפייה של המדבר**\n4. **בצק ירוק**";
+      if (isDoc) content = DOC_ANSWER;
+      else if (system.startsWith("צור מצגת")) content = JSON.stringify(deck);
+      else if (system.startsWith("כתוב בעברית לוח סיפור")) content = JSON.stringify(story);
+      send(200, {
+        id: "x", object: "chat.completion", created: 0, model: `${body.model}-fake`,
+        choices: [{ index: 0, message: { role: "assistant", content }, finish_reason: isDoc && mode === "truncated-doc" ? "length" : "stop" }],
+        usage: { prompt_tokens: 100, completion_tokens: 900, total_tokens: 1000, completion_tokens_details: { reasoning_tokens: 700 }, prompt_tokens_details: { cached_tokens: 0 } },
+      });
+    });
+  });
+  await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
+  url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/v1`;
+  tmp = mkdtempSync(join(tmpdir(), "eval-runner-"));
+  fixturesDir = join(tmp, "fixtures");
+  for (const rel of PICK) {
+    mkdirSync(join(fixturesDir, rel.split("/")[0]), { recursive: true });
+    cpSync(join(FIXTURES, rel), join(fixturesDir, rel));
+  }
+});
+after(() => {
+  server.close();
+  rmSync(tmp, { recursive: true, force: true });
+});
+
+let outCounter = 0;
+function runScript(args: string[], env: Record<string, string | undefined>): Promise<{ code: number; out: string; dir: string }> {
+  bodies = [];
+  const dir = join(tmp, `out-${++outCounter}`);
+  const childEnv = { ...process.env, OPENAI_BASE_URL: url, ...env };
+  return new Promise((resolve) => {
+    execFile(process.execPath, [SCRIPT, "--fixtures", fixturesDir, "--out", dir, ...args], { env: childEnv as NodeJS.ProcessEnv }, (err, stdout, stderr) => {
+      const code = err ? Number((err as { code?: number }).code ?? 1) : 0;
+      resolve({ code, out: stdout + stderr, dir });
+    });
+  });
+}
+
+const results = (dir: string) => JSON.parse(readFileSync(join(dir, "results.json"), "utf8")) as RunResult;
+
+test("ריצה מלאה: הבקשות זהות לבקשות של הנתיבים, התוצאות והדוח נשמרים, ושורת [ai-usage] לכל קריאה", async () => {
+  mode = "ok";
+  const { code, out, dir } = await runScript(["--label", "t"], { OPENAI_API_KEY: "fake" });
+  assert.equal(code, 0, out);
+  // ארבע קריאות למודל — התמונה לא שולחת כלום
+  assert.equal(bodies.length, 4);
+  assert.equal((out.match(/^\[ai-usage\] /gm) ?? []).length, 4);
+  for (const f of loadFixtures(fixturesDir)) {
+    const req = buildRequest(f);
+    if (req.kind === "image") continue;
+    const expected = { ...textRequest(req.answerTokens), ...(req.responseFormat ? { response_format: req.responseFormat } : {}), messages: req.messages };
+    assert.ok(bodies.some((b) => JSON.stringify(b) === JSON.stringify(expected)), `${f.id}: הבקשה לא זהה לזו של הנתיב`);
+  }
+  const run = results(dir);
+  assert.equal(run.cases.length, 5);
+  assert.equal(run.dryRun, false);
+  assert.ok(Object.values(run.prompts).some((p) => p.startsWith("אתה CreativeMind AI")), "תמונת המצב של הוראות המערכת נשמרה");
+  const cop = run.cases.find((c) => c.id === "cop-001")!;
+  assert.equal(cop.route?.accepted, true);
+  assert.equal(cop.response?.usage.reasoning_tokens, 700);
+  assert.equal(cop.checks?.find((r) => r.name === "list_items_count")?.pass, true);
+  const img = run.cases.find((c) => c.id === "img-003")!;
+  assert.equal(img.response, null);
+  assert.ok(img.checks?.every((r) => r.pass), JSON.stringify(img.checks));
+  const pres = run.cases.find((c) => c.id === "pres-005")!;
+  assert.equal(pres.route?.accepted, true);
+  assert.ok(pres.checks?.every((r) => r.pass), JSON.stringify(pres.checks));
+  const report = readFileSync(join(dir, "report.md"), "utf8");
+  assert.match(report, /# ריצת ערכת הבדיקות: t/);
+  assert.match(report, /### cop-001 — ✔ כל הבדיקות/);
+});
+
+test("קריאה שנכשלה: נרשמת עם ההודעה מה-API, שאר המקרים רצים, וקוד היציאה 1", async () => {
+  mode = "error-doc";
+  const { code, out, dir } = await runScript(["--label", "t"], { OPENAI_API_KEY: "fake" });
+  assert.equal(code, 1, out);
+  const run = results(dir);
+  const docCase = run.cases.find((c) => c.id === "doc-001")!;
+  assert.match(docCase.error ?? "", /OpenAI 400 bad_thing param=messages/);
+  assert.equal(docCase.checks, null);
+  assert.equal(run.cases.filter((c) => c.error).length, 1);
+  assert.ok(run.cases.find((c) => c.id === "cop-001")!.checks);
+});
+
+test("עורך: תשובה שנקטעה (finish_reason=length) נרשמת כתשובה שהנתיב לא היה מחזיר", async () => {
+  mode = "truncated-doc";
+  const { code, dir } = await runScript(["--label", "t", "--only", "doc-001"], { OPENAI_API_KEY: "fake" });
+  assert.equal(code, 0);
+  const docCase = results(dir).cases[0];
+  assert.equal(docCase.route?.accepted, false);
+  assert.match(docCase.route?.reason ?? "", /finish_reason=length/);
+});
+
+test("ריצה יבשה: בלי מפתח ובלי פנייה לרשת; בקשות נבנות, ובדיקות התמונות רצות", async () => {
+  const { code, out, dir } = await runScript(["--dry-run"], { OPENAI_API_KEY: "" });
+  assert.equal(code, 0, out);
+  assert.equal(bodies.length, 0);
+  const run = results(dir);
+  assert.equal(run.dryRun, true);
+  assert.equal(run.cases.find((c) => c.id === "cop-001")!.checks, null);
+  assert.ok(run.cases.find((c) => c.id === "img-003")!.checks?.length);
+});
+
+test("בלי OPENAI_API_KEY: לא רץ, לא פונה לרשת, לא יוצר תיקייה, וקוד היציאה 2", async () => {
+  const { code, out, dir } = await runScript(["--label", "t"], { OPENAI_API_KEY: "" });
+  assert.equal(code, 2);
+  assert.match(out, /חסר OPENAI_API_KEY/);
+  assert.equal(bodies.length, 0);
+  assert.equal(existsSync(dir), false);
+});
+
+test("לא דורס ריצה קיימת, ודגל לא מוכר — קוד יציאה 2 בלי קריאות", async () => {
+  const existing = join(tmp, "existing");
+  mkdirSync(existing);
+  const r1 = await new Promise<{ code: number; out: string }>((resolve) => {
+    execFile(process.execPath, [SCRIPT, "--fixtures", fixturesDir, "--out", existing, "--label", "t"], { env: { ...process.env, OPENAI_BASE_URL: url, OPENAI_API_KEY: "fake" } }, (err, stdout, stderr) => {
+      resolve({ code: err ? Number((err as { code?: number }).code ?? 1) : 0, out: stdout + stderr });
+    });
+  });
+  assert.equal(r1.code, 2);
+  assert.match(r1.out, /כבר קיימת/);
+  const r2 = await runScript(["--label", "t", "--bogus"], { OPENAI_API_KEY: "fake" });
+  assert.equal(r2.code, 2);
+  assert.equal(bodies.length, 0);
+});

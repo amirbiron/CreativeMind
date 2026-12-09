@@ -1,0 +1,16 @@
+id: pres-004
+suite: presentation
+note: >-
+  המספר המזערי (3) להרצאת השראה קצרה (9.9: ‏"Inspirational or launch talk → narrative arc"). בקוד: בדיוק 3. בהשוואה: האם
+  הכותרות לבדן מספרות סיפור (9.9 "Done means").
+input:
+  topic: "הרצאת השראה של חמש דקות: למה כדאי ללמוד משהו חדש אחרי גיל 60"
+  count: 3
+  audience: "כנס קהילתי של מרכז יום לגיל השלישי"
+checks:
+  deterministic:
+    - count_matches_request: true
+    - no_banned_phrases: true
+    - no_slash_gender: true
+  pairwise: true
+tags: [keynote, min-count]

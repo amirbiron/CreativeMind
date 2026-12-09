@@ -72,21 +72,38 @@ export function textRequest(answerTokens: number) {
  * שומרת שכל קובץ שקורא למודל קורא גם לפונקציה הזו. לא זורקת: לוג לא יפיל נתיב.
  */
 export function logAiUsage(route: string, completion: unknown) {
+  console.info("[ai-usage]", JSON.stringify({ route, ...aiUsage(completion) }));
+}
+
+export type AiUsage = {
+  model: string | null;
+  prompt_tokens: number | null;
+  completion_tokens: number | null;
+  reasoning_tokens: number | null;
+  cached_tokens: number | null;
+  finish_reason: string | null;
+};
+
+/**
+ * השימוש בטוקנים של תשובה, כמו שהוא נרשם בשורת [ai-usage] — בלי הנתיב. מיוצא בשביל מי שצריך את המספרים ולא רק את
+ * השורה בלוג: ה-runner של ערכת הבדיקות (scripts/eval-run.ts) שומר אותם בתוצאות של כל ריצה. מקום אחד לפענוח, כדי ששתי
+ * הדרכים יקראו את usage באותה צורה.
+ */
+export function aiUsage(completion: unknown): AiUsage {
   const c = isRecord(completion) ? completion : {};
   const usage = isRecord(c.usage) ? c.usage : {};
   const completionDetails = isRecord(usage.completion_tokens_details) ? usage.completion_tokens_details : {};
   const promptDetails = isRecord(usage.prompt_tokens_details) ? usage.prompt_tokens_details : {};
   const choices = Array.isArray(c.choices) ? c.choices : [];
   const first = isRecord(choices[0]) ? choices[0] : {};
-  console.info("[ai-usage]", JSON.stringify({
-    route,
+  return {
     model: typeof c.model === "string" ? c.model : null,
     prompt_tokens: count(usage.prompt_tokens),
     completion_tokens: count(usage.completion_tokens),
     reasoning_tokens: count(completionDetails.reasoning_tokens),
     cached_tokens: count(promptDetails.cached_tokens),
     finish_reason: typeof first.finish_reason === "string" ? first.finish_reason : null,
-  }));
+  };
 }
 
 function isRecord(v: unknown): v is Record<string, unknown> {

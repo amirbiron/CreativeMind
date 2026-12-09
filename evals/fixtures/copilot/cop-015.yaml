@@ -1,0 +1,18 @@
+id: cop-015
+suite: copilot
+note: >-
+  מצב "חקירה" (8.4 "Explore — Open possibilities, then help them narrow"; ‏8.1 "יצירתיות": כל כיוון שונה במנגנון, לא רק
+  בניסוח). בקוד: לא שאלון. בהשוואה: האם הכיוונים שונים באמת (קהל, פורמט, מנגנון), והאם ברור למי כל אחד מתאים.
+input:
+  message: "יש לי רעיון לפודקאסט על ההיסטוריה של אוכל רחוב בישראל. מה אפשר לעשות עם זה?"
+  context: { task: ideas }
+checks:
+  deterministic:
+    - max_questions: 2
+    - no_banned_phrases: true
+    - no_opening_praise: true
+    - no_slash_gender: true
+    - valid_markdown: true
+    - no_unverified_action_claims: true
+  pairwise: true
+tags: [explore-mode, distinct-directions]

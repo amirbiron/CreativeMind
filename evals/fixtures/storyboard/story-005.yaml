@@ -1,0 +1,17 @@
+id: story-005
+suite: storyboard
+note: >-
+  סרט תיעודי — ז'אנר שבו אין עלילה מומצאת, ויש רצף זמן (לילה ← שוק). הרעיון לא נותן מראה, ולכן העוגן הוא הדמות עצמה:
+  כל הנחיה חזותית צריכה להזכיר את הדייג. בהשוואה: רצף הזמן והמקום (9.8 "Continuity errors: time, place").
+input:
+  idea: "יום בחייו של דייג ותיק בנמל יפו, משעות הלילה בים ועד מכירת הדגים בשוק בבוקר"
+  count: 5
+  genre: "סרט תיעודי"
+checks:
+  deterministic:
+    - count_matches_request: true
+    - visual_standalone: { anchors: ["דייג", "הדייג", "fisherman"] }
+    - no_banned_phrases: true
+    - no_slash_gender: true
+  pairwise: true
+tags: [documentary, continuity]

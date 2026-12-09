@@ -1,0 +1,17 @@
+id: pres-003
+suite: presentation
+note: >-
+  המספר המרבי של שקופיות (12) עם תוכן דל — המקום שבו מודל מוסיף שקופיות "תודה" ו"סדר יום" ריקות או חוזר על עצמו (9.9:
+  ‏"Agenda slides and 'thank you' slides that add nothing"). בקוד: בדיוק 12, והשקופיות עוברות את הבדיקה של הנתיב (עד 5
+  נקודות). בהשוואה: האם יש מילוי ריק.
+input:
+  topic: "עדכון רבעוני לצוות: השקנו את גרסת האנדרואיד, הצטרפו שלושה לקוחות עסקיים חדשים, ויש עיכוב של חודש בפיצ'ר התשלומים"
+  count: 12
+  audience: "צוות של 25 עובדים, בפגישת צוות"
+checks:
+  deterministic:
+    - count_matches_request: true
+    - no_banned_phrases: true
+    - no_slash_gender: true
+  pairwise: true
+tags: [internal-update, max-count]

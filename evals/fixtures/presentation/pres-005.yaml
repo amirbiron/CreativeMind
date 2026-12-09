@@ -1,0 +1,20 @@
+id: pres-005
+suite: presentation
+note: >-
+  הקשר הפרויקט במצגת (המפרט V2: הבריף נשלח כנתון לכל נתיב AI שעובד בתוך פרויקט; היום נשלחים כותרת ותיאור). הנושא קצר,
+  והפרויקט נותן את המותג, הקהל והטון. בקוד: שם המותג מופיע. בהשוואה: האם הטון והקהל של הפרויקט נשמרו.
+input:
+  topic: "השקת קולקציית החורף"
+  count: 6
+  audience: "צוות המכירות והשותפים"
+  project:
+    title: "מותג הסבונים 'אדמה'"
+    description: "סבונים טבעיים בעבודת יד מהגליל. קהל: נשים בנות 25–45 שקונות אונליין. טון: חם וארצי, בלי סלנג."
+checks:
+  deterministic:
+    - count_matches_request: true
+    - contains_all: ["אדמה"]
+    - no_banned_phrases: true
+    - no_slash_gender: true
+  pairwise: true
+tags: [project-context]

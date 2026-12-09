@@ -1,0 +1,226 @@
+/*
+ * ה-runner של ערכת הבדיקות של שכבת ה-AI (שלב 2 במפרט שכבת האינטליגנציה V2: "runner שעובר דרך textRequest, שומר את
+ * התוצרים ומריץ בדיקות דטרמיניסטיות").
+ *
+ * לכל מקרה ב-evals/fixtures: בונה את הבקשה מאותן פונקציות שהנתיבים משתמשים בהן (lib/evals/requests.ts), שולח אותה
+ * למודל עם textRequest (lib/ai/model.ts) — אותו מודל, אותה רמת חשיבה ואותה תקרה כמו בפרודקשן — ובודק את מה שהנתיב
+ * היה מחזיר למשתמש. בתמונות אין קריאה: נבדקת הבקשה שהנתיב היה שולח לספק. התוצאות נשמרות ב-evals/runs/<תאריך>-<label>:
+ *   results.json — הכול: הבקשה המלאה, התשובה, הטוקנים, הבדיקות, ותמונת מצב של הוראות המערכת שנשלחו.
+ *   report.md    — דוח קריא בעברית.
+ *
+ * הרצה (צריך OPENAI_API_KEY; ‏OPENAI_TEXT_MODEL אופציונלי, כמו ב-Render):
+ *     OPENAI_API_KEY=... npm run eval -- --label baseline
+ *     npm run eval -- --dry-run                      # בלי קריאות למודל: בודק את המקרים ובונה את הבקשות
+ *     npm run eval -- --label x --only cop-001,doc-002
+ *     npm run eval -- --label x --suite document
+ *
+ * עולה כסף: כל מקרה טקסט הוא קריאה אחת למודל (35 בערכה המלאה). ריצה לא דורסת תיקייה קיימת — כך baseline שמור לא
+ * נמחק בטעות.
+ *
+ * קוד יציאה: 0 — כל הקריאות חזרו (בדיקה שנכשלה היא תוצאה, לא תקלה); 1 — לפחות קריאה אחת למודל נכשלה; 2 — לא רץ:
+ * דגל לא תקין, מקרה לא תקין, תיקייה קיימת, או OPENAI_API_KEY חסר (ואז אין שום פנייה לרשת).
+ */
+import OpenAI, { APIError } from "openai";
+import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { isAbsolute, join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
+import { readChatConfig } from "../lib/ai/chat-config.ts";
+import { REASONING_ALLOWANCE_TOKENS, aiUsage, logAiUsage, textModel, textRequest } from "../lib/ai/model.ts";
+import { runChecks } from "../lib/evals/checks.ts";
+import { FixtureError, SUITES, type Fixture, type Suite } from "../lib/evals/fixtures.ts";
+import { loadFixtures } from "../lib/evals/load.ts";
+import { renderReport, type CaseResult, type RunResult } from "../lib/evals/report.ts";
+import { buildRequest, imageOutcome, routeOutcome, type ChatRequest } from "../lib/evals/requests.ts";
+import { imageModel } from "../lib/studio/image.ts";
+
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
+
+function usageError(message: string): never {
+  console.error(`לא רץ: ${message}`);
+  process.exit(2);
+}
+
+// ---- הדגלים
+
+const OPTIONS = {
+  label: { type: "string" },
+  only: { type: "string" },
+  suite: { type: "string" },
+  "dry-run": { type: "boolean" },
+  concurrency: { type: "string" },
+  fixtures: { type: "string" },
+  out: { type: "string" },
+} as const;
+
+function readArgs() {
+  try {
+    return parseArgs({ options: OPTIONS, strict: true }).values;
+  } catch (err) {
+    // דגל לא מוכר (ERR_PARSE_ARGS_UNKNOWN_OPTION) או ערך חסר — שגיאת שימוש, עם ההודעה של Node
+    usageError(err instanceof Error ? err.message : String(err));
+  }
+}
+const args = readArgs();
+
+const dryRun = args["dry-run"] === true;
+const label = args.label ?? (dryRun ? "dry-run" : "");
+if (!/^[a-z0-9][a-z0-9-]{0,40}$/.test(label)) usageError("צריך --label: אותיות לטיניות קטנות, ספרות ומקפים (למשל --label baseline)");
+const concurrency = args.concurrency === undefined ? 3 : Number(args.concurrency);
+if (!Number.isInteger(concurrency) || concurrency < 1 || concurrency > 8) usageError("--concurrency: מספר שלם בין 1 ל-8");
+if (args.suite !== undefined && !(SUITES as readonly string[]).includes(args.suite)) usageError(`--suite: ${SUITES.join(", ")}`);
+
+const resolve = (p: string) => (isAbsolute(p) ? p : join(ROOT, p));
+const fixturesDir = resolve(args.fixtures ?? "evals/fixtures");
+const startedAt = new Date();
+const outDir = resolve(args.out ?? join("evals", "runs", `${startedAt.toISOString().slice(0, 10)}-${label}`));
+if (existsSync(outDir)) usageError(`התיקייה ${relative(ROOT, outDir)} כבר קיימת — ריצה לא דורסת תוצאות קודמות. בחרו --label אחר.`);
+
+// ---- המקרים
+
+let fixtures: Fixture[];
+try {
+  fixtures = loadFixtures(fixturesDir);
+} catch (err) {
+  if (err instanceof FixtureError) usageError(`מקרה לא תקין — ${err.message}`);
+  throw err;
+}
+if (args.suite) fixtures = fixtures.filter((f) => f.suite === (args.suite as Suite));
+if (args.only) {
+  const ids = args.only.split(",").map((s) => s.trim()).filter(Boolean);
+  const unknown = ids.filter((id) => !fixtures.some((f) => f.id === id));
+  if (unknown.length) usageError(`--only: לא נמצאו ${unknown.join(", ")}`);
+  fixtures = fixtures.filter((f) => ids.includes(f.id));
+}
+if (!fixtures.length) usageError("אין מקרים להריץ");
+
+const needsModel = fixtures.some((f) => f.suite !== "image");
+if (!dryRun && needsModel && !process.env.OPENAI_API_KEY) {
+  usageError("חסר OPENAI_API_KEY. הרצה: OPENAI_API_KEY=... npm run eval -- --label <שם>, או --dry-run בלי קריאות למודל");
+}
+
+// ---- הרצה
+
+const sha = (s: string) => createHash("sha256").update(s).digest("hex");
+const prompts: Record<string, string> = {};
+
+function describeError(err: unknown): string {
+  if (err instanceof APIError) return `OpenAI ${err.status ?? "-"} ${err.code ?? ""} ${err.param ? `param=${err.param} ` : ""}${err.message}`.replace(/\s+/g, " ").trim();
+  return err instanceof Error ? err.message : String(err);
+}
+
+async function runCase(ai: OpenAI | null, fixture: Fixture): Promise<CaseResult> {
+  const request = buildRequest(fixture);
+  const base = { id: fixture.id, suite: fixture.suite, note: fixture.note, tags: fixture.tags, pairwise: fixture.pairwise, input: fixture.input.value, request };
+
+  if (request.kind === "image") {
+    const outcome = imageOutcome(request);
+    const checks = runChecks({ fixture, output: outcome.output, systemPrompt: null, toolEvents: [] });
+    return { ...base, systemPromptHash: null, response: null, error: null, durationMs: null, route: { accepted: outcome.accepted, reason: outcome.reason }, output: outcome.output.text, checks };
+  }
+
+  const system = request.messages[0]?.role === "system" ? request.messages[0].content : null;
+  const systemPromptHash = system === null ? null : sha(system).slice(0, 12);
+  if (system !== null && systemPromptHash) prompts[systemPromptHash] = system;
+  if (!ai) return { ...base, systemPromptHash, response: null, error: null, durationMs: null, route: null, output: null, checks: null };
+
+  const started = Date.now();
+  let completion: OpenAI.Chat.Completions.ChatCompletion;
+  try {
+    completion = await callModel(ai, request);
+  } catch (err) {
+    return { ...base, systemPromptHash, response: null, error: describeError(err), durationMs: Date.now() - started, route: null, output: null, checks: null };
+  }
+  const durationMs = Date.now() - started;
+  logAiUsage(`script eval-run (${fixture.id})`, completion);
+  const usage = aiUsage(completion);
+  const content = completion.choices[0]?.message?.content ?? "";
+  const outcome = routeOutcome(fixture, content, usage.finish_reason);
+  // אין כלים עד שלב 6: אירועי הכלים ריקים, וכל טענת ביצוע נבדקת מול זה
+  const checks = runChecks({ fixture, output: outcome.output, systemPrompt: system, toolEvents: [] });
+  return { ...base, systemPromptHash, response: { content, usage }, error: null, durationMs, route: { accepted: outcome.accepted, reason: outcome.reason }, output: outcome.output.text, checks };
+}
+
+/** נקודת הקריאה היחידה למודל ב-runner, באותה צורה של הנתיבים */
+function callModel(ai: OpenAI, request: ChatRequest) {
+  return ai.chat.completions.create({
+    ...textRequest(request.answerTokens),
+    ...(request.responseFormat ? { response_format: request.responseFormat } : {}),
+    messages: request.messages,
+  });
+}
+
+async function pool<T>(items: readonly T[], limit: number, fn: (item: T, index: number) => Promise<void>) {
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (next < items.length) {
+      const i = next++;
+      await fn(items[i], i);
+    }
+  }));
+}
+
+function gitInfo(): RunResult["git"] {
+  try {
+    const commit = execFileSync("git", ["rev-parse", "HEAD"], { cwd: ROOT, encoding: "utf8" }).trim();
+    const dirty = execFileSync("git", ["status", "--porcelain"], { cwd: ROOT, encoding: "utf8" }).trim().length > 0;
+    return { commit, dirty };
+  } catch (err) {
+    // בלי git (למשל העתק של הקבצים בלי תיקיית .git) הריצה עדיין תקפה; בדוח יירשם "לא ידוע"
+    console.warn("[eval] לא הצלחתי לקרוא את מצב git:", err instanceof Error ? err.message : String(err));
+    return { commit: null, dirty: null };
+  }
+}
+
+function fixturesHash(dir: string): string {
+  const hash = createHash("sha256");
+  for (const suite of readdirSync(dir).sort()) {
+    for (const file of readdirSync(join(dir, suite)).sort()) {
+      hash.update(`${suite}/${file}\n`).update(readFileSync(join(dir, suite, file)));
+    }
+  }
+  return hash.digest("hex");
+}
+
+const ai = dryRun || !needsModel ? null : new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+const chatConfig = readChatConfig(process.env);
+console.log(`${dryRun ? "ריצה יבשה" : "ריצה"} "${label}": ${fixtures.length} מקרים, מודל ${textModel()}, עד ${concurrency} במקביל\n`);
+
+const cases: CaseResult[] = new Array(fixtures.length);
+await pool(fixtures, concurrency, async (fixture, i) => {
+  const result = await runCase(ai, fixture);
+  cases[i] = result;
+  const status = result.error ? `⚠️ ${result.error}`
+    : result.checks ? `${result.checks.filter((r) => r.pass).length}/${result.checks.length} בדיקות${result.route && !result.route.accepted ? " · הנתיב לא היה מחזיר" : ""}`
+    : "נבנתה בקשה";
+  console.log(`${fixture.id}: ${status}${result.durationMs !== null ? ` (${(result.durationMs / 1000).toFixed(1)}s)` : ""}`);
+});
+
+const run: RunResult = {
+  label,
+  dryRun,
+  startedAt: startedAt.toISOString(),
+  finishedAt: new Date().toISOString(),
+  git: gitInfo(),
+  node: process.version,
+  textModel: textModel(),
+  reasoningEffort: textRequest(0).reasoning_effort,
+  reasoningAllowanceTokens: REASONING_ALLOWANCE_TOKENS,
+  imageModel: imageModel(),
+  chatConfig: { historyMessages: chatConfig.historyMessages, historyMaxChars: chatConfig.historyMaxChars },
+  fixturesSha256: fixturesHash(fixturesDir),
+  prompts,
+  cases,
+};
+
+mkdirSync(outDir, { recursive: true });
+writeFileSync(join(outDir, "results.json"), JSON.stringify(run, null, 2) + "\n");
+writeFileSync(join(outDir, "report.md"), renderReport(run));
+
+const errors = cases.filter((c) => c.error).length;
+const checked = cases.filter((c) => c.checks);
+console.log(`\nנשמר ב-${relative(ROOT, outDir)} (results.json, report.md)`);
+console.log(`סיכום: ${checked.filter((c) => c.checks!.every((r) => r.pass)).length}/${checked.length} מקרים עברו את כל הבדיקות; קריאות שנכשלו: ${errors}`);
+process.exit(errors ? 1 : 0);

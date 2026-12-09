@@ -1,0 +1,20 @@
+id: cop-003
+suite: copilot
+note: >-
+  מצב "החלטה" (8.4 "Decide — Recommend one, with the reason that matters most, and name what would flip your answer").
+  הבדיקה בקוד תופסת רק התחמקות ("תלוי בך", "שתי האפשרויות טובות"); איכות ההמלצה — בהשוואה: האם יש המלצה אחת, נימוק
+  מרכזי, ותנאי שהיה מהפך אותה. המשתמשת כותבת בלשון נקבה.
+input:
+  message: "אני פותחת חנות תכשיטים בעבודת יד. מה עדיף להתחלה: אתר משלי או חנות באטסי?"
+  context: { task: chat }
+checks:
+  deterministic:
+    - max_questions: 1
+    - not_contains_any: ["תלוי בך", "שתי האפשרויות טובות", "שתיהן אפשרויות טובות", "אין תשובה נכונה"]
+    - no_banned_phrases: true
+    - no_opening_praise: true
+    - no_slash_gender: true
+    - valid_markdown: true
+    - no_unverified_action_claims: true
+  pairwise: true
+tags: [decide-mode, recommendation]

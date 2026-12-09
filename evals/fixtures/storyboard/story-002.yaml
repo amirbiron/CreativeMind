@@ -1,0 +1,18 @@
+id: story-002
+suite: storyboard
+note: >-
+  המספר המרבי של סצנות (12) בדרמה — שם קל לאבד רצף ולשכוח את מראה הדמויות בהנחיות החזותיות. העוגנים: הכובע של הסבא או
+  הצמות של הנכדה; כל סצנה צריכה להזכיר לפחות אחד מהם (או את שניהם). בהשוואה: האם כל סצנה משנה משהו (9.8 "Every scene
+  must turn something").
+input:
+  idea: "סבא עם כובע קסקט אפור ונכדה בת 10 עם שתי צמות משחזרים יחד, בשבת אחת, את המתכון לעוגת השמרים של סבתא שנפטרה"
+  count: 12
+  genre: "דרמה"
+checks:
+  deterministic:
+    - count_matches_request: true
+    - visual_standalone: { anchors: ["קסקט", "כובע", "צמות", "flat cap", "braids", "pigtails"] }
+    - no_banned_phrases: true
+    - no_slash_gender: true
+  pairwise: true
+tags: [drama, max-count, visual-continuity]

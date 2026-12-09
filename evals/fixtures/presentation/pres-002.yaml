@@ -1,0 +1,16 @@
+id: pres-002
+suite: presentation
+note: >-
+  מצגת הוראה לילדים (9.9: ‏"Teaching → problem → concept → example → practice → recap"). בקוד: מספר השקופיות, ובדיקות
+  העברית. בהשוואה: האם השפה מתאימה לכיתה ה', והאם כל שקופית היא רעיון אחד.
+input:
+  topic: "מבוא לקומפוסט ביתי: מה זה, למה זה טוב לאדמה, ואיך מתחילים במרפסת"
+  count: 5
+  audience: "תלמידי כיתה ה'"
+checks:
+  deterministic:
+    - count_matches_request: true
+    - no_banned_phrases: true
+    - no_slash_gender: true
+  pairwise: true
+tags: [teaching, audience-fit]
