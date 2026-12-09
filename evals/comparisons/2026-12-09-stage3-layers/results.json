@@ -1,0 +1,49 @@
+[
+  {
+    "round": "layers",
+    "pairs": 30,
+    "voted": 30,
+    "b": 8,
+    "a": 13,
+    "ties": 9,
+    "winRateB": 0.4166666666666667,
+    "bySuite": {
+      "copilot": {
+        "voted": 20,
+        "b": 7,
+        "a": 11,
+        "ties": 2
+      },
+      "presentation": {
+        "voted": 5,
+        "b": 1,
+        "a": 2,
+        "ties": 2
+      },
+      "storyboard": {
+        "voted": 5,
+        "b": 0,
+        "a": 0,
+        "ties": 5
+      }
+    },
+    "reasons": [
+      {
+        "caseId": "cop-001",
+        "winner": "b",
+        "reason": "וניל במדבר נחמד, השאר פחות התחברתי"
+      }
+    ]
+  },
+  {
+    "round": "lang",
+    "pairs": 20,
+    "voted": 0,
+    "b": 0,
+    "a": 0,
+    "ties": 0,
+    "winRateB": null,
+    "bySuite": {},
+    "reasons": []
+  }
+]
