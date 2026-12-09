@@ -36,12 +36,12 @@ import { isAbsolute, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { readChatConfig } from "../lib/ai/chat-config.ts";
-import { REASONING_ALLOWANCE_TOKENS, aiUsage, logAiUsage, textModel, textRequest } from "../lib/ai/model.ts";
+import { REASONING_ALLOWANCE_TOKENS, aiUsage, logAiUsage, responsesRequest, textModel, textRequest } from "../lib/ai/model.ts";
 import { runChecks } from "../lib/evals/checks.ts";
 import { FixtureError, SUITES, type Fixture, type Suite } from "../lib/evals/fixtures.ts";
 import { loadFixtures } from "../lib/evals/load.ts";
 import { renderReport, type CaseResult, type RunResult } from "../lib/evals/report.ts";
-import { buildRequest, imageOutcome, routeOutcome, type ChatRequest } from "../lib/evals/requests.ts";
+import { buildRequest, imageOutcome, routeOutcome, type ChatRequest, type EvalRequest, type ResponsesRequest } from "../lib/evals/requests.ts";
 import { imageModel } from "../lib/studio/image.ts";
 import { blockKey } from "../lib/prompts/compose.ts";
 import { blockHash } from "../lib/prompts/lock.ts";
@@ -160,35 +160,57 @@ async function runCase(ai: OpenAI | null, fixture: Fixture): Promise<CaseResult>
     return { ...base, systemPromptHash: null, response: null, error: null, durationMs: null, route: { accepted: outcome.accepted, reason: outcome.reason }, output: outcome.output.text, checks };
   }
 
-  const system = request.messages[0]?.role === "system" ? request.messages[0].content : null;
+  const system = systemOf(request);
   const systemPromptHash = system === null ? null : sha(system).slice(0, 12);
   if (system !== null && systemPromptHash) prompts[systemPromptHash] = system;
   if (!ai) return { ...base, systemPromptHash, response: null, error: null, durationMs: null, route: null, output: null, checks: null };
 
   const started = Date.now();
-  let completion: OpenAI.Chat.Completions.ChatCompletion;
+  let completion: OpenAI.Chat.Completions.ChatCompletion | OpenAI.Responses.Response;
   try {
-    completion = await callModel(ai, request);
+    completion = request.kind === "responses" ? await callResponses(ai, request, fixture.id) : await callModel(ai, request, fixture.id);
   } catch (err) {
     return { ...base, systemPromptHash, response: null, error: describeError(err), durationMs: Date.now() - started, route: null, output: null, checks: null };
   }
   const durationMs = Date.now() - started;
-  logAiUsage(`script eval-run (${fixture.id})`, completion);
+  // aiUsage מכיר את שתי הצורות, ונותן finish_reason באותם ערכים (lib/ai/model.ts)
   const usage = aiUsage(completion);
-  const content = completion.choices[0]?.message?.content ?? "";
+  const content = "output_text" in completion ? completion.output_text : completion.choices[0]?.message?.content ?? "";
   const outcome = routeOutcome(fixture, content, usage.finish_reason);
   // אין כלים עד שלב 6: אירועי הכלים ריקים, וכל טענת ביצוע נבדקת מול זה
   const checks = runChecks({ fixture, output: outcome.output, systemPrompt: system, toolEvents: [] });
   return { ...base, systemPromptHash, response: { content, usage }, error: null, durationMs, route: { accepted: outcome.accepted, reason: outcome.reason }, output: outcome.output.text, checks };
 }
 
-/** נקודת הקריאה היחידה למודל ב-runner, באותה צורה של הנתיבים */
-function callModel(ai: OpenAI, request: ChatRequest) {
-  return ai.chat.completions.create({
+/** הוראות המערכת של בקשה: ב-chat.completions הודעת system הראשונה, ב-Responses הודעת developer הראשונה */
+function systemOf(request: EvalRequest): string | null {
+  if (request.kind === "responses") return request.input[0]?.role === "developer" ? request.input[0].content : null;
+  if (request.kind === "chat") return request.messages[0]?.role === "system" ? request.messages[0].content : null;
+  return null;
+}
+
+/**
+ * הקריאה של העוזרים (משלב 6), באותה צורה של המנוע (lib/ai/chat.ts): responsesRequest ו-input. בלי זרם —
+ * התשובה שה-runner בודק היא הטקסט המלא, וזה מה שהזרם מצטבר אליו
+ */
+async function callResponses(ai: OpenAI, request: ResponsesRequest, fixtureId: string) {
+  const response = await ai.responses.create({
+    ...responsesRequest(request.answerTokens),
+    input: request.input,
+  });
+  logAiUsage(`script eval-run (${fixtureId})`, response);
+  return response;
+}
+
+/** נקודת הקריאה של הסטודיו והעורך ב-runner, באותה צורה של הנתיבים */
+async function callModel(ai: OpenAI, request: ChatRequest, fixtureId: string) {
+  const completion = await ai.chat.completions.create({
     ...textRequest(request.answerTokens),
     ...(request.responseFormat ? { response_format: request.responseFormat } : {}),
     messages: request.messages,
   });
+  logAiUsage(`script eval-run (${fixtureId})`, completion);
+  return completion;
 }
 
 async function pool<T>(items: readonly T[], limit: number, fn: (item: T, index: number) => Promise<void>) {
@@ -275,7 +297,7 @@ function recheck(dir: string, fixturesRoot: string) {
     }
     // קריאה שנכשלה או ריצה יבשה: אין תשובה לבדוק
     if (!c.response) return base;
-    const system = c.request.messages[0]?.role === "system" ? c.request.messages[0].content : null;
+    const system = systemOf(c.request);
     const outcome = routeOutcome(fixture, c.response.content, c.response.usage.finish_reason);
     const checks = runChecks({ fixture, output: outcome.output, systemPrompt: system, toolEvents: [] });
     return { ...base, route: { accepted: outcome.accepted, reason: outcome.reason }, output: outcome.output.text, checks };

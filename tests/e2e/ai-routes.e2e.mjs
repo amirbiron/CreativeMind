@@ -32,7 +32,7 @@ import { DEFAULT_TEXT_MODEL, REASONING_ALLOWANCE_TOKENS } from "../../lib/ai/mod
 import { PRESENTATION_SYSTEM } from "../../lib/studio/presentation-prompt.ts";
 import { STORYBOARD_SYSTEM } from "../../lib/studio/storyboard-prompt.ts";
 import { homeSystemPrompt, projectSystemPrompt } from "../../lib/ai/assistants.ts";
-import { chatMessages } from "../../lib/ai/chat.ts";
+import { chatTurnInput } from "../../lib/ai/chat.ts";
 import { DOCUMENT_ACTIONS, documentActionMessages } from "../../lib/documents/ai-actions.ts";
 
 const BASE = process.env.BASE || "http://127.0.0.1:3100";
@@ -70,9 +70,9 @@ const ROUTES = [
   { label: "לוחות סיפור", path: "/api/storyboards", body: { action: "generate", idea: "ים", count: 3 }, answer: 5000, check: (d) => d.story?.scenes?.length === 1 },
   { label: "סוכני יצירה", path: "/api/workflows", body: { action: "step", agent: "writer", goal: "ים", previous: "" }, answer: 1800, check: (d) => typeof d.output === "string" },
   { label: "עוזר עמוד הבית", path: `/api/conversations/${CONVERSATION_ID}`, body: { prompt: "שלום", task: "writing", profile: "deep" }, answer: 2000, saves: true, stream: true, check: completed,
-    messages: chatMessages(homeSystemPrompt("writing", "deep").text, copilotContext({ addressForm: ADDRESS_FORM, project: null }), [], "שלום") },
+    input: chatTurnInput(homeSystemPrompt("writing", "deep").text, copilotContext({ addressForm: ADDRESS_FORM, project: null }), [], "שלום") },
   { label: "עוזר הפרויקט", path: `/api/workspace/${PROJECT_ID}`, body: { action: "send", conversationId: CONVERSATION_ID, prompt: "שלום" }, answer: 2000, saves: true, stream: true, check: completed,
-    messages: chatMessages(projectSystemPrompt().text, projectContext, [], "שלום") },
+    input: chatTurnInput(projectSystemPrompt().text, projectContext, [], "שלום") },
 ];
 
 const post = (path, body) => fetch(BASE + path, { method: "POST", headers: { "content-type": "application/json", cookie }, body: JSON.stringify(body) });
@@ -265,20 +265,33 @@ try {
     const res = await fetch(BASE + route.path, { method: "POST", headers: { "content-type": "application/json", cookie }, body: JSON.stringify(route.body) });
     const data = route.stream ? await readStream(res) : await res.json().catch(() => ({}));
     const calls = fake.log.slice(from);
-    const ai = calls.filter((c) => c.path === "/v1/chat/completions").map((c) => c.body);
-    const sent = ai[0] ?? {};
+    // העוזרים (משלב 6) קוראים ל-Responses API; השאר — ל-chat.completions. כל נתיב לאחד מהם, פעם אחת
+    const ai = calls.filter((c) => c.path === "/v1/chat/completions" || c.path === "/v1/responses");
+    const sent = ai[0]?.body ?? {};
+    const responses = ai[0]?.path === "/v1/responses";
 
     ok(res.status === 200 && route.check(data), `${route.label}: הנתיב מחזיר 200 ותשובה תקינה (${res.status})`);
     ok(ai.length === 1, `${route.label}: קריאה אחת למודל`);
+    ok(responses === Boolean(route.stream), `${route.label}: ${route.stream ? "Responses API (העוזרים)" : "chat.completions"} (${ai[0]?.path})`);
     ok(sent.model === EXPECTED_MODEL, `${route.label}: model=${sent.model}`);
-    ok(sent.reasoning_effort === "medium", `${route.label}: reasoning_effort=${sent.reasoning_effort}`);
-    ok(sent.max_completion_tokens === route.answer + REASONING_ALLOWANCE_TOKENS,
-      `${route.label}: max_completion_tokens=${sent.max_completion_tokens} (${route.answer} לתשובה + ${REASONING_ALLOWANCE_TOKENS} לחשיבה)`);
+    if (responses) {
+      ok(sent.reasoning?.effort === "medium" && sent.store === false, `${route.label}: reasoning.effort=${sent.reasoning?.effort}, store=${sent.store}`);
+      ok(sent.max_output_tokens === route.answer + REASONING_ALLOWANCE_TOKENS,
+        `${route.label}: max_output_tokens=${sent.max_output_tokens} (${route.answer} לתשובה + ${REASONING_ALLOWANCE_TOKENS} לחשיבה)`);
+    } else {
+      ok(sent.reasoning_effort === "medium", `${route.label}: reasoning_effort=${sent.reasoning_effort}`);
+      ok(sent.max_completion_tokens === route.answer + REASONING_ALLOWANCE_TOKENS,
+        `${route.label}: max_completion_tokens=${sent.max_completion_tokens} (${route.answer} לתשובה + ${REASONING_ALLOWANCE_TOKENS} לחשיבה)`);
+    }
     if (route.messages) {
       ok(JSON.stringify(sent.messages) === JSON.stringify(route.messages), `${route.label}: ההודעות זהות למה שהפונקציות ב-lib בונות (מה שה-runner של ערכת הבדיקות שולח)`);
     }
+    if (route.input) {
+      ok(!("instructions" in sent) && JSON.stringify(sent.input) === JSON.stringify(route.input),
+        `${route.label}: הקלט (הוראות כהודעת developer, הקשר, הודעה) זהה למה שהפונקציות ב-lib בונות (מה שה-runner של ערכת הבדיקות שולח)`);
+    }
     if (route.stream) {
-      ok(sent.stream === true && sent.stream_options?.include_usage === true, `${route.label}: הבקשה ל-OpenAI בזרם, עם include_usage`);
+      ok(sent.stream === true, `${route.label}: הבקשה ל-OpenAI בזרם`);
       ok((res.headers.get("content-type") ?? "").startsWith("application/x-ndjson"), `${route.label}: הדפדפן מקבל זרם NDJSON`);
       const types = data.events?.map((e) => e.type) ?? [];
       ok(types[0] === "started" && types[1] === "status" && types.includes("text_delta") && types.at(-1) === "completed",

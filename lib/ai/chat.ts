@@ -4,7 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { CHAT_STREAM_CONTENT_TYPE, encodeChatEvent, type ChatEvent, type ChatMessageWire } from "./chat-events.ts";
 import { charCount } from "../documents/limits.ts";
 import { MAX_CHAT_PROMPT_CHARS, fitHistory, readChatConfig, type HistoryMessage } from "./chat-config.ts";
-import { logAiError, logAiUsage, textModel, textRequest } from "./model.ts";
+import { logAiError, logAiUsage, responseFinishReason, responsesRequest, textModel } from "./model.ts";
 
 /**
  * מנוע השיחה — קוד השרת שמשותף לשני העוזרים: עמוד הבית (app/api/conversations) ועמוד הפרויקט (app/api/workspace).
@@ -37,13 +37,22 @@ export const CHAT_ANSWER_TOKENS = 2000;
 type Role = "user" | "assistant";
 
 /**
- * ההודעות שנשלחות למודל בתור אחד: הוראות המערכת, הודעת ההקשר (lib/ai/context.ts — נתונים, לא הוראות), ההיסטוריה
- * (מהישנה לחדשה, אחרי fitHistory), וההודעה החדשה. ההקשר לפני ההיסטוריה: בתוך שיחה הוא כמעט לא משתנה, וכך הוא חלק
- * מהקידומת שנשמרת במטמון. מקום אחד למנוע ול-runner של ערכת הבדיקות, כדי שהערכה תשלח בדיוק את המבנה שהעוזרים שולחים.
+ * תור אחד כפי שהוא נשלח ל-Responses API (משלב 6 — lib/ai/model.ts, ‏responsesRequest): הוראות המערכת כהודעת developer
+ * ראשונה, ואחריה הודעת ההקשר (lib/ai/context.ts — נתונים, לא הוראות), ההיסטוריה (מהישנה לחדשה, אחרי fitHistory), וההודעה
+ * החדשה. אותו סדר שנשלח ב-chat.completions עד שלב 6 (system, ההקשר, ההיסטוריה, ההודעה), בצורה של ה-API הזה —
+ * EasyInputMessage עם role ו-content (node_modules/openai/resources/responses/responses.d.ts, openai 4.104.0).
+ *
+ * למה developer ולא השדה instructions: במודלים מ-GPT-6.2 ואילך instructions נשלחות **אחרי** הקלט — "Models starting with
+ * GPT-6.2, including Astra and Sol, append these instructions after `input`, beyond eligible cache breakpoints" (מדריך
+ * ה-prompt caching של OpenAI, https://developers.openai.com/api/docs/guides/prompt-caching). כך המודל קרא את ההוראות אחרי
+ * השיחה, ושום דבר לא נשמר במטמון: בריצה הראשונה עם instructions ‏(evals/runs/2026-12-09-stage6-responses) — 0 טוקנים
+ * מהמטמון, מול 37,616 מתוך 46,521 בשלב 4. עם developer בתחילת הקלט (נבדק מול המודל, 9.12.2026): שיחה שנייה עם אותן
+ * הוראות — 2,221 טוקנים מהמטמון, והמשך של אותה שיחה — 2,297, בלי שום הגדרה נוספת (המטמון האוטומטי של ה-API).
+ * מקום אחד למנוע ול-runner של ערכת הבדיקות.
  */
-export function chatMessages(system: string, context: string, history: readonly HistoryMessage[], prompt: string) {
+export function chatTurnInput(system: string, context: string, history: readonly HistoryMessage[], prompt: string) {
   return [
-    { role: "system" as const, content: system },
+    { role: "developer" as const, content: system },
     { role: "user" as const, content: context },
     ...history.map((m) => ({ role: m.role, content: m.content })),
     { role: "user" as const, content: prompt },
@@ -139,16 +148,14 @@ export async function runChatTurn(opts: {
   // ניתוק של הדפדפן מבטל גם את הקריאה למודל — גם כשהוא קרה לפני שהזרם הגיע ל-cancel() (ההסבר למעלה)
   if (requestSignal.aborted) abort.abort();
   else requestSignal.addEventListener("abort", () => abort.abort(), { once: true });
-  let completion: Stream<OpenAI.Chat.Completions.ChatCompletionChunk>;
+  let completion: Stream<OpenAI.Responses.ResponseStreamEvent>;
   try {
     const ai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
-    // stream_options.include_usage: השימוש בטוקנים מגיע בחתיכה האחרונה (ChatCompletionStreamOptions ב-
-    // node_modules/openai/resources/chat/completions/completions.d.ts); בלעדיו אין מה לרשום ב-logAiUsage
-    completion = await ai.chat.completions.create({
-      ...textRequest(CHAT_ANSWER_TOKENS),
-      messages: chatMessages(system, context, history, prompt),
+    // השימוש בטוקנים מגיע בתשובה הסופית, באירוע response.completed (או response.incomplete) — readAnswer שומר אותה
+    completion = await ai.responses.create({
+      ...responsesRequest(CHAT_ANSWER_TOKENS),
+      input: chatTurnInput(system, context, history, prompt),
       stream: true,
-      stream_options: { include_usage: true },
     }, { signal: abort.signal });
   } catch (err) {
     // הדפדפן התנתק בזמן create: אין מי שיקבל תשובה, וזו לא תקלה של המודל — לא רושמים שגיאה. הסטטוס לא מגיע לאף אחד
@@ -166,11 +173,12 @@ export async function runChatTurn(opts: {
         send({ type: "started", conversationId });
         send({ type: "status", code: "thinking" });
         const result = await readAnswer(completion, send);
-        // הדפדפן ביטל: לא שומרים ולא רושמים שימוש — אין usage בזרם שנקטע (החתיכה האחרונה לא הגיעה)
+        // הדפדפן ביטל: לא שומרים ולא רושמים שימוש — אין usage בזרם שנקטע (התשובה הסופית לא הגיעה)
         if (abort.signal.aborted) return;
-        logAiUsage(route, { model: result.model, usage: result.usage, choices: [{ finish_reason: result.finishReason }] });
+        // בלי תשובה סופית (הזרם נקטע) — שורת שימוש עם null, כדי שתישאר עקבות לקריאה שעליה ייתכן ששילמנו
+        logAiUsage(route, result.response ?? { object: "response", model: null });
         if (!result.answer.trim()) {
-          logChatError(`model ${model}`, { message: `תשובה ריקה, finish_reason=${result.finishReason ?? "none"}, usage=${JSON.stringify(result.usage)}` });
+          logChatError(`model ${model}`, { message: `תשובה ריקה, finish_reason=${result.finishReason ?? "none"}, usage=${JSON.stringify(result.response?.usage ?? null)}` });
           send({ type: "error", code: result.finishReason === "length" ? "length" : "empty_answer", retryable: true });
           return;
         }
@@ -201,25 +209,6 @@ export async function runChatTurn(opts: {
   return new Response(body, { status: 200, headers: { "Content-Type": CHAT_STREAM_CONTENT_TYPE, "Cache-Control": "no-store" } });
 }
 
-type StreamedAnswer = { answer: string; model: string | null; usage: unknown; finishReason: string | null };
-
-/** קורא את הזרם של OpenAI: שולח כל חתיכת טקסט כ-text_delta, ואוסף את התשובה, המודל, השימוש ו-finish_reason */
-async function readAnswer(stream: AsyncIterable<OpenAI.Chat.Completions.ChatCompletionChunk>, send: (e: ChatEvent) => void): Promise<StreamedAnswer> {
-  const out: StreamedAnswer = { answer: "", model: null, usage: null, finishReason: null };
-  for await (const chunk of stream) {
-    if (typeof chunk.model === "string") out.model = chunk.model;
-    if (chunk.usage) out.usage = chunk.usage;
-    const choice = chunk.choices[0];
-    const text = choice?.delta?.content;
-    if (typeof text === "string" && text) {
-      out.answer += text;
-      send({ type: "text_delta", text });
-    }
-    if (choice?.finish_reason) out.finishReason = choice.finish_reason;
-  }
-  return out;
-}
-
 /** כשל בשמירה — כדי להבדיל אותו משגיאה של המודל, בהודעה למשתמש ובלוג. השגיאה של המסד ב-cause (ES2022) */
 class SaveError extends Error {
   constructor(cause: unknown) {
@@ -246,4 +235,38 @@ async function saveTurn(db: SupabaseClient, conversationId: string, prompt: stri
   return (saved ?? [])
     .sort((a, b) => Number(a.seq) - Number(b.seq))
     .map(({ id, role, content, created_at }) => ({ id: String(id), role: role as Role, content: String(content), created_at: String(created_at) }));
+}
+
+type StreamedAnswer = { answer: string; model: string | null; finishReason: string | null; response: Record<string, unknown> | null };
+
+/** הסטטוס "failed" של תשובה, או אירוע error בזרם — כשל של המודל באמצע התשובה */
+class ModelStreamError extends Error {}
+
+/**
+ * קורא את הזרם של Responses API: שולח כל חתיכת טקסט כ-text_delta, ואוסף את התשובה ואת התשובה הסופית (עם usage
+ * וסטטוס). האירועים לפי ResponseStreamEvent ב-openai 4.104.0 (node_modules/openai/resources/responses/responses.d.ts):
+ * ‏response.output_text.delta — חתיכת טקסט; ‏response.completed / response.incomplete — הסוף, עם התשובה המלאה;
+ * ‏response.failed ו-error — כשל. אירוע בשם error ה-SDK כבר זורק בעצמו (fromSSEResponse ב-openai/streaming.js), והטיפול
+ * כאן הוא לגיבוי. finishReason נגזר מהסטטוס באותם ערכים של chat.completions (responseFinishReason): ‏"stop", ‏"length".
+ * זרם שנגמר בלי אירוע סיום — finishReason נשאר null, והמנוע לא שומר את התשובה (ההסבר ב-runChatTurn).
+ */
+async function readAnswer(stream: AsyncIterable<OpenAI.Responses.ResponseStreamEvent>, send: (e: ChatEvent) => void): Promise<StreamedAnswer> {
+  const out: StreamedAnswer = { answer: "", model: null, finishReason: null, response: null };
+  for await (const event of stream) {
+    if (event.type === "response.output_text.delta") {
+      if (event.delta) {
+        out.answer += event.delta;
+        send({ type: "text_delta", text: event.delta });
+      }
+    } else if (event.type === "response.completed" || event.type === "response.incomplete") {
+      out.response = event.response as unknown as Record<string, unknown>;
+      out.model = typeof event.response.model === "string" ? event.response.model : null;
+      out.finishReason = responseFinishReason(out.response);
+    } else if (event.type === "response.failed") {
+      throw new ModelStreamError(`response.failed: ${event.response.error?.code ?? "-"} ${event.response.error?.message ?? ""}`.trim());
+    } else if (event.type === "error") {
+      throw new ModelStreamError(`error: ${event.code ?? "-"} ${event.message}`);
+    }
+  }
+  return out;
 }

@@ -14,7 +14,7 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { textRequest } from "../../lib/ai/model.ts";
+import { responsesRequest, textRequest } from "../../lib/ai/model.ts";
 import { loadFixtures } from "../../lib/evals/load.ts";
 import type { RunResult } from "../../lib/evals/report.ts";
 import { buildRequest } from "../../lib/evals/requests.ts";
@@ -49,9 +49,18 @@ before(async () => {
     req.on("data", (c) => { raw += c; });
     req.on("end", () => {
       const body = JSON.parse(raw);
-      bodies.push(body);
-      const system = String(body.messages[0].content);
+      bodies.push({ path: req.url, ...body });
       const send = (status: number, b: unknown) => { res.writeHead(status, { "content-type": "application/json" }); res.end(JSON.stringify(b)); };
+      // העוזרים (משלב 6) ב-Responses API: תשובה בצורה של Response (openai 4.104, resources/responses/responses.d.ts)
+      if (req.url === "/v1/responses") {
+        const text = "1. **שורש** — לחם חם\n2. **קמח וחלום**\n3. **המאפייה של המדבר**\n4. **בצק ירוק**";
+        return send(200, {
+          id: "resp_x", object: "response", created_at: 0, model: `${body.model}-fake`, status: "completed", error: null, incomplete_details: null,
+          output: [{ type: "message", id: "msg_x", role: "assistant", status: "completed", content: [{ type: "output_text", text, annotations: [] }] }],
+          usage: { input_tokens: 100, input_tokens_details: { cached_tokens: 0 }, output_tokens: 900, output_tokens_details: { reasoning_tokens: 700 }, total_tokens: 1000 },
+        });
+      }
+      const system = String(body.messages[0].content);
       // הזיהוי לפי כרטיס התפקיד שבתוך ההוראות, ולא לפי תחילתן: משלב 3 רוב ההוראות מתחילות בשכבות המשותפות
       const isDoc = system === DOCUMENT_SYSTEM.text;
       if (isDoc && mode === "error-doc") {
@@ -109,7 +118,10 @@ test("ריצה מלאה: הבקשות זהות לבקשות של הנתיבים,
   for (const f of loadFixtures(fixturesDir)) {
     const req = buildRequest(f);
     if (req.kind === "image") assert.fail(`${f.id}: בקשת תמונה בלי המוח`);
-    const expected = { ...textRequest(req.answerTokens), ...(req.responseFormat ? { response_format: req.responseFormat } : {}), messages: req.messages };
+    // העוזרים: Responses API, באותה צורה של המנוע (responsesRequest, ‏instructions ו-input); השאר: chat.completions
+    const expected = req.kind === "responses"
+      ? { path: "/v1/responses", ...responsesRequest(req.answerTokens), input: req.input }
+      : { path: "/v1/chat/completions", ...textRequest(req.answerTokens), ...(req.responseFormat ? { response_format: req.responseFormat } : {}), messages: req.messages };
     assert.ok(bodies.some((b) => JSON.stringify(b) === JSON.stringify(expected)), `${f.id}: הבקשה לא זהה לזו של הנתיב`);
   }
   const run = results(dir);
@@ -266,7 +278,9 @@ test("--variant hebrew-instructions: רק העוזרים רצים, ההוראו�
   const { code, out, dir } = await runScript(["--label", "he", "--variant", "hebrew-instructions"], { OPENAI_API_KEY: "fake" });
   assert.equal(code, 0, out);
   assert.equal(bodies.length, 1, "רק מקרה העוזר מתוך החמישה");
-  const system = String((bodies[0].messages as { content: string }[])[0].content);
+  // משלב 6 העוזרים ב-Responses API: הוראות המערכת בהודעת developer הראשונה בקלט
+  assert.equal(bodies[0].path, "/v1/responses");
+  const system = String((bodies[0].input as { role: string; content: string }[])[0].content);
   assert.ok(system.startsWith(HEBREW_LAYERS.base.text + "\n\n" + HEBREW_LAYERS.voice.text + "\n\n" + HEBREW_LAYERS.conversation.text + "\n\n"));
   for (const layer of Object.values(LAYERS)) assert.ok(!system.includes(layer.text), layer.id);
   const run = results(dir);

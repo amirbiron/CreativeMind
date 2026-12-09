@@ -60,10 +60,12 @@ try {
   ok(distinct.every((t, i) => i === 0 || t.length > distinct[i - 1].length), "כל מצב ארוך מהקודם — הטקסט מצטבר");
   await page.getByText("תשובה מהמודל המדומה").waitFor();
   ok(await page.locator('[aria-busy="true"]').count() === 0, "אחרי completed הבועה הזמנית התחלפה בהודעה שנשמרה");
-  const sent = fake.log.filter((c) => c.path === "/v1/chat/completions").at(-1)?.body;
-  ok(sent?.stream === true && /<behavior>/.test(sent.messages[0].content) && /Explore the problem before solving/.test(sent.messages[0].content),
+  // משלב 6 העוזרים ב-Responses API: ההוראות בהודעת developer הראשונה, וההקשר אחריה
+  const sent = fake.log.filter((c) => c.path === "/v1/responses").at(-1)?.body;
+  const developer = sent?.input?.[0]?.role === "developer" ? String(sent.input[0].content) : "";
+  ok(sent?.stream === true && /<behavior>/.test(developer) && /Explore the problem before solving/.test(developer),
     "הבקשה יצאה בזרם, עם הוראת הפרופיל שנבחר (עבודה עמוקה)");
-  ok(/grammatical_gender/.test(sent?.messages?.[1]?.content ?? ""), "הודעת ההקשר נשלחה אחרי ההוראות");
+  ok(/grammatical_gender/.test(sent?.input?.[1]?.content ?? ""), "הודעת ההקשר נשלחה אחרי ההוראות");
   await page.close();
 
   // --- זרם מהיר, כמו של מודל אמיתי: חתיכה כל FAST_STREAM_GAP_MS — פחות מההשהיה של הרינדור. הטקסט עדיין צריך לגדול ---

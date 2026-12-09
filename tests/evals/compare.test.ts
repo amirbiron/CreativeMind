@@ -10,7 +10,7 @@ import { buildRound, displayMarkdown, tally, type CompareRound, type KeyEntry } 
 import { renderComparePage, scriptJson } from "../../lib/evals/compare-page.ts";
 import type { CaseResult, RunResult } from "../../lib/evals/report.ts";
 
-const usage = { model: "m", prompt_tokens: 1, completion_tokens: 1, reasoning_tokens: 0, cached_tokens: 0, finish_reason: "stop" };
+const usage = { model: "m", prompt_tokens: 1, completion_tokens: 1, reasoning_tokens: 0, cached_tokens: 0, cache_write_tokens: null, finish_reason: "stop" };
 
 function kase(id: string, suite: CaseResult["suite"], system: string, content: string, extra: Partial<CaseResult> = {}): CaseResult {
   return {

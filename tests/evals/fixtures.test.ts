@@ -19,7 +19,7 @@ test("כל המקרים נטענים: 20 ל-Copilot, 5 לכל מוח סטודי�
   assert.equal(new Set(fixtures.map((f) => f.id)).size, fixtures.length);
   for (const f of fixtures) {
     const request = buildRequest(f);
-    assert.ok(request.kind === "image" ? request.body.prompt.length > 0 : request.messages.length >= 2, f.id);
+    assert.ok(request.kind === "image" ? request.body.prompt.length > 0 : request.kind === "responses" ? request.input[0]?.role === "developer" && request.input.length >= 3 : request.messages.length >= 2, f.id);
   }
 });
 

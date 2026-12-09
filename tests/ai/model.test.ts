@@ -11,7 +11,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { DEFAULT_TEXT_MODEL, REASONING_ALLOWANCE_TOKENS, logAiUsage, textRequest } from "../../lib/ai/model.ts";
+import { DEFAULT_TEXT_MODEL, REASONING_ALLOWANCE_TOKENS, aiUsage, logAiUsage, textRequest } from "../../lib/ai/model.ts";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const FORBIDDEN = ["temperature", "top_p", "logprobs", "top_logprobs", "max_tokens"];
@@ -45,7 +45,7 @@ function stripComments(code: string): string {
   return code.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/.*$/gm, "$1");
 }
 
-test("כל הקריאות למודל הטקסט עוברות דרך textRequest ונרשמות ב-logAiUsage, ואף קובץ לא שולח פרמטרים שהמודל לא מקבל", () => {
+test("כל הקריאות למודל הטקסט עוברות דרך textRequest או responsesRequest ונרשמות ב-logAiUsage, ואף קובץ לא שולח פרמטרים שהמודל לא מקבל", () => {
   // גם scripts/: הסקריפט שבודק את json_object מול המודל האמיתי חייב לשלוח את אותה בקשה כמו הנתיבים
   const files = [...sourceFiles(join(ROOT, "app")), ...sourceFiles(join(ROOT, "lib")), ...sourceFiles(join(ROOT, "scripts"))];
   let calls = 0;
@@ -62,6 +62,16 @@ test("כל הקריאות למודל הטקסט עוברות דרך textRequest 
       fileCalls++;
       const head = code.slice(m.index, m.index + 160);
       if (!head.includes("...textRequest(")) problems.push(`${name}: קריאה למודל בלי textRequest`);
+      // gpt-6.2-sol דוחה כלים ב-chat.completions (lib/ai/model.ts, ‏responsesRequest) — כלים רק ב-responses.create
+      const call = code.slice(m.index, m.index + 600);
+      if (/\btools\s*:/.test(call)) problems.push(`${name}: כלים ב-chat.completions — המודל דוחה אותם שם; משתמשים ב-responses.create`);
+    }
+    // משלב 6 העוזרים קוראים ל-Responses API: גם שם דרך המדיניות המרכזית (responsesRequest)
+    for (const m of code.matchAll(/responses\.create\(\s*\{/g)) {
+      calls++;
+      fileCalls++;
+      const head = code.slice(m.index, m.index + 160);
+      if (!head.includes("...responsesRequest(")) problems.push(`${name}: קריאה ל-responses.create בלי responsesRequest`);
     }
     // כל קריאה למודל נרשמת בלוג השימוש (logAiUsage ב-lib/ai/model.ts) — המכסה לפי עלות בשלב 7 נשענת על זה
     const usageLogs = [...code.matchAll(/\blogAiUsage\(/g)].length;
@@ -94,12 +104,12 @@ test("logAiUsage: שורה אחת עם הנתיב, המודל, הטוקנים (�
     choices: [{ index: 0, message: { role: "assistant", content: "תוכן סודי של המשתמש" }, finish_reason: "stop" }],
     usage: { prompt_tokens: 812, completion_tokens: 3400, total_tokens: 4212, completion_tokens_details: { reasoning_tokens: 2900 }, prompt_tokens_details: { cached_tokens: 512 } },
   });
-  assert.deepEqual(line, { route: "POST /api/presentations", model: "gpt-6.2-sol-2026-11-01", prompt_tokens: 812, completion_tokens: 3400, reasoning_tokens: 2900, cached_tokens: 512, finish_reason: "stop" });
+  assert.deepEqual(line, { route: "POST /api/presentations", model: "gpt-6.2-sol-2026-11-01", prompt_tokens: 812, completion_tokens: 3400, reasoning_tokens: 2900, cached_tokens: 512, cache_write_tokens: null, finish_reason: "stop" });
 });
 
 test("logAiUsage: תשובה בלי usage, או בלי completion_tokens_details — null ולא 0, ובלי לזרוק", () => {
   assert.deepEqual(usageLine({ model: "m", choices: [{ finish_reason: "length" }] }),
-    { route: "POST /api/presentations", model: "m", prompt_tokens: null, completion_tokens: null, reasoning_tokens: null, cached_tokens: null, finish_reason: "length" });
+    { route: "POST /api/presentations", model: "m", prompt_tokens: null, completion_tokens: null, reasoning_tokens: null, cached_tokens: null, cache_write_tokens: null, finish_reason: "length" });
   const noDetails = usageLine({ model: "m", choices: [], usage: { prompt_tokens: 10, completion_tokens: 5, total_tokens: 15 } });
   assert.equal(noDetails.prompt_tokens, 10);
   assert.equal(noDetails.completion_tokens, 5);
@@ -115,4 +125,23 @@ test("logAiUsage: ערכים לא תקינים נרשמים כ-null", () => {
   }
   const weird = usageLine({ model: 7, choices: "x", usage: { prompt_tokens: "10", completion_tokens: -1, completion_tokens_details: { reasoning_tokens: Number.NaN }, prompt_tokens_details: null } });
   assert.deepEqual([weird.model, weird.prompt_tokens, weird.completion_tokens, weird.reasoning_tokens, weird.cached_tokens, weird.finish_reason], [null, null, null, null, null, null]);
+});
+
+test("aiUsage: תשובה של responses.create (העוזרים, משלב 6) — באותם שדות, ו-finish_reason נגזר מהסטטוס", () => {
+  const response = (extra: Record<string, unknown>) => ({
+    object: "response", model: "gpt-6.2-sol-2026-11-01", status: "completed", incomplete_details: null,
+    output: [{ type: "message", role: "assistant", content: [] }],
+    usage: { input_tokens: 2300, input_tokens_details: { cached_tokens: 2221, cache_write_tokens: 78 }, output_tokens: 90, output_tokens_details: { reasoning_tokens: 12 }, total_tokens: 2390 },
+    ...extra,
+  });
+  assert.deepEqual(aiUsage(response({})), {
+    model: "gpt-6.2-sol-2026-11-01", prompt_tokens: 2300, completion_tokens: 90, reasoning_tokens: 12, cached_tokens: 2221, cache_write_tokens: 78, finish_reason: "stop",
+  });
+  assert.equal(aiUsage(response({ output: [{ type: "function_call", name: "use_playbook", arguments: "{}", call_id: "c" }] })).finish_reason, "tool_calls");
+  assert.equal(aiUsage(response({ status: "incomplete", incomplete_details: { reason: "max_output_tokens" } })).finish_reason, "length");
+  assert.equal(aiUsage(response({ status: "incomplete", incomplete_details: { reason: "content_filter" } })).finish_reason, "content_filter");
+  assert.equal(aiUsage(response({ status: "failed" })).finish_reason, "failed");
+  // שדות חסרים — null ולא 0, כמו ב-chat.completions
+  const bare = aiUsage({ object: "response", model: null });
+  assert.deepEqual([bare.prompt_tokens, bare.cached_tokens, bare.cache_write_tokens, bare.finish_reason], [null, null, null, null]);
 });

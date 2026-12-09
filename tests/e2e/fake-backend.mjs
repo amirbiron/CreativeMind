@@ -117,6 +117,37 @@ async function streamCompletion(res, body) {
   res.end();
 }
 
+// פרמטרים של chat.completions שה-Responses API לא מכיר — בקשה איתם מקבלת 400, כמו ב-API האמיתי
+export const RESPONSES_REJECTED_PARAMS = ["messages", "max_completion_tokens", "max_tokens", "reasoning_effort", "stream_options", "temperature", "top_p"];
+
+/**
+ * תשובה בזרם של Responses API (העוזרים, משלב 6), בפורמט ה-SSE ש-SDK מפענח: לכל אירוע "event: <type>" ו-"data: <json>"
+ * (ResponseStreamEvent ב-node_modules/openai/resources/responses/responses.d.ts). אותו טקסט ואותם מרווחים של
+ * streamCompletion — כולל הזרם המהיר — ובסוף response.completed עם התשובה וה-usage.
+ */
+async function streamResponses(res, body) {
+  const lastUser = String(body.input?.at(-1)?.content ?? "");
+  const fast = lastUser.includes(FAST_STREAM);
+  const text = fast ? FAST_STREAM_PARTS.join("") : "תשובה מהמודל המדומה";
+  const parts = fast ? FAST_STREAM_PARTS : [text.slice(0, 5), text.slice(5, 12), text.slice(12)].filter(Boolean);
+  const gap = fast ? FAST_STREAM_GAP_MS : STREAM_GAP_MS;
+  const model = `${body.model}-e2e`;
+  let seq = 0;
+  res.writeHead(200, { "content-type": "text/event-stream" });
+  const write = (event) => res.write(`event: ${event.type}\ndata: ${JSON.stringify({ ...event, sequence_number: seq++ })}\n\n`);
+  write({ type: "response.created", response: { id: "resp_e2e", object: "response", status: "in_progress", model } });
+  for (const p of parts) {
+    await new Promise((r) => setTimeout(r, gap));
+    write({ type: "response.output_text.delta", item_id: "msg_e2e", output_index: 0, content_index: 0, delta: p });
+  }
+  write({ type: "response.completed", response: {
+    id: "resp_e2e", object: "response", created_at: 0, model, status: "completed", error: null, incomplete_details: null,
+    output: [{ type: "message", id: "msg_e2e", role: "assistant", status: "completed", content: [{ type: "output_text", text, annotations: [] }] }],
+    usage: { input_tokens: 1, input_tokens_details: { cached_tokens: 0 }, output_tokens: 3, output_tokens_details: { reasoning_tokens: 2 }, total_tokens: 4 },
+  } });
+  res.end();
+}
+
 export function startFakeBackend(port) {
   // הגרסה הנוכחית של הבריף — save_project_brief משווה אליה, כמו הפונקציה במסד. כל שרת מתחיל מהבריף ההתחלתי
   let briefVersion = BRIEF_VERSION;
@@ -150,8 +181,20 @@ export function startFakeBackend(port) {
         if (bad.length) {
           return send(res, 400, { error: { message: `Unsupported parameter: '${bad[0]}' is not supported with this model.`, type: "invalid_request_error", param: bad[0], code: "unsupported_parameter" } });
         }
+        // כמו gpt-6.2-sol האמיתי (נבדק 9.12.2026): כלים יחד עם reasoning_effort נדחים ב-chat.completions
+        if (Array.isArray(body.tools) && body.tools.length && "reasoning_effort" in body) {
+          return send(res, 400, { error: { message: "Function tools with reasoning_effort are not supported for gpt-6.2-sol in /v1/chat/completions. To use function tools, use /v1/responses or set reasoning_effort to 'none'.", type: "invalid_request_error", param: "reasoning_effort", code: null } });
+        }
         if (body.stream === true) return void streamCompletion(res, body);
         return send(res, 200, completion(body));
+      }
+      if (url.pathname === "/v1/responses") {
+        const bad = RESPONSES_REJECTED_PARAMS.filter((p) => p in body);
+        if (bad.length) {
+          return send(res, 400, { error: { message: `Unknown parameter: '${bad[0]}'.`, type: "invalid_request_error", param: bad[0], code: "unknown_parameter" } });
+        }
+        if (body.stream === true) return void streamResponses(res, body);
+        return send(res, 400, { error: { message: "fake-backend: רק זרם ב-/v1/responses", type: "invalid_request_error", param: "stream", code: null } });
       }
       // המחולל: התשובה של images/generations עם b64_json, כמו ש-gpt-image-1 מחזיר
       if (url.pathname === "/v1/images/generations") return send(res, 200, { created: 0, data: [{ b64_json: PIXEL_PNG }] });
