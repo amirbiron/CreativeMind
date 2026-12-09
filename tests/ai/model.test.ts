@@ -2,7 +2,7 @@
  * בדיקות למודל הטקסט (lib/ai/model.ts): מה נשלח בכל קריאה, ושמירה שכל הקריאות למודל בקוד עוברות דרכו.
  *     npm test        (או: node --test "tests/ai/*.test.ts")
  *
- * הבדיקה השנייה קוראת את קוד המקור של app/ ו-lib/: אם נתיב חדש (או ישן) יקרא ל-chat.completions.create בלי
+ * הבדיקה השנייה קוראת את קוד המקור של app/, ‏lib/ ו-scripts/: אם נתיב חדש (או ישן) יקרא ל-chat.completions.create בלי
  * textRequest, או ישלח temperature / max_tokens וכו' ישירות, היא נופלת ומצביעה על הקובץ. זו הדרך שבה החלפת המודל
  * ל-gpt-6.2-sol שברה נתיבים בפרודקשן, והבדיקה מונעת שזה יקרה שוב בשקט.
  */
@@ -46,7 +46,8 @@ function stripComments(code: string): string {
 }
 
 test("כל הקריאות למודל הטקסט עוברות דרך textRequest ונרשמות ב-logAiUsage, ואף קובץ לא שולח פרמטרים שהמודל לא מקבל", () => {
-  const files = [...sourceFiles(join(ROOT, "app")), ...sourceFiles(join(ROOT, "lib"))];
+  // גם scripts/: הסקריפט שבודק את json_object מול המודל האמיתי חייב לשלוח את אותה בקשה כמו הנתיבים
+  const files = [...sourceFiles(join(ROOT, "app")), ...sourceFiles(join(ROOT, "lib")), ...sourceFiles(join(ROOT, "scripts"))];
   let calls = 0;
   const problems: string[] = [];
   for (const file of files) {
