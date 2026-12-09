@@ -54,6 +54,14 @@ export function hasHebrew(text: string | null | undefined): boolean {
   return false;
 }
 
+/** האם יש בטקסט אות לטינית — לפי אותה טבלה שמשמשת את `fileNameParts`, כדי שההחלטה תהיה זהה בכל דפדפן. */
+export function hasLatin(text: string | null | undefined): boolean {
+  for (const ch of Array.from(text ?? "")) {
+    if (inRanges(LATIN_LETTERS, ch.codePointAt(0) ?? 0)) return true;
+  }
+  return false;
+}
+
 /** הכיוון של קוד בשורה: `rtl` לשם קובץ עם עברית, `auto` לכל קוד אחר. */
 export function codeDir(text: string | null | undefined): "rtl" | "auto" {
   const s = text ?? "";

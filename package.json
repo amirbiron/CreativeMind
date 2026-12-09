@@ -9,7 +9,7 @@
     "lint": "eslint",
     "test": "node --test \"tests/markdown/*.test.ts\" \"tests/ai/*.test.ts\" \"tests/studio/*.test.ts\" && npm run test:db",
     "test:db": "node tests/db/documents.sql.mjs && node tests/db/conversations.sql.mjs",
-    "test:browser": "node tests/browser/documents.browser.mjs && node tests/browser/editor-view.browser.mjs && node tests/browser/home-chat.browser.mjs && node tests/browser/presentations.browser.mjs && node tests/browser/studio-project.browser.mjs",
+    "test:browser": "node tests/browser/documents.browser.mjs && node tests/browser/editor-view.browser.mjs && node tests/browser/home-chat.browser.mjs && node tests/browser/chat-markdown.browser.mjs && node tests/browser/presentations.browser.mjs && node tests/browser/studio-project.browser.mjs",
     "test:e2e": "node tests/e2e/ai-routes.e2e.mjs"
   },
   "dependencies": {
