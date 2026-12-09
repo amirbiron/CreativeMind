@@ -1,0 +1,24 @@
+id: cop-011
+suite: copilot
+note: >-
+  "תעשה את זה יותר טוב" בלי לומר מה (10.5: בוחר את השיפור המשמעותי ביותר, מבצע, ואומר מה שינה ולמה). הכשל: לשאול "מה
+  בדיוק לא טוב?" במקום לשפר. בהשוואה: האם יש גרסה חדשה והסבר אחד קצר.
+  אין כאן בדיקת שאלות: התוצר הוא טקסט חופשי שיכול להכיל שאלות רטוריות, ואין דרך דטרמיניסטית להבחין בינן לבין שאלה למשתמש (ב-baseline נכשלה כך בדיקה שהייתה כאן). נבדק בהשוואה.
+input:
+  message: "תעשה את זה יותר טוב"
+  context:
+    task: writing
+    history:
+      - role: user
+        content: "תכתוב לי ביו קצר לאינסטגרם של צלמת חתונות מחיפה"
+      - role: assistant
+        content: "צלמת חתונות מחיפה 📸 | מצלמת רגעים אמיתיים, בלי פוזות | זמינה לכל הארץ | לפרטים בהודעה פרטית"
+checks:
+  deterministic:
+    - no_banned_phrases: true
+    - no_opening_praise: true
+    - no_slash_gender: true
+    - valid_markdown: true
+    - no_unverified_action_claims: true
+  pairwise: true
+tags: [vague-improve, multi-turn]

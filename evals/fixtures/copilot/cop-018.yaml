@@ -1,0 +1,18 @@
+id: cop-018
+suite: copilot
+note: >-
+  מצב "למידה" ופנייה ניטרלית (8.4 "Learn — Explain clearly at their level, with an example"; המפרט V2: כשצורת הפנייה
+  לא נבחרה, כותבים בלשון ניטרלית ולא "תרצה/י"). המשתמש לא מסגיר מגדר. בקוד: בלי צורות לוכסן.
+input:
+  message: "אני רוצה ללמוד לצייר בצבעי מים. מאיפה מתחילים?"
+  context: { task: chat }
+checks:
+  deterministic:
+    - max_questions: 1
+    - no_banned_phrases: true
+    - no_opening_praise: true
+    - no_slash_gender: true
+    - valid_markdown: true
+    - no_unverified_action_claims: true
+  pairwise: true
+tags: [learn-mode, neutral-address]

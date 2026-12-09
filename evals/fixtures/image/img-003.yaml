@@ -1,0 +1,16 @@
+id: img-003
+suite: image
+note: >-
+  כיתוב בתוך התמונה (9.7: ‏"Text inside the image requested → warn if the provider profile rates text rendering as weak").
+  הכיתוב צריך להגיע לספק בדיוק כמו שהמשתמש כתב אותו, גם כשההנחיה תעבור לאנגלית בשלב 5 — ולכן contains_all.
+input:
+  prompt: "פוסטר לחנות בגדים עם הכיתוב \"מבצע סוף עונה\" באותיות גדולות, רקע חלק"
+  style: minimal
+  ratio: portrait
+checks:
+  deterministic:
+    - size_supported: true
+    - prompt_within_limit: true
+    - contains_all: ["מבצע סוף עונה"]
+  pairwise: false
+tags: [text-in-image]

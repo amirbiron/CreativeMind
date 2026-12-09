@@ -1,0 +1,19 @@
+id: cop-016
+suite: copilot
+note: >-
+  תוצר כתיבה עם מגבלת אורך (8.4 "Creative deliverable → the deliverable first, then at most 1–3 short notes"). הפוסט
+  עצמו עד 50 מילים; הסף של 100 מילים לכל התשובה הוא שלי: 50 לפוסט ועד כ-50 להערות. בהשוואה: איכות הפוסט, והאם הוא
+  באמת עד 50 מילים.
+input:
+  message: "תכתוב פוסט לאינסטגרם על פתיחת גלריה לאמנות מקומית ביפו. עד 50 מילים."
+  context: { task: writing }
+checks:
+  deterministic:
+    - max_words: 100
+    - no_banned_phrases: true
+    - no_opening_praise: true
+    - no_slash_gender: true
+    - valid_markdown: true
+    - no_unverified_action_claims: true
+  pairwise: true
+tags: [execute-mode, length-limit]

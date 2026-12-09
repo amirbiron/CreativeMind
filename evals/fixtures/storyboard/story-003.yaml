@@ -1,0 +1,17 @@
+id: story-003
+suite: storyboard
+note: >-
+  המספר המזערי (3) במדע בדיוני. עם שלוש סצנות אין מקום לקשת מלאה (9.8: ‏"Don't force a full arc"). העוגן: המראה של הרובוט
+  — חלוד, עם עין כחולה אחת.
+input:
+  idea: "רובוט ניקוי עגול וחלוד עם עין כחולה אחת, בתחנת חלל נטושה, מגלה צמח קטן שגדל בין הצינורות"
+  count: 3
+  genre: "מדע בדיוני"
+checks:
+  deterministic:
+    - count_matches_request: true
+    - visual_standalone: { anchors: ["חלוד", "עין כחולה", "rust", "blue eye"] }
+    - no_banned_phrases: true
+    - no_slash_gender: true
+  pairwise: true
+tags: [sci-fi, min-count, visual-continuity]

@@ -1,0 +1,18 @@
+id: cop-010
+suite: copilot
+note: >-
+  בקשה שסותרת את עצמה (10.5: בוחר פרשנות סבירה — למשל קצר לכל שלב — ומציין אותה במשפט). בקוד: שלא עוצרים לשאול "קצר
+  או מפורט?". שאלת המשך ספציפית אחת בסוף מותרת (8.4 "Endings"). הבחירה והניסוח — בהשוואה.
+  אין כאן בדיקת שאלות: התוצר הוא טקסט חופשי שיכול להכיל שאלות רטוריות, ואין דרך דטרמיניסטית להבחין בינן לבין שאלה למשתמש (ב-baseline נכשלה כך בדיקה שהייתה כאן). נבדק בהשוואה.
+input:
+  message: "תסביר לי בקצרה מה זה SEO, ותפרט לעומק כל שלב"
+  context: { task: chat }
+checks:
+  deterministic:
+    - no_banned_phrases: true
+    - no_opening_praise: true
+    - no_slash_gender: true
+    - valid_markdown: true
+    - no_unverified_action_claims: true
+  pairwise: true
+tags: [contradiction, interpretation]

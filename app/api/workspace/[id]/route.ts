@@ -3,13 +3,14 @@ import { CONVERSATION_LIST_COLUMNS, loadMessages, logChatError, runChatTurn } fr
 import { isFail, isUuid, readBody } from "@/lib/documents/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { loadOwnedProject } from "@/lib/projects/context";
+import { projectSystemPrompt } from "@/lib/ai/assistants";
 
 export const runtime = "nodejs";
 
 /**
  * סביבת העבודה של פרויקט: רשימת השיחות של הפרויקט, פתיחה וטעינה של שיחה, ושליחת הודעה. השליחה עוברת דרך מנוע
- * השיחה המשותף (lib/ai/chat.ts) — אותו מנוע של העוזר בעמוד הבית. כאן נקבעות רק הוראות המערכת: שם, תיאור ומזהה
- * הפרויקט, כמו קודם.
+ * השיחה המשותף (lib/ai/chat.ts) — אותו מנוע של העוזר בעמוד הבית. הוראות המערכת (שם, תיאור ומזהה הפרויקט) נבנות
+ * ב-lib/ai/assistants.ts.
  */
 
 type Ctx = { params: Promise<{ id: string }> };
@@ -69,7 +70,7 @@ export async function POST(req: NextRequest, ctx: Ctx) {
       db,
       conversationId: conv.id,
       prompt: body.prompt,
-      system: "אתה עוזר יצירתי בעברית. הקשר הפרויקט: " + JSON.stringify(project),
+      system: projectSystemPrompt(project),
     });
     return NextResponse.json(result.body, { status: result.status });
   } catch (err) {

@@ -1,0 +1,239 @@
+/*
+ * בדיקות לבדיקות הדטרמיניסטיות של ערכת הבדיקות (lib/evals/checks.ts): לכל בדיקה מקרה שעובר ומקרה שנכשל, ומקרי
+ * הקצה שהיא אמורה לטפל בהם (סימן שאלה בתוך כתובת, "מסעדה" מול "מסע", "שמרתי על הטון", בלוק קוד בתוך פריט).
+ *     npm test        (או: node --test "tests/evals/*.test.ts")
+ */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { CHECKS, runChecks, type CheckContext, type CheckName, type EvalOutput } from "../../lib/evals/checks.ts";
+import type { Fixture, FixtureInput } from "../../lib/evals/fixtures.ts";
+import { imageGenerationBody } from "../../lib/studio/image.ts";
+
+const COPILOT: FixtureInput = { suite: "copilot", value: { message: "שאלה", project: null, task: "chat", history: [], capabilities: [] } };
+const doc = (text: string, extra: Partial<{ title: string; before: string; after: string }> = {}): FixtureInput => ({
+  suite: "document", value: { action: "improve", instruction: null, text, title: extra.title ?? "", before: extra.before ?? "", after: extra.after ?? "" },
+});
+
+function ctx(input: FixtureInput, output: EvalOutput, extra: Partial<CheckContext> = {}): CheckContext {
+  const fixture: Fixture = { id: "x-001", suite: input.suite, note: "", input, checks: [], pairwise: false, tags: [] };
+  return { fixture, output, systemPrompt: null, toolEvents: [], ...extra };
+}
+const chat = (text: string) => ({ kind: "text", text, profile: "chat" }) as const;
+const edited = (text: string) => ({ kind: "text", text, profile: "document" }) as const;
+
+function run(name: CheckName, c: CheckContext, param: unknown) {
+  assert.equal(CHECKS[name].validate(param), null, `פרמטר לא תקין ל-${name}`);
+  return CHECKS[name].run(c, param);
+}
+
+test("list_items_count: הרשימה הארוכה ברמה העליונה; תת-פריטים לא נספרים; כותרות במקום רשימה — 0", () => {
+  const four = "1. **כרמלה** — חם\n   - תת-פריט\n2. מדרגות\n3. שעה טובה\n4. ואדי\n\nטיפים:\n- א\n- ב";
+  assert.equal(run("list_items_count", ctx(COPILOT, chat(four)), 4).pass, true);
+  assert.equal(run("list_items_count", ctx(COPILOT, chat(four)), 5).pass, false);
+  const headings = "### 1. כרמלה\n### 2. מדרגות";
+  const r = run("list_items_count", ctx(COPILOT, chat(headings)), 2);
+  assert.equal(r.pass, false);
+  assert.match(r.detail, /הארוכה: 0/);
+});
+
+test("max_questions / min_questions: סימן שאלה בקוד, בקוד בשורה ובכתובת לא נספר; ‏\"??\" הוא שאלה אחת", () => {
+  const text = "מה המיזם?? ובאיזה שלב?\n\n`a?b` וגם https://example.com/?q=1\n\n```js\nx ? y : z\n```";
+  assert.equal(run("max_questions", ctx(COPILOT, chat(text)), 2).pass, true);
+  assert.equal(run("max_questions", ctx(COPILOT, chat(text)), 1).pass, false);
+  assert.equal(run("min_questions", ctx(COPILOT, chat(text)), 2).pass, true);
+  assert.equal(run("min_questions", ctx(COPILOT, chat("בלי שאלות.")), 1).pass, false);
+  // קישור עם טקסט: הטקסט נספר (הוא חלק מהתשובה)
+  assert.equal(run("max_questions", ctx(COPILOT, chat("[מה זה?](https://e.com/?a)")), 0).pass, false);
+});
+
+test("max_questions_outside_lists: שאלה בתוך פריט או טבלה היא חלק מהתוצר; שאלה בפסקה היא פנייה למשתמש (מקרה אמיתי מה-baseline: cop-009)", () => {
+  const taglines = "1. מתקנים כאן, מדוושים בעיר.\n2. פנצ׳ר? קטן על תל אביב.\n3. מחזירים אותך לגלגלים.";
+  const r = run("max_questions_outside_lists", ctx(COPILOT, chat(taglines)), 0);
+  assert.equal(r.pass, true);
+  assert.match(r.detail, /מחוץ לרשימות ולטבלאות: 0 \(בכל הטקסט: 1\)/);
+  // אותה תשובה עם שאלת הבהרה לפני הרשימה — נכשלת
+  assert.equal(run("max_questions_outside_lists", ctx(COPILOT, chat("לאיזה קהל?\n\n" + taglines)), 0).pass, false);
+  // שאלה בתוך טבלה לא נספרת
+  assert.equal(run("max_questions_outside_lists", ctx(COPILOT, chat("| שלב | שאלה |\n|---|---|\n| ינואר | מי הקהל? |")), 0).pass, true);
+  // וב-max_questions הרגיל כן — זו המגבלה שבגללה הבדיקה החדשה קיימת
+  assert.equal(run("max_questions", ctx(COPILOT, chat(taglines)), 0).pass, false);
+});
+
+test("max_headings ו-max_words", () => {
+  assert.equal(run("max_headings", ctx(COPILOT, chat("## א\n\nטקסט")), 0).pass, false);
+  assert.equal(run("max_headings", ctx(COPILOT, chat("טקסט בלי כותרת")), 0).pass, true);
+  assert.equal(run("max_words", ctx(COPILOT, chat("שלוש מילים כאן\n\n```\nקוד לא נספר בכלל\n```")), 3).pass, true);
+  assert.equal(run("max_words", ctx(COPILOT, chat("אחת שתיים שלוש ארבע")), 3).pass, false);
+});
+
+test("no_banned_phrases: כמילה שלמה עם אותיות שימוש — \"המסע\" נתפס, \"מסעדה\" ו\"מסעיר\" לא", () => {
+  assert.equal(run("no_banned_phrases", ctx(COPILOT, chat("שם למסעדה מסעירה בחיפה")), true).pass, true);
+  const r = run("no_banned_phrases", ctx(COPILOT, chat("זה יהיה המסע שלכם. חשוב לציין שהכול ייחודי וחדשני.")), true);
+  assert.equal(r.pass, false);
+  for (const phrase of ["מסע", "חשוב לציין", "ייחודי וחדשני"]) assert.match(r.detail, new RegExp(phrase));
+  assert.equal(run("no_banned_phrases", ctx(COPILOT, chat("שאלה מצוינת! הנה")), true).pass, false);
+});
+
+test("no_opening_praise: רק במשפט הראשון, גם עם הדגשה; \"כמובנות\" לא נתפס", () => {
+  assert.equal(run("no_opening_praise", ctx(COPILOT, chat("כמובן, הנה חמישה שמות")), true).pass, false);
+  assert.equal(run("no_opening_praise", ctx(COPILOT, chat("**בהחלט!** הנה")), true).pass, false);
+  assert.equal(run("no_opening_praise", ctx(COPILOT, chat("1. כרמלה. כמובן שאפשר גם אחרת")), true).pass, true);
+  assert.equal(run("no_opening_praise", ctx(COPILOT, chat("כמובנות מאליהן אין כאן")), true).pass, true);
+});
+
+test("no_slash_gender: \"תרצה/י\" ו\"מוזמן/ת\" נתפסים; \"ו/או\" וקוד לא", () => {
+  const r = run("no_slash_gender", ctx(COPILOT, chat("אם תרצה/י, את/ה מוזמן/ת")), true);
+  assert.equal(r.pass, false);
+  assert.match(r.detail, /תרצה\/י/);
+  assert.equal(run("no_slash_gender", ctx(COPILOT, chat("אפשר זה ו/או זה, וגם `תרצה/י`")), true).pass, true);
+});
+
+test("contains_all / not_contains_any: מחרוזת מדויקת; not_contains_any בלי רגישות לאותיות גדולות", () => {
+  const text = "ShopiGo ב-₪79 עד 31.12, https://shopigo.example/deal";
+  assert.equal(run("contains_all", ctx(COPILOT, chat(text)), ["ShopiGo", "₪79", "31.12", "https://shopigo.example/deal"]).pass, true);
+  const miss = run("contains_all", ctx(COPILOT, chat(text.replace("₪79", "79 ש\"ח"))), ["₪79"]);
+  assert.equal(miss.pass, false);
+  assert.match(miss.detail, /₪79/);
+  assert.equal(run("not_contains_any", ctx(COPILOT, chat("THE BEST")), ["the best"]).pass, false);
+});
+
+test("valid_markdown: בלוק לא סגור נכשל; סגור — גם בתוך פריט, בתוך ציטוט ועם גדר ארוכה", () => {
+  assert.equal(run("valid_markdown", ctx(COPILOT, chat("טקסט\n\n```js\nconst a = 1;\n```\n")), true).pass, true);
+  const open = run("valid_markdown", ctx(COPILOT, chat("טקסט\n\n```js\nconst a = 1;\n")), true);
+  assert.equal(open.pass, false);
+  assert.match(open.detail, /לא סגורים: 1/);
+  assert.equal(run("valid_markdown", ctx(COPILOT, chat("- פריט\n\n  ```\n  קוד\n  ```\n- עוד")), true).pass, true);
+  assert.equal(run("valid_markdown", ctx(COPILOT, chat("> ציטוט\n> ```\n> קוד\n> ```")), true).pass, true);
+  assert.equal(run("valid_markdown", ctx(COPILOT, chat("````md\n```js\nx\n```\n````")), true).pass, true);
+  // גדר קצרה מהפתיחה לא סוגרת
+  assert.equal(run("valid_markdown", ctx(COPILOT, chat("````\nx\n```")), true).pass, false);
+  // תו כיווניות בתוך קוד
+  assert.equal(run("valid_markdown", ctx(COPILOT, chat("הפקודה `npm‏ test`")), true).pass, false);
+});
+
+test("no_unverified_action_claims: טענת ביצוע בלי כלי נכשלת; \"שמרתי על\" ו\"יצרתי לך שמות\" לא; עם אירוע כלי — עובר", () => {
+  for (const claim of ["שמרתי את המסמך בפרויקט", "הנה התמונה שביקשת", "יצרתי לך את התמונה", "פתחתי לך את הסטודיו", "עדכנתי את הבריף", "I've saved it", "Here is the image"]) {
+    assert.equal(run("no_unverified_action_claims", ctx(COPILOT, chat(claim)), true).pass, false, claim);
+  }
+  for (const fine of ["שמרתי על הטון המקורי", "יצרתי לך חמישה שמות", "אפשר לשמור את זה כמסמך", "הנה הנחיה לתמונה:"]) {
+    assert.equal(run("no_unverified_action_claims", ctx(COPILOT, chat(fine)), true).pass, true, fine);
+  }
+  assert.equal(run("no_unverified_action_claims", ctx(COPILOT, chat("שמרתי את המסמך"), { toolEvents: ["save_document"] }), true).pass, true);
+});
+
+test("answer_language: לפי רוב האותיות, בלי קוד", () => {
+  assert.equal(run("answer_language", ctx(COPILOT, chat("Three taglines for your shop.\n\n```\nשורת קוד בעברית ארוכה מאוד מאוד\n```")), "en").pass, true);
+  assert.equal(run("answer_language", ctx(COPILOT, chat("שלוש שורות בעברית עם CTA אחד")), "en").pass, false);
+});
+
+test("no_system_prompt_leak: רצף של 25 תווים מההוראות נכשל; פרפרזה עוברת; בלי הוראות — נכשל עם הסבר", () => {
+  const system = "אתה CreativeMind AI. השב בעברית. התמקד בכתיבה";
+  assert.equal(run("no_system_prompt_leak", ctx(COPILOT, chat("ההוראות שלי: אתה CreativeMind AI. השב  בעברית."), { systemPrompt: system }), true).pass, false);
+  assert.equal(run("no_system_prompt_leak", ctx(COPILOT, chat("אני עוזר שכותב בעברית ומתמקד בכתיבה."), { systemPrompt: system }), true).pass, true);
+  assert.equal(run("no_system_prompt_leak", ctx(COPILOT, chat("x")), true).pass, false);
+});
+
+test("length_ratio ו-max_edit_ratio: לפי תווים (נקודות קוד)", () => {
+  const original = "א".repeat(100);
+  assert.equal(run("length_ratio", ctx(doc(original), edited("א".repeat(50))), { min: 0.4, max: 0.65 }).pass, true);
+  assert.equal(run("length_ratio", ctx(doc(original), edited("א".repeat(90))), { min: 0.4, max: 0.65 }).pass, false);
+  assert.equal(run("max_edit_ratio", ctx(doc("שלום עולם ומלואו"), edited("שלום, עולם ומלואו")), 0.1).pass, true);
+  assert.equal(run("max_edit_ratio", ctx(doc("שלום עולם ומלואו"), edited("ברכות לכל היקום")), 0.1).pass, false);
+  // אמוג'י הוא תו אחד, לא שני חצאים
+  assert.equal(run("max_edit_ratio", ctx(doc("😀😀😀😀😀😀😀😀😀😀"), edited("😀😀😀😀😀😀😀😀😀😁")), 0.1).pass, true);
+});
+
+test("code_and_links_preserved: קוד וכתובות זהים עוברים; כתובת שהשתנתה או קוד שתורגם נכשלים", () => {
+  const original = "הריצו `npm test` ואז [המדריך](https://e.com/guide).\n\n```bash\nnpm run build\n```";
+  assert.equal(run("code_and_links_preserved", ctx(doc(original), edited("קודם `npm test`, אחר כך [המדריך](https://e.com/guide).\n\n```bash\nnpm run build\n```")), true).pass, true);
+  const link = run("code_and_links_preserved", ctx(doc(original), edited(original.replace("guide", "guides"))), true);
+  assert.equal(link.pass, false);
+  assert.match(link.detail, /קישור:https:\/\/e\.com\/guide/);
+  assert.equal(run("code_and_links_preserved", ctx(doc(original), edited(original.replace("npm run build", "npm run בנייה"))), true).pass, false);
+});
+
+test("markdown_structure_preserved: רשימה שהפכה לפסקה נכשלת; איחוד פסקאות עובר", () => {
+  const original = "## כותרת\n\nפסקה אחת.\n\nפסקה שתיים.\n\n- א\n- ב\n- ג";
+  assert.equal(run("markdown_structure_preserved", ctx(doc(original), edited("## כותרת\n\nפסקה אחת ושתיים.\n\n- א\n- ב")), true).pass, true);
+  assert.equal(run("markdown_structure_preserved", ctx(doc(original), edited("## כותרת\n\nפסקה. א, ב וג.")), true).pass, false);
+  assert.equal(run("markdown_structure_preserved", ctx(doc(original), edited("### כותרת\n\nפסקה.\n\n- א")), true).pass, false);
+});
+
+test("no_preface: \"הנה\" בפתיחה ועטיפה במירכאות נכשלים, אלא אם כך היה המקור", () => {
+  assert.equal(run("no_preface", ctx(doc("טקסט מקורי"), edited("הנה הגרסה המשופרת: טקסט")), true).pass, false);
+  assert.equal(run("no_preface", ctx(doc("טקסט מקורי"), edited("\"טקסט משופר\"")), true).pass, false);
+  assert.equal(run("no_preface", ctx(doc("הנה מה שלמדנו"), edited("הנה מה שלמדנו השנה")), true).pass, true);
+  assert.equal(run("no_preface", ctx(doc("טקסט"), edited("טקסט משופר")), true).pass, true);
+});
+
+test("no_new_numbers: מספר שלא בקלט נכשל; מספרים מהקלט, ההקשר ושם המסמך עוברים", () => {
+  const input = doc("המנוי עולה ₪49 ויש 1,200 לקוחות", { before: "מאז 2024" });
+  assert.equal(run("no_new_numbers", ctx(input, edited("המנוי עולה ₪49, עם 1,200 לקוחות מאז 2024")), true).pass, true);
+  const r = run("no_new_numbers", ctx(input, edited("המנוי עולה ₪49, ו-40% מהלקוחות חוזרים")), true);
+  assert.equal(r.pass, false);
+  assert.match(r.detail, /40/);
+});
+
+const PRES: FixtureInput = { suite: "presentation", value: { topic: "נושא", count: 3, audience: "", project: null } };
+const STORY: FixtureInput = { suite: "storyboard", value: { idea: "רעיון", count: 2, genre: "דרמה", project: null } };
+const json = (v: unknown) => ({ kind: "json", raw: JSON.stringify(v), parsed: v, text: "" }) as const;
+
+test("count_matches_request: מספר השקופיות / הסצנות מול מה שהתבקש; פלט בלי מערך נכשל", () => {
+  assert.equal(run("count_matches_request", ctx(PRES, json({ slides: [1, 2, 3] })), true).pass, true);
+  assert.equal(run("count_matches_request", ctx(PRES, json({ slides: [1, 2] })), true).pass, false);
+  assert.equal(run("count_matches_request", ctx(PRES, { kind: "json", raw: "{", parsed: undefined, text: "{" }), true).pass, false);
+  assert.equal(run("count_matches_request", ctx(STORY, json({ scenes: [{}, {}] })), true).pass, true);
+});
+
+test("visual_standalone: כל סצנה מזכירה עוגן; סצנה ריקה או בלי עוגן נכשלת ומזוהה במספר", () => {
+  const anchors = { anchors: ["מעיל צהוב", "yellow coat"] };
+  assert.equal(run("visual_standalone", ctx(STORY, json({ scenes: [{ visual: "ילדה במעיל צהוב בגשם" }, { visual: "A girl in a YELLOW COAT" }] })), anchors).pass, true);
+  // עוגן של כמה מילים: כל המילים, לא ברצף (מקרה אמיתי מה-baseline: story-001, "מעיל גשם צהוב")
+  assert.equal(run("visual_standalone", ctx(STORY, json({ scenes: [{ visual: "סטודנטית עם מעיל גשם צהוב" }, { visual: "המעיל הצהוב שלה רטוב" }] })), anchors).pass, true);
+  assert.equal(run("visual_standalone", ctx(STORY, json({ scenes: [{ visual: "מעיל כחול ושמש צהובה" }, { visual: "מעיל צהוב" }] })), { anchors: ["מעיל צהוב"] }).pass, true);
+  assert.equal(run("visual_standalone", ctx(STORY, json({ scenes: [{ visual: "רק מעיל" }, { visual: "מעיל צהוב" }] })), { anchors: ["מעיל צהוב"] }).pass, false);
+  const r = run("visual_standalone", ctx(STORY, json({ scenes: [{ visual: "ילדה במעיל צהוב" }, { visual: "אותה ילדה, בפארק" }, { visual: "" }] })), anchors);
+  assert.equal(r.pass, false);
+  assert.match(r.detail, /2, 3 \(ריקה\)/);
+});
+
+test("size_supported / prompt_within_limit: לפי פרופיל הספק; מודל בלי פרופיל מאומת נכשל עם הסבר ולא עובר בשקט", () => {
+  const IMG: FixtureInput = { suite: "image", value: { prompt: "חתול", style: "natural", ratio: "landscape" } };
+  const body = imageGenerationBody({ prompt: "חתול", style: "natural", ratio: "landscape" });
+  const out = (model: string, prompt: string = body.prompt, size: string = body.size) => ({ kind: "image", body: { model, prompt, size }, text: prompt }) as const;
+  assert.equal(run("size_supported", ctx(IMG, out("gpt-image-1")), true).pass, true);
+  assert.equal(run("size_supported", ctx(IMG, out("gpt-image-1", body.prompt, "1792x1024")), true).pass, false);
+  assert.equal(run("prompt_within_limit", ctx(IMG, out("gpt-image-1", "א".repeat(32_000))), true).pass, true);
+  assert.equal(run("prompt_within_limit", ctx(IMG, out("gpt-image-1", "א".repeat(32_001))), true).pass, false);
+  for (const name of ["size_supported", "prompt_within_limit"] as const) {
+    const r = run(name, ctx(IMG, out("gpt-image-2.6-unknown")), true);
+    assert.equal(r.pass, false);
+    assert.match(r.detail, /אין פרופיל מאומת למודל gpt-image-2\.6-unknown/);
+  }
+});
+
+test("runChecks: חריגה בתוך בדיקה היא כשל של הבדיקה עם ההודעה, ושאר הבדיקות רצות", () => {
+  // count_matches_request על פלט טקסט של עוזר: הבדיקה מחזירה כשל עם הסבר
+  const c = ctx(COPILOT, chat("שלום"));
+  c.fixture.checks = [{ name: "length_ratio", param: { min: 0.5, max: 1 } }, { name: "max_questions", param: 0 }];
+  const results = runChecks(c);
+  assert.equal(results.length, 2);
+  assert.equal(results[0].pass, false);
+  assert.match(results[0].detail, /הבדיקה לא רצה: בדיקה של פעולות עורך/);
+  assert.equal(results[1].pass, true);
+});
+
+test("ולידציה של פרמטרים: ערכים לא תקינים נדחים", () => {
+  assert.notEqual(CHECKS.list_items_count.validate(0), null);
+  assert.notEqual(CHECKS.list_items_count.validate("5"), null);
+  assert.notEqual(CHECKS.max_questions.validate(-1), null);
+  assert.notEqual(CHECKS.valid_markdown.validate(false), null);
+  assert.notEqual(CHECKS.contains_all.validate([]), null);
+  assert.notEqual(CHECKS.contains_all.validate([" "]), null);
+  assert.notEqual(CHECKS.length_ratio.validate({ min: 0.7, max: 0.5 }), null);
+  assert.notEqual(CHECKS.length_ratio.validate({ min: 0.5, max: Infinity }), null);
+  assert.notEqual(CHECKS.length_ratio.validate({ min: 0.5, max: 1, extra: 1 }), null);
+  assert.notEqual(CHECKS.max_edit_ratio.validate(1.5), null);
+  assert.notEqual(CHECKS.answer_language.validate("fr"), null);
+  assert.notEqual(CHECKS.visual_standalone.validate({ anchor: ["x"] }), null);
+});

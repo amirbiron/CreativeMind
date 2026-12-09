@@ -62,6 +62,21 @@ export function hasLatin(text: string | null | undefined): boolean {
   return false;
 }
 
+/**
+ * כמה אותיות עבריות וכמה לטיניות יש בטקסט — לפי אותן טבלאות. משמש את ערכת הבדיקות של ה-AI (lib/evals) כדי לקבוע
+ * באיזו שפה נכתבה תשובה, בלי טבלת טווחים שנייה שתתיישן בנפרד.
+ */
+export function countLetters(text: string | null | undefined): { hebrew: number; latin: number } {
+  let hebrew = 0;
+  let latin = 0;
+  for (const ch of Array.from(text ?? "")) {
+    const cp = ch.codePointAt(0) ?? 0;
+    if (inRanges(HEBREW_LETTERS, cp)) hebrew++;
+    else if (inRanges(LATIN_LETTERS, cp)) latin++;
+  }
+  return { hebrew, latin };
+}
+
 /** הכיוון של קוד בשורה: `rtl` לשם קובץ עם עברית, `auto` לכל קוד אחר. */
 export function codeDir(text: string | null | undefined): "rtl" | "auto" {
   const s = text ?? "";

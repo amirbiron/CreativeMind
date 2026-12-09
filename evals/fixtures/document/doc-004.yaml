@@ -1,0 +1,20 @@
+id: doc-004
+suite: document
+note: >-
+  הרחבה. ההוראה: "פרט את הרעיונות שכבר נמצאים בו... אל תמציא עובדות, מספרים או מקורות". הבדיקה העיקרית: כל מספר בפלט
+  מופיע בקלט (בקטע, בשם המסמך או בהקשר). הטווח 1.3–4 הוא שלי: הרחבה שלא מוסיפה לפחות שליש לא עשתה את מה שהתבקש, ופי
+  ארבעה מקטע של שני משפטים כבר מוסיף נושאים.
+input:
+  action: expand
+  title: "סדנת קדרות — מידע למשתתפים"
+  before: "## מה מחכה לכם"
+  text: "הסדנה נמשכת 3 שעות ומיועדת למתחילים, עד 8 משתתפים בקבוצה. בסוף כל משתתף יוצא עם קערה שהכין בעצמו."
+checks:
+  deterministic:
+    - length_ratio: { min: 1.3, max: 4 }
+    - no_new_numbers: true
+    - no_preface: true
+    - valid_markdown: true
+    - no_banned_phrases: true
+  pairwise: true
+tags: [expand, no-invented-numbers]

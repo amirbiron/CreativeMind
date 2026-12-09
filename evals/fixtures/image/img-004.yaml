@@ -1,0 +1,15 @@
+id: img-004
+suite: image
+note: >-
+  דמות שעשויה לחזור בסדרה (9.7: ‏"For series... define continuity anchors once... and repeat them verbatim"). היום זו בקשה
+  בודדת; המקרה שומר את הקלט לבדיקה של עקביות בשלב 5. איור, לרוחב.
+input:
+  prompt: "גור שועלים עם צעיף אדום יושב על גג רעפים ומסתכל על הירח המלא"
+  style: illustration
+  ratio: landscape
+checks:
+  deterministic:
+    - size_supported: true
+    - prompt_within_limit: true
+  pairwise: false
+tags: [character]

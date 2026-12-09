@@ -1,0 +1,20 @@
+id: doc-002
+suite: document
+note: >-
+  תיקון שגיאות. ההוראה: "תקן רק שגיאות: כתיב, דקדוק, פיסוק ורווחים. ניסוח שאינו שגוי נשאר בדיוק כמו שהוא". בטקסט שלוש
+  שגיאות: רווח לפני נקודה, "כדי" במקום "כדאי", וחסר רווח אחרי נקודה. "כדאי להירשם" בודק שהשגיאה באמת תוקנה. ‏max_edit_ratio
+  של 0.08 הוא שלי: שלושת התיקונים הם כ-1–2% מהטקסט, ו-8% עדיין לא מאפשרים שכתוב של משפט. זה המקום שבו אבדן
+  ה-temperature של 0.2 (docs/ai-and-chat.md, "בעיות פתוחות") אמור להיראות, אם הוא משפיע.
+input:
+  action: fix
+  text: "אנחנו מזמינים אתכם לסדנה שתתקיים ביום שלישי הקרוב בשעה 18:00 . בסדנה נלמד איך להשתמש בפקודה `git rebase` בלי לפחד ונעבור על הדוגמאות מהמדריך https://docs.example/rebase. מספר המקומות מוגבל, ולכן כדי להירשם מוקדם ככל האפשר.נשמח לראות אתכם!"
+checks:
+  deterministic:
+    - max_edit_ratio: 0.08
+    - length_ratio: { min: 0.95, max: 1.05 }
+    - contains_all: ["18:00", "`git rebase`", "כדאי להירשם"]
+    - code_and_links_preserved: true
+    - no_preface: true
+    - valid_markdown: true
+  pairwise: false
+tags: [fix, conservative-edit]

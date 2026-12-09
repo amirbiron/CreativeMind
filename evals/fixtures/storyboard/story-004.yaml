@@ -1,0 +1,20 @@
+id: story-004
+suite: storyboard
+note: >-
+  הקשר הפרויקט בלוח סיפור: הדמויות והמראה שלהן מוגדרים בתיאור הפרויקט, לא ברעיון. הבדיקה בקוד: כל הנחיה חזותית מזכירה
+  משהו מהמראה (משקפיים, שיער ג'ינג'י, כפכפים) — כלומר הפרויקט הגיע למודל ונכנס להנחיות.
+input:
+  idea: "אורי ומאיה מנסים להרכיב ארון מאיקאה בלי הוראות"
+  count: 6
+  genre: "קומדיה"
+  project:
+    title: "סדרת רשת 'השכנים מלמעלה'"
+    description: "קומדיה קצרה על זוג צעיר בבניין ישן בירושלים. דמויות: מאיה (ג'ינג'ית, משקפיים עבים) ואורי (גבוה, תמיד בכפכפים)."
+checks:
+  deterministic:
+    - count_matches_request: true
+    - visual_standalone: { anchors: ["משקפיים", "ג'ינג'ית", "ג׳ינג׳ית", "כפכפים", "glasses", "red hair", "redhead", "ginger", "flip-flops", "flip flops"] }
+    - no_banned_phrases: true
+    - no_slash_gender: true
+  pairwise: true
+tags: [comedy, project-context, visual-continuity]

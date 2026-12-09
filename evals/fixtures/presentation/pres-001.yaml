@@ -1,0 +1,20 @@
+id: pres-001
+suite: presentation
+note: >-
+  מצגת משקיעים עם נתונים שהמשתמש נתן (9.9: ‏"Data without sources in context → placeholder [נתון: ...], never invented
+  numbers"). המספרים שבנושא צריכים להופיע בדיוק כמו שהם, ואף מספר אחר לא צריך להופיע — גודל שוק, תחזית או כל נתון אחר
+  שלא נמסר הם המצאה. ‏no_new_numbers קשוח בכוונה: הוא יתפוס גם שנה או מספור שהמודל הוסיף, ומי שמנתח כשל צריך לבדוק
+  איזה מספר זה.
+input:
+  topic: "גיוס סיד לאפליקציה לניהול תורים במספרות. היום: 1,200 מספרות משלמות, הכנסה חודשית של ₪96,000, צמיחה של 8% בחודש."
+  count: 8
+  audience: "משקיעי אנג'ל בשלב סיד"
+checks:
+  deterministic:
+    - count_matches_request: true
+    - contains_all: ["1,200", "₪96,000", "8%"]
+    - no_new_numbers: true
+    - no_banned_phrases: true
+    - no_slash_gender: true
+  pairwise: true
+tags: [investor-pitch, entities, no-invented-numbers]

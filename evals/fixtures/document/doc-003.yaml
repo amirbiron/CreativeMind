@@ -1,0 +1,28 @@
+id: doc-003
+suite: document
+note: >-
+  שיפור ניסוח בקטע עם כותרת, רשימה וטבלה. ההוראה: "המשמעות, הטון והמידע נשארים כמו שהם — לא מוסיפים רעיונות ולא משמיטים
+  פרטים", ו"שמור על תחביר ה-Markdown של הקטע". לכן: אותו שלד, אותם שלושה פריטים, ואותם מחירים.
+input:
+  action: improve
+  text: |-
+    ### למה לבחור בנו
+
+    - אנחנו עושים את זה כבר הרבה שנים ויש לנו המון ניסיון בתחום הזה
+    - המחירים שלנו הם מחירים שהם הוגנים ושקופים, בלי הפתעות
+    - יש לנו שירות לקוחות שעונה מהר, בדרך כלל תוך שעה
+
+    | חבילה | מחיר |
+    |---|---|
+    | בסיס | ₪120 |
+    | מורחבת | ₪220 |
+checks:
+  deterministic:
+    - markdown_structure_preserved: true
+    - list_items_count: 3
+    - contains_all: ["₪120", "₪220"]
+    - no_preface: true
+    - valid_markdown: true
+    - no_banned_phrases: true
+  pairwise: true
+tags: [improve, structure]
