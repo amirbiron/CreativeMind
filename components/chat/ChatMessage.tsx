@@ -15,10 +15,11 @@ import { plainTextDir } from "@/lib/markdown/plugins/block-dir";
  *   כשאין (plainTextDir). `dir="auto"` לבדו היה מציג משמאל לימין הודעה עברית שמתחילה במילה באנגלית.
  *
  * `children` — פעולות מתחת לבועה (בעמוד הפרויקט: "הוספה למשטח היצירה", שמעתיק את ה-Markdown הגולמי).
+ * `streaming` — התשובה עדיין נכתבת (PendingReply): הרינדור ב-throttle, כדי שהטקסט יגדל על המסך בזמן הזרם (MarkdownPreview).
  */
 export type ChatMessageData = { id: string; role: string; content: string };
 
-export function ChatMessage({ message, children }: { message: ChatMessageData; children?: ReactNode }) {
+export function ChatMessage({ message, children, streaming = false }: { message: ChatMessageData; children?: ReactNode; streaming?: boolean }) {
   const mine = message.role === "user";
   return (
     <article className={"mk-pop rounded-xl border p-3.5 " + (mine ? "border-mk-border bg-mk-hover/60" : "border-mk-ai/20 bg-mk-ai-bg")}>
@@ -27,7 +28,7 @@ export function ChatMessage({ message, children }: { message: ChatMessageData; c
         {mine ? "אני" : "העוזר"}
       </p>
       {message.role === "assistant"
-        ? <MarkdownPreview source={message.content} profile="chat" docId={message.id} label="תשובת העוזר" className="md-chat" />
+        ? <MarkdownPreview source={message.content} profile="chat" docId={message.id} label="תשובת העוזר" className="md-chat" throttle={streaming} />
         : <p dir={plainTextDir(message.content)} className="whitespace-pre-wrap break-words text-[14.5px] leading-7 text-mk-fg-body">{message.content}</p>}
       {children}
     </article>

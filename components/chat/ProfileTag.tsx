@@ -7,7 +7,8 @@ import { WORK_PROFILES, WORK_PROFILE_LABELS, type WorkProfile } from "@/lib/ai/w
  * תגית פרופיל העבודה (המפרט V2, "פרופילי עבודה"): תג קטן שמציג את הפרופיל הנוכחי, ולחיצה עליו פותחת בחירה. ברירת המחדל
  * "אוטומטי" — אז לא נשלחת הוראת פרופיל. הבחירה היא בחירה מקומית של הדף ונשלחת עם כל הודעה; היא לא נשמרת עם השיחה.
  * ‏<select> רגיל ולא תפריט מותאם: בטאבלט ובטלפון הוא פותח את הבורר של המערכת, והוא נגיש בלי עבודה נוספת. סגול, כי
- * הסגול שמור ל-AI (Mark_Design.md).
+ * הסגול שמור ל-AI (Mark_Design.md). בלי outline-none: הוא בשכבת utilities, שגוברת על טבעת המיקוד הגלובלית (‏:focus-visible
+ * ב-app/globals.css, בשכבת base), ומשתמש מקלדת לא היה רואה שהבורר ממוקד.
  */
 export function ProfileTag({ value, onChange, disabled }: { value: WorkProfile | null; onChange: (v: WorkProfile | null) => void; disabled?: boolean }) {
   return (
@@ -18,7 +19,7 @@ export function ProfileTag({ value, onChange, disabled }: { value: WorkProfile |
         value={value ?? "auto"}
         disabled={disabled}
         onChange={(e) => onChange(e.target.value === "auto" ? null : (e.target.value as WorkProfile))}
-        className="cursor-pointer appearance-none bg-transparent text-[12.5px] text-mk-ai-ink outline-none disabled:cursor-not-allowed"
+        className="cursor-pointer appearance-none bg-transparent text-[12.5px] text-mk-ai-ink disabled:cursor-not-allowed"
       >
         <option value="auto">{WORK_PROFILE_LABELS.auto}</option>
         {WORK_PROFILES.map((p) => <option key={p} value={p}>{WORK_PROFILE_LABELS[p]}</option>)}

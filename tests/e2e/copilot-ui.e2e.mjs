@@ -12,7 +12,7 @@
  *     node tests/e2e/copilot-ui.e2e.mjs            # או BASE=http://127.0.0.1:PORT
  */
 import { createRequire } from "node:module";
-import { CONVERSATION_ID, PROJECT_ID, USER_ID, startFakeBackend } from "./fake-backend.mjs";
+import { CONVERSATION_ID, FAST_STREAM, FAST_STREAM_GAP_MS, FAST_STREAM_PARTS, PROJECT_ID, USER_ID, startFakeBackend } from "./fake-backend.mjs";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
@@ -66,6 +66,40 @@ try {
   ok(/grammatical_gender/.test(sent?.messages?.[1]?.content ?? ""), "הודעת ההקשר נשלחה אחרי ההוראות");
   await page.close();
 
+  // --- זרם מהיר, כמו של מודל אמיתי: חתיכה כל FAST_STREAM_GAP_MS — פחות מההשהיה של הרינדור. הטקסט עדיין צריך לגדול ---
+  const fastPage = await context.newPage();
+  await fastPage.route("**/api/conversations", (route) => route.request().method() === "POST"
+    ? route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ conversation: { id: CONVERSATION_ID, title: "שיחה חדשה" } }) })
+    : route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ conversations: [] }) }));
+  await fastPage.goto(BASE + "/");
+  // טבעת המיקוד של בורר הפרופיל, כשמגיעים אליו במקלדת (outline-none היה מבטל אותה)
+  // מתחילת העמוד, במקלדת בלבד, עד שמגיעים לבורר (הוא לפני תיבת הטקסט בסדר המעבר)
+  await fastPage.locator("body").click({ position: { x: 5, y: 5 } });
+  let ring = null;
+  for (let i = 0; i < 40 && !ring; i++) {
+    await fastPage.keyboard.press("Tab");
+    ring = await fastPage.evaluate(() => {
+      const el = document.activeElement;
+      return el?.tagName === "SELECT" ? { style: getComputedStyle(el).outlineStyle, width: getComputedStyle(el).outlineWidth } : null;
+    });
+  }
+  ok(ring?.style === "solid" && ring.width === "2px", `בורר הפרופיל: טבעת מיקוד נראית כשמגיעים אליו במקלדת (${JSON.stringify(ring)})`);
+
+  await fastPage.getByLabel("תיאור הרעיון").fill(FAST_STREAM);
+  await fastPage.getByRole("button", { name: /מתחילים ליצור/ }).click();
+  const fastSeen = [];
+  const fastStarted = Date.now();
+  while (Date.now() - fastStarted < 8000) {
+    const partial = await fastPage.locator('[aria-busy="true"] article').allTextContents();
+    if (partial.length) fastSeen.push(partial[0]);
+    if (fastSeen.length && !(await fastPage.locator('[aria-busy="true"]').count())) break;
+    await fastPage.waitForTimeout(20);
+  }
+  const fastDistinct = [...new Set(fastSeen)];
+  ok(fastDistinct.length >= 3, `זרם מהיר (חתיכה כל ${FAST_STREAM_GAP_MS}ms): הטקסט גדל על המסך בזמן הזרם, ולא נשאר בחתיכה הראשונה (${fastDistinct.length} מצבים)`);
+  await fastPage.getByText(FAST_STREAM_PARTS.at(-1).trim()).waitFor();
+  await fastPage.close();
+
   // --- בריף הפרויקט ---
   const a = await context.newPage();
   await a.goto(BASE + `/projects/${PROJECT_ID}`);
@@ -77,18 +111,35 @@ try {
 
   await a.getByRole("button", { name: "עריכת הבריף" }).click();
   await a.getByLabel("קהל").fill("תושבי השכונה");
+  // השמירה מתעכבת, וכותבים בשדה אחר בזמן שהיא בדרך: מה שנכתב בינתיים לא נמחק כשהתשובה חוזרת
+  await a.route("**/api/projects/*/brief", async (route) => {
+    if (route.request().method() === "PUT") await new Promise((r) => setTimeout(r, 700));
+    await route.continue();
+  });
   await a.getByRole("button", { name: /שמירת הבריף/ }).click();
+  await a.getByLabel("מסר מרכזי").fill("נכתב בזמן השמירה");
   await a.getByText("הבריף נשמר").waitFor();
   const save = fake.log.filter((c) => c.path === "/rest/v1/rpc/save_project_brief").at(-1)?.body;
   ok(save?.p_audience === "תושבי השכונה", "השמירה שלחה את השדה שנערך");
+  ok(await a.getByLabel("מסר מרכזי").inputValue() === "נכתב בזמן השמירה" && await a.getByRole("button", { name: /שמירת הבריף/ }).isEnabled(),
+    "עריכה בזמן השמירה נשארת בטופס, ואפשר לשמור אותה");
 
   // לשונית שנטענה לפני השמירה: השרת מסרב, הטיוטה נשארת, ומוצעת טעינה מחדש
   await b.getByRole("button", { name: "עריכת הבריף" }).click();
+  // התקרה נספרת בתווים, כמו בשרת: 999 אותיות ואמוג'י הם 1,000 — מותר (maxLength היה סופר את האמוג'י כשניים וחוסם)
+  await b.getByLabel("מטרה").fill("א".repeat(1001));
+  ok(await b.getByText("ארוך מדי: 1,001 תווים").isVisible() && !(await b.getByRole("button", { name: /שמירת הבריף/ }).isEnabled()),
+    "מעל 1,000 תווים: הודעה ליד השדה, והשמירה מושבתת");
+  await b.getByLabel("מטרה").fill("א".repeat(999) + "😀");
+  ok(await b.getByText(/ארוך מדי/).count() === 0 && (await b.getByLabel("מטרה").inputValue()).endsWith("😀"), "999 אותיות ואמוג'י: בלי הודעה, והאמוג'י לא נחתך");
   await b.getByLabel("טון").fill("רשמי");
   await b.getByRole("button", { name: /שמירת הבריף/ }).click();
   await b.getByText("הבריף השתנה בלשונית אחרת").waitFor();
   ok(await b.getByLabel("טון").inputValue() === "רשמי", "אחרי הסירוב הטיוטה עדיין בטופס");
   ok(await b.getByRole("button", { name: /טעינת הגרסה העדכנית/ }).count() === 1, "מוצע לטעון את הגרסה העדכנית");
+  await b.getByRole("button", { name: /טעינת הגרסה העדכנית/ }).click();
+  await b.getByText("נטענה הגרסה העדכנית").waitFor();
+  ok(await b.getByLabel("קהל").inputValue() === "תושבי השכונה", "הטעינה מחדש מביאה את מה שנשמר בלשונית האחרת");
   await a.close();
   await b.close();
 

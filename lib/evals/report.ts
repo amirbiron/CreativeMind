@@ -133,7 +133,7 @@ export function renderReport(run: RunResult): string {
     const usage = cases.map((c) => c.response?.usage);
     out.push(`| ${SUITE_LABELS[suite]} | ${cases.length} | ${cases.filter((c) => c.route?.accepted).length} | ${checked.filter((c) => c.checks!.every((r) => r.pass)).length} | ${allChecks.filter((r) => r.pass).length} / ${allChecks.length} | ${cases.filter((c) => c.error).length} | ${n(sum(usage.map((u) => u?.prompt_tokens)))} / ${n(sum(usage.map((u) => u?.completion_tokens)))} / ${n(sum(usage.map((u) => u?.reasoning_tokens)))} |`);
   }
-  out.push("", "\"הגיעו למשתמש\": התשובה עברה את מה שהנתיב בודק לפני שהוא מחזיר אותה (JSON תקין, לא ריקה, לא נקטעה). בתמונות — הבקשה נבנתה.", "");
+  out.push("", "\"הגיעו למשתמש\": התשובה עברה את מה שהנתיב בודק לפני שהוא מחזיר אותה — בעוזרים: לא ריקה (תשובה שנקטעה בתקרת האורך עדיין מגיעה, כמו בנתיב); בעורך: לא ריקה ולא נקטעה; במצגות ובלוחות הסיפור: JSON תקין במבנה הנכון. בתמונות — הבקשה נבנתה.", "");
 
   const failures = new Map<string, string[]>();
   for (const c of run.cases) for (const r of c.checks ?? []) if (!r.pass) failures.set(r.name, [...(failures.get(r.name) ?? []), c.id]);

@@ -20,7 +20,7 @@ type Row = { role: "user" | "assistant"; content: string };
 /** תשובת השרת המדומה: שגיאת HTTP (לפני הזרם), או זרם של חתיכות. pauseAfter — עוצר אחרי חתיכה, בשביל בדיקת ביטול */
 type OpenAiReply =
   | { kind: "http"; status: number; body: unknown }
-  | { kind: "sse"; chunks: unknown[]; pauseAfter?: number };
+  | { kind: "sse"; chunks: unknown[]; pauseAfter?: number; cutAfter?: number };
 
 let server: Server;
 let requests: Record<string, unknown>[] = [];
@@ -61,9 +61,11 @@ before(async () => {
       res.writeHead(200, { "content-type": "text/event-stream" });
       let finished = false;
       res.on("close", () => { if (!finished) clientClosedEarly = true; });
-      const upto = r.pauseAfter ?? r.chunks.length;
+      const upto = r.pauseAfter ?? r.cutAfter ?? r.chunks.length;
       for (const c of r.chunks.slice(0, upto)) res.write(`data: ${JSON.stringify(c)}\n\n`);
       if (r.pauseAfter !== undefined) return; // ממתין — הבדיקה מבטלת מהצד של הדפדפן
+      // החיבור נקטע: סוף הגוף בלי חתיכת finish_reason ובלי [DONE]
+      if (r.cutAfter !== undefined) { finished = true; res.end(); return; }
       res.write("data: [DONE]\n\n");
       finished = true;
       res.end();
@@ -75,8 +77,10 @@ before(async () => {
 after(() => { server.closeAllConnections(); server.close(); });
 
 /** התוצאה של המנוע: זרם (כל האירועים, אחרי קריאה עד הסוף) או ChatResult (שגיאה לפני הזרם) */
-async function run(opts: Parameters<typeof runChatTurn>[0]): Promise<{ status: number; events: ChatEvent[]; result: ChatResult | null }> {
-  const res = await runChatTurn(opts);
+type TurnOpts = Omit<Parameters<typeof runChatTurn>[0], "requestSignal"> & { requestSignal?: AbortSignal };
+async function run(opts: TurnOpts): Promise<{ status: number; events: ChatEvent[]; result: ChatResult | null }> {
+  // בלי signal מהבדיקה — signal של בקשה שלא מתנתקת
+  const res = await runChatTurn({ ...opts, requestSignal: opts.requestSignal ?? new AbortController().signal });
   if (!(res instanceof Response)) return { status: res.status, events: [], result: res };
   assert.match(res.headers.get("content-type") ?? "", /^application\/x-ndjson/);
   const text = await res.text();
@@ -271,7 +275,7 @@ test("ביטול מהדפדפן באמצע: הקריאה ל-OpenAI נסגרת, �
   clientClosedEarly = false;
   reply = { ...answer("חלק ראשון וחלק שני"), pauseAfter: 2 } as OpenAiReply;
   const { db, log } = fakeDb();
-  const res = await runChatTurn({ route: "test", db, conversationId: "c1", prompt: "שאלה", system: "ס", context: CTX });
+  const res = await runChatTurn({ route: "test", db, conversationId: "c1", prompt: "שאלה", system: "ס", context: CTX, requestSignal: new AbortController().signal });
   assert.ok(res instanceof Response);
   const reader = res.body!.getReader();
   const decoder = new TextDecoder();
@@ -283,6 +287,47 @@ test("ביטול מהדפדפן באמצע: הקריאה ל-OpenAI נסגרת, �
   assert.equal(clientClosedEarly, true, "הבקשה ל-OpenAI בוטלה (החיבור נסגר לפני [DONE])");
   await new Promise((r) => setTimeout(r, 50));
   assert.deepEqual(log.inserts, [], "תשובה שבוטלה לא נשמרת");
+});
+
+test("ניתוק לפני שהזרם עובר לדפדפן (התגובה נסגרה, ו-cancel() לא נקרא): ה-signal של הבקשה מבטל את OpenAI, ושום דבר לא נשמר", async () => {
+  setEnv({});
+  clientClosedEarly = false;
+  reply = { ...answer("חלק ראשון וחלק שני"), pauseAfter: 2 } as OpenAiReply;
+  const { db, log } = fakeDb();
+  const request = new AbortController();
+  const res = await runChatTurn({ route: "test", db, conversationId: "c1", prompt: "שאלה", system: "ס", context: CTX, requestSignal: request.signal });
+  assert.ok(res instanceof Response);
+  // לא קוראים את הגוף ולא מבטלים אותו — כמו pipeToNodeResponse ב-Next כשהתגובה כבר נסגרה. רק הבקשה מתבטלת
+  request.abort();
+  for (let i = 0; i < 50 && !clientClosedEarly; i++) await new Promise((r) => setTimeout(r, 20));
+  assert.equal(clientClosedEarly, true, "הבקשה ל-OpenAI בוטלה (החיבור נסגר לפני [DONE])");
+  await new Promise((r) => setTimeout(r, 50));
+  assert.deepEqual(log.inserts, [], "תור של משתמש שהתנתק לא נשמר");
+});
+
+test("ניתוק בזמן create: בלי קריאה שממשיכה ובלי שמירה, ולא נרשם כתקלה של המודל", async () => {
+  setEnv({});
+  reply = answer("ת");
+  const { db, log } = fakeDb();
+  const request = new AbortController();
+  request.abort();
+  const { value, errors } = await captureErrors(() => run({ route: "test", db, conversationId: "c1", prompt: "שאלה", system: "ס", context: CTX, requestSignal: request.signal }));
+  assert.equal(value.result?.status, 499);
+  assert.deepEqual(log.inserts, []);
+  assert.deepEqual(errors, [], "ביטול של המשתמש אינו שגיאה בלוג");
+});
+
+test("הזרם נגמר בלי finish_reason (החיבור למודל נקטע): error עם model_failed, הטקסט החלקי לא נשמר, ונרשם בלוג", async () => {
+  setEnv({});
+  // החתיכות: role, שני חלקי טקסט — ואז סוף הגוף, בלי חתיכת finish_reason, בלי usage ובלי [DONE]
+  reply = { ...answer("חלק ראשון וחלק שני"), cutAfter: 3 } as OpenAiReply;
+  const { db, log } = fakeDb();
+  const { value, errors } = await captureErrors(() => run({ route: "test", db, conversationId: "c1", prompt: "שאלה", system: "ס", context: CTX }));
+  assert.equal(deltas(value.events), "חלק ראשון וחלק שני", "הטקסט הוזרם לפני שהחיבור נקטע");
+  assert.deepEqual(value.events.at(-1), { type: "error", code: "model_failed", retryable: true });
+  assert.ok(!value.events.some((e) => e.type === "completed"));
+  assert.deepEqual(log.inserts, [], "טקסט חלקי לא נשמר כתשובה");
+  assert.ok(errors.some((e) => e.includes("בלי finish_reason")), errors.join(" | "));
 });
 
 test("סירובים לפני המודל: הודעה ריקה, ארוכה מדי, בלי מפתח, ומכסה שנגמרה", async () => {

@@ -31,6 +31,9 @@ export function useStreamingReply() {
   }, []);
 
   async function send(url: string, body: Record<string, unknown>, prompt: string): Promise<ChatMessageWire[]> {
+    // הדף כבר ירד (למשל, המשתמש יצא בזמן שהשיחה נפתחה, לפני השליחה): לא מתחילים בקשה שאף אחד לא יבטל.
+    // אותו ביטול כמו ביציאה באמצע — AbortError, שהדף לא מציג כשגיאה (isAbort)
+    if (!mounted.current) throw new DOMException("הדף נסגר לפני השליחה", "AbortError");
     abort.current = new AbortController();
     latest.current = "";
     setPending({ prompt, text: "" });

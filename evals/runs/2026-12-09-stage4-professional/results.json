@@ -2048,5 +2048,13 @@
         }
       ]
     }
-  ]
+  ],
+  "recheck": {
+    "at": "2026-12-09T14:11:30.561Z",
+    "fixturesSha256": "c6cee30be673511903e704ab395a3ca9b0520a351b36b31b75a714d388c230bb",
+    "git": {
+      "commit": "b3049e9dea3b90137c82abdb43b6d09b97c2181e",
+      "dirty": true
+    }
+  }
 }

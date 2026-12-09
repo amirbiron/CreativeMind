@@ -52,7 +52,10 @@ const cookie = "sb-127-auth-token=base64-" + b64url(JSON.stringify(session));
 // מאותן פונקציות, ולכן הבדיקה הזו היא מה שמבטיח שה-baseline מודד את מה שהנתיבים שולחים באמת, ולא העתק שהתיישן.
 // (השיחה המדומה ריקה — fake-backend מחזיר [] להיסטוריה — ולכן בעוזרים אין היסטוריה.)
 // העוזרים עונים בזרם (stream: true בבקשה); ההקשר — צורת הפנייה מהפרופיל המדומה, והפרויקט עם הבריף שלו.
-const projectContext = copilotContext({ addressForm: ADDRESS_FORM, project: { title: PROJECT.title, description: PROJECT.description, brief: PROJECT_BRIEF } });
+// בדיקת הבריף (briefAndAccountChecks) שומרת את הקהל לפני בדיקת הנתיבים, והשרת המדומה שומר אותו כמו המסד — ולכן העוזר של
+// הפרויקט צריך לקבל את הבריף שנשמר, ולא את הבריף ההתחלתי
+const SAVED_BRIEF = { ...PROJECT_BRIEF, audience: "תושבי השכונה" };
+const projectContext = copilotContext({ addressForm: ADDRESS_FORM, project: { title: PROJECT.title, description: PROJECT.description, brief: SAVED_BRIEF } });
 const completed = (d) => d.events?.at(-1)?.type === "completed" && d.events.at(-1).messages.length === 2;
 const ROUTES = [
   { label: "עורך המסמכים (תיקון)", path: "/api/documents/ai", body: { action: "fix", text: "שלום עולם", title: "מסמך", before: "לפני", after: "אחרי" }, answer: 2500, check: (d) => typeof d.suggestion === "string",
@@ -161,6 +164,9 @@ async function briefAndAccountChecks(fake) {
   const stale = await put({ brief, version: BRIEF_VERSION });
   const st = await stale.json();
   ok(stale.status === 409 && st.version === BRIEF_VERSION + 1, `בריף: שמירה מגרסה ישנה (לשונית אחרת) — 409 עם הגרסה העדכנית (${stale.status})`);
+  const reread = await (await fetch(BASE + url, { headers: { cookie } })).json();
+  ok(JSON.stringify(reread.brief) === JSON.stringify(SAVED_BRIEF) && reread.version === BRIEF_VERSION + 1,
+    `בריף: קריאה חוזרת אחרי השמירה מחזירה את מה שנשמר ואת הגרסה החדשה (${reread.version})`);
 
   const account = await fetch(BASE + "/api/account", { headers: { cookie } });
   const a = await account.json();

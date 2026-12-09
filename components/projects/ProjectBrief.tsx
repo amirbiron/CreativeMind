@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { ClipboardList, RotateCcw, Save } from "lucide-react";
 import { Notice, Spinner } from "@/components/ui";
+import { charCount } from "@/lib/documents/limits";
 import { BRIEF_FIELDS, BRIEF_LABELS, EMPTY_BRIEF, MAX_BRIEF_FIELD_CHARS, parseBrief, type ProjectBrief as Brief } from "@/lib/projects/brief";
 
 /** תשובת השרת: בריף תקין וגרסה — או null. נבדק לפני שנכנס ל-state (U3), עם אותה בדיקה של השרת */
@@ -55,11 +56,13 @@ export function ProjectBrief({ projectId }: { projectId: string }) {
   }, [url]);
 
   async function save() {
+    // הטיוטה כפי שנשלחה: השדות פתוחים לעריכה בזמן השמירה, ומה שנכתב בינתיים לא נמחק כשהתשובה חוזרת
+    const sent = draft;
     setBusy(true);
     setError("");
     setNotice("");
     try {
-      const res = await fetch(url, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ brief: draft, version }) });
+      const res = await fetch(url, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ brief: sent, version }) });
       const data = await res.json().catch(() => ({}));
       if (res.status === 409) {
         setConflict(true);
@@ -69,7 +72,9 @@ export function ProjectBrief({ projectId }: { projectId: string }) {
       const stored = storedFrom(data);
       if (!stored) throw new Error("שמירת הבריף נכשלה.");
       setSaved(stored.brief);
-      setDraft(stored.brief);
+      // הטיוטה מתחלפת בגרסה שנשמרה (אחרי trim בשרת) רק אם לא נערכה מאז השליחה; אחרת העריכות החדשות נשארות, והן
+      // יישמרו בשמירה הבאה, מהגרסה החדשה
+      setDraft((current) => (BRIEF_FIELDS.every((f) => current[f] === sent[f]) ? stored.brief : current));
       setVersion(stored.version);
       setNotice("הבריף נשמר. העוזר ישתמש בו מההודעה הבאה.");
     } catch (e) {
@@ -93,6 +98,9 @@ export function ProjectBrief({ projectId }: { projectId: string }) {
 
   const filled = saved ? BRIEF_FIELDS.filter((f) => saved[f].trim()).length : 0;
   const dirty = saved !== null && BRIEF_FIELDS.some((f) => draft[f] !== saved[f]);
+  // התקרה נספרת כמו בשרת (parseBrief): בתווים, אחרי trim. לא maxLength — הוא סופר יחידות UTF-16, ואמוג'י נספר בו כשניים,
+  // כך שהוא היה חוסם קלט תקין. מעל התקרה — הודעה ליד השדה, והשמירה מושבתת (סירוב, לא חיתוך)
+  const tooLong = BRIEF_FIELDS.filter((f) => charCount(draft[f].trim()) > MAX_BRIEF_FIELD_CHARS);
 
   return (
     <section className="mk-panel mb-6 p-4 md:p-5" aria-labelledby="brief-title">
@@ -122,17 +130,23 @@ export function ProjectBrief({ projectId }: { projectId: string }) {
                 <textarea
                   dir="auto"
                   rows={2}
-                  maxLength={MAX_BRIEF_FIELD_CHARS}
                   value={draft[f]}
                   onChange={(e) => { setDraft((d) => ({ ...d, [f]: e.target.value })); setNotice(""); }}
                   placeholder={`למשל: ${BRIEF_LABELS[f].example}`}
+                  aria-invalid={tooLong.includes(f) || undefined}
+                  aria-describedby={tooLong.includes(f) ? `brief-${f}-error` : undefined}
                   className="mk-input min-h-[46px]"
                 />
+                {tooLong.includes(f) && (
+                  <span id={`brief-${f}-error`} className="mt-1 block text-xs text-mk-accent-ink">
+                    {`ארוך מדי: ${charCount(draft[f].trim()).toLocaleString("he-IL")} תווים, ועד ${MAX_BRIEF_FIELD_CHARS.toLocaleString("he-IL")}.`}
+                  </span>
+                )}
               </label>
             ))}
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <button disabled={busy || !dirty} className="mk-btn mk-btn-primary">{busy ? <Spinner /> : <Save size={15} />}שמירת הבריף</button>
+            <button disabled={busy || !dirty || tooLong.length > 0} className="mk-btn mk-btn-primary">{busy ? <Spinner /> : <Save size={15} />}שמירת הבריף</button>
             {dirty && <button type="button" disabled={busy} onClick={() => { setDraft(saved); setError(""); setConflict(false); }} className="mk-btn mk-btn-ghost">ביטול השינויים</button>}
           </div>
         </form>

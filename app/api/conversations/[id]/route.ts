@@ -54,6 +54,8 @@ export async function POST(req: NextRequest, ctx: Ctx) {
       // הוראות המערכת לפי הכלי והפרופיל שנבחרו, והקשר בלי פרויקט (lib/ai — אותו מקור שה-runner של ערכת הבדיקות בונה ממנו)
       system: homeSystemPrompt(homeTask(body.task), workProfile(body.profile)).text,
       context: copilotContext({ addressForm, project: null }),
+      // ניתוק של הדפדפן מבטל את הקריאה למודל גם לפני שהזרם התחיל (lib/ai/chat.ts)
+      requestSignal: req.signal,
     });
     // תשובה בזמן אמת (Response עם זרם), או שגיאה שקרתה לפני שהתחילה (JSON)
     return result instanceof Response ? result : NextResponse.json(result.body, { status: result.status });

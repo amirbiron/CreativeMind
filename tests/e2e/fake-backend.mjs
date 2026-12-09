@@ -22,6 +22,11 @@ export const BRIEF_VERSION = 3;
 export const ADDRESS_FORM = "female";
 // הפסקה בין חתיכות הזרם של OpenAI המדומה — כדי שבדיקת ה-streaming תראה אם הטקסט מגיע לדפדפן בחלקים או בבת אחת
 export const STREAM_GAP_MS = 150;
+// הודעה שמכילה את זה מקבלת זרם מהיר: חתיכה כל FAST_STREAM_GAP_MS, פחות מההשהיה של הרינדור בדפדפן (120ms ב-MarkdownPreview).
+// כך מודל אמיתי שולח — עשרות חתיכות בשנייה — ובזרם כזה רינדור עם debounce נשאר תקוע בחתיכה הראשונה
+export const FAST_STREAM = "זרם מהיר";
+export const FAST_STREAM_GAP_MS = 30;
+export const FAST_STREAM_PARTS = Array.from({ length: 24 }, (_, i) => `חלק${i + 1} `);
 const briefColumns = (b, version) => ({
   brief_goal: b.goal, brief_audience: b.audience, brief_message: b.message, brief_tone: b.tone,
   brief_constraints: b.constraints, brief_rejected: b.rejected, brief_version: version,
@@ -81,14 +86,17 @@ function completion(body) {
  */
 async function streamCompletion(res, body) {
   const c = completion(body);
-  const text = c.choices[0].message.content;
-  const parts = [text.slice(0, 5), text.slice(5, 12), text.slice(12)].filter(Boolean);
+  const lastUser = String(body.messages?.at(-1)?.content ?? "");
+  const fast = lastUser.includes(FAST_STREAM);
+  const text = fast ? FAST_STREAM_PARTS.join("") : c.choices[0].message.content;
+  const parts = fast ? FAST_STREAM_PARTS : [text.slice(0, 5), text.slice(5, 12), text.slice(12)].filter(Boolean);
+  const gap = fast ? FAST_STREAM_GAP_MS : STREAM_GAP_MS;
   const chunk = (choices, extra = {}) => ({ id: c.id, object: "chat.completion.chunk", created: 0, model: c.model, choices, ...extra });
   res.writeHead(200, { "content-type": "text/event-stream" });
   const write = (obj) => res.write(`data: ${JSON.stringify(obj)}\n\n`);
   write(chunk([{ index: 0, delta: { role: "assistant", content: "" }, finish_reason: null }]));
   for (const p of parts) {
-    await new Promise((r) => setTimeout(r, STREAM_GAP_MS));
+    await new Promise((r) => setTimeout(r, gap));
     write(chunk([{ index: 0, delta: { content: p }, finish_reason: null }]));
   }
   write(chunk([{ index: 0, delta: {}, finish_reason: "stop" }]));
@@ -98,8 +106,9 @@ async function streamCompletion(res, body) {
 }
 
 export function startFakeBackend(port) {
-  // הגרסה הנוכחית של הבריף — save_project_brief משווה אליה, כמו הפונקציה במסד
+  // הגרסה הנוכחית של הבריף — save_project_brief משווה אליה, כמו הפונקציה במסד. כל שרת מתחיל מהבריף ההתחלתי
   let briefVersion = BRIEF_VERSION;
+  Object.assign(PROJECTS[0], briefColumns(PROJECT_BRIEF, BRIEF_VERSION));
   const log = [];
   let seq = 0;
   const server = createServer((req, res) => {
@@ -115,6 +124,10 @@ export function startFakeBackend(port) {
         if (body.p_project_id !== PROJECT_ID) return send(res, 200, null);
         if (body.p_base_version !== briefVersion) return send(res, 200, { conflict: true, version: briefVersion });
         briefVersion += 1;
+        // כמו הפונקציה במסד: השדות והגרסה נשמרים בשורה עצמה, כך ש-GET אחרי שמירה מחזיר את מה שנשמר (ולא את הבריף ההתחלתי)
+        Object.assign(PROJECTS[0], briefColumns({
+          goal: body.p_goal, audience: body.p_audience, message: body.p_message, tone: body.p_tone, constraints: body.p_constraints, rejected: body.p_rejected,
+        }, briefVersion));
         return send(res, 200, { conflict: false, version: briefVersion });
       }
       if (url.pathname.startsWith("/rest/v1/rpc/")) return send(res, 200, true);

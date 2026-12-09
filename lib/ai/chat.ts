@@ -94,6 +94,15 @@ export async function loadMessages(db: SupabaseClient, conversationId: string) {
  * השמירה כמו קודם: השאלה והתשובה נשמרות יחד, ורק כשהתשובה הושלמה. תשובה שנקטעה (שגיאה באמצע, או שהדפדפן ביטל)
  * לא נשמרת בכלל, וגם השאלה לא — כך אין בשיחה שאלה בלי תשובה. כשהדפדפן מבטל (סגר את הדף, עבר שיחה), הקריאה ל-OpenAI
  * מבוטלת דרך AbortController (‏signal ב-RequestOptions של openai 4.104, ‏node_modules/openai/core.d.ts).
+ *
+ * הביטול מגיע משני מקורות: cancel() של הזרם, ו-requestSignal — ה-signal של הבקשה (req.signal). השני נחוץ כי ניתוק לפני
+ * שהזרם מתחיל לעבור לדפדפן לא מגיע ל-cancel(): ב-Next 15.5.29 ‏pipeToNodeResponse חוזרת בלי לקרוא את הזרם ובלי לבטל אותו
+ * כשהתגובה כבר נסגרה (node_modules/next/dist/server/pipe-readable.js), בזמן ש-start() כבר קורא מ-OpenAI ושומר בסוף.
+ * ה-signal של הבקשה מתבטל ב-close של התגובה לפני שהסתיימה (createAbortController ב-next/dist/server/web/spec-extension/
+ * adapters/next-request.js, שמחובר לבקשה ב-next/dist/build/templates/app-route.js) — בכל רגע, גם בזמן create.
+ *
+ * תשובה שהזרם שלה נגמר בלי finish_reason לא נשמרת: ה-SDK מסיים את הלולאה בלי שגיאה גם כשהחיבור למודל נקטע לפני
+ * "[DONE]" (fromSSEResponse ב-node_modules/openai/streaming.js), ובלי הבדיקה טקסט חלקי היה נשמר כתשובה שלמה.
  */
 export async function runChatTurn(opts: {
   /** הנתיב שקרא למנוע, לשורת השימוש בטוקנים בלוג (logAiUsage). למשל "POST /api/workspace/[id]" */
@@ -104,8 +113,10 @@ export async function runChatTurn(opts: {
   system: string;
   /** הודעת ההקשר (lib/ai/context.ts, ‏copilotContext) */
   context: string;
+  /** ה-signal של הבקשה (req.signal): מתבטל כשהדפדפן מתנתק, גם לפני שהזרם התחיל */
+  requestSignal: AbortSignal;
 }): Promise<ChatResult | Response> {
-  const { route, db, conversationId, system, context } = opts;
+  const { route, db, conversationId, system, context, requestSignal } = opts;
   const prompt = parsePrompt(opts.prompt);
   if (typeof prompt !== "string") return prompt;
   if (!process.env.OPENAI_API_KEY) return reject(503, "מנוע ה-AI עדיין לא הוגדר.");
@@ -125,6 +136,9 @@ export async function runChatTurn(opts: {
 
   const model = textModel();
   const abort = new AbortController();
+  // ניתוק של הדפדפן מבטל גם את הקריאה למודל — גם כשהוא קרה לפני שהזרם הגיע ל-cancel() (ההסבר למעלה)
+  if (requestSignal.aborted) abort.abort();
+  else requestSignal.addEventListener("abort", () => abort.abort(), { once: true });
   let completion: Stream<OpenAI.Chat.Completions.ChatCompletionChunk>;
   try {
     const ai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
@@ -137,6 +151,8 @@ export async function runChatTurn(opts: {
       stream_options: { include_usage: true },
     }, { signal: abort.signal });
   } catch (err) {
+    // הדפדפן התנתק בזמן create: אין מי שיקבל תשובה, וזו לא תקלה של המודל — לא רושמים שגיאה. הסטטוס לא מגיע לאף אחד
+    if (abort.signal.aborted) return reject(499, "הבקשה בוטלה.");
     logChatError(`model ${model}`, err);
     return reject(502, "העוזר לא הצליח לענות כרגע. נסו שוב בעוד רגע.");
   }
@@ -156,6 +172,12 @@ export async function runChatTurn(opts: {
         if (!result.answer.trim()) {
           logChatError(`model ${model}`, { message: `תשובה ריקה, finish_reason=${result.finishReason ?? "none"}, usage=${JSON.stringify(result.usage)}` });
           send({ type: "error", code: result.finishReason === "length" ? "length" : "empty_answer", retryable: true });
+          return;
+        }
+        // הזרם נגמר בלי סמן סיום — החיבור למודל נקטע באמצע. הטקסט חלקי, ולכן לא נשמר ולא מוצג כתשובה
+        if (!result.finishReason) {
+          logChatError(`model ${model}`, { message: `הזרם נגמר בלי finish_reason, אחרי ${result.answer.length} תווים` });
+          send({ type: "error", code: "model_failed", retryable: true });
           return;
         }
         const messages = await saveTurn(db, conversationId, prompt, result.answer, result.model ?? model, isFirstTurn);

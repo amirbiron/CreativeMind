@@ -181,6 +181,26 @@ test("לא דורס ריצה קיימת, ודגל לא מוכר — קוד יצ�
   assert.equal(bodies.length, 0);
 });
 
+test("--recheck על ריצה עם --profile: הפרופיל השמור מוחל על הערכה להשוואה, ולכן הריצה נבדקת מחדש ולא נדחית", async () => {
+  mode = "ok";
+  const first = await runScript(["--label", "t", "--profile", "professional"], { OPENAI_API_KEY: "fake" });
+  assert.equal(first.code, 0, first.out);
+  const run = results(first.dir);
+  assert.equal(run.profile, "professional");
+  assert.equal((run.cases[0].input as { profile?: string }).profile, "professional");
+  const re = await runRecheck(first.dir, {});
+  assert.equal(re.code, 0, re.out);
+  assert.equal(bodies.length, 0);
+  assert.ok(results(first.dir).recheck?.at);
+  // פרופיל שכבר הוסר מהקוד (כמו quick): התשובות השמורות עדיין נבדקות
+  const saved = JSON.parse(readFileSync(join(first.dir, "results.json"), "utf8"));
+  saved.profile = "quick";
+  for (const c of saved.cases) c.input.profile = "quick";
+  writeFileSync(join(first.dir, "results.json"), JSON.stringify(saved));
+  const old = await runRecheck(first.dir, {});
+  assert.equal(old.code, 0, old.out);
+});
+
 test("--recheck: הבדיקות מחושבות מחדש על התשובות השמורות, בלי קריאות למודל; קלט שהשתנה — סירוב", async () => {
   mode = "ok";
   const first = await runScript(["--label", "t"], { OPENAI_API_KEY: "fake" });

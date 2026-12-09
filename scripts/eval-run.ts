@@ -15,7 +15,7 @@
  *     npm run eval -- --label x --suite document
  *     npm run eval -- --recheck evals/runs/2026-12-09-baseline   # הבדיקות מחדש על התשובות השמורות, בלי מודל
  *     npm run eval -- --label he --variant hebrew-instructions    # ניסוי: הוראות שונות, רק בערכות של הווריאנט
- *     npm run eval -- --label quick --profile quick               # העוזרים עם פרופיל עבודה (בדיקת ההשפעה, 6.4)
+ *     npm run eval -- --label professional --profile professional # העוזרים עם פרופיל עבודה (בדיקת ההשפעה, 6.4)
  *
  * עולה כסף: כל מקרה טקסט הוא קריאה אחת למודל (35 בערכה המלאה). ריצה לא דורסת תיקייה קיימת — כך baseline שמור לא
  * נמחק בטעות.
@@ -245,6 +245,15 @@ function recheck(dir: string, fixturesRoot: string) {
   } catch (err) {
     if (err instanceof FixtureError) usageError(`מקרה לא תקין — ${err.message}`);
     throw err;
+  }
+  // ריצה עם --profile שמרה את הפרופיל בקלט של כל מקרה עוזר. כדי להשוות לערכה, הוא מוחל גם כאן על המקרים — רק להשוואה
+  // ולבדיקות, בלי לבדוק אם הוא עוד קיים (‏quick הוסר, אבל התשובות שלו שמורות ונבדקות). שאר הקלט — ההודעה, הבריף, צורת
+  // הפנייה — עדיין חייב להיות זהה
+  const runProfile = typeof run.profile === "string" ? run.profile : null;
+  if (runProfile) {
+    fixtures = fixtures.map((f) => f.input.suite === "copilot"
+      ? { ...f, input: { suite: "copilot" as const, value: { ...f.input.value, profile: runProfile as WorkProfile } } }
+      : f);
   }
   const byId = new Map(fixtures.map((f) => [f.id, f]));
   const stale = run.cases.flatMap((c) => {

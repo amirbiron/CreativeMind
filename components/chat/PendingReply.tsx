@@ -12,7 +12,7 @@ export function PendingReply({ pending }: { pending: { prompt: string; text: str
     <>
       <ChatMessage message={{ id: "pending-user", role: "user", content: pending.prompt }} />
       {pending.text
-        ? <div aria-busy="true"><ChatMessage message={{ id: "pending-reply", role: "assistant", content: pending.text }} /></div>
+        ? <div aria-busy="true"><ChatMessage message={{ id: "pending-reply", role: "assistant", content: pending.text }} streaming /></div>
         : <p role="status" className="mk-fade-in flex items-center gap-2.5 px-1 text-sm text-mk-muted-ink"><span className="mk-pulse-dot" /> העוזר חושב...</p>}
     </>
   );

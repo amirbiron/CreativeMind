@@ -93,6 +93,8 @@ export async function POST(req: NextRequest, ctx: Ctx) {
       prompt: body.prompt,
       system: projectSystemPrompt(workProfile(body.profile)).text,
       context: copilotContext({ addressForm, project: { title: project.title, description: project.description, brief: await briefForChat(db, user.id, project.id) } }),
+      // ניתוק של הדפדפן מבטל את הקריאה למודל גם לפני שהזרם התחיל (lib/ai/chat.ts)
+      requestSignal: req.signal,
     });
     // תשובה בזמן אמת (Response עם זרם), או שגיאה שקרתה לפני שהתחילה (JSON)
     return result instanceof Response ? result : NextResponse.json(result.body, { status: result.status });
