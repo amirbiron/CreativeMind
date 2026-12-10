@@ -470,6 +470,10 @@ export function startFakeBackend(port) {
           return send(res, 200, pgrstOrder(pgrstFilter(messages, url), url).map((r) => pick(r, url)));
         }
         if (table === "profiles") {
+          // התשובה של PostgREST כשהעמודה לא קיימת (נצפתה בייצור, 10.12): רק בקריאה שבוחרת את עמודות הפרופיל היצירתי
+          if (!inspiration.schema.profileColumns && (url.searchParams.get("select") || "").includes("creative_profile")) {
+            return send(res, 400, { code: "42703", details: null, hint: null, message: "column profiles.creative_profile does not exist" });
+          }
           const row = { display_name: "בודקת", address_form: ADDRESS_FORM, creative_profile: inspiration.profile.text, creative_profile_version: inspiration.profile.version };
           return send(res, 200, single ? row : [row]);
         }
