@@ -10,6 +10,9 @@
 export class RpcError extends Error {}
 
 const now = () => new Date().toISOString();
+// השוואה כמו של jsonb במסד: בלי תלות בסדר המפתחות
+const canon = (v) => (Array.isArray(v) ? v.map(canon) : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, canon(v[k])])) : v);
+const sameJson = (a, b) => JSON.stringify(canon(a)) === JSON.stringify(canon(b));
 const LEASE_MS = 5 * 60 * 1000;
 
 export function createRunsStore({ userId, proposals, documents, assets }) {
@@ -87,23 +90,31 @@ export function createRunsStore({ userId, proposals, documents, assets }) {
       return true;
     },
 
-    finish_workflow_step: ({ p_step_id, p_lease_owner, p_ok, p_output, p_error_code, p_cost, p_artifact }) => {
+    finish_workflow_step: ({ p_step_id, p_lease_owner, p_ok, p_output, p_error_code, p_cost, p_artifact, p_skip_reason }) => {
       const s = steps.find((x) => x.id === p_step_id && ownRun(x.run_id) && x.lease_owner === p_lease_owner && (x.status === "running" || x.status === "dispatched"));
       if (!s) return false;
       const run = ownRun(s.run_id);
       if (p_cost !== null && p_cost !== undefined && p_cost < 0) throw new RpcError("invalid cost");
       if (p_ok) {
         let artId = null;
-        const artType = p_artifact?.type ?? null;
-        if (p_artifact) {
+        let artType = p_artifact?.type ?? null;
+        let skip = p_skip_reason || null;
+        if (skip) artType = null;
+        if (!skip && p_artifact) {
           if (artType === "document") {
             artId = crypto.randomUUID();
             documents.push({ id: artId, user_id: userId, project_id: run.project_id, title: p_artifact.title, content: p_artifact.content, revision: 1, updated_at: now() });
           } else if (artType === "presentation" && p_artifact.id) {
+            // D6: עדכון מותנה, כמו במסד — רק אם המצגת עדיין זהה ל-base; אחרת השלב מדולג (deck_changed)
+            if (!p_artifact.base || typeof p_artifact.base !== "object" || Array.isArray(p_artifact.base)) throw new RpcError("invalid artifact");
             const p = presentations.find((x) => x.id === p_artifact.id && x.user_id === userId && x.project_id === run.project_id);
             if (!p) throw new RpcError("presentation not found");
-            Object.assign(p, { title: p_artifact.title, slides: p_artifact.slides, updated_at: now() });
-            artId = p.id;
+            if (p.title === p_artifact.base.title && sameJson(p.slides, p_artifact.base.slides)) {
+              Object.assign(p, { title: p_artifact.title, slides: p_artifact.slides, updated_at: now() });
+              artId = p.id;
+            } else {
+              skip = "deck_changed"; artType = null;
+            }
           } else if (artType === "presentation") {
             artId = crypto.randomUUID();
             // ה-manifest (D3) — רק ביצירה, כמו במסד; העדכון (למעלה) לא נוגע בו
@@ -116,15 +127,21 @@ export function createRunsStore({ userId, proposals, documents, assets }) {
             throw new RpcError("invalid artifact");
           }
         }
-        Object.assign(s, {
-          status: s.requires_approval ? "awaiting_approval" : "succeeded", output: p_output, artifact_type: artType, artifact_id: artId,
-          cost_micros: p_cost ?? null, error_code: null, lease_owner: null, lease_until: null, finished_at: s.requires_approval ? null : now(),
-        });
-        if (s.kind === "review" && p_output?.verdict === "pass") {
-          for (const x of stepsOf(run.id)) if (x.condition === "review_revise" && x.status === "queued") Object.assign(x, { status: "skipped", finished_at: now() });
+        if (skip) {
+          // שלב שדולג עם סיבה, ושאר סבב התיקון איתו — כמו במסד
+          Object.assign(s, { status: "skipped", output: p_output, artifact_type: null, artifact_id: null, cost_micros: p_cost ?? null, error_code: skip.slice(0, 64), lease_owner: null, lease_until: null, finished_at: now() });
+          for (const x of stepsOf(run.id)) if (x.condition === "review_revise" && x.status === "queued") Object.assign(x, { status: "skipped", error_code: skip.slice(0, 64), finished_at: now() });
+        } else {
+          Object.assign(s, {
+            status: s.requires_approval ? "awaiting_approval" : "succeeded", output: p_output, artifact_type: artType, artifact_id: artId,
+            cost_micros: p_cost ?? null, error_code: null, lease_owner: null, lease_until: null, finished_at: s.requires_approval ? null : now(),
+          });
+          if (s.kind === "review" && p_output?.verdict === "pass") {
+            for (const x of stepsOf(run.id)) if (x.condition === "review_revise" && x.status === "queued") Object.assign(x, { status: "skipped", finished_at: now() });
+          }
         }
         if (run.status !== "cancelled") {
-          if (s.requires_approval) Object.assign(run, { status: "awaiting_approval", updated_at: now() });
+          if (!skip && s.requires_approval) Object.assign(run, { status: "awaiting_approval", updated_at: now() });
           else if (stepsOf(run.id).every(done)) Object.assign(run, { status: "succeeded", updated_at: now(), finished_at: now() });
           else Object.assign(run, { status: "running", updated_at: now() });
         }

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import {
   VERSION_LIST_COLUMNS, fail, isFail, isUuid, parseContent, parseTitle, readBody, requireUser,
 } from "@/lib/documents/server";
+import { MAX_AUTO_VERSIONS, MAX_VERSIONS } from "@/lib/documents/limits";
 
 export const runtime = "nodejs";
 type Ctx = { params: Promise<{ id: string }> };
@@ -27,7 +28,8 @@ export async function GET(req: NextRequest, ctx: Ctx) {
 
     const { data, error } = await db.from("document_versions").select(VERSION_LIST_COLUMNS)
       .eq("document_id", id).eq("user_id", user.id)
-      .order("created_at", { ascending: false }).order("id", { ascending: false }).limit(50);
+      // כל מה שנשמר: 50 גרסאות, ועוד עד 20 אוטומטיות שנספרות לחוד (prune_document_versions)
+      .order("created_at", { ascending: false }).order("id", { ascending: false }).limit(MAX_VERSIONS + MAX_AUTO_VERSIONS);
     if (error) throw error;
     return NextResponse.json({ versions: data ?? [] });
   } catch {
@@ -40,6 +42,8 @@ export async function GET(req: NextRequest, ctx: Ctx) {
  *   ואז הגרסה הופכת למסמך — בטרנזקציה אחת (restore_document_version ב-schema.sql).
  * - `snapshot` — { title, content }: שמירת העותק המקומי כגרסה ('conflict_copy'), בלי לגעת במסמך. משמש כשהמשתמש
  *   בוחר לטעון את הגרסה מהשרת אחרי התנגשות, כדי שמה שהקליד לא ילך לאיבוד.
+ * - `checkpoint` — {}: גרסה אוטומטית ('auto') של המסמך כפי שהוא שמור, רק כשהוא שונה מהגרסה האחרונה (checkpoint_document
+ *   ב-schema.sql). בלי טקסט מהדפדפן — השרת מצלם את מה ששמור — ובלי לשנות את המסמך או את revision.
  */
 export async function POST(req: NextRequest, ctx: Ctx) {
   try {
@@ -50,6 +54,14 @@ export async function POST(req: NextRequest, ctx: Ctx) {
     const { db, user } = auth;
     const body = await readBody(req);
     if (isFail(body)) return body.response;
+
+    if (body.action === "checkpoint") {
+      const { data, error } = await db.rpc("checkpoint_document", { p_document_id: id });
+      if (error) throw error;
+      // null: המסמך לא נמצא או לא של המשתמש
+      if (!data) return NextResponse.json({ error: "המסמך לא נמצא." }, { status: 404 });
+      return NextResponse.json({ created: data.created === true });
+    }
 
     const title = parseTitle(body.title);
     if (isFail(title)) return title.response;

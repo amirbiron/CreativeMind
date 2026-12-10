@@ -13,6 +13,7 @@
 import { BUDGET_MESSAGES } from "../../lib/ai/budget-messages.ts";
 import { parseChatEvent } from "../../lib/ai/chat-events.ts";
 import { STEP_LABELS } from "../../lib/runs/plan.ts";
+import { RUN_SKIP_MESSAGES } from "../../lib/runs/steps.ts";
 import { contentHash } from "../../lib/provenance/build.ts";
 import { CONVERSATION_ID, DOCUMENT_ID, FIXED_DECK_TITLE, PROJECT, PROJECT_ID, USER_ID, startFakeBackend } from "./fake-backend.mjs";
 
@@ -196,6 +197,28 @@ async function strictReviewFlow(fake) {
   ok(step(run, "review").review?.verdict === "revise" && step(run, "review_2").review?.verdict === "pass", "שני הדוחות מוצגים: הראשון ביקש תיקון, השני עבר");
 }
 
+// D6: המצגת נערכה (בסטודיו) אחרי הביקורת — סבב התיקון לא קורא למודל, לא דורס, ומדולג עם הסבר; הביקורת השנייה איתו, והריצה מסתיימת
+async function editedAfterReviewFlow(fake) {
+  const flow = await planAndRun(fake, "תוכנית-מחמירה");
+  const runId = flow.runId;
+  const first = await drive(runId);
+  await post(`/api/runs/${runId}`, { action: "choose", stepId: step(first.run, "names").id, name: "פינה" });
+  const upTo = [];
+  for (let i = 0; i < 4; i++) { const r = await advance(runId); upTo.push(r.data.outcome?.status === "ran" ? r.data.outcome.key : r.data.outcome?.status); }
+  ok(upTo.join(",") === "deck,image_1,image_2,review", `D6: הריצה עד הביקורת (${upTo.join(",")})`);
+  const deckId = step((await get(`/api/runs/${runId}`)).data.run, "deck").artifact?.id;
+  const deck = fake.runs.presentations.find((p) => p.id === deckId);
+  deck.title = "עריכה ידנית אחרי הביקורת";
+  const from = fake.log.length;
+  const rest = await drive(runId);
+  const architect = fake.log.slice(from).filter((c) => c.path === "/v1/chat/completions" && String(c.body?.messages?.[0]?.content).includes("# Role: Presentation Architect"));
+  ok(rest.outcomes.join(",") === "ran:fix,succeeded" && architect.length === 0, `D6: סבב התיקון לא קרא למודל, והריצה הסתיימה (${rest.outcomes.join(",")})`);
+  const run = rest.run;
+  ok(deck.title === "עריכה ידנית אחרי הביקורת", "D6: העריכה נשארה — התיקון לא דרס אותה");
+  ok(step(run, "fix").status === "skipped" && step(run, "fix").skipNote === RUN_SKIP_MESSAGES.deck_changed && step(run, "review_2").status === "skipped" && run.status === "succeeded",
+    `D6: התיקון והביקורת השנייה מדולגים עם ההסבר בעמוד הריצה (${step(run, "fix").skipNote})`);
+}
+
 async function documentFlow(fake) {
   const flow = await planAndRun(fake, "תוכנית-ממסמך");
   const details = Object.fromEntries((flow.next?.details ?? []).map((d) => [d.label, d.value]));
@@ -250,6 +273,7 @@ const fake = await startFakeBackend(FAKE_PORT);
 try {
   await launchFlow(fake);
   await strictReviewFlow(fake);
+  await editedAfterReviewFlow(fake);
   await documentFlow(fake);
   await blockedAndControls(fake);
 } finally {

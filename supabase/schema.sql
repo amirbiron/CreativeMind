@@ -24,6 +24,22 @@ create table if not exists public.projects (
   updated_at timestamptz not null default now()
 );
 
+-- D11 (docs/connected-architecture.md): בדיקה אחת של "הפרויקט הזה של הקורא", שכל מדיניות RLS קוראת לה במקום לכתוב את
+-- התנאי בעצמה. היום היא בודקת בעלות בלבד; כשיגיע שיתוף פרויקטים ישתנה רק הגוף שלה. p_include_deleted שומר על ההתנהגות של
+-- התנאים שהיא החליפה: בטבלאות התוכן פרויקט שנמחק (status='deleted') עדיין נחשב של המשתמש, ובהצעות (action_proposals) לא.
+-- security definer, כדי שהבדיקה לא תהיה תלויה ב-RLS של projects; search_path ריק ושמות מלאים; ב-schema private, שלא חשוף ב-API.
+-- EXECUTE גם ל-anon: המדיניות חלות על public (כולל anon), ובלי ההרשאה ניסיון כתיבה של אורח היה נכשל בשגיאת הרשאה על הפונקציה
+-- במקום בדחייה של RLS. לאורח auth.uid() הוא null, ולכן התשובה תמיד false.
+create schema if not exists private;
+grant usage on schema private to anon, authenticated;
+create or replace function private.can_access_project(p_project_id uuid, p_include_deleted boolean default true)
+returns boolean language sql stable security definer set search_path = '' as $$
+ select exists (select 1 from public.projects pr
+  where pr.id = p_project_id and pr.user_id = (select auth.uid()) and (p_include_deleted or pr.status <> 'deleted'));
+$$;
+revoke all on function private.can_access_project(uuid, boolean) from public;
+grant execute on function private.can_access_project(uuid, boolean) to anon, authenticated;
+
 create table if not exists public.conversations (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
@@ -149,8 +165,7 @@ using (bucket_id = 'creative-assets' and (storage.foldername(name))[1] = auth.ui
 drop policy if exists "Users manage own conversations" on public.conversations;
 create policy "Users manage own conversations" on public.conversations for all
 using (auth.uid() = user_id)
-with check (auth.uid() = user_id and (project_id is null or exists
-(select 1 from public.projects p where p.id = project_id and p.user_id = auth.uid())));
+with check (auth.uid() = user_id and (project_id is null or private.can_access_project(project_id)));
 
 -- Phase 5: server-controlled quota reservations; clients cannot modify counters.
 create table if not exists public.image_quota_events (
@@ -195,7 +210,7 @@ alter table public.presentations add constraint presentations_source_manifest_ch
 alter table public.presentations enable row level security;
 drop policy if exists "Own presentations" on public.presentations;
 create policy "Own presentations" on public.presentations for all using(auth.uid()=user_id)
-with check(auth.uid()=user_id and (project_id is null or exists(select 1 from public.projects p where p.id=project_id and p.user_id=auth.uid())));
+with check(auth.uid()=user_id and (project_id is null or private.can_access_project(project_id)));
 create table if not exists public.presentation_quota_events (
  id uuid primary key default gen_random_uuid(), user_id uuid not null references auth.users(id) on delete cascade, created_at timestamptz not null default now()
 );
@@ -230,7 +245,7 @@ alter table public.storyboards add constraint storyboards_source_manifest_check
 alter table public.storyboards enable row level security;
 drop policy if exists "Own storyboards" on public.storyboards;
 create policy "Own storyboards" on public.storyboards for all using(auth.uid()=user_id)
-with check(auth.uid()=user_id and (project_id is null or exists(select 1 from public.projects p where p.id=project_id and p.user_id=auth.uid())));
+with check(auth.uid()=user_id and (project_id is null or private.can_access_project(project_id)));
 create table if not exists public.story_quota_events (
  id uuid primary key default gen_random_uuid(), user_id uuid not null references auth.users(id) on delete cascade, created_at timestamptz not null default now()
 );
@@ -290,9 +305,9 @@ end; $$;
 revoke all on function public.reserve_global_ai() from public, anon;
 grant execute on function public.reserve_global_ai() to authenticated;
 drop policy if exists "Users manage own assets" on public.assets;
- create policy "Users manage own assets" on public.assets for all using(auth.uid()=user_id) with check(auth.uid()=user_id and (project_id is null or exists(select 1 from public.projects p where p.id=project_id and p.user_id=auth.uid())));
+ create policy "Users manage own assets" on public.assets for all using(auth.uid()=user_id) with check(auth.uid()=user_id and (project_id is null or private.can_access_project(project_id)));
  drop policy if exists "Users manage own generations" on public.generations;
- create policy "Users manage own generations" on public.generations for all using(auth.uid()=user_id) with check(auth.uid()=user_id and (project_id is null or exists(select 1 from public.projects p where p.id=project_id and p.user_id=auth.uid())));
+ create policy "Users manage own generations" on public.generations for all using(auth.uid()=user_id) with check(auth.uid()=user_id and (project_id is null or private.can_access_project(project_id)));
  
 -- סטודיו המסמכים: מסמכי Markdown, גרסאות ושמירה אטומית.
 -- revision מושווה בתוך save_document תחת נעילת שורה, כך שלשונית או מכשיר עם עותק ישן לא דורסים טקסט חדש יותר.
@@ -312,7 +327,7 @@ create index if not exists documents_project_idx on public.documents(project_id)
 alter table public.documents enable row level security;
 drop policy if exists "Own documents" on public.documents;
 create policy "Own documents" on public.documents for all using(auth.uid()=user_id)
-with check(auth.uid()=user_id and (project_id is null or exists(select 1 from public.projects p where p.id=project_id and p.user_id=auth.uid())));
+with check(auth.uid()=user_id and (project_id is null or private.can_access_project(project_id)));
 
 -- גרסה היא תמונת מצב שלא משתנה: מדיניות לקריאה, להוספה ולמחיקה בלבד, בלי עדכון.
 -- created_at לפי clock_timestamp() כדי ששתי גרסאות שנכתבות באותה טרנזקציה ישמרו על הסדר שלהן.
@@ -322,9 +337,13 @@ create table if not exists public.document_versions (
  user_id uuid not null references auth.users(id) on delete cascade,
  title text not null check (char_length(title) between 1 and 200),
  content text not null check (char_length(content) <= 200000),
- reason text not null check (reason in ('manual','before_ai','before_restore','before_overwrite','conflict_copy')),
+ reason text not null check (reason in ('manual','before_ai','before_restore','before_overwrite','conflict_copy','auto')),
  created_at timestamptz not null default clock_timestamp()
 );
+-- 'auto' — גרסה אוטומטית (checkpoint_document, למטה). במסד שנוצר לפני שהסיבה נוספה, הבדיקה מוחלפת כאן
+alter table public.document_versions drop constraint if exists document_versions_reason_check;
+alter table public.document_versions add constraint document_versions_reason_check
+ check (reason in ('manual','before_ai','before_restore','before_overwrite','conflict_copy','auto'));
 create index if not exists document_versions_doc_created_idx on public.document_versions(document_id, created_at desc, id desc);
 alter table public.document_versions enable row level security;
 drop policy if exists "Read own document versions" on public.document_versions;
@@ -335,13 +354,16 @@ with check(auth.uid()=user_id and exists(select 1 from public.documents d where 
 drop policy if exists "Delete own document versions" on public.document_versions;
 create policy "Delete own document versions" on public.document_versions for delete using(auth.uid()=user_id);
 
--- נשמרות 50 הגרסאות האחרונות של כל מסמך. טריגר אחד, כך שכל מסלול שמוסיף גרסה מקצץ באותה דרך.
+-- נשמרות 50 הגרסאות האחרונות של כל מסמך, ובנפרד 20 הגרסאות האוטומטיות האחרונות ('auto'), כדי שגרסאות אוטומטיות לא ידחקו
+-- החוצה גרסאות שנשמרו ביד (החלטת אמיר, 10.12; התקרות גם ב-lib/documents/limits.ts). כל הוספה מקצצת רק את הסוג שלה. טריגר אחד,
+-- כך שכל מסלול שמוסיף גרסה מקצץ באותה דרך.
 create or replace function public.prune_document_versions() returns trigger
 language plpgsql set search_path='' as $$
 begin
  delete from public.document_versions
- where id in (select v.id from public.document_versions v where v.document_id=new.document_id
-              order by v.created_at desc, v.id desc offset 50);
+ where id in (select v.id from public.document_versions v
+              where v.document_id=new.document_id and (v.reason = 'auto') = (new.reason = 'auto')
+              order by v.created_at desc, v.id desc offset case when new.reason = 'auto' then 20 else 50 end);
  return null;
 end; $$;
 drop trigger if exists prune_document_versions on public.document_versions;
@@ -377,6 +399,29 @@ begin
 end; $$;
 revoke all on function public.save_document(uuid, integer, text, text, text, text) from public, anon;
 grant execute on function public.save_document(uuid, integer, text, text, text, text) to authenticated;
+
+-- גרסה אוטומטית (checkpoint): צילום של המסמך כפי שהוא שמור עכשיו, כגרסה מסוג 'auto' — רק כשהוא שונה מהגרסה האחרונה (מכל סוג).
+-- העורך קורא לה אחרי 10 דקות בלי עריכה וביציאה מהעורך (lib/documents/use-document.ts). היא לא משנה את המסמך ולא את revision,
+-- ולכן לא יוצרת "התנגשות" מדומה בלשונית אחרת, כמו ששמירה (save_document) הייתה יוצרת. הנעילה על השורה מסדרת אותה מול שמירה
+-- ומול צילום מקביל מלשונית אחרת, כך שאותו טקסט לא נשמר פעמיים. מחזיר null כשהמסמך לא של הקורא, ו-{created} אחרת.
+create or replace function public.checkpoint_document(p_document_id uuid)
+returns jsonb language plpgsql set search_path='' as $$
+declare uid uuid := auth.uid(); cur public.documents%rowtype; last_title text; last_content text;
+begin
+ if uid is null then return null; end if;
+ select * into cur from public.documents where id=p_document_id and user_id=uid for update;
+ if not found then return null; end if;
+ select v.title, v.content into last_title, last_content from public.document_versions v
+  where v.document_id=cur.id order by v.created_at desc, v.id desc limit 1;
+ if found and last_title = cur.title and last_content = cur.content then
+  return jsonb_build_object('created', false);
+ end if;
+ insert into public.document_versions(document_id, user_id, title, content, reason)
+ values (cur.id, uid, cur.title, cur.content, 'auto');
+ return jsonb_build_object('created', true);
+end; $$;
+revoke all on function public.checkpoint_document(uuid) from public, anon;
+grant execute on function public.checkpoint_document(uuid) to authenticated;
 
 -- שחזור גרסה: הטקסט הנוכחי של הקורא נשמר קודם כ-'before_restore', ואז הגרסה הופכת למסמך.
 -- מחזיר null כשהמסמך או הגרסה לא של הקורא.
@@ -532,7 +577,7 @@ create policy "Own proposals create" on public.action_proposals for insert with 
  and expires_at > now() and expires_at <= now() + interval '7 days'
  and exists (select 1 from public.conversations c where c.id = conversation_id and c.user_id = auth.uid()
   and c.project_id is not distinct from action_proposals.project_id)
- and (project_id is null or exists (select 1 from public.projects p where p.id = project_id and p.user_id = auth.uid() and p.status <> 'deleted')));
+ and (project_id is null or private.can_access_project(project_id, false)));
 revoke update, delete on public.action_proposals from anon, authenticated;
 
 -- אישור: מעביר הצעה פתוחה, בתוקף, שה-hash של הפרמטרים שלה הוא מה שהמשתמש ראה, ל-executing — ומחזיר את מה שצריך כדי
@@ -872,9 +917,12 @@ grant execute on function public.mark_workflow_step_dispatched(uuid, uuid) to au
 -- יוצר כפילות. מצגת עם id — עדכון של המצגת שהריצה יצרה (סבב התיקון). תמונה כבר נוצרה בשירות התמונות (קובץ ושורה), וכאן רק
 -- נרשמת — אחרי בדיקה שהיא של הקורא. ביקורת שעברה (verdict = 'pass') מדלגת על סבב התיקון. ריצה שבוטלה לא חוזרת לחיים: השלב נרשם,
 -- והסטטוס שלה נשאר cancelled. מחזירה true כשהשלב עודכן (רק מי שמחזיק את ה-lease)
-create or replace function public.finish_workflow_step(p_step_id uuid, p_lease_owner uuid, p_ok boolean, p_output jsonb, p_error_code text, p_cost bigint, p_artifact jsonb)
+-- D6: נוסף p_skip_reason (שלב שמדולג עם סיבה) והעדכון של מצגת הפך למותנה. החתימה השתנתה, ולכן הגרסה הקודמת נמחקת — בלי זה
+-- שתיהן היו נשארות במסד (overload), וקריאה בלי הפרמטר החדש הייתה מגיעה לישנה
+drop function if exists public.finish_workflow_step(uuid, uuid, boolean, jsonb, text, bigint, jsonb);
+create or replace function public.finish_workflow_step(p_step_id uuid, p_lease_owner uuid, p_ok boolean, p_output jsonb, p_error_code text, p_cost bigint, p_artifact jsonb, p_skip_reason text default null)
 returns boolean language plpgsql security definer set search_path = '' as $$
-declare uid uuid := auth.uid(); st record; run record; art_id uuid; art_type text; code text;
+declare uid uuid := auth.uid(); st record; run record; art_id uuid; art_type text; code text; skip text := nullif(p_skip_reason, '');
 begin
  if uid is null then return false; end if;
  select s.* into st from public.workflow_steps s join public.workflow_runs r on r.id = s.run_id
@@ -884,15 +932,24 @@ begin
  select r.* into run from public.workflow_runs r where r.id = st.run_id for update;
  if p_cost is not null and p_cost < 0 then raise exception 'invalid cost'; end if;
  if p_ok then
-  if p_artifact is not null then
+  if skip is null and p_artifact is not null then
    art_type := p_artifact->>'type';
    if art_type = 'document' then
     insert into public.documents(user_id, project_id, title, content)
      values (uid, run.project_id, p_artifact->>'title', p_artifact->>'content') returning id into art_id;
    elsif art_type = 'presentation' and p_artifact ? 'id' then
+    -- D6: עדכון מותנה — רק אם המצגת עדיין בדיוק מה שהשלב קרא (base: הכותרת והשקופיות). אחרת היא נערכה בזמן שהמודל עבד:
+    -- לא דורסים, והשלב מדולג (deck_changed). בלי base — שגיאה, כדי שאין מסלול עדכון לא מותנה (coalesce: לשדה חסר אין טיפוס)
+    if coalesce(jsonb_typeof(p_artifact->'base'), '') <> 'object' then raise exception 'invalid artifact'; end if;
     update public.presentations set title = p_artifact->>'title', slides = p_artifact->'slides', updated_at = now()
-     where id = (p_artifact->>'id')::uuid and user_id = uid and project_id = run.project_id returning id into art_id;
-    if art_id is null then raise exception 'presentation not found'; end if;
+     where id = (p_artifact->>'id')::uuid and user_id = uid and project_id = run.project_id
+       and title = p_artifact->'base'->>'title' and slides = p_artifact->'base'->'slides' returning id into art_id;
+    if art_id is null then
+     if not exists (select 1 from public.presentations p where p.id = (p_artifact->>'id')::uuid and p.user_id = uid and p.project_id = run.project_id) then
+      raise exception 'presentation not found';
+     end if;
+     skip := 'deck_changed'; art_type := null;
+    end if;
    elsif art_type = 'presentation' then
     -- ה-manifest (D3) נשמר רק ביצירה; עדכון של מצגת קיימת (סבב התיקון, למעלה) לא נוגע בו
     insert into public.presentations(user_id, project_id, title, slides, source_manifest)
@@ -905,17 +962,28 @@ begin
     raise exception 'invalid artifact';
    end if;
   end if;
-  update public.workflow_steps set
-    status = case when st.requires_approval then 'awaiting_approval' else 'succeeded' end,
-    output = p_output, artifact_type = art_type, artifact_id = art_id, cost_micros = p_cost, error_code = null,
-    lease_owner = null, lease_until = null, finished_at = case when st.requires_approval then null else now() end
-   where id = p_step_id;
-  if st.kind = 'review' and coalesce(p_output->>'verdict', '') = 'pass' then
-   update public.workflow_steps set status = 'skipped', finished_at = now()
+  if skip is not null then
+   -- שלב שלא בוצע מסיבה שיש לה הסבר (RUN_SKIP_MESSAGES ב-lib/runs/steps.ts): skipped עם הסיבה ב-error_code. גם שאר סבב התיקון
+   -- (condition = 'review_revise', למשל הביקורת השנייה) מדולג עם אותה סיבה — כמו כשהביקורת עוברת — כדי שהריצה תסתיים ולא תבקר
+   -- גרסה שהמשתמש ערך בעצמו (D6; החלטה של אמיר: השלב מדולג והריצה מסתיימת)
+   update public.workflow_steps set status = 'skipped', output = p_output, artifact_type = null, artifact_id = null,
+     cost_micros = p_cost, error_code = left(skip, 64), lease_owner = null, lease_until = null, finished_at = now()
+    where id = p_step_id;
+   update public.workflow_steps set status = 'skipped', error_code = left(skip, 64), finished_at = now()
     where run_id = st.run_id and condition = 'review_revise' and status = 'queued';
+  else
+   update public.workflow_steps set
+     status = case when st.requires_approval then 'awaiting_approval' else 'succeeded' end,
+     output = p_output, artifact_type = art_type, artifact_id = art_id, cost_micros = p_cost, error_code = null,
+     lease_owner = null, lease_until = null, finished_at = case when st.requires_approval then null else now() end
+    where id = p_step_id;
+   if st.kind = 'review' and coalesce(p_output->>'verdict', '') = 'pass' then
+    update public.workflow_steps set status = 'skipped', finished_at = now()
+     where run_id = st.run_id and condition = 'review_revise' and status = 'queued';
+   end if;
   end if;
   if run.status <> 'cancelled' then
-   if st.requires_approval then
+   if skip is null and st.requires_approval then
     update public.workflow_runs set status = 'awaiting_approval', updated_at = now() where id = run.id;
    elsif not exists (select 1 from public.workflow_steps s where s.run_id = run.id and s.status not in ('succeeded','skipped')) then
     update public.workflow_runs set status = 'succeeded', updated_at = now(), finished_at = now() where id = run.id;
@@ -934,8 +1002,8 @@ begin
  end if;
  return true;
 end; $$;
-revoke all on function public.finish_workflow_step(uuid, uuid, boolean, jsonb, text, bigint, jsonb) from public, anon;
-grant execute on function public.finish_workflow_step(uuid, uuid, boolean, jsonb, text, bigint, jsonb) to authenticated;
+revoke all on function public.finish_workflow_step(uuid, uuid, boolean, jsonb, text, bigint, jsonb, text) from public, anon;
+grant execute on function public.finish_workflow_step(uuid, uuid, boolean, jsonb, text, bigint, jsonb, text) to authenticated;
 
 -- אישור של נקודת עצירה (שלב שמות: השם שנבחר): רק כשהשלב והריצה מחכים לאישור. הריצה חוזרת ל-running, והשלב הבא יכול לרוץ
 create or replace function public.approve_workflow_step(p_step_id uuid, p_approval jsonb)

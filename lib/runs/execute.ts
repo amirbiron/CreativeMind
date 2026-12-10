@@ -5,13 +5,14 @@ import { charCount } from "../documents/limits.ts";
 import { loadOwnedProject, type ProjectContext } from "../projects/context.ts";
 import { deckWarnings } from "../studio/checks.ts";
 import { createImageAsset } from "../studio/image-service.ts";
-import { isDeck, type DeckInput } from "../studio/presentation.ts";
+import { deckForModel, isDeck, type DeckInput } from "../studio/presentation.ts";
+import { contentHash } from "../provenance/build.ts";
 import { generatePresentation } from "../studio/presentation-service.ts";
 import { isUuid } from "../uuid.ts";
 import { callJsonModel } from "./model-call.ts";
 import { parsePlan, type WorkPlan } from "./plan.ts";
 import { REVIEW_ANSWER_TOKENS, parseReview, reviewerMessages } from "./reviewer-prompt.ts";
-import { MAX_SOURCE_DOCUMENT_CHARS, deckTopic, fixList, imageStepInput, parseNameChoice } from "./steps.ts";
+import { MAX_SOURCE_DOCUMENT_CHARS, deckTopic, fixList, imageStepInput, parseNameChoice, reviewedDeck } from "./steps.ts";
 import {
   claimStep, finishStep, loadProjectDocument, loadRun, markDispatched,
   type ClaimOutcome, type ClaimedStep, type StepResult, type StepRow,
@@ -94,6 +95,9 @@ async function runStep(db: SupabaseClient, userId: string, runId: string, step: 
 }
 
 const byKey = (steps: readonly StepRow[], key: string) => steps.find((s) => s.key === key);
+
+/** ה-hash של מצגת כפי שהיא נשלחת למודל (בלי מזהי השקופיות) — מה שהביקורת רואה, ומה שסבב התיקון משווה אליו (D6) */
+const deckHash = (deck: DeckInput) => contentHash(deckForModel(deck));
 
 /** שמות — הכותב בזרימה עם ה-Playbook של השמות. התוצר: מסמך בפרויקט. אחריו הריצה עוצרת עד שהמשתמש בוחר (requires_approval) */
 async function namesStep(db: SupabaseClient, userId: string, step: ClaimedStep, ctx: StepContext, route: string): Promise<StepResult> {
@@ -194,7 +198,8 @@ async function reviewStep(db: SupabaseClient, userId: string, ctx: StepContext, 
     console.error(`[runs] ${route}: הביקורת לא תקינה (${reply.reason})`);
     return fail("invalid_output", called.cost);
   }
-  return { ok: true, cost: called.cost, output: reply.report, artifact: null };
+  // D6: מה שנבדק — המצגת וה-hash של מה שנשלח ל-Reviewer. סבב התיקון משווה אליו, כדי לא לתקן לפי ביקורת על גרסה שכבר נערכה
+  return { ok: true, cost: called.cost, output: { ...reply.report, reviewed: { artifact_id: run.id, content_hash: deckHash(run.deck) } }, artifact: null };
 }
 
 /**
@@ -204,7 +209,13 @@ async function reviewStep(db: SupabaseClient, userId: string, ctx: StepContext, 
 async function fixStep(db: SupabaseClient, userId: string, ctx: StepContext, route: string): Promise<StepResult> {
   const run = await loadRunDeck(db, userId, ctx);
   if (!run) return fail("deck_missing");
-  const issues = fixList(byKey(ctx.steps, "review")?.output);
+  const review = byKey(ctx.steps, "review")?.output;
+  // D6: המצגת נערכה אחרי הביקורת — לא מתקנים לפי ביקורת על גרסה אחרת, ולא קוראים למודל. השלב מדולג והריצה מסתיימת (החלטה של אמיר)
+  const reviewed = reviewedDeck(review);
+  if (reviewed && (reviewed.artifactId !== run.id || reviewed.contentHash !== deckHash(run.deck))) {
+    return { ok: true, skip: "deck_changed", cost: null, output: { skipped: "deck_changed" }, artifact: null };
+  }
+  const issues = fixList(review);
   const name = ctx.plan.template === "launch" ? parseNameChoice(byKey(ctx.steps, "names")?.approval) : null;
   const made = await generatePresentation(db, userId, {
     topic: deckTopic(ctx.plan, name?.ok ? name.name : null), count: ctx.plan.deck.count, audience: ctx.plan.deck.audience, project: ctx.project,
@@ -214,6 +225,7 @@ async function fixStep(db: SupabaseClient, userId: string, ctx: StepContext, rou
   return {
     ok: true, cost: made.cost,
     output: { title: made.deck.title, slides: made.deck.slides.length, warnings: made.warnings, fixed: issues.length },
-    artifact: { type: "presentation", id: run.id, title: made.deck.title, slides: made.deck.slides },
+    // base — המצגת כפי שנקראה: המסד מעדכן רק אם היא לא השתנתה בזמן שהמודל עבד (finish_workflow_step), ואחרת השלב מדולג
+    artifact: { type: "presentation", id: run.id, title: made.deck.title, slides: made.deck.slides, base: { title: run.deck.title, slides: run.deck.slides } },
   };
 }

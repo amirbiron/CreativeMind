@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { MAX_CONTENT_CHARS, charCount, type VersionReason } from "./limits";
+import { AUTO_VERSION_IDLE_MS, MAX_CONTENT_CHARS, charCount, type VersionReason } from "./limits";
 
 /**
  * מצב של מסמך פתוח בעורך: טעינה, שמירה אוטומטית, גרסאות והתנגשויות.
@@ -12,6 +12,11 @@ import { MAX_CONTENT_CHARS, charCount, type VersionReason } from "./limits";
  *
  * **התנגשות.** אחרי 409 השמירה האוטומטית נעצרת, והמשתמש בוחר: לשמור את העותק שלו (הטקסט שבשרת נשמר קודם כגרסה),
  * או לטעון את העדכני (העותק המקומי נשמר קודם כגרסה). בשתי הדרכים שום טקסט לא הולך לאיבוד.
+ *
+ * **גרסה אוטומטית.** אחרי 10 דקות בלי עריכה, וביציאה מהעורך (מעבר לעמוד אחר באפליקציה, או סגירת הלשונית — לא מעבר
+ * בין לשוניות), נשמרת גרסה מסוג 'auto' — רק אם הייתה עריכה מאז הגרסה האוטומטית הקודמת. היא עוברת באותו תור: קודם נשמר
+ * מה שממתין, ואז השרת מצלם את המסמך כפי שהוא שמור (checkpoint_document), רק כשהוא שונה מהגרסה האחרונה, ובלי לשנות את
+ * revision. בסגירת לשונית זה במאמץ סביר: הדפדפן יכול לעצור בקשה שעוד לא יצאה.
  */
 
 export type DocumentData = {
@@ -64,6 +69,10 @@ export function useDocument(id: string) {
   const queue = useRef<Promise<unknown>>(Promise.resolve());
   const timer = useRef<number | null>(null);
   const failures = useRef(0);
+  // גרסה אוטומטית: מונה עריכות, והמונה כפי שהיה בגרסה האוטומטית האחרונה שהצליחה
+  const edits = useRef(0);
+  const checkpointedEdits = useRef(0);
+  const idleTimer = useRef<number | null>(null);
   const alive = useRef(true);
   useEffect(() => () => { alive.current = false; }, []);
 
@@ -195,21 +204,63 @@ export function useDocument(id: string) {
   }, [doSave]);
   useEffect(() => { enqueueRef.current = enqueue; }, [enqueue]);
 
+  /**
+   * גרסה אוטומטית: באותו תור — קודם שמירה של מה שממתין, ואז צילום בשרת. לא נשלחת כשאין עריכה מאז הקודמת, בזמן התנגשות,
+   * או כשהשמירה לא הצליחה (המסמך ארוך מדי, תקלה). כשל בצילום לא מוצג למשתמש: זו רשת ביטחון ולא פעולה שלו, והעריכה הבאה
+   * תנסה שוב (המונה לא מתקדם) — אבל הוא נרשם בקונסול, כדי שיהיה לו זכר.
+   */
+  const checkpoint = useCallback((): Promise<boolean> => {
+    const at = edits.current;
+    if (at === checkpointedEdits.current || conflictRevision.current !== null) return Promise.resolve(false);
+    const run = queue.current.then(() => doSave({})).then(async (savedOk) => {
+      if (!savedOk || conflictRevision.current !== null) return false;
+      const res = await fetch(`/api/documents/${id}/versions`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "checkpoint" }),
+      });
+      const data = await json(res);
+      if (!res.ok) {
+        console.warn(`[documents] גרסה אוטומטית נכשלה (${res.status})`);
+        return false;
+      }
+      checkpointedEdits.current = Math.max(checkpointedEdits.current, at);
+      if (data.created === true && alive.current) void refreshVersions();
+      return true;
+    });
+    queue.current = run.catch((e) => { console.warn("[documents] גרסה אוטומטית נכשלה", e); return false; });
+    return run.catch(() => false);
+  }, [id, doSave, refreshVersions]);
+  const checkpointRef = useRef(checkpoint);
+  useEffect(() => { checkpointRef.current = checkpoint; }, [checkpoint]);
+
+  // כל עריכה מתחילה מחדש את 10 הדקות. השעון קורא דרך ה-ref, כדי לא להיקשר לסגירה ישנה
+  const noteEdit = useCallback(() => {
+    edits.current++;
+    if (idleTimer.current !== null) window.clearTimeout(idleTimer.current);
+    idleTimer.current = window.setTimeout(() => {
+      idleTimer.current = null;
+      void checkpointRef.current();
+    }, AUTO_VERSION_IDLE_MS);
+  }, []);
+
   const setTitle = useCallback((value: string) => {
     titleRef.current = value;
     setTitleState(value);
+    noteEdit();
     if (conflictRevision.current !== null) return;
     setStatus(isDirty() ? "dirty" : "saved");
     schedule(AUTOSAVE_DELAY_MS);
-  }, [isDirty, schedule]);
+  }, [isDirty, schedule, noteEdit]);
 
   const setContent = useCallback((value: string) => {
     contentRef.current = value;
     setContentState(value);
+    noteEdit();
     if (conflictRevision.current !== null) return;
     setStatus(charCount(value) > MAX_CONTENT_CHARS ? "too_long" : isDirty() ? "dirty" : "saved");
     schedule(AUTOSAVE_DELAY_MS);
-  }, [isDirty, schedule]);
+  }, [isDirty, schedule, noteEdit]);
 
   /** שמירה עכשיו, אחרי מה שכבר בתור. עם versionReason נשמרת גם גרסה של הטקסט. */
   const save = useCallback((versionReason?: "manual" | "before_ai") => {
@@ -226,14 +277,24 @@ export function useDocument(id: string) {
         e.returnValue = "";
       }
     };
+    // יציאה מהעורך בסגירת הלשונית או במעבר לאתר אחר — גרסה אוטומטית (לא בהסתרה: מעבר בין לשוניות הוא לא יציאה)
+    const onPageHide = () => { void checkpointRef.current(); };
     document.addEventListener("visibilitychange", onHide);
     window.addEventListener("beforeunload", onBeforeUnload);
+    window.addEventListener("pagehide", onPageHide);
     return () => {
       document.removeEventListener("visibilitychange", onHide);
       window.removeEventListener("beforeunload", onBeforeUnload);
+      window.removeEventListener("pagehide", onPageHide);
       if (timer.current !== null) window.clearTimeout(timer.current);
     };
   }, [save, isDirty]);
+
+  // יציאה מהעורך בתוך האפליקציה (מעבר לעמוד אחר): גרסה אוטומטית, והשעון של 10 הדקות נעצר
+  useEffect(() => () => {
+    if (idleTimer.current !== null) window.clearTimeout(idleTimer.current);
+    void checkpointRef.current();
+  }, []);
 
   /** אחרי 409: לשמור את העותק המקומי (הטקסט שבשרת נשמר קודם כגרסה), או לטעון את העדכני (המקומי נשמר כגרסה). */
   const resolveConflict = useCallback(async (choice: "mine" | "theirs"): Promise<boolean> => {

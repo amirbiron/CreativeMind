@@ -117,6 +117,45 @@ await as(B, async () => {
   ok(refused, "RLS: אי אפשר לשייך מסמך לפרויקט של משתמש אחר");
 });
 
+// גרסה אוטומטית (checkpoint_document): צילום של מה ששמור, רק כשהוא שונה מהגרסה האחרונה, בלי לשנות את revision; ותקרה נפרדת
+const cpDoc = await as(A, async () => (await db.query("insert into public.documents(user_id,title,content) values ($1,'אוטומטי','א') returning id", [A])).rows[0].id);
+await as(A, async () => {
+  const rev = async () => (await db.query("select revision from public.documents where id=$1", [cpDoc])).rows[0].revision;
+  const autos = async () => (await db.query("select count(*)::int n from public.document_versions where document_id=$1 and reason='auto'", [cpDoc])).rows[0].n;
+  const before = await rev();
+  let r = await db.query("select public.checkpoint_document($1) r", [cpDoc]);
+  ok(r.rows[0].r.created === true && await autos() === 1, "גרסה אוטומטית ראשונה נוצרת (אין גרסה קודמת)");
+  ok(await rev() === before, "גרסה אוטומטית לא משנה את revision — אין התנגשות מדומה בלשונית אחרת");
+  r = await db.query("select public.checkpoint_document($1) r", [cpDoc]);
+  ok(r.rows[0].r.created === false && await autos() === 1, "בלי שינוי מאז הגרסה האחרונה — לא נוצרת עוד גרסה");
+  await db.query("select public.save_document($1,$2,'אוטומטי','ב')", [cpDoc, before]);
+  r = await db.query("select public.checkpoint_document($1) r", [cpDoc]);
+  const last = await db.query("select content, reason from public.document_versions where document_id=$1 order by created_at desc, id desc limit 1", [cpDoc]);
+  ok(r.rows[0].r.created === true && last.rows[0].content === "ב" && last.rows[0].reason === "auto", "אחרי שינוי — גרסה אוטומטית של מה ששמור עכשיו");
+  // גרסה ידנית זהה לטקסט הנוכחי: הגרסה האחרונה (מכל סוג) זהה, ולכן אין גרסה אוטומטית
+  await db.query("insert into public.document_versions(document_id,user_id,title,content,reason) values ($1,$2,'אוטומטי','ב','manual')", [cpDoc, A]);
+  r = await db.query("select public.checkpoint_document($1) r", [cpDoc]);
+  ok(r.rows[0].r.created === false, "גרסה ידנית זהה לטקסט — אין גרסה אוטומטית כפולה");
+});
+await as(B, async () => {
+  const r = await db.query("select public.checkpoint_document($1) r", [cpDoc]);
+  ok(r.rows[0].r === null, "checkpoint_document של משתמש אחר מחזיר null");
+});
+{
+  // בודקים את ההרשאה על הפונקציה עצמה: בסביבת הבדיקה ל-anon אין usage על public, ולכן קריאה הייתה נכשלת גם בלי ה-revoke
+  // (ב-Supabase יש לו) — ובדיקה כזו הייתה עוברת מהסיבה הלא נכונה
+  const r = await db.query("select has_function_privilege('anon', 'public.checkpoint_document(uuid)', 'execute') as anon, has_function_privilege('authenticated', 'public.checkpoint_document(uuid)', 'execute') as auth");
+  ok(r.rows[0].anon === false && r.rows[0].auth === true, `checkpoint_document: מותרת ל-authenticated בלבד (anon=${r.rows[0].anon}, authenticated=${r.rows[0].auth})`);
+}
+await as(A, async () => {
+  // תקרה נפרדת: 25 אוטומטיות ו-55 אחרות — נשארות 20 ו-50, ואוטומטיות לא דוחקות החוצה גרסאות ידניות
+  for (let i = 0; i < 55; i++) await db.query("insert into public.document_versions(document_id,user_id,title,content,reason) values ($1,$2,'t',$3,'manual')", [cpDoc, A, "m" + i]);
+  for (let i = 0; i < 25; i++) await db.query("insert into public.document_versions(document_id,user_id,title,content,reason) values ($1,$2,'t',$3,'auto')", [cpDoc, A, "a" + i]);
+  const c = await db.query("select count(*) filter (where reason='auto')::int a, count(*) filter (where reason<>'auto')::int m, bool_or(content='m54') last_manual, bool_or(content='a24') last_auto from public.document_versions where document_id=$1", [cpDoc]);
+  ok(c.rows[0].a === 20 && c.rows[0].last_auto, `נשמרות 20 הגרסאות האוטומטיות האחרונות (${c.rows[0].a})`);
+  ok(c.rows[0].m === 50 && c.rows[0].last_manual, `25 אוטומטיות לא דחקו גרסאות אחרות: נשארו 50 (${c.rows[0].m})`);
+});
+
 // מחיקת מסמך מוחקת את הגרסאות שלו
 await as(A, async () => {
   await db.query("delete from public.documents where id=$1", [docId]);

@@ -73,8 +73,8 @@ const create = (prop, token = TOKEN, steps = LAUNCH_STEPS) =>
 /** ריצה חדשה של המשתמש A: ההצעה נוצרת כבעלים של המסד (מדיניות ההכנסה של action_proposals אוסרת על משתמש להכניס hash של טוקן) */
 const createRun = async (steps) => { const pp = await proposal(); return asA(() => create(pp, TOKEN, steps)); };
 const claim = (run, lease = LEASE) => one("select public.claim_workflow_step($1, $2) as r", [run, lease]).then((r) => r.r);
-const finish = (step, args) => one("select public.finish_workflow_step($1, $2, $3, $4, $5, $6, $7) as r",
-  [step, args.lease ?? LEASE, args.ok ?? true, JSON.stringify(args.output ?? {}), args.error ?? null, args.cost ?? 1000, args.artifact ? JSON.stringify(args.artifact) : null]).then((r) => r.r);
+const finish = (step, args) => one("select public.finish_workflow_step($1, $2, $3, $4, $5, $6, $7" + (args.skip ? ", $8" : "") + ") as r",
+  [step, args.lease ?? LEASE, args.ok ?? true, JSON.stringify(args.output ?? {}), args.error ?? null, args.cost ?? 1000, args.artifact ? JSON.stringify(args.artifact) : null, ...(args.skip ? [args.skip] : [])]).then((r) => r.r);
 const stepRow = (run, key) => one("select * from public.workflow_steps where run_id=$1 and key=$2", [run, key]);
 const runRow = (run) => one("select * from public.workflow_runs where id=$1", [run]);
 
@@ -202,16 +202,67 @@ const run2 = await asA(() => create(p2));
   await asA(() => finish(rv.step.id, { output: { verdict: "revise", issues: [{ severity: "major" }] } }));
   const fx = await asA(() => claim(run3));
   ok(fx.status === "claimed" && fx.step.key === "fix", "a review that asks for changes lets the fix step run");
-  const byB = await asB(() => finish(fx.step.id, { artifact: { type: "presentation", id: created, title: "x", slides: [] } }));
+  const byB = await asB(() => finish(fx.step.id, { artifact: { type: "presentation", id: created, title: "x", slides: [], base: { title: "גרסה 1", slides: [] } } }));
   ok(byB === false && (await stepRow(run3, "fix")).status === "running" && (await one("select title from public.presentations where id=$1", [created])).title === "גרסה 1",
     "another user cannot finish the fix step — nothing changes, and the presentation keeps its title");
-  await asA(() => finish(fx.step.id, { artifact: { type: "presentation", id: created, title: "גרסה 2", slides: [{ title: "ב", bullets: [], notes: "" }] } }));
+  // D6: base — המצגת כפי שהשלב קרא אותה; זהה למה שבמסד, ולכן העדכון עובר
+  await asA(() => finish(fx.step.id, { artifact: { type: "presentation", id: created, title: "גרסה 2", slides: [{ title: "ב", bullets: [], notes: "" }], base: { title: "גרסה 1", slides: [] } } }));
   const deck = await one("select title, jsonb_array_length(slides) as n from public.presentations where id=$1", [created]);
   ok(deck.title === "גרסה 2" && deck.n === 1 && (await one("select count(*)::int as n from public.presentations")).n === before, "read back: the fix updated the same presentation, and no new one was created");
   ok((await stepRow(run3, "fix")).artifact_id === created, "the fix step records the presentation it updated");
   ok(sameJson((await one("select source_manifest from public.presentations where id=$1", [created])).source_manifest, manifest),
     "D3 read back: the fix (an update) kept the manifest saved at creation");
   void run2;
+}
+
+// D6: המצגת נערכה בזמן שסבב התיקון עבד — העדכון המותנה לא דורס, השלב והביקורת השנייה מדולגים (deck_changed), והריצה מסתיימת
+{
+  const steps = [
+    { seq: 1, key: "deck", kind: "presentation", depends_on: [], input: {} },
+    { seq: 2, key: "review", kind: "review", depends_on: ["deck"], input: {} },
+    { seq: 3, key: "fix", kind: "fix", depends_on: ["review"], condition: "review_revise", input: {} },
+    { seq: 4, key: "review_2", kind: "review", depends_on: ["fix"], condition: "review_revise", input: {} },
+  ];
+  const setup = async () => {
+    const run = await createRun(steps);
+    const d = await asA(() => claim(run));
+    await asA(() => finish(d.step.id, { artifact: { type: "presentation", title: "גרסה 1", slides: [{ title: "א", bullets: [], notes: "" }] } }));
+    const deck = (await stepRow(run, "deck")).artifact_id;
+    const rv = await asA(() => claim(run));
+    await asA(() => finish(rv.step.id, { output: { verdict: "revise", issues: [{ severity: "major", fix: "x" }] } }));
+    const fx = await asA(() => claim(run));
+    return { run, deck, fx };
+  };
+  const base = { title: "גרסה 1", slides: [{ title: "א", bullets: [], notes: "" }] };
+
+  // 1. עריכה בזמן שהמודל עבד: העדכון המותנה נכשל
+  {
+    const { run, deck, fx } = await setup();
+    await asA(() => db.query("update public.presentations set title = 'עריכה ידנית' where id = $1", [deck]));
+    const r = await asA(() => finish(fx.step.id, { cost: 2500, output: { fixed: 1 }, artifact: { type: "presentation", id: deck, title: "גרסה 2", slides: [], base } }));
+    const after = await one("select title, jsonb_array_length(slides) as n from public.presentations where id=$1", [deck]);
+    const fix = await stepRow(run, "fix"); const r2 = await stepRow(run, "review_2");
+    ok(r === true && after.title === "עריכה ידנית" && after.n === 1, "D6: the presentation changed while the fix ran — the update is refused, and the user's edit stays");
+    ok(fix.status === "skipped" && fix.error_code === "deck_changed" && fix.artifact_id === null && Number(fix.cost_micros) === 2500,
+      `D6: the fix step is skipped with deck_changed, and its cost is still recorded (${fix.status}/${fix.error_code}/${fix.cost_micros})`);
+    ok(r2.status === "skipped" && r2.error_code === "deck_changed" && (await runRow(run)).status === "succeeded", "D6: the second review is skipped too, and the run finishes");
+  }
+  // 2. השלב עצמו מצא שהמצגת השתנתה מאז הביקורת (p_skip_reason) — אותו סוף, בלי תוצר
+  {
+    const { run, deck, fx } = await setup();
+    const r = await asA(() => finish(fx.step.id, { cost: null, output: { skipped: "deck_changed" }, skip: "deck_changed" }));
+    const fix = await stepRow(run, "fix");
+    ok(r === true && fix.status === "skipped" && fix.error_code === "deck_changed" && (await stepRow(run, "review_2")).status === "skipped" && (await runRow(run)).status === "succeeded"
+      && (await one("select title from public.presentations where id=$1", [deck])).title === "גרסה 1", "D6: a step skipped by the code (p_skip_reason) — skipped with the reason, the run finishes, nothing written");
+  }
+  // 3. בלי base — אין מסלול עדכון לא מותנה
+  {
+    const { run, deck, fx } = await setup();
+    let refused = false;
+    try { await asA(() => finish(fx.step.id, { artifact: { type: "presentation", id: deck, title: "גרסה 2", slides: [] } })); } catch (e) { refused = /invalid artifact/.test(String(e.message)); }
+    ok(refused && (await stepRow(run, "fix")).status === "running" && (await one("select title from public.presentations where id=$1", [deck])).title === "גרסה 1",
+      "D6: an update without base is refused — no unconditional overwrite path, and nothing changes");
+  }
 }
 
 // lease שפג על שלב של מודל בלבד: חוזר לתור (ניסיון שני); אחרי שני ניסיונות — נכשל עם timeout

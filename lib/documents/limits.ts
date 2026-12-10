@@ -13,8 +13,18 @@ export const MAX_CONTENT_CHARS = 200_000;
 export const MAX_AI_TEXT_CHARS = 12_000;
 export const MAX_AI_INSTRUCTION_CHARS = 500;
 
-export const VERSION_REASONS = ["manual", "before_ai", "before_restore", "before_overwrite", "conflict_copy"] as const;
+export const VERSION_REASONS = ["manual", "before_ai", "before_restore", "before_overwrite", "conflict_copy", "auto"] as const;
 export type VersionReason = (typeof VERSION_REASONS)[number];
+
+/**
+ * כמה גרסאות נשמרות לכל מסמך (prune_document_versions ב-supabase/schema.sql): 50 האחרונות, ובנפרד 20 הגרסאות האוטומטיות
+ * האחרונות — כדי שגרסאות אוטומטיות לא ידחקו החוצה גרסאות שנשמרו ביד (החלטת אמיר, 10.12). רשימת הגרסאות מציגה את כולן.
+ */
+export const MAX_VERSIONS = 50;
+export const MAX_AUTO_VERSIONS = 20;
+
+/** גרסה אוטומטית אחרי פרק הזמן הזה בלי עריכה (וגם ביציאה מהעורך) — החלטה של אמיר (9.12, סעיף 0.4 במסמך הארכיטקטורה) */
+export const AUTO_VERSION_IDLE_MS = 10 * 60 * 1000;
 
 /** מספר התווים (נקודות קוד) בטקסט */
 export function charCount(text: string): number {
@@ -37,4 +47,5 @@ export const VERSION_REASON_LABELS: Readonly<Record<VersionReason, string>> = {
   before_restore: "לפני שחזור",
   before_overwrite: "לפני דריסה מלשונית אחרת",
   conflict_copy: "עותק מקומי מהתנגשות",
+  auto: "שמירה אוטומטית",
 };
