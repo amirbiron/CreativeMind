@@ -3,7 +3,8 @@
  * (tests/e2e/fake-backend.mjs ו-fake-inspiration.mjs). בלי מוקים של ה-API בדפדפן — מלבד פתיחת שיחה חדשה, שהשרת המדומה לא שומר
  * (כמו ב-copilot-ui.e2e.mjs).
  *
- * - הגדרות: כרטיס "הפרופיל היצירתי שלי" — טעינה, שמירה, טעינה מחדש, ושמירה מעותק ישן (409) שלא דורסת ומציעה לטעון.
+ * - הגדרות: כרטיס "הפרופיל היצירתי שלי" — טעינה, שמירה, טעינה מחדש, ושמירה מעותק ישן (409) שלא דורסת ומציעה לטעון. וטעינה
+ *   שנכשלת (המסד בלי העמודות, כמו בייצור ב-10.12): השגיאה נשארת, התיבה נעולה, ו"נסו שוב" טוען כשהמסד מוכן.
  * - מסך הבית: "מעבדת רעיונות" כבר לא קיימת; "תן לי השראה" מהתיבה ומהאריח; שלושה כרטיסים בלי הטקסט הגולמי; "לא בכיוון" ו"שמירה
  *   למדף" (הלוך וחזור), "עוד מהכיוון הזה", "בוא נתחיל" (הודעה לעוזר), והטקסט שבתיבה כ"הרגע".
  * - המדף (/ideas): הרעיון השמור, הסרה, ו"בוא נתחיל" שפותח את הבית עם ההודעה בתיבה.
@@ -37,6 +38,30 @@ try {
   const context = await browser.newContext({ viewport: { width: 1366, height: 1024 } });
   await context.addCookies([{ name: "sb-127-auth-token", value: cookieValue, domain: new URL(BASE).hostname, path: "/" }]);
   const consoleErrors = [];
+
+  // ---------- הגדרות: הפרופיל לא נטען (כמו בייצור כשהקוד עלה לפני המסד, 10.12) ----------
+  // השגיאה נשארת, התיבה נעולה (אין גרסה לשמור מולה, אז אין להקליד טקסט שלא יישמר), ו"נסו שוב" טוען כשהמסד מוכן
+  {
+    const page = await context.newPage();
+    const pageErrors = [];
+    page.on("console", (m) => { if (m.type() === "error") pageErrors.push(`${m.text()} @ ${m.location().url}`); });
+    fake.inspiration.schema.profileColumns = false;
+    await page.goto(BASE + "/settings");
+    const failed = page.getByText("טעינת הפרופיל היצירתי נכשלה.");
+    await failed.waitFor();
+    const box = page.getByRole("textbox", { name: "הפרופיל היצירתי", exact: true });
+    const retry = page.getByRole("button", { name: "נסו שוב" });
+    ok(await box.isDisabled() && await page.getByRole("button", { name: "שמירת הפרופיל" }).isDisabled() && await retry.isVisible(),
+      "a failed load locks the box and the save button, and offers 'נסו שוב'");
+    fake.inspiration.schema.profileColumns = true;
+    await retry.click();
+    await page.waitForFunction(() => !document.querySelector('[aria-label="הפרופיל היצירתי"]')?.hasAttribute("disabled"));
+    ok(await failed.count() === 0 && await retry.count() === 0 && !(await page.getByRole("button", { name: "שמירת הפרופיל" }).isDisabled()),
+      "'נסו שוב' loads the profile once the database is ready, and the error goes away");
+    ok(pageErrors.length > 0 && pageErrors.every((e) => e.includes("500") && e.includes("/api/account/creative-profile")),
+      `the only console errors are the intended 500s of the profile load (${pageErrors.slice(0, 2).join(" | ")})`);
+    await page.close();
+  }
 
   // ---------- הגדרות: הפרופיל היצירתי ----------
   {

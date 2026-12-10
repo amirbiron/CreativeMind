@@ -13,6 +13,9 @@ const MAX = 2000;
  * השמירה נשלחת עם הגרסה שהטופס נטען ממנה (baseVersion). אם הפרופיל נשמר בינתיים בלשונית אחרת, השרת מחזיר 409 ולא דורס:
  * הטקסט שהמשתמש כתב נשאר בטופס, ואפשר לטעון את הגרסה העדכנית בלחיצה — רק אם בוחרים בזה (U5). "מחיקה" מנקה את הטופס, והשמירה
  * מוחקת מהחשבון — כדי שלחיצה אחת לא תמחק טקסט בלי אפשרות לחזור.
+ *
+ * עד שהפרופיל נטען (version עדיין null) אין גרסה לשמור מולה, ולכן גם תיבת הטקסט נעולה — אחרת אפשר היה להקליד טקסט שאין דרך
+ * לשמור. טעינה שנכשלה נשארת על המסך עם "נסו שוב" (loadError נפרד מ-message, שמתנקה בכל הקלדה).
  */
 export function CreativeProfileCard() {
   const [text, setText] = useState("");
@@ -20,9 +23,12 @@ export function CreativeProfileCard() {
   const [busy, setBusy] = useState<"" | "load" | "save">("load");
   const [message, setMessage] = useState<{ tone: "neutral" | "error"; text: string } | null>(null);
   const [conflict, setConflict] = useState(false);
+  const [loadError, setLoadError] = useState("");
+  const loaded = version !== null;
 
   async function load(cancelled: () => boolean = () => false) {
     setBusy("load");
+    setLoadError("");
     try {
       const res = await fetch("/api/account/creative-profile", { cache: "no-store" });
       const data: unknown = await res.json().catch(() => null);
@@ -34,7 +40,7 @@ export function CreativeProfileCard() {
       setConflict(false);
       setMessage(null);
     } catch (e) {
-      if (!cancelled()) setMessage({ tone: "error", text: e instanceof Error && e.message ? e.message : "טעינת הפרופיל היצירתי נכשלה." });
+      if (!cancelled()) setLoadError(e instanceof Error && e.message ? e.message : "טעינת הפרופיל היצירתי נכשלה.");
     } finally {
       if (!cancelled()) setBusy("");
     }
@@ -64,6 +70,7 @@ export function CreativeProfileCard() {
       setVersion(d.version);
       setText(d.text);
       setConflict(false);
+      setLoadError("");
       setMessage({ tone: "neutral", text: d.text ? "הפרופיל היצירתי נשמר." : "הפרופיל היצירתי נמחק." });
     } catch (e) {
       setMessage({ tone: "error", text: e instanceof Error && e.message ? e.message : "השמירה נכשלה. נסו שוב." });
@@ -78,17 +85,21 @@ export function CreativeProfileCard() {
       <p className="text-sm leading-6 text-mk-muted-ink">«ספרו ל-CreativeMind קצת על עצמכם, כדי שיוכל להציע לכם רעיונות שמתאימים לכם באמת.»</p>
       <label className="block">
         <span className="mk-label">תחומי עניין, סגנונות שאתם אוהבים, מה כבר יצרתם ומה הייתם רוצים ליצור</span>
-        <textarea dir="auto" aria-label="הפרופיל היצירתי" disabled={busy === "load"} value={text} maxLength={MAX} onChange={(e) => { setText(e.target.value); setMessage(null); }}
+        <textarea dir="auto" aria-label="הפרופיל היצירתי" disabled={busy === "load" || !loaded} value={text} maxLength={MAX} onChange={(e) => { setText(e.target.value); setMessage(null); }}
           placeholder="למשל: מעצב מוצר, אוהב טיפוגרפיה ומוזיקה אלקטרונית, כותב בלוג על בישול, ותמיד רציתי לעשות קומיקס קצר." className="mk-input min-h-32"/>
       </label>
       <p className="mk-meta">{Array.from(text).length}/{MAX} · אופציונלי — ההשראה עובדת גם בלי</p>
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" disabled={busy !== "" || version === null} onClick={() => void save()} className="mk-btn mk-btn-primary">{busy === "save" ? <Spinner/> : <Save size={15}/>}שמירת הפרופיל</button>
-        <button type="button" disabled={busy !== "" || !text} onClick={() => { setText(""); setMessage({ tone: "neutral", text: "הטקסט נוקה מהטופס. השמירה תמחק אותו גם מהחשבון." }); }} className="mk-btn mk-btn-ghost"><Trash2 size={15}/>מחיקה</button>
+        <button type="button" disabled={busy !== "" || !loaded} onClick={() => void save()} className="mk-btn mk-btn-primary">{busy === "save" ? <Spinner/> : <Save size={15}/>}שמירת הפרופיל</button>
+        <button type="button" disabled={busy !== "" || !loaded || !text} onClick={() => { setText(""); setMessage({ tone: "neutral", text: "הטקסט נוקה מהטופס. השמירה תמחק אותו גם מהחשבון." }); }} className="mk-btn mk-btn-ghost"><Trash2 size={15}/>מחיקה</button>
         {conflict && <button type="button" disabled={busy !== ""} onClick={() => void load()} className="mk-btn mk-btn-secondary"><RotateCcw size={15}/>טעינת הגרסה העדכנית</button>}
+        {loadError && !loaded && busy === "" && <button type="button" onClick={() => void load()} className="mk-btn mk-btn-secondary"><RotateCcw size={15}/>נסו שוב</button>}
       </div>
       {busy === "load" && <p className="flex items-center gap-2 text-sm text-mk-muted-ink"><Spinner/>טוען...</p>}
-      <div role="status">{message && <Notice role="none" tone={message.tone}>{message.text}</Notice>}</div>
+      <div role="status">
+        {loadError && <Notice role="none" tone="error">{loadError}</Notice>}
+        {message && <Notice role="none" tone={message.tone}>{message.text}</Notice>}
+      </div>
     </section>
   );
 }
