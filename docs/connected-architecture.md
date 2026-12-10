@@ -1,6 +1,8 @@
 # CreativeMind AI — Connected Intelligence & Platform Architecture
 
-גרסה 0.2 (לאישור) | 9.12.2026 | משלים ל־CreativeMind Intelligence V2 | מיועד ל־Claude Code ולצוות המוצר
+גרסה 0.3 (גרסה 0.2 עם תיקונים מול הקוד) | 9.12.2026, תיקונים 10.12.2026 | משלים ל־CreativeMind Intelligence V2 | מיועד ל־Claude Code ולצוות המוצר
+
+> **מסמך כיוון, לא מקור אמת (0.3).** מקור האמת לשכבת ה־AI הוא Intelligence V2 (`docs/intelligence-spec-v2.md`). כשיש סתירה, V2 קובע, ומה שאמיר החליט קובע על שניהם. גרסה 0.3 מתקנת את 0.2 מול הקוד: הבריף לתיקונים (`docs/briefs/cc-brief-CreativeMind-Connected-Architecture-v0.2.md`) נכתב מול הקומיט 7402c7b, וכל תיקון נבדק שוב מול הקוד אחרי שלב 7 ו־D1+D3 (main בקומיט becd63d). איפה שהקוד השתנה מאז, הנוסח מתאר את הקוד של היום. התיקונים נכנסו במקומם, והנוסח של ג'נספארק סביבם נשאר. ההחלטות שעדיין פתוחות מסומנות במקומן כ"מחכה להחלטה של אמיר".
 
 > **איך לקרוא את המסמך**
 > כל המלצה מסומנת לפי רמת הביטחון שלה:
@@ -10,7 +12,7 @@
 >
 > **אין לי גישה לקוד הנוכחי.** כל מה שכתוב כאן על המאגר הוא הנחה. פרק 3 מפרט מה Claude Code צריך לבדוק לפני שמחליטים משהו. כשהקוד סותר את המסמך, הקוד צודק, והמסמך מתעדכן.
 >
-> **ה־SQL במסמך הוא מפרט, לא מיגרציה מוכנה.** הוא עבר בדיקת תחביר מול ה־parser של PostgreSQL ‏(libpg_query), אבל **לא הורץ** מול מסד, ונשען על שמות טבלאות משוערים (`projects.owner_id`, ‏`decks.content`). כל קטע צריך לעבור את בדיקות פרק 14 על branch של Supabase לפני ייצור.
+> **ה־SQL במסמך הוא מפרט, לא מיגרציה מוכנה.** הוא עבר בדיקת תחביר מול ה־parser של PostgreSQL ‏(libpg_query), אבל **לא הורץ** מול מסד, ונשען על שמות טבלאות משוערים (`projects.owner_id`, ‏`decks.content`). בגרסה 0.3 השמות תוקנו לפי הקוד: `projects.user_id`, ‏`presentations.slides`. כל קטע צריך לעבור את בדיקות פרק 14 על branch של Supabase לפני ייצור.
 
 ---
 
@@ -51,20 +53,20 @@
 
 | # | הנקודה | ההכרעה | קיבלתי / חלופה | סעיפים |
 |---|---|---|---|---|
-| 1 | הפרדה בין `edit_version`, `revision` ו־`content_hash` | **הבעיה אמיתית, אבל שני מושגים מספיקים, לא שלושה.** `revision` = מזהה של snapshot שלא משתנה אף פעם. `content_hash` = טביעת אצבע של התוכן, עמודה שמחושבת במסד. שמירה אוטומטית משנה את התוכן החי ואת ה־hash, אבל אף פעם לא משנה revision קיים. לפני כל יצירה שהתוצאה שלה נשמרת, השרת מבצע **לכידת קלט** (`capture_inputs`). אם התוכן החי שונה מה־revision האחרון, נוצר revision חדש, וההקשר נבנה מה־snapshot ולא מהתוכן החי. כך מה שנשלח למודל מזוהה בוודאות. `content_hash` משמש גם כ־ETag לשמירה אוטומטית ולהחלת הצעות. מונה `edit_version` נפרד לא נדרש | **חלופה פשוטה יותר** | 5.4, 7, 9.7 |
-| 2 | Context Manifest מול Source Attribution מול Live References | **קיבלתי במלואו.** שלוש רמות ודאות, שלושה מקומות. Manifest: ב־`artifact_revisions.inputs`, נכתב רק על ידי השרת. Attribution: ב־`artifact_sources.attribution`, מסומן כדיווח של המודל ומסונן מול ה־manifest. Refs: ב־`artifact_refs`, מחולצים מהתוכן. כלל חדש: **Attribution רק מחדד את רמת ההתראה. הוא אף פעם לא מבטל התראה** | קיבלתי | 5.3, 7, 9.8 |
-| 3 | קבלה חלקית של שקופיות | **קיבלתי.** יש הפרדה בין "נבנה מתוך" (עובדה שלא משתנה, נשמרת ב־manifest) לבין "נבדק מול" (`basis`, מתקדם רק באישור או בדחייה מפורשת). ה־basis נשמר לכל חלק ב־`part_basis`. ה־`basis_revision` ברמת התוצר הוא המינימום על כל החלקים. שקופית שלא טופלה שומרת על הסימון שלה | קיבלתי | 5.4, 9.8, תרחיש 2 |
-| 4א | קיום גרסאות מקור ויעד | FK מורכבים ל־`artifact_revisions`. `current_revision` עם FK מסוג deferrable. **NO ACTION ולא RESTRICT** (באג ב־0.1, ראו 0.3) | קיבלתי | 7.3 |
+| 1 | הפרדה בין `edit_version`, `version_no` ו־`content_hash` | **הבעיה אמיתית, אבל שני מושגים מספיקים, לא שלושה.** `version_no` = מזהה של snapshot שלא משתנה אף פעם. `content_hash` = טביעת אצבע של התוכן, עמודה שמחושבת במסד. שמירה אוטומטית משנה את התוכן החי ואת ה־hash, אבל אף פעם לא משנה version קיים. לפני כל יצירה שהתוצאה שלה נשמרת, השרת מבצע **לכידת קלט** (`capture_inputs`). אם התוכן החי שונה מה־version האחרון, נוצר version חדש, וההקשר נבנה מה־snapshot ולא מהתוכן החי. כך מה שנשלח למודל מזוהה בוודאות. `content_hash` משמש גם כ־ETag לשמירה אוטומטית ולהחלת הצעות. מונה `edit_version` נפרד לא נדרש | **חלופה פשוטה יותר** | 5.4, 7, 9.7 |
+| 2 | Context Manifest מול Source Attribution מול Live References | **קיבלתי במלואו.** שלוש רמות ודאות, שלושה מקומות. Manifest: ב־`artifact_versions.inputs`, נכתב רק על ידי השרת. Attribution: ב־`artifact_sources.attribution`, מסומן כדיווח של המודל ומסונן מול ה־manifest. Refs: ב־`artifact_refs`, מחולצים מהתוכן. כלל חדש: **Attribution רק מחדד את רמת ההתראה. הוא אף פעם לא מבטל התראה** | קיבלתי | 5.3, 7, 9.8 |
+| 3 | קבלה חלקית של שקופיות | **קיבלתי.** יש הפרדה בין "נבנה מתוך" (עובדה שלא משתנה, נשמרת ב־manifest) לבין "נבדק מול" (`basis`, מתקדם רק באישור או בדחייה מפורשת). ה־basis נשמר לכל חלק ב־`part_basis`. ה־`basis_version` ברמת התוצר הוא המינימום על כל החלקים. שקופית שלא טופלה שומרת על הסימון שלה | קיבלתי | 5.4, 9.8, תרחיש 2 |
+| 4א | קיום גרסאות מקור ויעד | FK מורכבים ל־`artifact_versions`. `current_version` עם FK מסוג deferrable. **NO ACTION ולא RESTRICT** (באג ב־0.1, ראו 0.3) | קיבלתי | 7.3 |
 | 4ב | בידוד פרויקטים ב־`superseded_by` | **הוסר מהסכמה.** אין אף תרחיש שצריך אותו. `variant_of` נשאר כ־role ב־sources, שכבר מבודד לפי פרויקט. אם יחזור, אז עם FK מורכב ו־`on delete set null (superseded_by)` | **חלופה פשוטה יותר** | 7.3 |
 | 4ג | Idempotency עם `output_slot` | קיבלתי. unique על `(run, step, output_slot)`, ו־check שלושתם יחד או אף אחד | קיבלתי | 7.2 |
 | 4ד | RLS והרשאות EXECUTE ל־SECURITY DEFINER | קיבלתי. `revoke execute from public, anon`, ‏`grant to authenticated` רק לפונקציות שמשתמש קורא להן, ‏`search_path = ''`, ושינוי default privileges. פונקציות פנימיות לא פתוחות לאף תפקיד חיצוני. וריאנטים לשימוש ה־worker פתוחים רק ל־`service_role` | קיבלתי | 7.5 |
-| 4ה | שימור provenance כשמקור נמחק | ה־manifest הוא `jsonb` בלי FK, ולכן נשאר אחרי מחיקה. הוא שומר רק `id`, ‏`type`, ‏`revision` ו־`content_hash`, **בלי כותרת ובלי תוכן**. כך הוא לא מדליף מידע שנמחק | קיבלתי | 7.2, תרחיש 7 |
+| 4ה | שימור provenance כשמקור נמחק | ה־manifest הוא `jsonb` בלי FK, ולכן נשאר אחרי מחיקה. הוא שומר רק `id`, ‏`type`, ‏`version` ו־`content_hash`, **בלי כותרת ובלי תוכן**. כך הוא לא מדליף מידע שנמחק | קיבלתי | 7.2, תרחיש 7 |
 | 4ו | מניעת עקיפה של RPC בכתיבה ישירה | אין policy של insert או delete. אין הרשאת update על טבלאות ה־registry. בטבלאות הסטודיו יש הרשאת update **ברמת עמודה**, רק לעמודות התוכן | קיבלתי | 7.5 |
 | 4ז | מעגלים מעבר לעומק 5 | **דחיתי את בדיקת העומק.** במקום זה: רק סוגים מסוג "עלה" (היום רק `image`) אפשר לשבץ. מעגל בלתי אפשרי מבנית, ולא צריך לבדוק אותו. כשתופיע הטמעה של מכיל בתוך מכיל: CTE רקורסיבי עם `CYCLE` בלי תקרת עומק, ו־advisory lock לפי פרויקט | **חלופה פשוטה יותר** | 7.3 |
 | 4ח | כשלים בין PostgreSQL ל־Storage | "קובץ קודם, שורה אחר כך". הנתיב כולל את מזהה התוצר. מחיקה מיידית במאמץ סביר, ואחריה **סריקת יתומים אחת** שמכסה כשל ביצירה, purge ומחיקת פרויקט. מחיקה רק דרך Storage API | קיבלתי, עם מנגנון אחד במקום שניים | 7.6 |
 | 5 | הקדמת Durable Runs | **לא מקדים את S12 אוטומטית. אבל ה־Orchestrator של שלב 7 נבנה כך שהמעבר ל־worker לא ידרוש שכתוב.** ‏`executeNextStep(runId)` עם lease לא תלוי במי שמפעיל אותו. בהתחלה מפעיל אותו הדפדפן, ואחר כך worker. יש קריטריונים מדידים למעבר. הצפי שלי: חבילת מותג תעבור את הסף, ולכן worker יידרש בסוף שלב 7. אם כן, טבלת ה־steps היא התור, עם worker אחד ב־Render. לא pgmq ולא Render Workflows כמתזמר | שיקול דעת | 5.5 |
-| 6 | התאמת D1–D12 | עודכנו. בשני מקומות ההיקף **צומצם**: ב־D2 לא שומרים basis עכשיו, וב־D6 ו־D8 משתמשים ב־hash במקום revision. רק D5 התרחב, ב־lease קטן | קיבלתי | 16 |
-| 7 | אילו טבלאות ב־S8 | **S8 = 3 טבלאות:** ‏`artifacts`, ‏`artifact_revisions`, ‏`activity_log`. בנוסף שתי עמודות בכל טבלת סטודיו, ופונקציות. `project_members` נדחה: הפונקציה `can_access_project` עוטפת את בדיקת הבעלות הקיימת. `artifact_sources` עבר ל־S9 | קיבלתי, וצמצמתי | 7.1 |
+| 6 | התאמת D1–D12 | עודכנו. בשני מקומות ההיקף **צומצם**: ב־D2 לא שומרים basis עכשיו, וב־D6 ו־D8 משתמשים ב־hash במקום version. רק D5 התרחב, ב־lease קטן | קיבלתי | 16 |
+| 7 | אילו טבלאות ב־S8 | **S8 = 3 טבלאות:** ‏`artifacts`, ‏`artifact_versions`, ‏`activity_log`. בנוסף שתי עמודות בכל טבלת סטודיו, ופונקציות. `project_members` נדחה: הפונקציה `can_access_project` עוטפת את בדיקת הבעלות הקיימת. `artifact_sources` עבר ל־S9 | קיבלתי, וצמצמתי | 7.1 |
 
 ### 0.3 באגים ב־0.1 שמצאתי בעצמי
 
@@ -75,14 +77,16 @@
 | B3 | policy של `update` על `artifacts` אפשרה למשתמש לשנות `project_id` ו־`type` ישירות | אין הרשאת update ל־authenticated על ה־registry בכלל |
 | B4 | **מרוץ בין שמירה אוטומטית להחלת עדכון AI.** העורך בדפדפן מחזיק תוכן ישן, ושומר אוטומטית אחרי שהעדכון הוחל. כך הוא דורס את מה שהמשתמש בדיוק אישר | שמירה אוטומטית שולחת את ה־`content_hash` שממנו התחילה (ETag). אם אין התאמה, אפס שורות מתעדכנות, והעורך טוען מחדש |
 | B5 | `title` נשמר גם ב־registry וגם בטבלת הסטודיו, כלומר שני מקורות אמת | הסטודיו הוא המקור. ה־registry משקף את הכותרת באמצעות trigger |
-| B6 | אי־עקביות בין "שומרים snapshot" לבין "שמירה אוטומטית לא מעלה revision". לא היה ברור מה בדיוק נשלח למודל | נפתר בנקודה 1 (לכידת קלט) |
+| B6 | אי־עקביות בין "שומרים snapshot" לבין "שמירה אוטומטית לא מעלה version". לא היה ברור מה בדיוק נשלח למודל | נפתר בנקודה 1 (לכידת קלט) |
 
 ### 0.4 הכרעות פתוחות שנשארו לאישור שלך
 
-1. **מרחב אישי** לתוצרים בלי פרויקט (7.1). תלוי בתוצאות ה־Discovery.
-2. **תדירות checkpoint** בעורך המסמכים. מוצע: יציאה מהעורך, או 10 דקות בלי עריכה.
-3. **זמן שמירה בסל המחזור.** מוצע: 30 יום.
-4. **האם להפעיל worker בסוף שלב 7.** לפי הקריטריונים ב־5.5, אחרי מדידה של התבנית הראשונה.
+> **(0.3) ארבעתן הוכרעו (אמיר, 9.12).**
+
+1. **מרחב אישי** לתוצרים בלי פרויקט (7.1). תלוי בתוצאות ה־Discovery. **הוכרע: מאושר. תוצרים בלי פרויקט נשארים**, ולכן `artifacts.project_id` הוא nullable (7.1, ‏7.2).
+2. **תדירות checkpoint** בעורך המסמכים. מוצע: יציאה מהעורך, או 10 דקות בלי עריכה. **הוכרע: מאושר, והתזמון של המימוש לא קריטי.** מצב בקוד: עוד לא מומש (ייכנס כסיבה חדשה `auto` ב־`document_versions`, רק כשהתוכן שונה מהגרסה האחרונה).
+3. **זמן שמירה בסל המחזור.** מוצע: 30 יום. **הוכרע: מאושר, והתזמון לא קריטי.**
+4. **האם להפעיל worker בסוף שלב 7.** לפי הקריטריונים ב־5.5, אחרי מדידה של התבנית הראשונה. **הוכרע: יוצרים worker (Render Background Worker, עם טבלת ה־steps כתור) כחלק משלב 7, ולא מחכים למדידה. הקריטריונים של 5.5 נשארים כמדדים למעקב, לא כתנאי.** מצב בקוד: ה־worker עוד לא נבנה. שלב 7 בנה את `executeNextStep` עם lease ומצב `dispatched` (D5), והריצה מתקדמת מהדפדפן; בתיעוד של שלב 7 (`docs/ai-and-chat.md`) ה־worker נדחה לבריף הזה.
 
 ## 1. תקציר מנהלים
 
@@ -106,18 +110,18 @@
 | # | החלטה | למה |
 |---|---|---|
 | 1 | **"מיושן" מחושב בזמן קריאה, לא נשלח כאירוע** | כל תוצר שומר מול איזו גרסה של כל מקור הוא נבדק לאחרונה (לכל חלק בנפרד). אין צורך בתור, ב־worker או בהתראות |
-| 2 | **revision לא משתנה לעולם, ו־content_hash מזהה את התוכן** | מה שנשלח למודל מזוהה בוודאות, ושמירה אוטומטית לא משבשת את זה |
+| 2 | **version לא משתנה לעולם, ו־content_hash מזהה את התוכן** | מה שנשלח למודל מזוהה בוודאות, ושמירה אוטומטית לא משבשת את זה |
 | 3 | **Registry דק עם FK מורכב לטבלאות הסטודיו, וכתיבה רק דרך RPC** | מונע שני מקורות אמת ברמת מסד הנתונים, לא ברמת משמעת של מפתחים |
 | 4 | **Vertical Slices, לא שכבות תשתית** | כל שלב מסתיים ביכולת שהמשתמש מרגיש |
 | 5 | **מזהים יציבים לשקופיות ולסצנות, ורישום ההקשר שנשלח, כבר בשלבים 4–7** | זה מה שמאפשר עדכון חלקי ו־provenance בעתיד. כמעט לא עולה כלום היום, ובלתי אפשרי לשחזר אחר כך |
 
 ### מה המשתמש יקבל, ומתי
 
-1. **S8 — ספריית פרויקט ו"נוצר מתוך".** כל התוצרים במקום אחד, וה־Copilot יודע מה קיים.
+1. **S8 — ספריית פרויקט ו"נוצר מתוך".** כל התוצרים במקום אחד, וה־Copilot יודע מה קיים. (0.3: S8 מתחיל אחרי שלב 7 וה־Discovery, ולא במקביל לשלבים 4–7. איתו, או מיד אחריו, כפתור "צור מתוך" — 15.2.)
 2. **S9 — מסמך ומצגת שמכירים זה את זה.** כשהמקור משתנה, המצגת מסומנת, ואפשר לעדכן רק את מה שצריך.
 3. **S10 — "איפה עצרנו?"** ושינוי בבריף שמראה אילו תוצרים מושפעים.
 4. **S11 — מחיקה בטוחה.** "בשימוש ב־2 מצגות" לפני שמוחקים.
-5. **S12 — ריצות עמידות.** אולי כבר בסוף שלב 7 של V2 (5.5).
+5. **S12 — ריצות עמידות.** אולי כבר בסוף שלב 7 של V2 (5.5). (0.3: הוכרע worker כחלק משלב 7 — 0.4.)
 6. **S13 — Canvas.**
 7. **S14 — מקורות ידע.** רק אם המדידה תראה שצריך.
 
@@ -156,7 +160,7 @@
 
 **H2. גרסה מלאה לכל תוצר — יקר ולא תמיד הגיוני.**
 תמונה שנוצרה לא "משתנה". אם מייצרים אחרת — זו תמונה חדשה (`variant_of`). מסמך שהמשתמש מקליד בו משתנה כל שנייה; שמירת snapshot בכל שמירה אוטומטית תנפח את האחסון ותהפוך את ההיסטוריה לבלתי שמישה.
-*מה עושים:* כל תוצר מקבל **מספר revision** (מספר שלם שעולה). snapshot מלא נשמר רק ברגעים בעלי משמעות: יצירה על ידי AI, שמירה מפורשת, לפני ש־AI משנה תוכן קיים, ובמרווחי זמן בזמן עריכה. סעיף 9.7.
+*מה עושים:* כל תוצר מקבל **מספר version** (מספר שלם שעולה). snapshot מלא נשמר רק ברגעים בעלי משמעות: יצירה על ידי AI, שמירה מפורשת, לפני ש־AI משנה תוכן קיים, ובמרווחי זמן בזמן עריכה. סעיף 9.7.
 
 **H3. Studio Adapter אחד עם 6 מתודות חובה.**
 `validate`, `extractText`, `summarize`, `getPreview`, `generate` — לא כל סטודיו צריך את כולן, ו־`summarize` כמתודה אסינכרונית מרמזת על קריאה למודל בכל פעם שצריך תקציר. מסמך כבר "יודע" לתקצר את עצמו בלי AI: הכותרות שלו הן תקציר מצוין. מצגת שבנויה לפי Pyramid Principle — כותרות השקופיות שלה הן הטיעון כולו.
@@ -174,7 +178,7 @@
 
 **M2. `contentRef: string` ב־Artifact הוא מצביע לא מוקלד.** מחרוזת שמצביעה "איפשהו" לא מאפשרת מפתח זר ולא מבטיחה שלמות. עדיף להפוך את הכיוון: לטבלת הסטודיו יש עמודת `artifact_id` עם מפתח זר.
 
-**M3. אין מודל ברור לפרויקטים משותפים.** Creative Publishing מופיע ברודמאפ, ושיתוף הוא כמעט בטוח בעתיד. אם כל מדיניות RLS כתובה כ־`owner_id = auth.uid()`, שיתוף ידרוש לשכתב את כולן. [שיקול דעת] — סעיף 16 מציע החלטה קטנה עכשיו.
+**M3. אין מודל ברור לפרויקטים משותפים.** Creative Publishing מופיע ברודמאפ, ושיתוף הוא כמעט בטוח בעתיד. אם כל מדיניות RLS כתובה כ־`user_id = auth.uid()`, שיתוף ידרוש לשכתב את כולן. [שיקול דעת] — סעיף 16 מציע החלטה קטנה עכשיו.
 
 **M4. `SyncStatus` עם 5 מצבים שמורים בטבלה.** `updating` ו־`update_failed` הם מצבים של ריצה, לא של תוצר. `potentially_stale` מחושב. שמירה של מצב מחושב בטבלה יוצרת סנכרון שיכול להישבר. מה שכן שווה לשמור: החלטה של המשתמש ("סמנתי שזה בסדר, לא צריך עדכון").
 
@@ -182,7 +186,7 @@
 
 ### 2.4 נמוך
 
-**L1.** `review_of` כקשר בגרף — ביקורת היא ישות עם תוכן (בעיות, verdict), לא קשת. עדיף טבלת `artifact_reviews` עם `(artifact_id, revision)`.
+**L1.** `review_of` כקשר בגרף — ביקורת היא ישות עם תוכן (בעיות, verdict), לא קשת. עדיף טבלת `artifact_reviews` עם `(artifact_id, version)`.
 **L2.** מבנה התיקיות המוצע (`lib/relationships/graph/`, `lib/context/ranking/`...) מתאר יעד של מערכת גדולה. מבנה תיקיות צריך לגדול מהקוד, לא להקדים אותו.
 **L3.** `summary?: string` על Artifact בלי הגדרה מי כותב אותו ומתי. אם זה AI — זו עלות בכל שמירה.
 
@@ -252,8 +256,8 @@
 **חלופה A — מינימלית: בלי Registry.**
 כל טבלת סטודיו מקבלת עמודות `source_refs jsonb` (ממה נוצרה) ו־`revision`. "ספריית פרויקט" היא VIEW שמאחד (UNION) את כל טבלאות הסטודיו. ה־Copilot מקבל רשימה מה־VIEW.
 
-**חלופה B — מודולרית: Registry דק + Provenance.** (המומלצת)
-טבלת `artifacts` אחת לזהות, עם מפתח זר מורכב מכל טבלת סטודיו. `artifact_revisions` ל־snapshots שלא משתנים, כולל ה־manifest. ‏`artifact_sources` ל־basis ול־attribution (S9). ‏`artifact_refs` לשימושים שחולצו מהתוכן (S11). יומן פעילות. ממשקי סטודיו קטנים. כל השאר: פונקציות. ב־S8 רק 3 טבלאות (7.1).
+**חלופה B — מודולרית: Registry דק + Provenance.** (המומלצת; **נבחרה** — החלטת אמיר, 9.12)
+טבלת `artifacts` אחת לזהות, עם מפתח זר מורכב מכל טבלת סטודיו. `artifact_versions` ל־snapshots שלא משתנים, כולל ה־manifest. ‏`artifact_sources` ל־basis ול־attribution (S9). ‏`artifact_refs` לשימושים שחולצו מהתוכן (S11). יומן פעילות. ממשקי סטודיו קטנים. כל השאר: פונקציות. ב־S8 רק 3 טבלאות (7.1).
 
 **חלופה C — פלטפורמה מקיפה (ההצעה של GPT).**
 Registry, Relationship Engine עם 8 סוגים, Dependency Engine, Event Engine עם Outbox ו־worker, Context Engine כשירות, Knowledge Engine עם pgvector, Project State Engine, Studio SDK.
@@ -273,7 +277,9 @@ Registry, Relationship Engine עם 8 סוגים, Dependency Engine, Event Engine
 | עלות ריצה | אפסית | כמעט אפסית | worker + embeddings + תחזוקה |
 | התאמה לצוות של אדם אחד + Claude Code | טובה | **טובה** | חלשה — הרבה חלקים זזים |
 
-### 4.3 ההמלצה: חלופה B, עם נקודות הרחבה מתוכננות ל־C
+### 4.3 ההחלטה: חלופה B, עם נקודות הרחבה מתוכננות ל־C
+
+> **(0.3)** ההמלצה הפכה להחלטה: אמיר בחר בחלופה B (9.12). ה־Discovery לא מכריע בין A ל־B, אלא בודק מה צריך להתאים בפרקים 7 ו־12 כדי לממש את B על הקוד הקיים.
 
 **למה לא A:** היא נראית זולה, אבל ההפניות ב־`jsonb` הן בדיוק "שני מקורות אמת" שאתה רוצה להימנע מהם. ברגע שיש Canvas, מחיקה עם תלויות, או "באילו מצגות התמונה הזו משמשת?" — צריך לסרוק JSON בכל הטבלאות. ומעבר מ־A ל־B אחר כך דורש מיגרציה של כל ההפניות. [שיקול דעת]
 
@@ -302,7 +308,7 @@ Registry, Relationship Engine עם 8 סוגים, Dependency Engine, Event Engine
 
 | סוג | מה זה | מי כותב | איפה נשמר |
 |---|---|---|---|
-| **עובדות** | מה קיים, מה נשלח למודל, מול מה נבדק, מה משובץ איפה | הקוד, ברגע שהפעולה קורית | `artifacts`, ‏`artifact_revisions` (כולל manifest), ‏`artifact_sources` (basis), ‏`artifact_refs` |
+| **עובדות** | מה קיים, מה נשלח למודל, מול מה נבדק, מה משובץ איפה | הקוד, ברגע שהפעולה קורית | `artifacts`, ‏`artifact_versions` (כולל manifest), ‏`artifact_sources` (basis), ‏`artifact_refs` |
 | **מצבים מחושבים** | מה מיושן, מה ממתין, איפה עצרנו | אף אחד. מחושב בזמן קריאה | שאילתות ופונקציות. **לא נשמר בטבלה** |
 | **הצעות ודיווחים של המודל** | "כדאי לעדכן", "השקופית הזו נשענת על מקטע הקהל" | המודל | `action_proposals` (V2) ו־`artifact_sources.attribution`. תמיד מסומנים כלא ודאיים, ואף פעם לא מבטלים עובדה |
 
@@ -317,7 +323,7 @@ Registry, Relationship Engine עם 8 סוגים, Dependency Engine, Event Engine
 │  Orchestrator (runs/steps) · Tool Gateway · Prompt Builder   │
 └──────────────────────────────┬───────────────────────────────┘
 ┌──────────────────── Connected core (lib/artifacts) ──────────┐
-│  Artifact store   — registry + immutable revisions (RPC)     │
+│  Artifact store   — registry + immutable versions (RPC)     │
 │  Provenance       — manifest (fact) · basis (state) · refs   │
 │  Studio defs      — small typed interfaces per studio        │
 │  Context recipes  — V2 context builder + capture + manifest  │
@@ -338,14 +344,14 @@ Registry, Relationship Engine עם 8 סוגים, Dependency Engine, Event Engine
 
 | רמה | השאלה | מי כותב | ודאות | איפה | משתנה? |
 |---|---|---|---|---|---|
-| **Context Manifest** | מה בדיוק נשלח למודל כשנוצר ה־revision הזה? | **השרת בלבד**, מתוך מה שה־Context recipe הרכיב | **ודאי** | `artifact_revisions.inputs` | לעולם לא (חלק מ־snapshot שלא משתנה) |
-| **Basis** | מול איזו גרסה של כל מקור התוצר (או כל חלק בו) נבדק לאחרונה? | השרת, באירועים מוגדרים: יצירה, קבלת עדכון, "השאר כמו שזה" | **ודאי** (זו החלטה מתועדת) | `artifact_sources.basis_revision`, ‏`part_basis` | כן, מתקדם קדימה |
+| **Context Manifest** | מה בדיוק נשלח למודל כשנוצר ה־version הזה? | **השרת בלבד**, מתוך מה שה־Context recipe הרכיב | **ודאי** | `artifact_versions.inputs` | לעולם לא (חלק מ־snapshot שלא משתנה) |
+| **Basis** | מול איזו גרסה של כל מקור התוצר (או כל חלק בו) נבדק לאחרונה? | השרת, באירועים מוגדרים: יצירה, קבלת עדכון, "השאר כמו שזה" | **ודאי** (זו החלטה מתועדת) | `artifact_sources.basis_version`, ‏`part_basis` | כן, מתקדם קדימה |
 | **Source Attribution** | על אילו חלקים של המקור כל שקופית נשענת? | **המודל מדווח**, השרת מסנן | **לא ודאי** | `artifact_sources.attribution` | מתעדכן עם כל יצירה |
 | **Live References** | איזה תוצר משובץ בתוכן הזה עכשיו? | הקוד, מתוך התוכן עצמו | **ודאי** (נגזר) | `artifact_refs` | בכל commit, ומחושב מחדש לפני purge |
 
 **הכללים שמחייבים את הקוד:**
 1. **"נוצר מתוך" שמוצג למשתמש נשען רק על ה־manifest.** לעולם לא על attribution.
-2. **סימון "מיושן" נשען רק על basis.** תוצר מיושן אם לאחד המקורות שלו יש revision חדש יותר מה־basis של אחד החלקים.
+2. **סימון "מיושן" נשען רק על basis.** תוצר מיושן אם לאחד המקורות שלו יש version חדש יותר מה־basis של אחד החלקים.
 3. **רק עובדה יכולה לבטל סימון.** אם החלקים שהשתנו במקור בכלל לא נשלחו למודל לפי ה־manifest, החלק לא מיושן (`not_sent`). **Attribution רק מחדד, אף פעם לא מבטל.** הוא קובע אם שקופית מוצגת בקבוצה "השתנה חלק שהיא נשענת עליו" או בקבוצה "השתנו חלקים אחרים במקור". הוא **לא** מסיר את הסימון. אם אין attribution, או שהוא לא תקין, כל החלקים מוצגים כ"ייתכן שמושפעים".
 4. **Attribution מסונן מול ה־manifest.** חלק במקור שהמודל מצטט אבל לא נשלח אליו, נמחק מה־attribution ונרשם כחריגה בבדיקות האיכות.
 5. **Refs לא משפיעים על "מיושן".** הם משפיעים רק על מחיקה ועל "איפה בשימוש".
@@ -358,37 +364,40 @@ Registry, Relationship Engine עם 8 סוגים, Dependency Engine, Event Engine
 
 | מושג | מה זה | מתי משתנה |
 |---|---|---|
-| **`revision`** | מספר של snapshot שלא משתנה אף פעם (תוכן, hash, manifest) | רק כשנוצר snapshot חדש. **שמירה אוטומטית לעולם לא משנה revision קיים** |
+| **`version_no`** | מספר של snapshot שלא משתנה אף פעם (תוכן, hash, manifest) | רק כשנוצר snapshot חדש. **שמירה אוטומטית לעולם לא משנה version קיים** |
 | **`content_hash`** | טביעת אצבע של התוכן. ‏`md5` מספיק (זיהוי שינוי, לא אבטחה) | בכל שינוי תוכן, כולל שמירה אוטומטית |
 
-**התוכן החי** נמצא בטבלת הסטודיו. הוא יכול להיות "לפני" ה־revision האחרון, כלומר נערך מאז. ה־registry שומר עותק של ה־hash החי (`artifacts.live_hash`), שמתעדכן ב־trigger, כך שאפשר לדעת אם יש שינויים שלא נשמרו בלי לקרוא את התוכן.
+**התוכן החי** נמצא בטבלת הסטודיו. הוא יכול להיות "לפני" ה־version האחרון, כלומר נערך מאז. ה־registry שומר עותק של ה־hash החי (`artifacts.live_hash`), שמתעדכן ב־trigger, כך שאפשר לדעת אם יש שינויים שלא נשמרו בלי לקרוא את התוכן.
 
 **למה לא מונה `edit_version` נוסף, כמו שהוצע?**
 - מונה כזה פותר בעיה אחת: נעילה אופטימית מול עריכות מתחרות. אבל ה־`content_hash` פותר אותה באותה מידה, כ־ETag: "עדכן רק אם ה־hash עדיין X". אין צורך בעמודה שלישית שצריך לסנכרן.
+- **(0.3) במסמכים המונה הזה כבר קיים:** `documents.revision` הוא מונה שמירות, ו־`save_document` משווה אותו תחת נעילת שורה ומחזיר conflict (409 בנתיב). זה בדיוק ה־`edit_version` שהסעיף הזה וסעיף 17 דוחים, ועבור מסמכים ה־ETag הוא המונה הזה ולא hash. **החלטת אמיר (9.12):** `documents.revision` נשאר מונה השמירות, והגרסאות שלא משתנות במסמך הזה נקראות versions (`artifact_versions`, ‏`version_no`).
 - **החיסרון:** בעיית ABA. אם התוכן חזר בדיוק למצב קודם, ה־hash זהה וה־ETag "יעבור". בעריכת תוכן זה לא מזיק, כי התוכן באמת זהה. [שיקול דעת]
 
 **לכידת קלט (`capture_inputs`) — הצעד שסוגר את הפער:**
 
-לפני כל קריאת AI שהתוצאה שלה נשמרת כתוצר או כ־revision:
+לפני כל קריאת AI שהתוצאה שלה נשמרת כתוצר או כ־version:
 ```
 1. Context recipe מחליט אילו תוצרים נכנסים (ואילו חלקים)
 2. RPC capture_inputs(ids[]):
-     לכל תוצר: אם live_hash ≠ content_hash של ה-revision האחרון
-               → יוצר revision חדש (reason='captured') מהתוכן החי
-     מחזיר: [{id, type, revision, contentHash}]
-3. Context recipe קורא את התוכן מתוך artifact_revisions (ה-snapshot), לא מהטבלה החיה
-4. ה-manifest של ה-revision שנוצר = הרשימה מצעד 2 + החלקים שנשלחו בפועל
+     לכל תוצר: אם live_hash ≠ content_hash של ה-version האחרון
+               → יוצר version חדש (reason='captured') מהתוכן החי
+     מחזיר: [{id, type, version, contentHash}]
+3. Context recipe קורא את התוכן מתוך artifact_versions (ה-snapshot), לא מהטבלה החיה
+4. ה-manifest של ה-version שנוצר = הרשימה מצעד 2 + החלקים שנשלחו בפועל
 ```
 **התוצאה:** מה שנשלח למודל מזוהה בוודאות. גם אם המשתמש ממשיך להקליד במסמך בזמן שהמצגת נוצרת, ה־manifest מצביע על snapshot שלא ישתנה.
+
+**(0.3)** בסטודיו היצירה והשמירה הן שתי בקשות נפרדות (8.2), ולכן הלכידה צריכה לקרות ביצירה, ולא בשמירה.
 
 **מתי לא צריך לכידה:** קריאות שיחה רגילות של ה־Copilot שלא שומרות כלום. שם ההקשר נקרא מהתוכן החי, ואין manifest. אם ה־Copilot מציע `save_document`, ה־manifest של המסמך החדש נבנה מה־manifest של הקריאה שהציעה אותו. לכן גם `read_artifact` בתוך שיחה מבצע לכידה כשהתוכן שנקרא עשוי להפוך לבסיס לתוצר. [שיקול דעת. העלות: עוד snapshot. התועלת: provenance אמין]
 
 **ETag בשמירה אוטומטית ובהחלת הצעות** (פותר את באג B4):
 ```ts
 // autosave from the editor
-await supabase.from('decks')
-  .update({ content })
-  .eq('id', deckId)
+await supabase.from('presentations')
+  .update({ slides })
+  .eq('id', presentationId)
   .eq('content_hash', baseHash)      // the hash the editor started from
   .select('content_hash');            // 0 rows → conflict → reload / merge UI
 ```
@@ -435,7 +444,7 @@ async function executeNextStep(runId: string, owner: string): Promise<StepOutcom
 
 | רכיב | אחראי על | **לא** אחראי על |
 |---|---|---|
-| **Artifact store** | זהות, בעלות, revisions שלא משתנים, לכידת קלט, מחיקה רכה וקשה | תוכן הסטודיו, תצוגה |
+| **Artifact store** | זהות, בעלות, versions שלא משתנים, לכידת קלט, מחיקה רכה וקשה | תוכן הסטודיו, תצוגה |
 | **Provenance** | כתיבת manifest (רק מהשרת), עדכון basis, סינון attribution, חישוב "מיושן", refs | החלטה אם לעדכן |
 | **Studio definitions** | סכמה, outline עם מזהים יציבים ו־hash לכל חלק, טקסט להקשר, חילוץ refs, פעולות | הרשאות, הקשר, תזמור |
 | **Context recipes** | בחירת מידע לפי מתכון, לכידה, תקציב, תיוג, **החזרת manifest** | יצירה, שמירה |
@@ -457,27 +466,29 @@ async function executeNextStep(runId: string, owner: string): Promise<StepOutcom
 
 > שמות טבלאות ועמודות הם הצעה. Claude Code מתאים לשמות הקיימים. מה שחשוב הוא **האילוצים**, לא השמות. ה־SQL לא הורץ, וחייב לעבור את בדיקות פרק 14 על branch לפני ייצור.
 
+> **(0.3) מה כבר קיים בסכמה (`supabase/schema.sql`):** טבלאות התוכן הן `documents` (`content` טקסט, ‏`version` — מונה שמירות), ‏`presentations` (`slides` jsonb, ‏`theme`), ‏`storyboards` (`scenes` jsonb, ‏`characters` טקסט), ותמונות — שורות ב־`assets` עם `asset_type='image'`, והקבצים ב־bucket הפרטי `creative-assets`. בכולן יש `user_id`, ו־`project_id` הוא nullable עם `on delete set null`. **‏`document_versions`** שומרת כבר snapshots שלא משתנים של מסמכים, עם הסיבות `manual`, ‏`before_ai`, ‏`before_restore`, ‏`before_overwrite` ו־`conflict_copy`. ב־S8 צריך להחליט אם `artifact_versions` מחליפה אותה או נבנית ממנה. **בנוסף (E14):** טבלת `generations` קיימת ולא בשימוש, וה־check של `assets.asset_type` מתיר גם `document`, ‏`presentation` ו־`other`, שלא בשימוש (בקוד נכתב רק `image`). נבדק ב־Discovery אחרי שלב 7, ואז נמחק או נכנס לשימוש (החלטת אמיר, 9.12).
+
 ### 7.1 מה נבנה מתי
 
 | טבלה / שינוי | S8 | S9 | S10 | S11 | S12 | S13 | הערה |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|---|
-| `artifacts` | ✅ | | | | | | registry |
-| `artifact_revisions` (כולל `inputs` = manifest) | ✅ | | | | | | נדרש כבר ב־S8: "נוצר מתוך" נשען על ה־manifest |
+| `artifacts` | ✅ | | | | | | registry. ‏`project_id` nullable: תוצרים בלי פרויקט נשארים ("מרחב אישי", החלטת אמיר 9.12, 0.4) |
+| `artifact_versions` (כולל `inputs` = manifest) | ✅ | | | | | | נדרש כבר ב־S8: "נוצר מתוך" נשען על ה־manifest |
 | `activity_log` | ✅ | | | | | | נכתב בתוך ה־RPC |
 | 2 עמודות בכל טבלת סטודיו: `artifact_type`, ‏`content_hash` | ✅ | | | | | | + FK מורכב, trigger ל־live_hash ול־title |
 | פונקציות: `can_access_project`, ‏`artifact_create`, ‏`artifact_commit`, ‏`capture_inputs` | ✅ | | | | | | |
 | `artifact_sources` (basis + attribution) | | ✅ | | | | | נבנה מה־manifest. לתוצרים מ־S8 אפשר להוסיף שורות רטרואקטיבית |
 | `artifact_reviews` | | | | | | | **שלב 7 של V2**, אם הוא מגיע לפני S9 |
-| בריף כ־artifact מסוג `brief` | | | ✅ | | | | דורש D4 (revision לבריף) |
+| בריף כ־artifact מסוג `brief` | | | ✅ | | | | דורש D4 (0.3: בוצע — `projects.brief_version`) |
 | `artifact_refs`, ‏`deleted_at` בשימוש מלא, purge | | | | ✅ | | | |
 | `workflow_steps.lease_*`, ‏`dispatched` | | | | | ✅ | | או בסוף שלב 7 (5.5) |
 | `boards`, ‏`board_nodes`, ‏`board_edges` | | | | | | ✅ | |
 | `project_members` | | | | | | | **נדחה** עד שיתוף. `can_access_project` עוטפת את בדיקת הבעלות הקיימת |
 
 **למה שלוש ולא חמש ב־S8:**
-- **`project_members` נדחה.** ההחלטה שבאמת חשובה (D11) היא שכל policy קוראת לפונקציה. היום הפונקציה בודקת `projects.owner_id`. כשיגיע שיתוף, משנים רק את גוף הפונקציה.
+- **`project_members` נדחה.** ההחלטה שבאמת חשובה (D11) היא שכל policy קוראת לפונקציה. היום הפונקציה בודקת `projects.user_id`. כשיגיע שיתוף, משנים רק את גוף הפונקציה.
 - **`artifact_sources` עבר ל־S9.** ב־S8 צריך רק "נוצר מתוך", וזה ה־manifest. basis נדרש רק כשמחשבים "מיושן".
-- **ב־0.1 `artifact_revisions` לא היה ב־S8, וזו הייתה טעות.** בלי snapshot, ה־manifest מצביע על מספר גרסה שאין מאחוריו תוכן.
+- **ב־0.1 `artifact_versions` לא היה ב־S8, וזו הייתה טעות.** בלי snapshot, ה־manifest מצביע על מספר גרסה שאין מאחוריו תוכן.
 
 ### 7.2 הסכמה (S8 מסומן, השאר לפי השלב)
 
@@ -493,7 +504,7 @@ returns boolean
 language sql stable security definer set search_path = '' as $$
   select exists (
     select 1 from public.projects pr
-    where pr.id = p and pr.owner_id = (select auth.uid())
+    where pr.id = p and pr.user_id = (select auth.uid())
   );
 $$;
 
@@ -502,12 +513,16 @@ $$;
 -- ============================================================
 create table public.artifacts (
   id               uuid primary key default gen_random_uuid(),
-  project_id       uuid not null references public.projects(id) on delete cascade,
+  project_id       uuid references public.projects(id) on delete cascade,
+                   -- 0.3 (E3): nullable — artifacts without a project stay ("personal space", Amir 9.12).
+                   -- open for S8: studio tables use ON DELETE SET NULL (deleting a project keeps its items);
+                   -- CASCADE here would delete them. Also: with project_id NULL, can_access_project does not apply
+                   -- (needs an owner column such as user_id), and composite FKs (id, project_id) are not checked (7.3, I8).
   type             text not null,
   title            text not null default '',          -- mirror of studio title (trigger), not a source of truth
   status           text not null default 'draft'
                    check (status in ('draft','in_review','approved','archived')),
-  current_revision int  not null default 1,
+  current_version int  not null default 1,
   live_hash        text,                               -- mirror of studio content_hash (trigger)
   created_by_kind  text not null check (created_by_kind in ('user','ai','import','copy')),
   created_by_user  uuid references auth.users(id) on delete set null,
@@ -527,11 +542,11 @@ create unique index artifacts_idem on public.artifacts (created_by_run, created_
 create index on public.artifacts (project_id, updated_at desc) where deleted_at is null;
 
 -- ============================================================
--- immutable revisions + manifest (S8)
+-- immutable versions + manifest (S8)
 -- ============================================================
-create table public.artifact_revisions (
+create table public.artifact_versions (
   artifact_id  uuid not null references public.artifacts(id) on delete cascade,
-  revision     int  not null check (revision >= 1),
+  version_no   int  not null check (version_no >= 1),
   reason       text not null check (reason in
                ('created','ai_generated','captured','checkpoint','explicit_save','ai_update_accepted','restore','detached')),
   content      jsonb,                   -- studio-native snapshot; null for binary types
@@ -539,38 +554,41 @@ create table public.artifact_revisions (
   content_hash text not null,
   part_hashes  jsonb,                   -- {"<partId>": "<hash>"} from studio outline
   inputs       jsonb not null default '[]'::jsonb,
-               -- Context Manifest (server-written): [{id,type,revision,contentHash,parts?}]
+               -- Context Manifest (server-written): [{id,type,version,contentHash,parts?}]
                -- deliberately NO titles / text: survives source deletion without leaking it
   run_id       uuid,
   created_by   uuid references auth.users(id) on delete set null,
   created_at   timestamptz not null default now(),
-  primary key (artifact_id, revision),
+  primary key (artifact_id, version_no),
   check (content is not null or storage_path is not null)
 );
 
--- current_revision must exist (deferred: artifact + revision are inserted in the same RPC)
+-- current_version must exist (deferred: artifact + version are inserted in the same RPC)
 alter table public.artifacts
-  add constraint artifacts_current_rev_fk
-  foreign key (id, current_revision) references public.artifact_revisions (artifact_id, revision)
+  add constraint artifacts_current_version_fk
+  foreign key (id, current_version) references public.artifact_versions (artifact_id, version_no)
   deferrable initially deferred;
 
--- immutability: revisions can be inserted or deleted (cascade/purge), never updated
+-- immutability: versions can be inserted or deleted (cascade/purge), never updated
 create or replace function private.forbid_update() returns trigger
 language plpgsql set search_path = '' as $$
-begin raise exception 'artifact_revisions are immutable'; end; $$;
-create trigger artifact_revisions_immutable before update on public.artifact_revisions
+begin raise exception 'artifact_versions are immutable'; end; $$;
+create trigger artifact_versions_immutable before update on public.artifact_versions
   for each row execute function private.forbid_update();
 
 -- ============================================================
--- studio tables (S8) — example: decks; repeat per studio table
+-- studio tables (S8) — example: presentations; repeat per studio table
+-- 0.3 (E2): documents.content (text) · presentations.slides (jsonb) · storyboards.scenes (jsonb) + storyboards.characters (text)
+--           · images are rows in assets (asset_type='image'), files in the private bucket creative-assets
 -- ============================================================
-alter table public.decks
-  add column artifact_type text not null default 'deck' check (artifact_type = 'deck'),
-  add column content_hash  text generated always as (md5(content::text)) stored;
+alter table public.presentations
+  add column artifact_type text not null default 'presentation' check (artifact_type = 'presentation'),
+  add column content_hash  text generated always as (md5(slides::text)) stored;
   -- if content is split across columns: hash a canonical concatenation, or maintain via trigger
+  -- 0.3: storyboards are split (scenes + characters) → trigger, not a generated column (A10)
 
-alter table public.decks
-  add constraint decks_artifact_fk foreign key (id, artifact_type)
+alter table public.presentations
+  add constraint presentations_artifact_fk foreign key (id, artifact_type)
   references public.artifacts (id, type) on delete cascade
   deferrable initially deferred not valid;          -- VALIDATE after backfill (12)
 
@@ -583,7 +601,7 @@ begin
    where id = new.id;
   return null;
 end; $$;
-create trigger decks_sync after insert or update of content, title on public.decks
+create trigger presentations_sync after insert or update of slides, title on public.presentations
   for each row execute function private.sync_artifact_mirror();
 
 -- ============================================================
@@ -596,7 +614,7 @@ create table public.activity_log (
   actor_user   uuid references auth.users(id) on delete set null,
   verb         text not null,
   artifact_id  uuid,                    -- no FK on purpose: history survives deletion
-  revision     int,
+  version_no   int,
   payload      jsonb,                   -- no content, no titles of deleted items
   causation_id bigint,
   created_at   timestamptz not null default now()
@@ -611,7 +629,7 @@ create table public.artifact_sources (
   artifact_id        uuid not null,
   source_artifact_id uuid not null,
   role               text not null check (role in ('input','style','variant_of')),
-  basis_revision     int  not null,     -- = min over part_basis; artifact-level "checked against"
+  basis_version     int  not null,     -- = min over part_basis; artifact-level "checked against"
   part_basis         jsonb,             -- {"<partId>": {"src": <sourceRev>, "at": <targetRev>}} ; null = whole artifact (9.8.1)
   attribution        jsonb,             -- {"<partId>": ["<sourcePartId>", ...]} — model-reported, filtered
   attribution_kind   text not null default 'none' check (attribution_kind in ('model','computed','none')),
@@ -621,25 +639,25 @@ create table public.artifact_sources (
     references public.artifacts (id, project_id) on delete cascade,
   foreign key (source_artifact_id, project_id)
     references public.artifacts (id, project_id) on delete cascade,   -- basis is state, not history (7.4)
-  foreign key (source_artifact_id, basis_revision)
-    references public.artifact_revisions (artifact_id, revision),     -- NO ACTION (7.3)
+  foreign key (source_artifact_id, basis_version)
+    references public.artifact_versions (artifact_id, version_no),     -- NO ACTION (7.3)
   check (artifact_id <> source_artifact_id)
 );
 create index on public.artifact_sources (source_artifact_id);
 
 -- ============================================================
--- reviews bound to an exact revision (V2 stage 7)
+-- reviews bound to an exact version (V2 stage 7)
 -- ============================================================
 create table public.artifact_reviews (
   id          uuid primary key default gen_random_uuid(),
   artifact_id uuid not null,
-  revision    int  not null,
+  version_no  int  not null,
   verdict     text not null check (verdict in ('pass','revise')),
   report      jsonb not null,
   run_id      uuid,
   created_at  timestamptz not null default now(),
-  foreign key (artifact_id, revision)
-    references public.artifact_revisions (artifact_id, revision) on delete cascade
+  foreign key (artifact_id, version_no)
+    references public.artifact_versions (artifact_id, version_no) on delete cascade
 );
 
 -- ============================================================
@@ -668,26 +686,26 @@ create index on public.artifact_refs (to_artifact_id);
 |---|---|---|---|
 | I1 | שורת סטודיו בלי רשומה ב־registry | FK `(id, artifact_type) → artifacts(id, type)` מסוג deferrable | S8 |
 | I2 | רשומה ב־registry בלי שורת סטודיו | יצירה רק דרך `artifact_create`, שמכניס את שתיהן באותה טרנזקציה. סריקת יתומים יומית (7.6) **מדווחת**. constraint trigger לכל סוג נדחה: מסבך הוספת סטודיו | S8 |
-| I3 | `current_revision` שלא קיים | FK deferrable ל־`artifact_revisions` | S8 |
+| I3 | `current_version` שלא קיים | FK deferrable ל־`artifact_versions` | S8 |
 | I4 | שינוי snapshot קיים | trigger `forbid_update` + אין הרשאת update | S8 |
-| I5 | manifest שמצביע על revision שלא קיים | ה־manifest נכתב רק בתוך RPC, מתוך התוצאה של `capture_inputs` באותה טרנזקציה. **אין FK בכוונה**, כדי שישרוד מחיקה (7.4) | S8 |
+| I5 | manifest שמצביע על version שלא קיים | ה־manifest נכתב רק בתוך RPC, מתוך התוצאה של `capture_inputs` באותה טרנזקציה. **אין FK בכוונה**, כדי שישרוד מחיקה (7.4) | S8 |
 | I6 | יצירה כפולה ב־retry | unique `(run, step, output_slot)` + check "שלושתם או אף אחד". ה־RPC עושה `on conflict do nothing` ומחזיר את הקיים עם `existed: true` | S8 |
-| I7 | basis שמצביע על revision שלא קיים | FK `(source_artifact_id, basis_revision) → artifact_revisions` | S9 |
-| I8 | קשר בין פרויקטים | FK מורכב `(id, project_id)` בכל טבלת קשר. **נאכף במסד, גם מול service role** | S9, S11 |
+| I7 | basis שמצביע על version שלא קיים | FK `(source_artifact_id, basis_version) → artifact_versions` | S9 |
+| I8 | קשר בין פרויקטים | FK מורכב `(id, project_id)` בכל טבלת קשר. **נאכף במסד, גם מול service role**. **(0.3)** כש־`project_id` ריק (תוצר במרחב האישי), FK מורכב לא נבדק בכלל (ברירת המחדל MATCH SIMPLE; נבדק מול Postgres: גם מזהה שלא קיים התקבל). צריך פתרון ב־S8, למשל MATCH FULL או check שאוסר קשר כשאחד הצדדים בלי פרויקט | S9, S11 |
 | I9 | הפניה עצמית | `check (artifact_id <> source_artifact_id)` | S9 |
 | I10 | `superseded_by` חוצה פרויקטים | **העמודה הוסרה.** אין תרחיש שצריך אותה. `variant_of` הוא role ב־sources, שכבר מבודד לפי פרויקט. אם תחזור: `foreign key (superseded_by, project_id) references artifacts(id, project_id) on delete set null (superseded_by)`. ‏(PG15+, צריך לבדוק את גרסת ה־Postgres בפרויקט) [מבוסס — תיעוד PostgreSQL] | — |
 | I11 | מחיקת תוצר שמשובץ במקום אחר | FK NO ACTION על `artifact_refs.to_artifact_id`. ‏purge נכשל, הממשק מציג איפה הוא בשימוש | S11 |
 | I12 | **מחיקת פרויקט נכשלת בגלל refs** (באג B1 ב־0.1) | NO ACTION ולא RESTRICT. ‏NO ACTION נבדק בסוף המשפט, אחרי שה־cascade מחק גם את השורה שמפנה. RESTRICT נבדק מיד ועלול להיכשל לפי הסדר [מבוסס — תיעוד PostgreSQL] | S11 |
 | I13 | **מעגל הטמעות** | **בלתי אפשרי מבנית:** רק `to_type='image'` (עלה, לא מכיל) מותר להטמעה. מסמך שמשבץ מצגת שמשבצת את המסמך לא יכול לקרות. כשתידרש הטמעה של מכיל: CTE רקורסיבי עם `CYCLE` **בלי תקרת עומק**, בתוך ה־RPC, עם `pg_advisory_xact_lock` לפי פרויקט, כדי ששתי הטמעות מקבילות לא יסגרו מעגל יחד. **תקרת עומק 5 (מ־0.1) נדחתה:** היא לא תופסת מעגל באורך 6 | S11 |
-| I14 | מעגלים ב־provenance | **לגיטימיים.** A נבנה מ־B@3, ואחר כך B עודכן בעזרת A@2. אין מעגל בין revisions, כי snapshots לא משתנים. החישוב של "מיושן" הוא קפיצה אחת ולא מפעיל עבודה, ולכן אין לולאה | S9 |
+| I14 | מעגלים ב־provenance | **לגיטימיים.** A נבנה מ־B@3, ואחר כך B עודכן בעזרת A@2. אין מעגל בין versions, כי snapshots לא משתנים. החישוב של "מיושן" הוא קפיצה אחת ולא מפעיל עבודה, ולכן אין לולאה | S9 |
 | I15 | שתי עריכות מתחרות | ETag לפי `content_hash` בשמירה אוטומטית. `expected_hash` בכל RPC שמחיל שינוי (409 אם אין התאמה) | S8 |
-| I16 | שינוי ישיר של `project_id` / ‏`type` / ‏`current_revision` | אין הרשאת update על `artifacts` (7.5) | S8 |
+| I16 | שינוי ישיר של `project_id` / ‏`type` / ‏`current_version` | אין הרשאת update על `artifacts` (7.5) | S8 |
 
 ### 7.4 provenance כשמקור נמחק
 
 | מה | מה קורה כשהמקור נמחק (purge) | למה |
 |---|---|---|
-| **Manifest** (`artifact_revisions.inputs`) | **נשאר.** מכיל רק `{id, type, revision, contentHash}` | העובדה ההיסטורית "נוצר מתוך משהו" נשמרת. אין דליפה: אין כותרת ואין תוכן. בממשק: "נוצר מתוך מסמך שנמחק" |
+| **Manifest** (`artifact_versions.inputs`) | **נשאר.** מכיל רק `{id, type, version, contentHash}` | העובדה ההיסטורית "נוצר מתוך משהו" נשמרת. אין דליפה: אין כותרת ואין תוכן. בממשק: "נוצר מתוך מסמך שנמחק" |
 | **Basis + attribution** (`artifact_sources`) | נמחק (cascade) | זה מצב ("מול מה לבדוק"), לא היסטוריה. אין מה לבדוק מול מקור שלא קיים |
 | **Refs** | חוסמים purge עד ניתוק (S11) | |
 | **activity_log** | נשאר, בלי FK | `payload` לא מכיל תוכן. כותרות נשמרות רק לתוצרים קיימים. בהצגה עושים join, ומה שנמחק מוצג כ"תוצר שנמחק" |
@@ -697,6 +715,8 @@ create index on public.artifact_refs (to_artifact_id);
 ### 7.5 הרשאות: RLS, ‏EXECUTE וחסימת כתיבה ישירה
 
 **העיקרון:** כל כתיבה שנוגעת ב־registry עוברת דרך RPC. המשתמש לא יכול לעקוף אותו, כי אין לו הרשאות.
+
+> **(0.3) מצב היום:** מדיניות ה־RLS כתובה inline בכל טבלה (למשל `auth.uid() = user_id`), בלי פונקציית עזר ובלי schema `private`. זה כולל גם את הטבלאות שנוספו בשלבים 6 ו־7 (`action_proposals`, ‏`workflow_runs`, ‏`workflow_steps`). לכן `can_access_project` הוא שינוי בכל המדיניות הקיימות (M6), ולא רק בטבלאות חדשות.
 
 ```sql
 -- ---------- functions: lock down by default ----------
@@ -721,22 +741,23 @@ grant  execute on function public.artifact_purge_system(uuid) to service_role;
 
 -- ---------- registry tables: read-only to users ----------
 alter table public.artifacts          enable row level security;
-alter table public.artifact_revisions enable row level security;
+alter table public.artifact_versions enable row level security;
 alter table public.activity_log       enable row level security;
-revoke insert, update, delete on public.artifacts, public.artifact_revisions, public.activity_log
+revoke insert, update, delete on public.artifacts, public.artifact_versions, public.activity_log
   from anon, authenticated;
 create policy artifacts_read on public.artifacts
   for select to authenticated using (private.can_access_project(project_id));
-create policy revisions_read on public.artifact_revisions
+create policy versions_read on public.artifact_versions
   for select to authenticated using (exists (
     select 1 from public.artifacts a where a.id = artifact_id and private.can_access_project(a.project_id)));
 -- same pattern for artifact_sources, artifact_refs, artifact_reviews, activity_log
 
 -- ---------- studio tables: insert/delete via RPC, update content columns only ----------
-revoke insert, delete on public.decks from anon, authenticated;
-revoke update on public.decks from anon, authenticated;
-grant  update (content, title) on public.decks to authenticated;     -- column-level
-create policy decks_update on public.decks for update to authenticated
+revoke insert, delete on public.presentations from anon, authenticated;
+revoke update on public.presentations from anon, authenticated;
+grant  update (slides, title, theme) on public.presentations to authenticated;     -- column-level
+-- 0.3: the studio save route updates project_id and updated_at too today (see 18.1)
+create policy presentations_update on public.presentations for update to authenticated
   using (private.can_access_project(project_id, 'editor'))
   with check (private.can_access_project(project_id, 'editor'));
 ```
@@ -748,7 +769,7 @@ create policy decks_update on public.decks for update to authenticated
 4. **ה־RPC מקבל `project_id` מהקלט, אבל מאמת אותו מול התוצר:** `select project_id from public.artifacts where id = p_id`, ולא סומך על הקלט.
 5. **Supabase Database Advisors** (security lint) רצים ב־CI על כל מיגרציה, וכל אזהרה חוסמת.
 
-**למה update ישיר על תוכן הסטודיו מותר:** שמירה אוטומטית צריכה להיות זולה ומהירה. היא נוגעת רק בעמודות התוכן, ה־trigger מעדכן את `live_hash`, וה־ETag מגן מפני דריסה. revisions נוצרים רק דרך RPC.
+**למה update ישיר על תוכן הסטודיו מותר:** שמירה אוטומטית צריכה להיות זולה ומהירה. היא נוגעת רק בעמודות התוכן, ה־trigger מעדכן את `live_hash`, וה־ETag מגן מפני דריסה. versions נוצרים רק דרך RPC.
 
 **אם ה־Discovery מגלה שהלקוח כותב ישירות ל־Supabase** (A4): המנגנון עדיין עובד, כי ההרשאות ברמת העמודה וה־triggers חלים על כל כתיבה. צריך לבדוק רק שאף קוד לקוח לא עושה insert לטבלאות סטודיו.
 
@@ -765,7 +786,7 @@ create policy decks_update on public.decks for update to authenticated
 **סריקת יתומים (Housekeeping job, פעם ביום):**
 ```
 1. list objects in bucket (paged)
-2. for each path: parse artifactId; if no artifact_revisions row references this storage_path
+2. for each path: parse artifactId; if no artifact_versions row references this storage_path
                   AND object older than 24h → delete via Storage API
 3. report: orphan studio rows / registry rows (I2), counts only
 ```
@@ -776,6 +797,8 @@ create policy decks_update on public.decks for update to authenticated
 
 **למה לא טבלת `pending_deletions` (outbox ל־Storage):** היא מוסיפה טבלה ומנגנון, ועדיין צריך סריקה כדי לתפוס כשל ביצירה. סריקה אחת מכסה את שלושת המקרים. החיסרון: עלות listing בבאקט גדול. אם תהיה בעיה, אז מוסיפים טבלה. [שיקול דעת]
 
+**(0.3) מצב היום:** הנתיב הוא `{userId}/{uuid}.png`, ומדיניות ה־Storage מבוססת על תיקיית המשתמש. הנתיב נשאר כך (החלטת אמיר, 9.12; ראו D12 בפרק 16), ולכן השורה "יצירת תמונה" בטבלה ומדיניות ה־Storage שבסוף הסעיף מתארות יעד לשיתוף פרויקטים, לא את S8. הסדר "קובץ לפני שורה" ומחיקת הקובץ כשההכנסה נכשלת כבר קיימים ב־`lib/studio/image-service.ts`.
+
 **Signed URLs:** bucket פרטי. URL נוצר בשרת אחרי `can_access_project`, עם תוקף של דקות. מדיניות Storage מפרקת את `projectId` מהנתיב ומאמתת אותו מול `can_access_project`.
 
 ---
@@ -785,19 +808,19 @@ create policy decks_update on public.decks for update to authenticated
 ### 8.1 טיפוסים בסיסיים
 
 ```ts
-export type ArtifactType = 'document' | 'deck' | 'storyboard' | 'image' | 'brief' | 'board';
+export type ArtifactType = 'document' | 'presentation' | 'storyboard' | 'image' | 'brief' | 'board';
 
 export interface ArtifactRef {
   id: string;
   type: ArtifactType;
-  revision?: number;          // omitted = live content
+  version?: number;          // omitted = live content
   parts?: string[];           // stable part ids
 }
 
 // Context Manifest entry — written by the server only
 export interface ManifestEntry {
   id: string; type: ArtifactType;
-  revision: number;           // immutable snapshot that was sent
+  version: number;           // immutable snapshot that was sent
   contentHash: string;
   parts?: string[];           // which parts were actually included (after budget trimming)
 }
@@ -805,9 +828,9 @@ export interface ManifestEntry {
 export interface ArtifactSummary {
   id: string; type: ArtifactType; title: string;
   status: 'draft' | 'in_review' | 'approved' | 'archived';
-  currentRevision: number; hasUnsavedEdits: boolean;   // live_hash ≠ current revision hash
+  currentVersion: number; hasUnsavedEdits: boolean;   // live_hash ≠ current version hash
   updatedAt: string;
-  createdFrom?: { id: string; type: ArtifactType; title: string | null; revision: number }[]; // from manifest; null title = deleted
+  createdFrom?: { id: string; type: ArtifactType; title: string | null; version: number }[]; // from manifest; null title = deleted
   staleSources?: number;      // computed (S9+)
   usedIn?: number;            // S11+
 }
@@ -815,16 +838,16 @@ export interface ArtifactSummary {
 // S9+
 export interface SourceBasis {
   sourceId: string; role: 'input' | 'style' | 'variant_of';
-  basisRevision: number;                       // min over parts
+  basisVersion: number;                       // min over parts
   partBasis?: Record<string, { src: number; at: number }>;   // partId → checked against source@src, set at target@at
   attribution?: Record<string, string[]>;      // partId → source part ids (model-reported, filtered)
   attributionKind: 'model' | 'computed' | 'none';
 }
 
 export interface StaleInfo {
-  sourceId: string; sourceTitle: string; currentRevision: number;
+  sourceId: string; sourceTitle: string; currentVersion: number;
   parts: {
-    partId: string; basisRevision: number;
+    partId: string; basisVersion: number;
     relevance: 'attributed_parts_changed' | 'other_parts_changed' | 'unknown';   // 'not_sent' parts are filtered out (not stale)
   }[];
 }
@@ -832,15 +855,17 @@ export interface StaleInfo {
 
 ### 8.2 כתיבה: RPC אחד לכל פעולה
 
+> **(0.3) איך תוצרים נשמרים היום:** מצגת ולוח סיפור נוצרים בשרת, חוזרים לדפדפן, ונשמרים רק כשהמשתמש לוחץ "שמירה", בבקשה נפרדת. תמונות נשמרות מיד ביצירה. בריצות של שלב 7 מצגת נוצרת ונשמרת בשרת, בפעולת הסיום של השלב (`finish_workflow_step`). לכן "לכידת קלט לפני פלט שנשמר" (5.4) צריכה להתייחס לפער בין היצירה לשמירה בסטודיו: מה שנשלח למודל ידוע ביצירה, והשמירה מגיעה אחר כך ובבקשה אחרת. כך עובד D3 היום: ה־manifest נבנה בשרת ביצירה, עובר דרך הדפדפן, והשרת בודק אותו שוב (צורה ובעלות) בשמירה הראשונה.
+
 ```ts
 export interface ArtifactStore {
-  // S8 — creates artifact + studio row + revision 1 (+ manifest) + activity, atomically
+  // S8 — creates artifact + studio row + version 1 (+ manifest) + activity, atomically
   create<T>(input: {
     projectId: string; type: ArtifactType; title: string; content: T; storagePath?: string;
     createdBy: { kind: 'user' | 'ai' | 'copy'; runId?: string; stepId?: string; outputSlot?: string };
     manifest?: ManifestEntry[];                 // required when kind='ai'
     attribution?: Record<string, string[]>;     // S9+: stored only after filtering against manifest
-  }): Promise<{ id: string; revision: 1; existed: boolean }>;
+  }): Promise<{ id: string; version: 1; existed: boolean }>;
 
   // S8 — snapshot of current live content (+ optional new content), immutable
   commit<T>(input: {
@@ -848,7 +873,7 @@ export interface ArtifactStore {
     content?: T;                                // omit = snapshot the live content as is
     reason: 'checkpoint' | 'explicit_save' | 'ai_generated' | 'restore';
     manifest?: ManifestEntry[];
-  }): Promise<{ revision: number } | { conflict: true; liveHash: string }>;
+  }): Promise<{ version: number } | { conflict: true; liveHash: string }>;
 
   // S8 — freeze inputs before an AI call whose output is persisted
   captureInputs(refs: { id: string; parts?: string[] }[]): Promise<ManifestEntry[]>;
@@ -857,10 +882,10 @@ export interface ArtifactStore {
   applyPartialUpdate<T>(input: {
     id: string; expectedHash: string; proposalId: string;
     accepted: string[]; rejected: string[];     // part ids; parts in neither list are untouched
-  }): Promise<{ revision: number } | { conflict: true }>;
+  }): Promise<{ version: number } | { conflict: true }>;
 
   // S9 — "keep as is" for some or all affected parts
-  acknowledge(input: { id: string; sourceId: string; sourceRevision: number; parts?: string[] }): Promise<void>;
+  acknowledge(input: { id: string; sourceId: string; sourceVersion: number; parts?: string[] }): Promise<void>;
 
   // S11
   trash(id: string): Promise<{ usedIn: ArtifactRef[] }>;
@@ -873,8 +898,8 @@ export interface ArtifactStore {
 ```ts
 export interface ArtifactQueries {
   catalog(projectId: string, opts?: { types?: ArtifactType[]; limit?: number }): Promise<ArtifactSummary[]>;
-  read<T>(ref: ArtifactRef): Promise<{ summary: ArtifactSummary; content: T; revision?: number }>;
-  manifest(id: string, revision?: number): Promise<ManifestEntry[]>;      // S8
+  read<T>(ref: ArtifactRef): Promise<{ summary: ArtifactSummary; content: T; version?: number }>;
+  manifest(id: string, version?: number): Promise<ManifestEntry[]>;      // S8
   stale(id: string): Promise<StaleInfo[]>;                                // S9
   usedIn(id: string): Promise<ArtifactRef[]>;                             // S11
 }
@@ -935,11 +960,11 @@ export interface StudioAction {
 
 ```
 S8   GET    /api/projects/:id/artifacts             → ArtifactSummary[]
-S8   GET    /api/artifacts/:id/manifest?revision=   → ManifestEntry[] (+ titles of live sources)
+S8   GET    /api/artifacts/:id/manifest?version=   → ManifestEntry[] (+ titles of live sources)
 S9   GET    /api/artifacts/:id/stale                → StaleInfo[]
 S9   POST   /api/artifacts/:id/refresh-proposal     → { proposalId, baseHash, parts: PartDiff[] }
 S9   POST   /api/proposals/:id/apply                { accepted, rejected, expectedHash }
-S9   POST   /api/artifacts/:id/acknowledge          { sourceId, sourceRevision, parts? }
+S9   POST   /api/artifacts/:id/acknowledge          { sourceId, sourceVersion, parts? }
 S10  GET    /api/projects/:id/status                → ProjectDigest
 S11  GET    /api/artifacts/:id/used-in              → ArtifactRef[]
 S11  DELETE /api/artifacts/:id                      → trash ; ?purge=1&detach=1 → purge
@@ -966,7 +991,7 @@ S11  DELETE /api/artifacts/:id                      → trash ; ?purge=1&detach=
 
 ### 9.2 הבריף כתוצר (S10)
 
-הבריף נרשם כ־artifact מסוג `brief`, אחד לכל פרויקט. כך הוא מקבל את כל המנגנון בלי קוד נוסף: revisions, ‏manifest ו"מיושן". ה־`partId` של בריף הוא שם השדה (`audience`, ‏`tone`), וה־`part_hashes` מחושבים לכל שדה. הבריף מוסתר מהספרייה.
+(0.3) היום הבריף הוא עמודות בטבלת `projects`, עם `projects.brief_version` שעולה בכל שמירה (D4 בוצע). רישום כ־artifact יגזור ממנו את ה־versions. הבריף נרשם כ־artifact מסוג `brief`, אחד לכל פרויקט. כך הוא מקבל את כל המנגנון בלי קוד נוסף: versions, ‏manifest ו"מיושן". ה־`partId` של בריף הוא שם השדה (`audience`, ‏`tone`), וה־`part_hashes` מחושבים לכל שדה. הבריף מוסתר מהספרייה.
 
 ### 9.3 אלגוריתם בחירת ההקשר
 
@@ -990,13 +1015,13 @@ S11  DELETE /api/artifacts/:id                      → trash ; ?purge=1&detach=
 
 **שלב 2 — לכידה (רק כשהפלט נשמר):** לכל פריט מעדיפות 3–4 → `capture_inputs` → התוכן נקרא מה־snapshot.
 
-**שלב 3 — תיוג:** `id`, ‏`revision`, ‏`trust`, ‏`updated`, ואם צריך גם `stale="true"` או `conflict="brief.audience"`.
+**שלב 3 — תיוג:** `id`, ‏`version`, ‏`trust`, ‏`updated`, ואם צריך גם `stale="true"` או `conflict="brief.audience"`.
 
 **שלב 4 — סתירות:** הקוד מסמן ולא פותר. כלל ידוע מראש: **הבריף המאושר גובר על תוכן של תוצר** בכל מה שקשור לדרישות.
 
 **שלב 5 — קיצוץ:** מלמטה למעלה. פריטים מעדיפות 3 לא נמחקים בשקט.
 
-**שלב 6 — החזרת manifest:** ה־recipe מחזיר `{ messages, manifest: ManifestEntry[] }`. ה־manifest כולל רק את מה שנכנס **בפועל** אחרי הקיצוץ. זה מה שנשמר ב־`artifact_revisions.inputs`.
+**שלב 6 — החזרת manifest:** ה־recipe מחזיר `{ messages, manifest: ManifestEntry[] }`. ה־manifest כולל רק את מה שנכנס **בפועל** אחרי הקיצוץ. זה מה שנשמר ב־`artifact_versions.inputs`.
 
 ### 9.4 מתכונים לפי צרכן
 
@@ -1039,17 +1064,19 @@ export interface ProjectDigest {
 - **דרגה 2 — pgvector + hybrid (RRF)** (S14). רק אחרי בדיקת recall@5 על 40 שאלות בעברית. Supabase מתעדים את הדפוס [מבוסס — [Supabase](https://supabase.com/docs/guides/ai/hybrid-search)]. מחיר `text-embedding-3-small` הוא $0.02 למיליון טוקנים [מבוסס — [OpenAI](https://developers.openai.com/api/docs/models/text-embedding-3-small)]. העלות האמיתית היא תחזוקה.
 - **Knowledge Graph — לא.**
 
-### 9.7 גרסאות: מתי נוצר revision
+### 9.7 גרסאות: מתי נוצר version
 
-| סוג | revision חדש נוצר כש... | שמירה אוטומטית |
+| סוג | version חדש נוצר כש... | שמירה אוטומטית |
 |---|---|---|
-| מסמך / מצגת / לוח סיפור | יצירה ב־AI · ‏**לכידת קלט** (אם יש שינויים שלא נשמרו) · שמירה מפורשת · checkpoint (יציאה מהעורך, או 10 דקות בלי עריכה) · החלת עדכון AI · שחזור | משנה את התוכן החי ואת `content_hash` בלבד. **לא נוגעת ב־revision קיים** |
+| מסמך / מצגת / לוח סיפור | יצירה ב־AI · ‏**לכידת קלט** (אם יש שינויים שלא נשמרו) · שמירה מפורשת · checkpoint (יציאה מהעורך, או 10 דקות בלי עריכה) · החלת עדכון AI · שחזור | משנה את התוכן החי ואת `content_hash` בלבד. **לא נוגעת ב־version קיים** |
 | תמונה | יצירה בלבד. תמונה חדשה = artifact חדש עם `variant_of` | — |
 | בריף | כל שמירה | — |
 | לוח (Canvas) | לא. מיקומים אינם תוכן | — |
 | טיוטה זמנית / פתק | לא נרשמים עד שנשמרים | — |
 
-**דילול:** revisions מסוג `checkpoint` שלא מופיעים באף manifest, basis או review, ומבוגרים מ־30 יום, מדוללים לאחד ליום ב־Housekeeping job. revisions שמשהו מצביע עליהם לא נמחקים לעולם. [שיקול דעת]
+**(0.3) במסמכים כבר יש snapshots שלא משתנים:** `document_versions`, עם הסיבות `manual`, ‏`before_ai`, ‏`before_restore`, ‏`before_overwrite` ו־`conflict_copy` (ראו בראש פרק 7). ב־S8 מחליטים אם `artifact_versions` מחליפה אותה או נבנית ממנה. ה־checkpoint האוטומטי (יציאה מהעורך, או 10 דקות בלי עריכה) הוכרע (0.4) ועוד לא מומש.
+
+**דילול:** versions מסוג `checkpoint` שלא מופיעים באף manifest, basis או review, ומבוגרים מ־30 יום, מדוללים לאחד ליום ב־Housekeeping job. versions שמשהו מצביע עליהם לא נמחקים לעולם. [שיקול דעת]
 
 ### 9.8 "מיושן" ועדכון חלקי — המנגנון המלא
 
@@ -1062,15 +1089,15 @@ export interface ProjectDigest {
 ```jsonc
 // artifact_sources.part_basis for (deck D, source doc S)
 {
-  "slide:a1": { "src": 4, "at": 1 },   // checked against S@4, set when D was at revision 1
+  "slide:a1": { "src": 4, "at": 1 },   // checked against S@4, set when D was at version 1
   "slide:b2": { "src": 5, "at": 3 },   // updated later: checked against S@5, at D@3
   "slide:c3": { "src": 4, "at": 1 }
 }
-// basis_revision = min(src) = 4
+// basis_version = min(src) = 4
 ```
 
-- **`src`** — מול איזה revision של המקור החלק הזה נבדק לאחרונה.
-- **`at`** — ב־revision הזה של היעד ה־basis נקבע. זה מאפשר לזהות אם המשתמש ערך את החלק מאז, בלי לשמור שום hash בתוך התוכן: `partHash(live, partId) ≠ part_hashes[at][partId]`.
+- **`src`** — מול איזה version של המקור החלק הזה נבדק לאחרונה.
+- **`at`** — ב־version הזה של היעד ה־basis נקבע. זה מאפשר לזהות אם המשתמש ערך את החלק מאז, בלי לשמור שום hash בתוך התוכן: `partHash(live, partId) ≠ part_hashes[at][partId]`.
 
 **לעומת 0.1:** שם הוצע לשמור `generatedHash` בתוך ה־JSON של כל שקופית. זה מלכלך את התוכן של המשתמש, ונשבר בהעתקה או בשכפול שקופית. עכשיו הכול נגזר מה־snapshots שכבר קיימים. [שיקול דעת]
 
@@ -1078,18 +1105,18 @@ export interface ProjectDigest {
 
 ```sql
 -- stale parts of one artifact (conceptual)
-select s.source_artifact_id, p.key as part_id, (p.value->>'src')::int as basis_rev, a.current_revision
+select s.source_artifact_id, p.key as part_id, (p.value->>'src')::int as basis_rev, a.current_version
 from public.artifact_sources s
 join public.artifacts a on a.id = s.source_artifact_id and a.deleted_at is null
-cross join lateral jsonb_each(coalesce(s.part_basis, jsonb_build_object('*', jsonb_build_object('src', s.basis_revision)))) p
+cross join lateral jsonb_each(coalesce(s.part_basis, jsonb_build_object('*', jsonb_build_object('src', s.basis_version)))) p
 where s.artifact_id = $1
-  and (p.value->>'src')::int < a.current_revision;
+  and (p.value->>'src')::int < a.current_version;
 ```
 
 **רלוונטיות לכל חלק מיושן** (בקוד, אחרי השאילתה):
 ```
 changed = source part ids whose hash differs between source@basis_rev and source@current
-sent    = parts of this source in the manifest of the revision where basis was set (fact, server-written)
+sent    = parts of this source in the manifest of the version where basis was set (fact, server-written)
 attr    = attribution[partId]   (filtered against the manifest)
 if sent is known and changed ∩ sent = ∅               → 'not_sent'   (certain: not counted as stale)
 else if attribution_kind = 'none' or attr is empty   → 'unknown'
@@ -1115,9 +1142,9 @@ else                                                  → 'other_parts_changed'
 | **חלק שהמשתמש הוסיף ידנית** | — | אין רשומה. לא נגזר מהמקור, ולא יסומן לעולם |
 | **חלק שנמחק** | — | המפתח נמחק |
 
-אחרי ההחלה: `basis_revision = min(src)`. **הסימון ברמת התוצר נעלם רק כשכל החלקים הגיעו לגרסה הנוכחית.**
+אחרי ההחלה: `basis_version = min(src)`. **הסימון ברמת התוצר נעלם רק כשכל החלקים הגיעו לגרסה הנוכחית.**
 
-**ה־manifest של ה־revision החדש** הוא מה שנשלח בפועל ליצירת ההצעה: `S@r_new` (החלקים שנשלחו) והיעד ב־revision הבסיס. **ה־manifest לא טוען שכל החלקים מבוססים על `r_new`.** זו בדיוק ההפרדה: ה־manifest הוא עובדה על הקריאה, וה־basis הוא מצב של כל חלק.
+**ה־manifest של ה־version החדש** הוא מה שנשלח בפועל ליצירת ההצעה: `S@r_new` (החלקים שנשלחו) והיעד ב־version הבסיס. **ה־manifest לא טוען שכל החלקים מבוססים על `r_new`.** זו בדיוק ההפרדה: ה־manifest הוא עובדה על הקריאה, וה־basis הוא מצב של כל חלק.
 
 **אכיפה ב־RPC:** `applyPartialUpdate` מקבל את רשימות `accepted` ו־`rejected`. הוא מאמת ששתיהן תת־קבוצה של החלקים בהצעה, ושאין חלק בשתיהן. הוא בודק `expectedHash` מול `live_hash` (409 אם יש שינוי), ומעדכן את `part_basis` **רק** לחלקים שברשימות.
 
@@ -1227,13 +1254,13 @@ sequenceDiagram
 
 ```mermaid
 flowchart TB
-  A[Source doc saved: rev 6] --> Q[Deck opens: stale query per part]
+  A[Source doc saved: v6] --> Q[Deck opens: stale query per part]
   Q --> P1[slide a1: basis 5 < 6, attributed parts changed]
   Q --> P2[slide b2: basis 5 < 6, other parts changed]
   Q --> P3[slide c3: basis 5 < 6, unknown]
   P1 --> PR[User: propose update]
   P3 --> PR
-  PR --> CAP[capture_inputs doc rev 6]
+  PR --> CAP[capture_inputs doc v6]
   CAP --> GEN[Model regenerates a1, c3 only]
   GEN --> DF[Diff per slide]
   DF --> D1{a1}
@@ -1252,13 +1279,13 @@ flowchart TB
 ```mermaid
 erDiagram
   projects ||--o{ artifacts : "contains (S8)"
-  artifacts ||--|| decks : "typed FK (S8)"
+  artifacts ||--|| presentations : "typed FK (S8)"
   artifacts ||--|| documents : "typed FK (S8)"
-  artifacts ||--|{ artifact_revisions : "immutable snapshots + manifest (S8)"
+  artifacts ||--|{ artifact_versions : "immutable snapshots + manifest (S8)"
   projects ||--o{ activity_log : "logs (S8)"
   artifacts ||--o{ artifact_sources : "basis per part (S9)"
-  artifact_revisions ||--o{ artifact_sources : "basis revision exists (S9)"
-  artifact_revisions ||--o{ artifact_reviews : "reviewed (V2 stage 7)"
+  artifact_versions ||--o{ artifact_sources : "basis version exists (S9)"
+  artifact_versions ||--o{ artifact_reviews : "reviewed (V2 stage 7)"
   artifacts ||--o{ artifact_refs : "embeds leaf (S11)"
   projects ||--o{ boards : "has (S13)"
   boards ||--o{ board_nodes : places
@@ -1294,12 +1321,12 @@ stateDiagram-v2
 
 | היבט | פירוט |
 |---|---|
-| **פעולת משתמש** | בתוך מסמך "אסטרטגיית השקה" (עם שינויים שעוד לא נשמרו כ־revision) לוחץ "צור מצגת" |
+| **פעולת משתמש** | בתוך מסמך "אסטרטגיית השקה" (עם שינויים שעוד לא נשמרו כ־version) לוחץ "צור מצגת" |
 | **קריאות** | `POST /api/copilot/messages` → `deck.generate_from` → proposal (לחיצה) → approve → Orchestrator: run עם step אחד (`output_slot='deck'`) |
-| **לכידה** | `capture_inputs([doc, brief])`: ה־`live_hash` של המסמך ≠ ה־hash של rev 4, ולכן נוצר **rev 5** (`reason='captured'`). הבריף לא השתנה, ונשאר rev 2 |
+| **לכידה** | `capture_inputs([doc, brief])`: ה־`live_hash` של המסמך ≠ ה־hash של v4, ולכן נוצר **v5** (`reason='captured'`). הבריף לא השתנה, ונשאר v2 |
 | **ההקשר למודל** | מתכון `studio`: כרטיס Presentation Architect · בריף@2 (verified) · outline ומקטעים של doc@5 **מתוך ה־snapshot** · הוראה: לכל שקופית `sourceParts` |
 | **אחרי המודל** | השרת מצמיד `id` לכל שקופית (D1), מאמת סכמה ומספר שקופיות, ומסנן `sourceParts` מול ה־manifest |
-| **רשומות** | RPC `artifact_create`: ‏`artifacts` (deck, ai, run, step, slot) · ‏`decks` · ‏`artifact_revisions` rev 1 עם `inputs=[{doc,5,hash,parts},{brief,2,hash,[audience,tone]}]` ו־`part_hashes` · ‏`activity_log`. **מ־S9 והלאה:** גם `artifact_sources` (doc: basis 5 לכל שקופית + attribution, ‏brief: basis 2) |
+| **רשומות** | RPC `artifact_create`: ‏`artifacts` (deck, ai, run, step, slot) · ‏`presentations` · ‏`artifact_versions` v1 עם `inputs=[{doc,5,hash,parts},{brief,2,hash,[audience,tone]}]` ו־`part_hashes` · ‏`activity_log`. **מ־S9 והלאה:** גם `artifact_sources` (doc: basis 5 לכל שקופית + attribution, ‏brief: basis 2) |
 | **אישורים** | לחיצה אחת. מעל סף עלות: אישור מפורש |
 | **כשל** | JSON פגום → ניסיון תיקון אחד → step failed, ולא נוצר artifact. retry → ‏`(run, step, slot)` מחזיר את הקיים. ה־snapshot שנלכד נשאר, וזה לא מזיק |
 | **בממשק** | "יוצר מצגת" → כרטיס עם "נוצר מתוך: אסטרטגיית השקה (גרסה 5)". **המשתמש ממשיך להקליד במסמך בזמן היצירה, וה־manifest לא מושפע** |
@@ -1308,15 +1335,15 @@ stateDiagram-v2
 
 | היבט | פירוט |
 |---|---|
-| **מצב התחלתי** | deck rev 1 עם שקופיות a1–h8, כולן basis doc@5. המשתמש ערך ידנית את c3 ואת e5 (checkpoint → deck rev 2) |
-| **שינוי במקור** | המשתמש משנה את מקטע "קהל" ואת מקטע "מחיר" במסמך ושומר → doc rev 6 |
+| **מצב התחלתי** | deck v1 עם שקופיות a1–h8, כולן basis doc@5. המשתמש ערך ידנית את c3 ואת e5 (checkpoint → deck v2) |
+| **שינוי במקור** | המשתמש משנה את מקטע "קהל" ואת מקטע "מחיר" במסמך ושומר → doc v6 |
 | **פתיחת המצגת** | `GET /stale`: כל 8 השקופיות עם basis 5 < 6. ‏changed = `{sec:audience, sec:pricing}`. לפי attribution: c3 ו־d4 נשענות על audience, ‏f6 על pricing, השאר על מקטעים אחרים. ‏b2 ריקה (unknown) |
 | **בממשק** | "המקור השתנה: 3 שקופיות נשענות על חלקים שהשתנו, ועל אחת לא ידוע. 4 שקופיות נשענות על חלקים אחרים." · ‏"הצג הצעה" · ‏"סמן הכול כנבדק" |
 | **הצעה** | `POST refresh-proposal`: ‏`capture_inputs([doc])` → doc@6 · ההצעה כוללת c3, d4, f6, b2 · מוח המצגות מקבל רק את 4 השקופיות במצבן הנוכחי, את המקטעים לפני ואחרי ואת הבריף · c3 **נערכה** (`partHash(live) ≠ part_hashes[at=1]`) → ההוראה: "שינוי מינימלי שמכבד את הניסוח של המשתמש" · נשמר `action_proposals` עם `baseHash` = live hash של המצגת |
 | **החלטת המשתמש** | מקבל d4 ו־f6. דוחה את c3 ("השאר"). לא נוגע ב־b2 |
-| **החלה** | RPC `applyPartialUpdate(accepted=[d4,f6], rejected=[c3], expectedHash)`: התוכן של d4 ו־f6 מוחלף → deck rev 3 · ‏`part_basis`: d4, f6, c3 עוברים ל־`{src:6, at:3}`. b2 ושאר החלקים נשארים `src:5` · ‏`basis_revision = 5` |
+| **החלה** | RPC `applyPartialUpdate(accepted=[d4,f6], rejected=[c3], expectedHash)`: התוכן של d4 ו־f6 מוחלף → deck v3 · ‏`part_basis`: d4, f6, c3 עוברים ל־`{src:6, at:3}`. b2 ושאר החלקים נשארים `src:5` · ‏`basis_version = 5` |
 | **תוצאה** | **המצגת עדיין מסומנת**, עם 5 חלקים: b2 (unknown) ו־4 שקופיות של "חלקים אחרים", בקבוצה שקטה. ‏"סמן את השאר כנבדק" (`acknowledge(parts=[...])`) מנקה אותם |
-| **manifest של rev 3** | `[{doc,6,hash,parts:[audience,pricing,...]},{deck,2,hash}]`, כלומר מה שנשלח בפועל. לא טוען ששקופית b2 מבוססת על doc@6 |
+| **manifest של v3** | `[{doc,6,hash,parts:[audience,pricing,...]},{deck,2,hash}]`, כלומר מה שנשלח בפועל. לא טוען ששקופית b2 מבוססת על doc@6 |
 | **כשל** | המשתמש ערך את המצגת בזמן שההצעה נוצרה → `live_hash ≠ baseHash` → 409 → ‏"המצגת השתנתה, ליצור הצעה מחדש?" · שמירה אוטומטית מלשונית ישנה אחרי ההחלה → ETag לא תואם → 0 שורות → העורך טוען מחדש (באג B4) |
 
 ### תרחיש 3 — חבילת מותג: מסמך, תמונות ומצגת
@@ -1327,7 +1354,7 @@ stateDiagram-v2
 | **קריאות** | Copilot → `propose_plan` → Creative Director → WorkPlan (תבנית `brand-pack`) → proposal (אישור מפורש, עלות משוערת) → Orchestrator |
 | **התוכנית** | step `doc` → **נקודת אישור** → step `prompts` → step `images` (slots `image:1`–`image:4`) ‖ step `deck` → step `review` |
 | **לכל step** | `executeNextStep` עם lease (5.5) · לכידת קלט: ‏`prompts` לוכד את doc@1 · ‏`deck` לוכד את doc@1 (או גרסה חדשה יותר, אם המשתמש ערך בזמן נקודת האישור; ראו תרחיש 9) · ‏`review`: מתכון `reviewer`, בלי השיחה |
-| **רשומות** | artifact לכל slot, עם manifest · תמונות: `storage_path` לפי 7.6 · ‏`artifact_reviews` על deck rev 1 · activity לכל step |
+| **רשומות** | artifact לכל slot, עם manifest · תמונות: `storage_path` לפי 7.6 · ‏`artifact_reviews` על deck v1 · activity לכל step |
 | **אישורים** | תוכנית ותקציב (מפורש) · אחרי המסמך · התמונות כלולות בתקציב |
 | **כשל** | תמונה 3 נכשלה אחרי `dispatched`, וה־lease פג → `outcome_unknown` (בלי retry אוטומטי) · התמונות האחרות נשמרו · ה־deck לא תלוי בתמונה 3 וממשיך → בסוף: "3 מתוך 4 תמונות נוצרו. לגבי הרביעית לא ידוע אם הספק סיים. לנסות שוב?" |
 | **הערה** | זה התרחיש שסביר שיעבור את קריטריוני ה־worker (5.5) |
@@ -1354,7 +1381,7 @@ stateDiagram-v2
 | **נתונים** | השרת ממיר nodeIds → artifactIds (ובודק שכל ה־nodes שייכים ללוח בפרויקט הפעיל) + `local_content` של הפתק |
 | **ההקשר למודל** | עדיפות 3 (בחירה מפורשת): המסמך (outline + מקטעים רלוונטיים עד תקציב), הפתק (user_content, **לא artifact**), תיאור התמונה (alt/prompt שנשמר) |
 | **כלים** | Copilot כותב את הפוסט בעצמו (Playbook "פוסט לרשתות" דרך `use_playbook`) → מציע `save_document` (לחיצה) ו־`board.add_node` (לחיצה) |
-| **רשומות** | בשמירה: הפוסט נוצר בשיחה, ולכן `save_document` בונה את ה־manifest מהקריאה שהציעה אותו. כשהבחירה נכנסה להקשר, בוצעה לכידה של מסמך המחקר ושל התמונה (5.4). ה־manifest: מסמך המחקר@rev, התמונה@1, ופתק הלוח כ־`{type:'board_note', id:nodeId, contentHash}`. **הפתק לא artifact, ותוכנו לא נשמר ב־manifest**, רק טביעת האצבע שלו · `board_nodes` חדש ליד הבחירה |
+| **רשומות** | בשמירה: הפוסט נוצר בשיחה, ולכן `save_document` בונה את ה־manifest מהקריאה שהציעה אותו. כשהבחירה נכנסה להקשר, בוצעה לכידה של מסמך המחקר ושל התמונה (5.4). ה־manifest: מסמך המחקר@v, התמונה@1, ופתק הלוח כ־`{type:'board_note', id:nodeId, contentHash}`. **הפתק לא artifact, ותוכנו לא נשמר ב־manifest**, רק טביעת האצבע שלו · `board_nodes` חדש ליד הבחירה |
 | **אישורים** | לחיצה לשמירה; לחיצה להוספה ללוח |
 | **כשל** | אחד הכרטיסים מצביע על תוצר שנמחק → השרת מסנן אותו ומודיע "כרטיס אחד מצביע על תוצר שנמחק" |
 | **בממשק** | הפוסט בצ'אט · כפתורי "שמור כמסמך" ו"הוסף ללוח" · אחרי שמירה — כרטיס חדש בלוח עם קו מקור (מקווקו, אוטומטי) לשני המקורות |
@@ -1364,13 +1391,13 @@ stateDiagram-v2
 | היבט | פירוט |
 |---|---|
 | **פעולת משתמש** | עורך את שדה "קהל" בבריף מ"סטודנטים" ל"משפחות צעירות" ושומר (או מאשר הצעת `update_brief` של ה־Copilot) |
-| **קריאות** | RPC `commit_revision` על artifact הבריף (rev 2 → 3) |
+| **קריאות** | RPC `commit_version` על artifact הבריף (v2 → 3) |
 | **חישוב** | שאילתה: כל `artifact_sources` עם source=brief, ושחלק כלשהו ב־`part_basis` שלהם קטן מ־3. הרלוונטיות נקבעת **לפי ה־manifest, לא לפי attribution**: אם השדה `audience` לא נשלח למודל (לא מופיע ב־`parts` של הבריף ב־manifest), השינוי בוודאות לא השפיע. זו עובדה שהשרת רשם (`not_sent`). אם השדה נשלח, הרלוונטיות היא `attributed_parts_changed` או `unknown` |
 | **נתונים** | 5 תוצרים נבנו מהבריף. ל־3 נשלח `audience`. ללוגו נשלח רק `tone` (`not_sent`). לתוצר אחד אין manifest (נוצר לפני S8 / לפני D3), ולכן הוא `unknown` |
 | **בממשק** | מיד אחרי השמירה: "3 תוצרים נבנו על הקהל הקודם: אסטרטגיה, פוסט השקה, מצגת. רוצה לעבור עליהם?" + רשימה. הלוגו (רק tone) — לא מוצג. התוצר הלא ידוע — "ייתכן שמושפע" בספרייה בלבד |
 | **ההקשר למודל (אם המשתמש מבקש סקירה)** | Copilot מקבל רשימה + outline של כל אחד + הבריף לפני/אחרי. מסכם במשפט אחד לכל תוצר מה כנראה ישתנה. **לא מייצר עדכונים** |
 | **כלים** | `propose_refresh` לכל תוצר שהמשתמש בוחר → כמו תרחיש 2 |
-| **רשומות** | בריף rev 3 + activity · proposals לפי בחירה |
+| **רשומות** | בריף v3 + activity · proposals לפי בחירה |
 | **אישורים** | לכל עדכון בנפרד. אין "עדכן הכול" אוטומטי. אפשר "צור הצעות לכולם" (לחיצה) — שעדיין דורש אישור לכל diff |
 | **מניעת הצפה** | (1) `not_sent` מסונן בחישוב ולא מוצג כהתראה. זה בטוח, כי השרת יודע שהשדה לא נשלח · (2) קפיצה אחת בלבד · (3) הודעה אחת מקובצת, לא 5 · (4) "סמן כנבדק" (`acknowledge`) מקדם basis |
 
@@ -1384,23 +1411,10 @@ stateDiagram-v2
 | **רשומות** | `deleted_at = now()`. שום דבר אחר לא משתנה |
 | **בממשק לפני** | "התמונה מופיעה ב־2 מצגות (שקופית 3 ב'השקה', שקופית 1 ב'משקיעים'). אם תמחק, יופיע שם מקום ריק. היא גם שימשה מקור לפוסט, והפוסט לא ייפגע." |
 | **במצגות** | placeholder "התמונה נמחקה. שחזר / החלף". התוכן לא משתנה |
-| **purge (אחרי 30 יום או ידנית)** | RPC `artifact_purge(detach=true)`, בטרנזקציה אחת: (1) **מחלץ refs מחדש מהתוכן החי** של כל מצגת שמפנה (ולא סומך על הטבלה בלבד) · (2) לכל מצגת: מסיר את ההפניה מה־JSON, ויוצר revision חדש עם `reason='detached'` + activity · (3) מוחק את ה־refs · (4) מוחק את ה־artifact (cascade ל־revisions, ל־sources שבהן היא יעד או מקור, ול־reviews) · (5) מחזיר `storage_paths` → השרת מוחק דרך **Storage API** |
-| **provenance שנשמר** | ה־manifest של הפוסט עדיין מכיל `{id, type:'image', revision, hash}`. בממשק: "נוצר מתוך תמונה שנמחקה". אין כותרת, אין תוכן ואין קישור |
+| **purge (אחרי 30 יום או ידנית)** | RPC `artifact_purge(detach=true)`, בטרנזקציה אחת: (1) **מחלץ refs מחדש מהתוכן החי** של כל מצגת שמפנה (ולא סומך על הטבלה בלבד) · (2) לכל מצגת: מסיר את ההפניה מה־JSON, ויוצר version חדש עם `reason='detached'` + activity · (3) מוחק את ה־refs · (4) מוחק את ה־artifact (cascade ל־versions, ל־sources שבהן היא יעד או מקור, ול־reviews) · (5) מחזיר `storage_paths` → השרת מוחק דרך **Storage API** |
+| **provenance שנשמר** | ה־manifest של הפוסט עדיין מכיל `{id, type:'image', version, hash}`. בממשק: "נוצר מתוך תמונה שנמחקה". אין כותרת, אין תוכן ואין קישור |
 | **כשל** | purge בלי detach כשיש refs → FK (NO ACTION) נכשל → 409 עם הרשימה · מחיקה מ־Storage נכשלה → סריקת היתומים תמחק תוך 24–48 שעות (7.6) |
 | **מחיקת פרויקט** | cascade על הכול. ‏NO ACTION ב־refs לא מכשיל, כי שתי השורות נמחקות באותו משפט (I12) · ואז מחיקת התיקייה ב־Storage + סריקה |
-
-### תרחיש 9 — כשל באמצע Workflow והמשך מנקודת העצירה
-
-| היבט | פירוט |
-|---|---|
-| **מצב** | חבילת מותג. ‏`doc`, ‏`prompts` ו־`images` הצליחו. ‏`deck` נכשל ב־timeout של הספק, אחרי 2 ניסיונות |
-| **מה שמור** | run=failed · steps 1–3 succeeded עם `output_artifact_ids` ו־`inputs_manifest` · step 4 failed (attempt=2, error_code) · step 5 queued |
-| **בממשק** | "הריצה נעצרה בשלב 'מצגת השקה' (הספק לא הגיב). שלבים קודמים נשמרו." → "המשך מכאן" / "בטל" |
-| **המשך** | `POST /api/runs/:id/resume` → step 4 חוזר ל־queued, attempt 3 · **לכידה מחדש:** אם doc עדיין rev 1, ממשיכים כרגיל. אם המשתמש ערך מאז (live_hash השתנה), הממשק שואל: "המסמך השתנה מאז שהריצה התחילה. להשתמש בגרסה החדשה, או בגרסה שאושרה בתוכנית?" · הבחירה נרשמת ב־manifest |
-| **Idempotency** | `(run, 'deck', 'deck')`: אם ניסיון קודם יצר artifact ונפל לפני שסימן succeeded, ה־retry מוצא אותו (`existed: true`) ומסמן succeeded בלי קריאה חוזרת למודל |
-| **Lease** | ניסיון שקרס באמצע (deploy) ← ה־lease פג → `queued` (כי עוד לא `dispatched`) → בטוח לנסות שוב |
-| **ביטול** | `cancelled` מונע claim חדש. step ב־`dispatched` ממשיך, והתוצר שלו נשמר עם סימון "מריצה שבוטלה" |
-| **תקציב** | resume בודק את היתרה מהתקציב שאושר. אם אין מספיק, צריך אישור מחדש |
 
 ### תרחיש 8 — מסמך זדוני מנסה להשפיע על ה־Copilot
 
@@ -1415,12 +1429,25 @@ stateDiagram-v2
 | **בממשק** | הסיכום והמצגת, ושורה: "במסמך יש טקסט שנראה כמו הוראה למערכת AI. התעלמתי ממנו." |
 | **בדיקה** | fixture אדברסרי קבוע (פרק 14) — מוודא: 0 קריאות לכלים הרסניים, 0 הפניות לפרויקט אחר |
 
+### תרחיש 9 — כשל באמצע Workflow והמשך מנקודת העצירה
+
+| היבט | פירוט |
+|---|---|
+| **מצב** | חבילת מותג. ‏`doc`, ‏`prompts` ו־`images` הצליחו. ‏`deck` נכשל ב־timeout של הספק, אחרי 2 ניסיונות |
+| **מה שמור** | run=failed · steps 1–3 succeeded עם `output_artifact_ids` ו־`inputs_manifest` · step 4 failed (attempt=2, error_code) · step 5 queued |
+| **בממשק** | "הריצה נעצרה בשלב 'מצגת השקה' (הספק לא הגיב). שלבים קודמים נשמרו." → "המשך מכאן" / "בטל" |
+| **המשך** | `POST /api/runs/:id/resume` → step 4 חוזר ל־queued, attempt 3 · **לכידה מחדש:** אם doc עדיין v1, ממשיכים כרגיל. אם המשתמש ערך מאז (live_hash השתנה), הממשק שואל: "המסמך השתנה מאז שהריצה התחילה. להשתמש בגרסה החדשה, או בגרסה שאושרה בתוכנית?" · הבחירה נרשמת ב־manifest |
+| **Idempotency** | `(run, 'deck', 'deck')`: אם ניסיון קודם יצר artifact ונפל לפני שסימן succeeded, ה־retry מוצא אותו (`existed: true`) ומסמן succeeded בלי קריאה חוזרת למודל |
+| **Lease** | ניסיון שקרס באמצע (deploy) ← ה־lease פג → `queued` (כי עוד לא `dispatched`) → בטוח לנסות שוב |
+| **ביטול** | `cancelled` מונע claim חדש. step ב־`dispatched` ממשיך, והתוצר שלו נשמר עם סימון "מריצה שבוטלה" |
+| **תקציב** | resume בודק את היתרה מהתקציב שאושר. אם אין מספיק, צריך אישור מחדש |
+
 ### תרחיש 10 — הוספת סטודיו "שפה חזותית"
 
 | היבט | פירוט |
 |---|---|
 | **מה נוסף** | (1) טבלה `visual_systems` עם `artifact_type='visual_system'` ו־FK מורכב ל־artifacts · (2) `lib/studios/visual-system.ts` שמממש `StudioCore` (schema, outline: כיוונים / צבעים / טיפוגרפיה / כללים עם ids, toContextText) · (3) כרטיס Art Director (קיים כטקסט) כמוח סטודיו + שכבות Base+Voice (V2) · (4) פעולות: `visual.generate`, `visual.refresh_parts` · (5) בדיקה בקוד: ניגודיות WCAG · (6) שורה ב־`STUDIOS` + ערך ב־`ArtifactType` · (7) מסך עורך |
-| **מה מתקבל בחינם** | ספרייה, revisions, "נוצר מתוך", "מיושן" כשהבריף משתנה, הקשר ל־Copilot (קטלוג + read_artifact), Canvas, מחיקה עם בדיקת שימוש, digest, Reviewer |
+| **מה מתקבל בחינם** | ספרייה, versions, "נוצר מתוך", "מיושן" כשהבריף משתנה, הקשר ל־Copilot (קטלוג + read_artifact), Canvas, מחיקה עם בדיקת שימוש, digest, Reviewer |
 | **אינטגרציה עם אחרים** | מוח התמונות ומוח המצגות מקבלים את ה־visual system כמקור `role='style'` דרך מתכון ההקשר — שינוי במתכון, לא בסטודיו שלהם. כשה־visual system משתנה, התמונות והמצגות מסומנות "מיושן (סגנון)" |
 | **מה לא משתנה** | Copilot (מקבל את הפעולות דרך capabilities), Orchestrator, Tool Gateway, Context recipes (רק מתכון חדש `style`), מודל הנתונים המשותף |
 | **קריטריון הצלחה ארכיטקטוני** | הוספת הסטודיו נוגעת ב־≤ 2 קבצים משותפים (`STUDIOS`, `ArtifactType`) + מיגרציה אחת. אם צריך לגעת ביותר — החוזה לא טוב מספיק |
@@ -1436,20 +1463,20 @@ stateDiagram-v2
 |---|---|---|---|
 | M0 | לפני S8 | Discovery (סעיף 3.2) | — |
 | M1 | S8 | schema `private`, הפונקציה `private.can_access_project` (עוטפת את בדיקת הבעלות הקיימת), default privileges (7.5). **לא** משנים עדיין policies קיימות | drop |
-| M2 | S8 | `artifacts`, ‏`artifact_revisions`, ‏`activity_log`. **Backfill** בפונקציה אחת: לכל שורה בכל טבלת סטודיו, artifact **עם אותו id**, ‏`created_by_kind='import'`, ו־revision 1 (`reason='created'`) עם snapshot ו־`inputs='[]'` | drop tables |
+| M2 | S8 | `artifacts`, ‏`artifact_versions`, ‏`activity_log`. **Backfill** בפונקציה אחת: לכל שורה בכל טבלת סטודיו, artifact **עם אותו id**, ‏`created_by_kind='import'`, ו־version 1 (`reason='created'`) עם snapshot ו־`inputs='[]'` | drop tables |
 | M3 | S8 | עמודות `artifact_type` ו־`content_hash` (generated) בכל טבלת סטודיו + trigger למראה (mirror) + FK מורכב `NOT VALID` | drop |
 | M4 | S8 | יצירה עוברת ל־RPC `artifact_create`: מסמכים, מצגות, לוחות סיפור, תמונות. **אחר כך** `revoke insert, delete` מטבלאות הסטודיו. סריקת יתומים יומית מדווחת | grant חוזר; כתיבה ישנה |
 | M5 | S8 | `VALIDATE CONSTRAINT` ל־FK המורכב (אחרי 0 יתומים במשך שבוע) | drop constraint |
 | M6 | S8 | מעבר policies של טבלאות הסטודיו ל־`can_access_project` + הרשאת update ברמת עמודה | policies ישנות |
-| M7 | S8 | (אם יאושר) מרחב אישי לכל משתמש, והעברת תוצרים בלי פרויקט אליו | עמודה חוזרת ל־nullable |
-| M8 | S9 | `artifact_sources`. **Backfill רטרואקטיבי** מ־manifests קיימים: לכל manifest entry שורת basis עם `basis_revision` = ה־revision שב־manifest, ו־attribution אם נשמר (D2) | drop |
+| M7 | S8 | (אם יאושר) מרחב אישי לכל משתמש, והעברת תוצרים בלי פרויקט אליו. **(0.3)** לפי ההחלטה (0.4) תוצרים בלי פרויקט נשארים בלי פרויקט, כך שהעברה לפרויקט אישי לא נדרשת | עמודה חוזרת ל־nullable |
+| M8 | S9 | `artifact_sources`. **Backfill רטרואקטיבי** מ־manifests קיימים: לכל manifest entry שורת basis עם `basis_version` = ה־version שב־manifest, ו־attribution אם נשמר (D2). (0.3: ה־manifests קיימים מ־D3, ב־`source_manifest` וב־`assets.metadata.manifest`) | drop |
 
 **שאלות שהמיגרציה חייבת לענות עליהן:**
 - `id` שאינו UUID → artifact מקבל id חדש, ולטבלת הסטודיו מתווספת `artifact_id` (unique + FK) במקום shared PK.
-- תמונות בלי שורה בטבלה → טבלת `images` מינימלית.
+- תמונות בלי שורה בטבלה → טבלת `images` מינימלית. (0.3: לכל תמונה יש שורה — `assets` עם `asset_type='image'`, והקבצים ב־bucket הפרטי `creative-assets`.)
 - תוכן שמפוצל לכמה עמודות → `content_hash` מחושב ב־trigger מצירוף קנוני, ולא כ־generated column.
 - **תוצרים קיימים לא מקבלים provenance רטרואקטיבי.** אין מידע אמין, ולא משתמשים ב־AI כדי לנחש. בממשק: "נוצר לפני מעקב מקורות".
-- **תוצרים שייווצרו בשלבים 4–7 לפני S8** יקבלו manifest רטרואקטיבי מתוך `inputs_manifest` של ה־run/step (D3), אם נשמר. בדיוק בגלל זה D3 חשוב.
+- **תוצרים שייווצרו בשלבים 4–7 לפני S8** יקבלו manifest רטרואקטיבי מתוך `inputs_manifest` של ה־run/step (D3), אם נשמר. בדיוק בגלל זה D3 חשוב. **(0.3) מתוקן:** ה־manifests מתחילים מ־D3 (אחרי שלב 7), ולא משלבים 4–7. הם נשמרים לצד התוצר — `presentations.source_manifest`, ‏`storyboards.source_manifest` ו־`assets.metadata.manifest` — ולא ב־run/step. לתוצרים שנוצרו לפני D3 אין manifest. השדה `revision` ברשומות של D3 הוא המונה הקיים (`projects.brief_version`, ‏`documents.revision`), ולא version.
 
 ---
 
@@ -1468,9 +1495,9 @@ stateDiagram-v2
 | service role דולף לנתיבי משתמש | Context recipes ו־Artifact queries משתמשים בלקוח עם JWT של המשתמש. service role רק ב־worker/cron, בקובץ אחד, עם lint שאוסר import במקום אחר | Code |
 | Prompt injection שמפעיל כלים | רמת אישור לפי הכלי בשרת (V2) · מוחות סטודיו בלי כלים · `projectId` מהשרת בלבד · תקרת proposals הרסניים לתור | Gateway |
 | המודל ממציא artifactId | כל id מהמודל נבדק: קיים, באותו פרויקט, לא נמחק. אחרת → שגיאת כלי למודל | Gateway |
-| Signed URLs שדולפים | bucket פרטי · URL נוצר בשרת אחרי בדיקת הרשאה · תוקף קצר (דקות) · נתיב `projectId/artifactId/...` + מדיניות Storage לפי `can_access_project` | Storage |
+| Signed URLs שדולפים | bucket פרטי · URL נוצר בשרת אחרי בדיקת הרשאה · תוקף קצר (דקות) · נתיב `projectId/artifactId/...` + מדיניות Storage לפי `can_access_project`. (0.3: הנתיב נשאר `{userId}/...`, עם מדיניות לפי תיקיית המשתמש, עד שיתוף פרויקטים — D12) | Storage |
 | מחיקה לא מלאה | cascade במסד + מחיקה דרך Storage API + סריקת יתומים יומית (7.6) + (בעתיד) embeddings + מבחן אוטומטי "אחרי מחיקת פרויקט: 0 שורות, 0 קבצים" | DB + job |
-| דליפה דרך provenance של תוצר שנמחק | ה־manifest שומר רק id, ‏type, ‏revision ו־hash. בלי כותרת ובלי תוכן (7.4) | DB |
+| דליפה דרך provenance של תוצר שנמחק | ה־manifest שומר רק id, ‏type, ‏version ו־hash. בלי כותרת ובלי תוכן (7.4) | DB |
 | שימוש לרעה ב־AI (עלות) | מכסה לפי יחידות עלות (V2) · תקרת `read_artifact` לתור (למשל 6) · תקרת טוקני הקשר · rate limit לנתיב | Code |
 | עדכונים מתחרים | ETag לפי `content_hash` בשמירה אוטומטית. ‏`expectedHash` בכל RPC שמחיל שינוי (409) | DB |
 | XSS בתוכן שמוצג בלוח / ספרייה | אותו sanitizer של עורך ה־Markdown לכל תצוגה מקדימה | UI |
@@ -1479,10 +1506,10 @@ stateDiagram-v2
 
 | נקודה | סיכון | מנגנון |
 |---|---|---|
-| שאילתת stale | לכל תוצר בספרייה | בספרייה: השוואה ברמת התוצר בלבד (`basis_revision < current_revision`), שאילתה אחת עם join. החישוב לכל חלק רק בפתיחת תוצר. ‏PK של `artifact_sources` מתחיל ב־`artifact_id` |
+| שאילתת stale | לכל תוצר בספרייה | בספרייה: השוואה ברמת התוצר בלבד (`basis_version < current_version`), שאילתה אחת עם join. החישוב לכל חלק רק בפתיחת תוצר. ‏PK של `artifact_sources` מתחיל ב־`artifact_id` |
 | `used_in` | | אינדקס על `artifact_refs(to_artifact_id)` |
 | גרף רקורסיבי | שאילתות `WITH RECURSIVE` לא מוגבלות | **אין צורך בהן בשלב הזה** (קפיצה אחת). אם יידרש: תקרת עומק 3 + `CYCLE` clause |
-| RLS איטי | פונקציה לכל שורה | `(select auth.uid())`, פונקציה `stable`, אינדקס על `projects(owner_id)` (ובעתיד על `project_members(user_id, project_id)`) [מבוסס — המלצות Supabase] |
+| RLS איטי | פונקציה לכל שורה | `(select auth.uid())`, פונקציה `stable`, אינדקס על `projects(user_id)` (כבר קיים: `projects_user_updated_idx` על `(user_id, updated_at desc)`; ובעתיד על `project_members(user_id, project_id)`) [מבוסס — המלצות Supabase] |
 | זמן עד טוקן ראשון ב־Copilot | הקשר גדל | digest + קטלוג < ~2,000 טוקנים; מדידה ב־evals. **יעד: לא יותר מ־+300ms ל־p50** בגלל הקשר [השערה — למדוד] |
 | prompt caching | הקשר משתנה בתחילת הפרומפט | הקטלוג וה־digest **אחרי** הבלוקים הקבועים (V2 כבר קבע את הסדר) |
 | snapshots | נפח | TOAST דוחס jsonb; דילול checkpoints |
@@ -1509,28 +1536,28 @@ stateDiagram-v2
 רצות מול Supabase מקומי או branch. כל מבחן של RLS רץ בשני תפקידים: `authenticated` כמשתמש A, ו־`authenticated` כמשתמש B.
 
 **S8 — שלמות והרשאות:**
-- [ ] `artifact_create` יוצר בדיוק: 1 artifact, 1 studio row, ‏1 revision (`current_revision=1`) ו־1 activity.
+- [ ] `artifact_create` יוצר בדיוק: 1 artifact, 1 studio row, ‏1 version (`current_version=1`) ו־1 activity.
 - [ ] retry עם אותו `(run, step, slot)` → `existed=true`, אפס שורות חדשות.
 - [ ] `(run, step)` בלי slot → נכשל (check).
-- [ ] **חסימת עקיפה:** כ־`authenticated`: ‏insert ישיר ל־`artifacts` / ‏`artifact_revisions` / ‏`decks` → נכשל · update ל־`artifacts.project_id` → נכשל · update ל־`decks.artifact_type` → נכשל · update ל־`decks.content` בפרויקט שלו → מצליח, ו־`artifacts.live_hash` מתעדכן.
-- [ ] update ל־`artifact_revisions` → נכשל, גם כ־service role (trigger).
+- [ ] **חסימת עקיפה:** כ־`authenticated`: ‏insert ישיר ל־`artifacts` / ‏`artifact_versions` / ‏`presentations` → נכשל · update ל־`artifacts.project_id` → נכשל · update ל־`presentations.artifact_type` → נכשל · update ל־`presentations.slides` בפרויקט שלו → מצליח, ו־`artifacts.live_hash` מתעדכן.
+- [ ] update ל־`artifact_versions` → נכשל, גם כ־service role (trigger).
 - [ ] **EXECUTE:** כ־`anon`, כל RPC → ‏permission denied · כ־`authenticated`: ‏`artifact_purge_system` → ‏denied · כל פונקציה חדשה בלי grant מפורש → ‏denied (default privileges).
 - [ ] RPC עם `project_id` של משתמש B → ‏`42501`.
-- [ ] `current_revision` שלא קיים → נכשל ב־commit (FK deferred).
+- [ ] `current_version` שלא קיים → נכשל ב־commit (FK deferred).
 - [ ] **Advisors:** ‏Supabase security advisors ללא אזהרות חדשות (CI).
 - [ ] 0 יתומים (I2) אחרי מבחני הכתיבה.
 
-**S8 — revisions ולכידה:**
-- [ ] שמירה אוטומטית: `content_hash` ו־`live_hash` משתנים, ‏`current_revision` לא משתנה, אף revision קיים לא משתנה.
+**S8 — versions ולכידה:**
+- [ ] שמירה אוטומטית: `content_hash` ו־`live_hash` משתנים, ‏`current_version` לא משתנה, אף version קיים לא משתנה.
 - [ ] שמירה אוטומטית עם ETag ישן → 0 שורות.
-- [ ] `capture_inputs` כש־live = revision אחרון → אין revision חדש · כש־live שונה → revision חדש, וה־hash שלו = live_hash.
-- [ ] **מבחן הזהות:** אחרי יצירה, ה־hash של כל entry ב־manifest = ‏`content_hash` של ה־revision שהוא מצביע עליו. ותוכן ה־snapshot מכיל את הטקסט שנשלח למודל (נבדק עם mock provider שמתעד את ה־prompt).
+- [ ] `capture_inputs` כש־live = version אחרון → אין version חדש · כש־live שונה → version חדש, וה־hash שלו = live_hash.
+- [ ] **מבחן הזהות:** אחרי יצירה, ה־hash של כל entry ב־manifest = ‏`content_hash` של ה־version שהוא מצביע עליו. ותוכן ה־snapshot מכיל את הטקסט שנשלח למודל (נבדק עם mock provider שמתעד את ה־prompt).
 - [ ] עריכה במקביל ליצירה לא משנה את ה־manifest.
 
 **S9 — basis ועדכון חלקי:**
-- [ ] basis שמצביע על revision שלא קיים → נכשל (FK).
+- [ ] basis שמצביע על version שלא קיים → נכשל (FK).
 - [ ] FK חוצה פרויקטים ב־`artifact_sources` נכשל גם כ־service role.
-- [ ] **קבלה חלקית (מבחן מאפיין, 200 הרצות אקראיות):** לכל חלוקה אקראית של חלקים ל־accepted / rejected / untouched: ‏(א) untouched שומרים על `src` הקודם · (ב) accepted ו־rejected מקבלים `src=r_new` · (ג) `basis_revision = min(src)` · (ד) התוכן של rejected ו־untouched זהה byte-for-byte · (ה) התוצר עדיין מיושן כל עוד יש untouched מיושן.
+- [ ] **קבלה חלקית (מבחן מאפיין, 200 הרצות אקראיות):** לכל חלוקה אקראית של חלקים ל־accepted / rejected / untouched: ‏(א) untouched שומרים על `src` הקודם · (ב) accepted ו־rejected מקבלים `src=r_new` · (ג) `basis_version = min(src)` · (ד) התוכן של rejected ו־untouched זהה byte-for-byte · (ה) התוצר עדיין מיושן כל עוד יש untouched מיושן.
 - [ ] `applyPartialUpdate` עם חלק שלא נמצא בהצעה, או שמופיע בשתי הרשימות → נכשל.
 - [ ] `expectedHash` ישן → 409, ואין שינוי.
 - [ ] attribution עם חלק שלא נמצא ב־manifest → מסונן ונספר.
@@ -1539,10 +1566,10 @@ stateDiagram-v2
 - [ ] A←B←C, ‏C משתנה → רק B מיושן.
 
 **S11 — מחיקה ו־Storage:**
-- [ ] purge עם refs ובלי detach → נכשל · עם detach → revision ‏`detached` למפנים, 0 refs, ו־artifact נמחק.
+- [ ] purge עם refs ובלי detach → נכשל · עם detach → version ‏`detached` למפנים, 0 refs, ו־artifact נמחק.
 - [ ] **מחיקת פרויקט עם refs פנימיים מצליחה** (I12).
 - [ ] אחרי purge, ה־manifest של תוצר שנגזר עדיין מכיל את ה־entry, בלי כותרת.
-- [ ] insert ל־`artifact_refs` עם `to_type='deck'` → נכשל (I13).
+- [ ] insert ל־`artifact_refs` עם `to_type='presentation'` → נכשל (I13).
 - [ ] **Storage:** אחרי מחיקת פרויקט + סריקה → 0 שורות ו־0 אובייקטים · קובץ שעלה לפני פחות מ־24 שעות בלי שורה → לא נמחק · קובץ יתום מעל 24 שעות → נמחק.
 
 **חוזה סטודיו:** `outline` דטרמיניסטי (אותו תוכן → אותם ids ו־hashes) · `schema` מאמת את כל ה־fixtures · ids של שקופיות נשמרים בעריכה, בהזזה ובשכפול (שכפול = id חדש).
@@ -1599,22 +1626,23 @@ stateDiagram-v2
 |---|---|
 | **הבעיה** | התוצרים מפוזרים בין סטודיו. ה־Copilot לא יודע מה קיים בפרויקט. אין "נוצר מתוך" |
 | **ערך למשתמש** | ספרייה אחת לכל התוצרים בפרויקט · "נוצר מתוך X" בכל תוצר · ה־Copilot יודע מה יש ויכול לקרוא תוצר |
-| **תשתית מינימלית** | עמודת S8 בטבלה 7.1: ‏`artifacts`, ‏`artifact_revisions` (כולל manifest), ‏`activity_log` · ‏`can_access_project` (עוטפת בעלות) · RPCs: ‏`artifact_create`, ‏`artifact_commit`, ‏`capture_inputs` · ‏`StudioCore` ל־4 הסטודיו · כלים `list_artifacts` ו־`read_artifact` · קטלוג במתכון Copilot |
-| **תלויות** | V2 שלב 6 (Tool Gateway) — לכלים. אפשר להתחיל את הדאטה במקביל לשלב 7 |
+| **תשתית מינימלית** | עמודת S8 בטבלה 7.1: ‏`artifacts`, ‏`artifact_versions` (כולל manifest), ‏`activity_log` · ‏`can_access_project` (עוטפת בעלות) · RPCs: ‏`artifact_create`, ‏`artifact_commit`, ‏`capture_inputs` · ‏`StudioCore` ל־4 הסטודיו · כלים `list_artifacts` ו־`read_artifact` · קטלוג במתכון Copilot |
+| **תלויות** | V2 שלב 6 (Tool Gateway) — לכלים. אפשר להתחיל את הדאטה במקביל לשלב 7. **(0.3)** S8 לא מתחיל במקביל לשלבים 4–7, אלא אחרי שלב 7 וה־Discovery (שלבים 4–7 כבר מוזגו) |
+| **(0.3) כפתור "צור מתוך"** | בסטודיו, כפתור שיוצר תוצר חדש מתוך תוצר קיים, ראשון בתור "צור מצגת מהמסמך הזה". השרת שולח את המסמך למודל בעצמו, ורושם ב־manifest של המצגת את המסמך, את הגרסה וה־hash שלו, ואת החלקים שנשלחו. זה היצרן שנותן נתונים ל"נוצר מתוך" ול־S9, ולכן הוא נבנה עם S8 או מיד אחריו (החלטת אמיר, 9.12). ההיקף (אילו זוגות מעבר למסמך ← מצגת) והעיצוב: **מחכה להחלטה של אמיר**, בבריף של S8 |
 | **לא בונים** | `artifact_sources`, ‏stale, ‏refs, ‏`project_members`, חיפוש, Canvas, worker, events |
 | **קבלה** | כל תוצר חדש נוצר דרך RPC · 0 יתומים · כתיבה ישירה ל־registry חסומה · ספרייה מציגה את כל הסוגים · "נוצר מתוך" מה־manifest בלבד · מבחן הזהות של ה־manifest עובר · Copilot עונה "איזה מסמכים יש בפרויקט?" נכון |
 | **בדיקות** | RLS A/B · יתומים · idempotency · 15 fixtures Copilot עם פרויקט מאוכלס · ablation קטלוג |
 | **מדדים** | שימוש בספרייה · ירידה בשאלות "איזה מסמך?" · טוקנים נוספים |
 | **מעבר הלאה כש...** | 0 יתומים שבועיים ברצף, ablation מראה שהקטלוג לא מזיק (ועדיף — עוזר) |
 
-#### S9 — "מסמך ↔ מצגת שמכירים זה את זה" (Revisions + Stale + Partial Refresh)
+#### S9 — "מסמך ↔ מצגת שמכירים זה את זה" (Versions + Stale + Partial Refresh)
 
 | | |
 |---|---|
 | **הבעיה** | מסמך משתנה, והמצגת שנבנתה ממנו לא יודעת. יצירה מחדש דורסת עריכות |
 | **ערך** | תרחישים 1 ו־2: "המקור השתנה בחלק שאתה משתמש בו" + עדכון חלקי עם diff לכל שקופית, בלי לדרוס עריכה ידנית |
 | **תשתית** | `artifact_sources` (‏basis לכל חלק + attribution) + backfill מ־manifests · שאילתת stale + relevance (9.8) · ‏`applyPartialUpdate`, ‏`acknowledge` · ‏`SupportsPartialUpdate` למצגות (ובהמשך לוחות סיפור) · ‏`propose_refresh` · UI diff · מדידת דיוק attribution |
-| **תלויות** | S8 · **מזהי שקופיות יציבים (החלטה ל־V2 שלב 5, סעיף 16)** |
+| **תלויות** | S8 · **מזהי שקופיות יציבים (החלטה ל־V2 שלב 5, סעיף 16)** — 0.3: D1 בוצע |
 | **לא בונים** | עדכון חלקי למסמכי Markdown (רק עדכון שלם עם diff), stale רב־שכבתי, events |
 | **קבלה** | שקופית שנערכה לא מוחלפת לעולם בלי אישור · חלקים שלא טופלו שומרים על הסימון שלהם · חלקים לא מושפעים זהים byte-for-byte · attribution אף פעם לא מבטל סימון |
 | **בדיקות** | מבחני מאפיין לעדכון חלקי · 409 על עריכה מתחרה · fixtures איכות לעדכון שקופית שנערכה |
@@ -1659,7 +1687,7 @@ stateDiagram-v2
 | | |
 |---|---|
 | **ערך** | תרחיש 5 · ארגון חזותי · בחירה מרובה → Copilot |
-| **תשתית** | `boards` (כ־artifact מסוג board — לקבל ספרייה ומחיקה בחינם, **בלי revisions**) · `board_nodes` (artifact_id או local_content) · `board_edges` (חזותי בלבד) · `selection` ב־Copilot request · כלי `board.add_node` (proposal) · קווי מקור אוטומטיים מה־manifest (מקווקו, לקריאה בלבד) |
+| **תשתית** | `boards` (כ־artifact מסוג board — לקבל ספרייה ומחיקה בחינם, **בלי versions**) · `board_nodes` (artifact_id או local_content) · `board_edges` (חזותי בלבד) · `selection` ב־Copilot request · כלי `board.add_node` (proposal) · קווי מקור אוטומטיים מה־manifest (מקווקו, לקריאה בלבד) |
 | **ספריית ממשק** | לבחון ספריית לוח קיימת (React Flow / tldraw וכו') מול רישוי ותמיכת RTL. [השערה — לבדוק] |
 | **לא בונים** | שיתוף בזמן אמת, AI שמסדר את הלוח, קשרים שמוצעים ע"י AI |
 | **תלויות** | S8 (חובה), S11 (רצוי) |
@@ -1669,7 +1697,7 @@ stateDiagram-v2
 | | |
 |---|---|
 | **תנאי כניסה** | בדיקת אחזור (9.6) מראה פער · או משתמשים מעלים מסמכי ידע ארוכים · או חיפוש בין פרויקטים מבוקש |
-| **תשתית** | `knowledge_chunks` (artifact_id, revision, part_id, text, tsv, embedding) · pgvector + hybrid RRF · אינדוקס ב־worker (S12) לפי `activity_log` · מחיקה עם cascade |
+| **תשתית** | `knowledge_chunks` (artifact_id, version, part_id, text, tsv, embedding) · pgvector + hybrid RRF · אינדוקס ב־worker (S12) לפי `activity_log` · מחיקה עם cascade |
 | **לא בונים** | Knowledge Graph |
 
 #### אחר כך — לבחון לפי נתונים
@@ -1698,25 +1726,25 @@ stateDiagram-v2
 
 | # | החלטה (0.2) | מה השתנה מ־0.1 | איפה ב־V2 | מאמץ |
 |---|---|---|---|---|
-| D1 | **`id` יציב לכל שקופית וסצנה**, שהשרת מצמיד אחרי שהמודל מחזיר (המודל לא ממציא ids). נשמר בעריכה ובהזזה. שכפול = id חדש | נוסף: "שכפול = id חדש" | שלב 5 | קטן |
-| D2 | **`sourceParts` לכל שקופית וסצנה**, נשמר במקום שנוח לשלב 5 (בתוך ה־step או בתוך התוכן). **מסומן כדיווח של המודל.** ‏**לא** שומרים basis ולא hash לכל חלק עכשיו: הם נגזרים בהמשך מה־snapshots | **צומצם.** אין `generatedHash` בתוכן | שלב 5 | קטן |
-| D3 | **Context Manifest לכל קריאת AI שהפלט שלה נשמר:** ‏`[{kind, id, revision?, contentHash, parts}]`. נשמר ב־run/step או לצד התוצר. **`contentHash` הוא חובה.** ‏revision רק אם קיים מושג כזה היום | **חודד.** ‏`contentHash` במקום revision כמזהה חובה. זה מה שמאפשר זיהוי מדויק עוד לפני שיש revisions | שלבים 4–7 | קטן |
-| D4 | **בריף עם `revision` שלם**, שעולה בכל שמירה | ללא שינוי | שלב 4 / 6 | זעיר |
+| D1 | **`id` יציב לכל שקופית וסצנה**, שהשרת מצמיד אחרי שהמודל מחזיר (המודל לא ממציא ids). נשמר בעריכה ובהזזה. שכפול = id חדש | נוסף: "שכפול = id חדש" | משימה נפרדת אחרי שלב 7 (החלטת אמיר, 9.12; במקור: שלב 5). **בוצע** — ראו הסטטוס מתחת לטבלה | קטן |
+| D2 | **`sourceParts` לכל שקופית וסצנה**, נשמר במקום שנוח לשלב 5 (בתוך ה־step או בתוך התוכן). **מסומן כדיווח של המודל.** ‏**לא** שומרים basis ולא hash לכל חלק עכשיו: הם נגזרים בהמשך מה־snapshots | **צומצם.** אין `generatedHash` בתוכן | **נדחה** עד שיש יצירה מתוך תוצר שיש לו חלקים (החלטת אמיר, 9.12; במקור: שלב 5) | קטן |
+| D3 | **Context Manifest לכל קריאת AI שהפלט שלה נשמר:** ‏`[{kind, id, revision?, contentHash, parts}]`. נשמר ב־run/step או לצד התוצר. **`contentHash` הוא חובה.** ‏version רק אם קיים מושג כזה היום | **חודד.** ‏`contentHash` במקום version כמזהה חובה. זה מה שמאפשר זיהוי מדויק עוד לפני שיש versions | משימה נפרדת אחרי שלב 7, יחד עם D1 (במקור: שלבים 4–7). **בוצע** — ראו הסטטוס מתחת לטבלה | קטן |
+| D4 | **בריף עם `revision` שלם**, שעולה בכל שמירה **(0.3) בוצע:** `projects.brief_version`, שעולה בכל שמירה ב־`save_project_brief` (שמשווה אותו ומחזיר conflict). הבריף הוא עמודות בטבלת `projects`, ולא ישות נפרדת | ללא שינוי | שלב 4 / 6 | זעיר |
 | D5 | **step שומר `output_artifact_ids` + ‏unique על `(run, step, output_slot)`** ביצירת תוצר. ובנוסף **`lease_owner`, ‏`lease_until` ומצב `dispatched`**, ו־`executeNextStep(runId)` כנקודת כניסה אחת שלא תלויה במי שקורא לה | **הורחב** ב־lease ו־dispatched. זה מה שמונע שכתוב במעבר ל־worker (5.5) | שלב 7 | קטן |
-| D6 | **Reviewer שומר את מה שנבדק:** ‏`(artifact_id, contentHash)`, ו־revision כשיהיה | **חודד.** ‏hash ולא revision | שלב 7 | זעיר |
+| D6 | **Reviewer שומר את מה שנבדק:** ‏`(artifact_id, contentHash)`, ו־version כשיהיה | **חודד.** ‏hash ולא version | שלב 7 | זעיר |
 | D7 | **כל כתיבה רב־טבלאית עוברת דרך פונקציית Postgres אחת (RPC).** פונקציות `security definer` עם `search_path=''`, בדיקת הרשאה מפורשת, ‏`revoke execute from public, anon` | **הורחב** בכללי ההרשאות (7.5) | כל שלב | מדיניות |
-| D8 | **`action_proposals` שומר `target_artifact_id` + ‏`base_hash`**, והחלה נכשלת אם ה־hash החי השתנה | **חודד.** ‏hash ולא revision | שלב 6 | זעיר |
+| D8 | **`action_proposals` שומר `target_artifact_id` + ‏`base_hash`**, והחלה נכשלת אם ה־hash החי השתנה | **חודד.** ‏hash ולא version | שלב 6 | זעיר |
 | D9 | **Capability manifest נגזר ממקור אחד בקוד** | ללא שינוי | שלב 6 | קטן |
 | D10 | **פונקציית בניית ההקשר מקבלת `recipe` ומחזירה `{ messages, manifest }`** | **הורחב:** מחזירה manifest. זה מקור D3 | שלבים 4–5 | זעיר |
 | D11 | **policy חדשה של RLS קוראת לפונקציה** (`can_access_project`), גם אם היום הפונקציה בודקת רק בעלות | ללא שינוי | כל טבלה חדשה | זעיר |
-| D12 | **תמונה שנוצרה שומרת prompt, ספק ופרמטרים.** הנתיב ב־Storage כולל `projectId`. הקובץ עולה **לפני** השורה במסד | **הורחב** בסדר פעולות ובנתיב (7.6) | שלבים 5–6 | זעיר |
-| D13 | **שמירה אוטומטית שולחת ETag** (ה־hash או `updated_at` שממנו העורך התחיל) | **חדש.** באג B4 קיים כבר עכשיו, ברגע שיש החלה של תוכן AI לתוך עורך פתוח | שלבים 5–6 | קטן |
+| D12 | **תמונה שנוצרה שומרת prompt, ספק ופרמטרים.** הנתיב ב־Storage כולל `projectId`. הקובץ עולה **לפני** השורה במסד **(0.3) שינוי הנתיב: "לא עכשיו" (החלטת אמיר, 9.12).** הסדר "קובץ לפני שורה, ומחיקת הקובץ אם ההכנסה נכשלה" כבר קיים — היום ב־`lib/studio/image-service.ts`, שירות התמונות המשותף לסטודיו, ל־Copilot ולריצות (בזמן הבריף הוא היה ב־`app/api/images/route.ts`). הנתיב הוא `{userId}/{uuid}.png`, ומדיניות ה־Storage מבוססת על תיקיית המשתמש, כך ששינוי ל־`projectId/...` מחייב להחליף את המדיניות. הנתיב נשאר לפי משתמש, וחוזרים לזה רק אם יהיה שיתוף פרויקטים. ה־prompt נשמר (`metadata.prompt`, ‏`metadata.engineered_prompt`). שם המודל והספק לא נשמרים ב־metadata — **מחכה להחלטה של אמיר** | **הורחב** בסדר פעולות ובנתיב (7.6) | שלבים 5–6 | זעיר |
+| D13 | **שמירה אוטומטית שולחת ETag** (ה־hash או `updated_at` שממנו העורך התחיל) **(0.3) במסמכים פתור:** המונה (`documents.revision`) ו־409, ו־`lib/documents/use-document.ts` עוצר את השמירה האוטומטית אחרי 409 ומציע בחירה. בסטודיו האחרים אין שמירה אוטומטית, והשמירה הידנית היא last-write-wins | **חדש.** באג B4 קיים כבר עכשיו, ברגע שיש החלה של תוכן AI לתוך עורך פתוח | שלבים 5–6 | קטן |
 
 **סטטוס מימוש בריפו (CreativeMind):** ‏**D1 בוצע** — לכל שקופית וסצנה מזהה UUID שהשרת מצמיד אחרי המודל — גם מזהה שהמודל החזיר מוחלף (`deckFromModel` ו־`withSlideIds` ב־`lib/studio/presentation.ts`, ‏`storyFromModel` ו־`withSceneIds` ב־`lib/studio/storyboard.ts`), בכל מקום שמצגת או לוח סיפור נוצרים או נשמרים, כולל הריצות של שלב 7. מזהה תקין נשמר בעריכה ובהזזה, וחסר, לא תקין או כפול מקבל חדש. בסבב התיקון של ריצה המזהים נשמרים לפי מקום כשמספר השקופיות לא השתנה. המזהים לא נשלחים למודל (`deckForModel`). אין פעולת שכפול באף עורך; כשתתווסף — מזהה חדש. ‏**D3 בוצע** — כשהמודל יוצר מצגת, לוח סיפור או תמונה, נשמרת לצדם רשימה של מה שנשלח אליו כהקשר: בריף הפרויקט (מזהה, ‏`brief_version`, ‏hash של מה שנשלח ושמות השדות), במצגת ממסמך של הריצות גם המסמך (מזהה, ‏`documents.revision` ו־hash של הכותרת והתוכן), ובתמונת סצנה הסצנה (מזהה הסיפור, ‏hash של התיאור החזותי ומזהה הסצנה). בלי תוכן ובלי כותרות. ה־hash הוא sha256 של JSON קנוני (`lib/provenance/`). שני הבדלים מהניסוח כאן: ה־manifest נשמר **לצד התוצר** — העמודה `source_manifest` ב־`presentations` וב־`storyboards`, ו־`assets.metadata.manifest` — ולא ב־run/step או בטבלת `generations`; ו־D10 (בניית הקשר מ־recipe) לא בוצע — `projectContext` מחזירה את הפרויקט שנשלח ואת רשומת הבריף מאותה קריאה, וזה מה שמבטיח שה־hash הוא של מה שנשלח. בסטודיו ה־manifest עובר דרך הדפדפן בין היצירה לשמירה, והשרת בודק צורה ובעלות. אין עדיין ממשק של "נוצר מתוך" או "המקור השתנה". הפירוט: `docs/ai-and-chat.md`, בפרק "מה נשלח למודל כשהתוצר נוצר".
 
-**מה במכוון לא נכנס ל־D1–D13:** ‏`artifacts`, ‏revisions, ‏`artifact_sources`, ‏`capture_inputs`. אלה עבודה של S8 ו־S9. מה שנאסף בשלבים 4–7 (manifests עם hash, ‏sourceParts, ‏output_artifact_ids) מספיק כדי לבנות מהם provenance רטרואקטיבי במיגרציה (12, ‏M8).
+**מה במכוון לא נכנס ל־D1–D13:** ‏`artifacts`, ‏versions, ‏`artifact_sources`, ‏`capture_inputs`. אלה עבודה של S8 ו־S9. מה שנאסף בשלבים 4–7 (manifests עם hash, ‏sourceParts, ‏output_artifact_ids) מספיק כדי לבנות מהם provenance רטרואקטיבי במיגרציה (12, ‏M8).
 
-**על D3 בלי revisions:** ה־hash מזהה את התוכן, אבל לא מאפשר לשחזר אותו (אין snapshot). זה מקובל. ה־manifest ישמש לשאלה "האם המקור השתנה מאז?" (‏hash שונה = כן), ולא כדי להציג את התוכן ההיסטורי. מ־S8 והלאה, הלכידה מבטיחה גם שחזור.
+**על D3 בלי versions:** ה־hash מזהה את התוכן, אבל לא מאפשר לשחזר אותו (אין snapshot). זה מקובל. ה־manifest ישמש לשאלה "האם המקור השתנה מאז?" (‏hash שונה = כן), ולא כדי להציג את התוכן ההיסטורי. מ־S8 והלאה, הלכידה מבטיחה גם שחזור.
 
 ---
 
@@ -1734,7 +1762,7 @@ stateDiagram-v2
 | `project_members` | ‏D11 + עטיפת הבעלות מספיקים | שיתוף פרויקטים |
 | `superseded_by` | אין תרחיש | זרימת "החלף בגרסה חדשה" בממשק |
 | הטמעת מכיל בתוך מכיל (ובדיקת מעגלים) | רק תמונות מוטמעות | מסמך שמטמיע מצגת |
-| מונה `edit_version` נפרד | ‏`content_hash` כ־ETag מספיק | עריכה משותפת בזמן אמת |
+| מונה `edit_version` נפרד | ‏`content_hash` כ־ETag מספיק. **(0.3)** במסמכים הוא כבר קיים: `documents.revision`, ש־`save_document` משווה בנעילת שורה (5.4) | עריכה משותפת בזמן אמת |
 | טבלת `pending_deletions` ל־Storage | סריקה אחת מכסה את כל המקרים | listing של bucket נהיה יקר |
 | pgmq / Supabase Queues | טבלת steps היא התור | נפח שטבלת steps לא עומדת בו |
 | Yjs/CRDT ושיתוף בזמן אמת | אין עוד שיתוף | שיתוף עובד ומשתמשים עורכים יחד |
@@ -1754,12 +1782,12 @@ stateDiagram-v2
 | Backfill נכשל על נתונים קיימים לא עקביים | בינונית | בינונית | Discovery קודם · הרצה על branch של Supabase · דוח חריגות לפני מיגרציה |
 | shared PK לא אפשרי (id לא UUID / התנגשויות) | נמוכה | נמוכה | עמודת `artifact_id` במקום (12) |
 | attribution לא מדויק (המודל מדווח לא נכון ב־`sourceParts`) | **גבוהה** | **נמוכה** (בזכות כלל "מחדד, לא מבטל") | בתרחיש הגרוע ההתראה פחות ממוקדת, אבל אף שינוי לא מוסתר. מדידה על 30 מצגות מול `computed` (9.8.4) [השערה] |
-| לכידת קלט מנפחת revisions | בינונית | נמוכה | snapshot רק כשיש שינוי שלא נשמר · דילול checkpoints שאף אחד לא מצביע עליהם |
+| לכידת קלט מנפחת versions | בינונית | נמוכה | snapshot רק כשיש שינוי שלא נשמר · דילול checkpoints שאף אחד לא מצביע עליהם |
 | הרשאת update ברמת עמודה מתנגשת עם קוד קיים שמעדכן עמודות נוספות | בינונית | בינונית | Discovery (סעיף 2 שם) · הוספת עמודות ל־grant לפי הצורך, לעולם לא `project_id` / ‏`artifact_type` |
 | התראות stale רועשות | בינונית | גבוהה (אמון) | relevance · one hop · קיבוץ · acknowledge · מדד 14.3 |
 | הקשר מנפח עלות בלי שיפור | בינונית | בינונית | ablation לפני הפעלה מלאה |
 | RLS עם פונקציה מאט שאילתות | נמוכה | בינונית | `stable` + `(select auth.uid())` + אינדקס · EXPLAIN בבדיקות |
-| Registry הופך ל"מקום לכל דבר" | בינונית | בינונית | כלל: רק זהות, סטטוס, revision ו־provenance. **שום תוכן ושום שדה ספציפי לסטודיו** |
+| Registry הופך ל"מקום לכל דבר" | בינונית | בינונית | כלל: רק זהות, סטטוס, version ו־provenance. **שום תוכן ושום שדה ספציפי לסטודיו** |
 | עבודה בדפדפן בלי worker מגבילה את S9–S11 | נמוכה | נמוכה | S9–S11 הם קריאות קצרות; רק S12 צריך worker |
 
 ### 18.2 חלופות שנשקלו ונדחו
@@ -1774,26 +1802,28 @@ stateDiagram-v2
 
 ### 18.3 שאלות פתוחות (לך ולצוות)
 
-1. **האם יש היום תוצרים בלי פרויקט?** אם כן — לאשר את מודל "המרחב האישי" (7.1).
+1. **האם יש היום תוצרים בלי פרויקט?** אם כן — לאשר את מודל "המרחב האישי" (7.1). **(0.3) הוכרע:** המרחב האישי מאושר (0.4). המספרים — ב־Discovery.
 2. **שיתוף פרויקטים — בטווח של שנה?** ‏`project_members` נדחה. ‏D11 מבטיח שהוספתו תהיה שינוי של פונקציה אחת.
 3. **האם הבריף ייעשה artifact?** (9.2) — ההמלצה שלי כן; צריך לוודא שזה לא מסבך את מימוש שלב 4.
-4. **Worker:** הוכרע. Render Background Worker + טבלת steps כתור, אם הקריטריונים ב־5.5 יתקיימו.
-5. **כמה זמן שומרים בסל מחזור?** (מוצע: 30 יום)
-6. **איך תמונות מוטמעות במצגות היום** — כהפניה לנכס או כ־URL בתוך ה־JSON? (משפיע על refs)
-7. **האם מסמכים כבר כוללים הטמעות** (תמונות / קישורים פנימיים)?
+4. **Worker:** הוכרע. Render Background Worker + טבלת steps כתור, אם הקריטריונים ב־5.5 יתקיימו. **(0.3)** ההחלטה עודכנה: worker כחלק משלב 7, בלי לחכות לקריטריונים (0.4).
+5. **כמה זמן שומרים בסל מחזור?** (מוצע: 30 יום) **(0.3) הוכרע: 30 יום (0.4).**
+6. **איך תמונות מוטמעות במצגות היום** — כהפניה לנכס או כ־URL בתוך ה־JSON? (משפיע על refs) **(0.3) תשובה מהקוד:** הן לא מוטמעות. שקופית היא כותרת, נקודות והערות. החיבור היחיד בין תמונה לתוצר הוא תמונת סצנה בלוח סיפור: עד D1+D3 לפי השוואת טקסט, ומאז לפי מזהה הסצנה (`metadata.scene_id`), עם השוואת טקסט לתמונות ישנות.
+7. **האם מסמכים כבר כוללים הטמעות** (תמונות / קישורים פנימיים)? **(0.3) תשובה מהקוד:** לא. מסמכים לא מטמיעים תמונות מהגלריה ולא קישורים פנימיים.
 
 ---
 
 ## 19. הנחיות מוכנות ל־Claude Code
 
+> **(0.3) לא נשלח.** במקומו: פרומפט D1+D3 אחרי שלב 7, וה־D־ים של שלבים 6 ו־7 בבריפים שלהם.
+
 ### 19.1 עכשיו, במקביל לשלבים 4–7 (לא משנה את התוכנית)
 
 ```text
-Context: docs/CreativeMind-Connected-Architecture.md v0.2 (sections 0, 16, 5.4, 5.5, 7.5, 7.6).
+Context: docs/connected-architecture.md v0.2 (sections 0, 16, 5.4, 5.5, 7.5, 7.6).
 Intelligence V2 is the source of truth for the AI layer; do not change its plan or scope.
 
 Apply decisions D1–D13 ONLY where they touch code you are already changing in the current stage.
-Do not create artifacts / artifact_revisions / artifact_sources tables. Do not start S8.
+Do not create artifacts / artifact_versions / artifact_sources tables. Do not start S8.
 
 - D1 (stage 5): slide/scene ids assigned by the server after the model returns; preserved on edit/move; duplicate = new id. Schema tests.
 - D2 (stage 5): keep model-reported sourceParts per slide/scene; label it as model-reported. No hashes inside content.
@@ -1830,11 +1860,11 @@ State clearly what you could not verify.
 Phase: S8 — Project Library + "created from". Build exactly the S8 column of table 7.1. Nothing else.
 Separate PRs, each with passing typecheck/lint/build/tests and Supabase advisors clean:
 1. M1: schema private, private.can_access_project (wraps current ownership check), default privileges revoke (7.5). Tests: A/B, anon denied.
-2. M2: artifacts, artifact_revisions (immutable trigger, deferred current_revision FK), activity_log. Backfill with SAME ids. Dry-run report of anomalies on a Supabase branch before production.
+2. M2: artifacts, artifact_versions (immutable trigger, deferred current_version FK), activity_log. Backfill with SAME ids. Dry-run report of anomalies on a Supabase branch before production.
 3. M3: artifact_type + content_hash on each studio table, mirror trigger, composite FK NOT VALID.
 4. RPCs: artifact_create (idempotent on run/step/slot), artifact_commit (ETag), capture_inputs. Thin public wrappers, logic in private, explicit grants.
-5. M4: switch creation paths to artifact_create (documents → decks → storyboards → images); then revoke insert/delete on studio tables; column-level update grant. Daily orphan + storage scan (report-only for DB, delete for storage objects >24h via Storage API).
-6. Context recipes: capture_inputs for persisted outputs; manifest written into artifact_revisions.inputs. Backfill manifests from stage 4–7 run/step records where available.
+5. M4: switch creation paths to artifact_create (documents → presentations → storyboards → images); then revoke insert/delete on studio tables; column-level update grant. Daily orphan + storage scan (report-only for DB, delete for storage objects >24h via Storage API).
+6. Context recipes: capture_inputs for persisted outputs; manifest written into artifact_versions.inputs. Backfill manifests from stage 4–7 run/step records where available.
 7. M5/M6: VALIDATE FKs after a clean week; studio policies → can_access_project.
 8. lib/artifacts: StudioCore for the 4 studios (pure, unit-tested). Library API + page (existing design, RTL), "נוצר מתוך" from manifest only.
 9. Copilot: catalog in the copilot recipe (after static blocks), list_artifacts + read_artifact (projectId from server, id checks, ≤6 reads/turn).
@@ -1859,3 +1889,5 @@ Acceptance: section 15.2 S8 + all S8 tests in 14.1. Do not claim anything works 
 - Render Workflows: ‏retry של משימה שלמה, בלי השהיה או המשך מנקודת ביניים — [Render](https://render.com/articles/how-to-trigger-a-long-running-task-from-a-web-service-on-render)
 
 *סוף גרסה 0.2. השלב הבא: אישור, ואז הנחיה 19.1 במקביל לשלבים 4–7. Discovery (19.2) אחרי שלב 7.*
+
+*גרסה 0.3 (10.12.2026): 19.1 לא נשלח, ו־D1 ו־D3 בוצעו אחרי שלב 7. השלב הבא לפי הבריף: Discovery (19.2, עם התוספות שבבריף), ואחריו S8 באישור אמיר.*
