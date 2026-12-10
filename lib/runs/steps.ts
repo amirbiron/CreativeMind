@@ -94,6 +94,29 @@ export function fixList(report: unknown): Record<string, string>[] {
 }
 
 /**
+ * מה שהביקורת בדקה (D6, ‏docs/connected-architecture.md): מזהה המצגת, וה-hash של התוכן שנשלח ל-Reviewer — reviewed בפלט של שלב
+ * הביקורת (lib/runs/execute.ts). סבב התיקון משווה אותו למצגת כפי שהיא עכשיו, כדי לא לתקן לפי ביקורת על גרסה שכבר נערכה. הפלט
+ * נקרא מהמסד, ולכן נבדק (U3). null — ביקורת מלפני D6 (אין רישום) או צורה לא תקינה: אז סבב התיקון לא יכול להשוות, והעדכון המותנה
+ * במסד (finish_workflow_step) הוא ההגנה היחידה
+ */
+export function reviewedDeck(report: unknown): { artifactId: string; contentHash: string } | null {
+  if (typeof report !== "object" || report === null) return null;
+  const r = (report as { reviewed?: unknown }).reviewed;
+  if (typeof r !== "object" || r === null) return null;
+  const { artifact_id, content_hash } = r as { artifact_id?: unknown; content_hash?: unknown };
+  if (typeof artifact_id !== "string" || typeof content_hash !== "string" || !/^[0-9a-f]{64}$/.test(content_hash)) return null;
+  return { artifactId: artifact_id, contentHash: content_hash };
+}
+
+/**
+ * ההסבר לשלב שדולג מסיבה שאינה "הביקורת עברה" (workflow_steps.error_code בשלב skipped). deck_changed — המצגת נערכה אחרי
+ * הביקורת, או בזמן שהמודל עבד על התיקון, ולכן התיקון לא הוחל (D6; החלטה של אמיר: השלב מדולג והריצה מסתיימת)
+ */
+export const RUN_SKIP_MESSAGES: Readonly<Record<string, string>> = {
+  deck_changed: "דולג — המצגת נערכה אחרי הביקורת, ולכן התיקון לא הוחל, כדי לא לדרוס את העריכה שלך",
+};
+
+/**
  * ההודעה לקוד הכשל של שלב (workflow_steps.error_code) — בעמוד הריצה. timeout ו-outcome_unknown נרשמים במסד (claim_workflow_step);
  * השאר מהשלבים (lib/runs/execute.ts) ומהשירותים שהם קוראים להם
  */

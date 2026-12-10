@@ -1,6 +1,6 @@
 import { charCount } from "../documents/limits.ts";
 import { STEP_LABELS, TEMPLATE_LABELS, type TemplateId } from "./plan.ts";
-import { runFailureMessage, type NameOption, type ReviewIssue, type ReviewReport } from "./steps.ts";
+import { RUN_SKIP_MESSAGES, runFailureMessage, type NameOption, type ReviewIssue, type ReviewReport } from "./steps.ts";
 
 /**
  * הריצה כפי שהיא יוצאת לדפדפן (עמוד הריצה, רשימת הריצות בפרויקט) — שדות מפורשים בלבד (K6): בלי lease_owner, בלי input הגולמי, בלי
@@ -27,6 +27,8 @@ export type RunStepView = {
   artifact: ArtifactView | null;
   /** הודעת הכשל בעברית (runFailureMessage), כשהשלב נכשל או שתוצאתו לא ידועה */
   error: string | null;
+  /** שלב שדולג מסיבה שיש לה הסבר (RUN_SKIP_MESSAGES, למשל deck_changed — D6). null — דולג כי הביקורת לא ביקשה תיקון */
+  skipNote: string | null;
   costMicros: number | null;
   warnings: string[];
   /** שלב השמות: ההצעות, והשם שנבחר אחרי האישור */
@@ -122,6 +124,7 @@ export function toRunView(run: Record<string, unknown>, steps: readonly Record<s
     return {
       id: String(s.id), key, label: STEP_LABELS[key] ?? key, status: stepStatus, conditional: s.condition === "review_revise", artifact,
       error: stepStatus === "failed" || stepStatus === "outcome_unknown" ? runFailureMessage(typeof s.error_code === "string" ? s.error_code : null) : null,
+      skipNote: stepStatus === "skipped" && typeof s.error_code === "string" && Object.hasOwn(RUN_SKIP_MESSAGES, s.error_code) ? RUN_SKIP_MESSAGES[s.error_code] as string : null,
       costMicros: nonNegative(s.cost_micros), warnings: strings(output?.warnings),
       names: s.kind === "names" ? names(output) : null,
       chosenName: s.kind === "names" && approval && typeof approval.name === "string" ? approval.name : null,

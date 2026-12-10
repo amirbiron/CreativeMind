@@ -10,6 +10,8 @@ import { loadProjectDocument } from "../../lib/runs/store.ts";
 import type { WorkPlan } from "../../lib/runs/plan.ts";
 import { isUuid } from "../../lib/uuid.ts";
 import { contentHash } from "../../lib/provenance/build.ts";
+import { deckForModel } from "../../lib/studio/presentation.ts";
+import { reviewedDeck } from "../../lib/runs/steps.ts";
 import { DECK, DOC, PROJECT, REPLY_COST, RUN, STEP, USER, fakeDb, model, quietly, resetEnv, slides, type FakeDbOpts, type Row } from "./fakes.ts";
 
 const brief = { objective: "להשיק בית קפה", audience: "תושבי השכונה", message: "המקום הקבוע שלך", tone: "חם", constraints: "", success: "100 לקוחות בחודש" };
@@ -292,8 +294,10 @@ test("תיקון: הכותב מקבל את המצגת ואת הבעיות והק
     { failed_criterion: "קריאה לפעולה", evidence: "אין שקופית סיום" },
   ]);
   const f = r.finishes[0];
-  const art = f.p_artifact as { type: string; id: string; title: string; slides: { id: string }[] };
+  const { base, ...art } = f.p_artifact as { type: string; id: string; title: string; slides: { id: string }[]; base: unknown };
   assert.deepEqual({ ...art, slides: art.slides.map(({ id: _, ...rest }) => rest) }, { type: "presentation", id: DECK, title: "בית הקפה השכונתי", slides: slides(3) });
+  // D6: המצגת כפי שנקראה — לעדכון המותנה במסד
+  assert.deepEqual(base, { title: deckRow.title, slides: deckRow.slides });
   // היו 2 שקופיות ועכשיו 3 — הזהות לא ברורה, וכל השקופיות מקבלות מזהים חדשים (החלטה של אמיר)
   assert.ok(art.slides.every((x) => isUuid(x.id) && !DECK_SLIDE_IDS.includes(x.id)));
   assert.equal((f.p_output as { fixed: number }).fixed, 2);
@@ -338,6 +342,62 @@ test("מצגת ישנה עם מזהה מטיפוס אחר (id: 1, id: null — �
   const fixed = await advance({ claim: claimed("fix", "fix"), tables: { ...reviewTables([stepRow("review", "review", { output: report })]), presentations: [legacy] } });
   const after = (fixed.finishes[0].p_artifact as { slides: { id: string }[] }).slides;
   assert.ok(after.length === 2 && after.every((x) => isUuid(x.id)) && after[0].id !== after[1].id, JSON.stringify(after));
+});
+
+// ---------- D6: הביקורת רושמת מה בדקה, וסבב התיקון לא מתקן גרסה אחרת ולא דורס עריכה
+
+const deckSeen = (deck: { title: string; slides: unknown[] }) => contentHash(deckForModel(deck as never));
+
+test("D6: הביקורת רושמת מה בדקה — מזהה המצגת וה-hash של מה שנשלח ל-Reviewer (בלי מזהי השקופיות)", async () => {
+  model.replies.reviewer = JSON.stringify({ verdict: "pass", criteria: [], issues: [] });
+  const r = await advance({ claim: claimed("review", "review"), tables: reviewTables() });
+  const out = r.finishes[0].p_output as { verdict: string; reviewed: { artifact_id: string; content_hash: string } };
+  assert.equal(out.verdict, "pass");
+  assert.deepEqual(out.reviewed, { artifact_id: DECK, content_hash: deckSeen(deckRow) });
+  assert.equal(out.reviewed.content_hash, contentHash((model.requests[0].data?.artifact as Row).deck), "אותו hash של מה שהמודל קיבל");
+});
+
+test("D6: סבב התיקון, כשהמצגת לא השתנתה מאז הביקורת — קורא למודל, ושולח base (המצגת כפי שנקראה) לעדכון המותנה", async () => {
+  const report = { verdict: "revise", criteria: [], issues: [{ severity: "major", fix: "לנסח כטענה" }], reviewed: { artifact_id: DECK, content_hash: deckSeen(deckRow) } };
+  const r = await advance({ claim: claimed("fix", "fix"), tables: reviewTables([stepRow("review", "review", { output: report })]) });
+  assert.equal(model.requests.length, 1);
+  const f = r.finishes[0];
+  assert.equal(f.p_skip_reason, undefined, "בלי סיבת דילוג");
+  assert.deepEqual((f.p_artifact as { base: unknown }).base, { title: deckRow.title, slides: deckRow.slides });
+});
+
+test("D6: המצגת נערכה אחרי הביקורת (hash אחר או מצגת אחרת) — בלי קריאה למודל, השלב מדולג עם deck_changed ובלי תוצר", async () => {
+  const variants = [
+    { artifact_id: DECK, content_hash: "f".repeat(64) },
+    { artifact_id: "99999999-9999-4999-8999-999999999999", content_hash: deckSeen(deckRow) },
+  ];
+  for (const reviewed of variants) {
+    model.requests = [];
+    const report = { verdict: "revise", criteria: [], issues: [{ severity: "major", fix: "x" }], reviewed };
+    const r = await advance({ claim: claimed("fix", "fix"), tables: reviewTables([stepRow("review", "review", { output: report })]) });
+    assert.equal(model.requests.length, 0, "בלי קריאה למודל");
+    const f = r.finishes[0];
+    assert.equal(f.p_ok, true);
+    assert.equal(f.p_skip_reason, "deck_changed");
+    assert.equal(f.p_artifact, null);
+    assert.equal(f.p_cost, null);
+    assert.deepEqual(r.outcome, { status: "ran", key: "fix", ok: true });
+  }
+});
+
+test("D6: ביקורת מלפני D6 (בלי reviewed) — סבב התיקון רץ כמו קודם; והעדכון המותנה במסד עדיין מגן", async () => {
+  const report = { verdict: "revise", criteria: [], issues: [{ severity: "major", fix: "x" }] };
+  const r = await advance({ claim: claimed("fix", "fix"), tables: reviewTables([stepRow("review", "review", { output: report })]) });
+  assert.equal(model.requests.length, 1);
+  assert.ok((r.finishes[0].p_artifact as { base?: unknown }).base, "base נשלח גם כאן");
+});
+
+test("reviewedDeck: קורא את reviewed מפלט הביקורת, ומחזיר null לצורה לא תקינה (U3)", () => {
+  const h = "a".repeat(64);
+  assert.deepEqual(reviewedDeck({ reviewed: { artifact_id: DECK, content_hash: h } }), { artifactId: DECK, contentHash: h });
+  for (const bad of [null, "x", {}, { reviewed: null }, { reviewed: { artifact_id: DECK } }, { reviewed: { artifact_id: 5, content_hash: h } }, { reviewed: { artifact_id: DECK, content_hash: "XYZ" } }]) {
+    assert.equal(reviewedDeck(bad), null, JSON.stringify(bad));
+  }
 });
 
 // ---------- כשלים כלליים

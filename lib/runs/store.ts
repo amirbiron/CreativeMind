@@ -98,12 +98,16 @@ export async function markDispatched(db: SupabaseClient, stepId: string, leaseOw
 
 export type StepArtifact =
   | { type: "document"; title: string; content: string }
-  /** source_manifest — רק ביצירה (D3): עדכון של מצגת קיימת (סבב התיקון) לא נוגע ב-manifest שנשמר כשהיא נוצרה */
-  | { type: "presentation"; title: string; slides: unknown; id?: string; source_manifest?: ContextManifest }
+  /**
+   * source_manifest — רק ביצירה (D3): עדכון של מצגת קיימת (סבב התיקון) לא נוגע ב-manifest שנשמר כשהיא נוצרה. base — חובה בעדכון
+   * (D6): המצגת כפי שהשלב קרא אותה; המסד מעדכן רק אם היא עדיין זהה, ואחרת השלב מדולג (deck_changed) ולא דורס עריכה
+   */
+  | { type: "presentation"; title: string; slides: unknown; id?: string; source_manifest?: ContextManifest; base?: { title: string; slides: unknown } }
   | { type: "asset"; id: string };
 
 export type StepResult =
-  | { ok: true; output: Record<string, unknown>; cost: number | null; artifact: StepArtifact | null }
+  /** skip — השלב לא בוצע מסיבה שיש לה הסבר (RUN_SKIP_MESSAGES ב-steps.ts): הוא מסומן skipped, והריצה ממשיכה */
+  | { ok: true; output: Record<string, unknown>; cost: number | null; artifact: StepArtifact | null; skip?: string }
   | { ok: false; errorCode: string; output?: Record<string, unknown>; cost: number | null };
 
 /** סיום שלב, והתוצר שלו באותה טרנזקציה. false — ה-lease כבר לא של הקורא (פג, או שהשלב כבר נגמר) */
@@ -113,7 +117,9 @@ export async function finishStep(db: SupabaseClient, stepId: string, leaseOwner:
     p_output: result.ok ? result.output : (result.output ?? {}),
     p_error_code: result.ok ? null : result.errorCode,
     p_cost: result.cost,
-    p_artifact: result.ok ? result.artifact : null,
+    p_artifact: result.ok && !result.skip ? result.artifact : null,
+    // רק כשיש סיבה: כך קוד חדש עובד גם מול מסד שעוד לא קיבל את הפרמטר (שלבים רגילים לא שולחים אותו)
+    ...(result.ok && result.skip ? { p_skip_reason: result.skip } : {}),
   });
   if (error) throw error;
   return data === true;

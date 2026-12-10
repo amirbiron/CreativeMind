@@ -55,7 +55,7 @@ function StepItem({ index, step, run, act, busy }: { index: number; step: RunSte
         <h3 id={titleId} className="text-[15px] font-semibold text-mk-fg">{step.label}</h3>
         <span className={"flex items-center gap-1.5 text-sm " + status.tone}>
           {Icon ? <Icon size={15} aria-hidden /> : <Spinner />}
-          {status.text}
+          {step.skipNote ?? status.text}
         </span>
         {step.conditional && step.status === "queued" && <span className="text-xs text-mk-muted-ink">(רק אם הביקורת תבקש תיקון)</span>}
         {step.artifact && (
