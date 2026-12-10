@@ -46,7 +46,8 @@ export const MODEL_ID = "aaaaaaaa-0000-4000-8000-0000000000aa";
 // תמונה של פיקסל אחד (PNG), בשביל תשובת המחולל המדומה
 const PIXEL_PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
 // title ו-content — בשביל התבנית "מצגת ממסמך" (שלב 7): ה-Director רואה את השם, ושלב המצגת את התוכן
-const DOCUMENTS = [{ id: DOCUMENT_ID, user_id: USER_ID, project_id: PROJECT_ID, title: "תוכנית עסקית", content: "בית קפה ברחוב הרצל, 40 מקומות ישיבה.", updated_at: "2026-12-09T00:00:00Z" }];
+// revision — הגרסה של המסמך, שנרשמת ב-manifest של מצגת ממסמך (D3)
+const DOCUMENTS = [{ id: DOCUMENT_ID, user_id: USER_ID, project_id: PROJECT_ID, title: "תוכנית עסקית", content: "בית קפה ברחוב הרצל, 40 מקומות ישיבה.", revision: 2, updated_at: "2026-12-09T00:00:00Z" }];
 
 /**
  * שלב 6: תרחישי כלים. הודעה שמכילה את אחד המפתחות מקבלת בסבב הראשון קריאה לכלי (function_call) במקום טקסט, ואחרי שהתוצאה
@@ -118,6 +119,8 @@ function queryProjects(url) {
     const expected = rest.join(".");
     if (op === "eq") return String(row[key]) === expected;
     if (op === "neq") return String(row[key]) !== expected;
+    // in.(a,b) — בדיקת הבעלות על ה-manifest (D3, ‏verifyManifest) שואלת על כמה פרויקטים בבת אחת
+    if (op === "in" && expected.startsWith("(") && expected.endsWith(")")) return expected.slice(1, -1).split(",").includes(String(row[key]));
     throw new Error(`fake-backend: פילטר לא מוכר ${key}=${value}`);
   }));
   return rows.map((row) => (columns[0] === "*" ? row : Object.fromEntries(columns.map((c) => [c, row[c]]))));
@@ -467,6 +470,12 @@ export function startFakeBackend(port) {
           if (single) return rows.length === 1 ? send(res, 200, rows[0]) : send(res, 406, { message: "JSON object requested, multiple (or no) rows returned" });
           return send(res, 200, rows);
         }
+        if (table === "storyboards") {
+          // הקריאה של סיפור שמור לתמונת סצנה (D3) — רק של המשתמש, כמו ה-RLS
+          const rows = pgrstOrder(pgrstFilter(storyboards.filter((r) => r.user_id === USER_ID), url), url).map((r) => pick(r, url));
+          if (single) return rows.length === 1 ? send(res, 200, rows[0]) : send(res, 406, { message: "JSON object requested, multiple (or no) rows returned" });
+          return send(res, 200, rows);
+        }
         if (Object.hasOwn(runsStore.tables, table)) {
           const rows = pgrstOrder(pgrstFilter(runsStore.tables[table](), url), url).map((r) => pick(r, url));
           if (single) return rows.length === 1 ? send(res, 200, rows[0]) : send(res, 406, { message: "JSON object requested, multiple (or no) rows returned" });
@@ -500,6 +509,15 @@ export function startFakeBackend(port) {
         const row = { id: crypto.randomUUID() };
         assets.push({ ...body, ...row });
         return send(res, 201, single ? row : []);
+      }
+      // עדכון של מצגת או לוח סיפור שמורים (update … eq(id).eq(user_id).select().single()): השורה מתעדכנת רק בשדות שנשלחו — כך
+      // נבדק שעדכון בלי manifest לא מוחק את ה-source_manifest השמור (D3)
+      if (req.method === "PATCH" && (table === "presentations" || table === "storyboards")) {
+        const list = table === "presentations" ? runsStore.presentations : storyboards;
+        const rows = pgrstFilter(list, url);
+        if (rows.length !== 1) return send(res, 406, { message: "JSON object requested, multiple (or no) rows returned" });
+        Object.assign(rows[0], body);
+        return send(res, 200, single ? pick(rows[0], url) : [pick(rows[0], url)]);
       }
       if (req.method === "PATCH") return send(res, 204);
       return send(res, 404, { message: `not mocked: ${req.method} ${url.pathname}` });

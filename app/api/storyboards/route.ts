@@ -8,8 +8,8 @@ import {textCostMicros} from "@/lib/ai/cost";
 import {isStory,storyFromModel,withSceneIds} from "@/lib/studio/storyboard";
 import {STORYBOARD_ANSWER_TOKENS,storyboardMessages} from "@/lib/studio/storyboard-prompt";
 import {JSON_OBJECT_FORMAT} from "@/lib/studio/response-format";
-import {loadOwnedProject,projectForModel} from "@/lib/projects/context";
-import {briefOrEmpty} from "@/lib/projects/brief-db";
+import {loadOwnedProject} from "@/lib/projects/context";
+import {projectContext,verifyManifest} from "@/lib/provenance/build";
 import {storyWarnings} from "@/lib/studio/checks";
 export const runtime="nodejs";
 export async function GET(){
@@ -37,8 +37,9 @@ export async function POST(req:NextRequest){
  }
  const reserved=await reserveBudget(db,user.id,"storyboard");
  if(!reserved.ok)return NextResponse.json({error:BUDGET_MESSAGES[reserved.reason]},{status:429});
- // הפרויקט עם הבריף, כנתון בהודעת המשתמש; כשל בקריאת הבריף נרשם בלוג, ולוח הסיפור נוצר בלעדיו (briefOrEmpty)
- const projectData=project&&projectForModel(project,await briefOrEmpty(db,user.id,project.id,err=>logAiError("brief","POST /api/storyboards",err)));
+ // הפרויקט עם הבריף, כנתון בהודעת המשתמש, ורשומת הבריף ל-manifest (D3) — מאותה קריאה. כשל בקריאת הבריף נרשם בלוג, ולוח
+ // הסיפור נוצר בלעדיו ובלי רשומה
+ const {project:projectData,entries}=await projectContext(db,user.id,project,"POST /api/storyboards");
  const ai=new OpenAI({apiKey:process.env.OPENAI_API_KEY});
  // העלות של הקריאה; אם היא נכשלת — לא ידועה, וההערכה נשארת (settleBudget)
  let cost:number|null=null;let content:string|null|undefined;
@@ -51,7 +52,8 @@ export async function POST(req:NextRequest){
  // מזהה יציב לכל סצנה — מהשרת, לא מהמודל (D1): גם מזהה שהמודל החזיר, אם החזיר, מוחלף
  const story=storyFromModel(parsed);
  // בדיקה שנכשלת היא הערה ליד התוצר, לא שגיאה (lib/studio/checks.ts)
- return NextResponse.json({story,warnings:storyWarnings(story,count)});
+ // manifest — מה שנשלח למודל כהקשר (D3); הדפדפן שולח אותו בשמירה הראשונה אחרי היצירה
+ return NextResponse.json({story,warnings:storyWarnings(story,count),manifest:{v:1,entries}});
  }
  if(b.action==="delete"){const {error}=await db.from("storyboards").delete().eq("id",b.id).eq("user_id",user.id);if(error)throw error;return NextResponse.json({ok:true});}
  if(b.action!=="save"||!isStory(b.story))return NextResponse.json({error:"סיפור לא תקין"},{status:400});
@@ -59,7 +61,9 @@ export async function POST(req:NextRequest){
  if(b.projectId){const project=await loadOwnedProject(db,user.id,b.projectId);if(!project)return NextResponse.json({error:"פרויקט לא נמצא"},{status:404});project_id=project.id;}
  // מזהה יציב לכל סצנה (D1): מזהה תקין מהדפדפן נשמר, חסר או כפול מקבל חדש, ושדות לא מוכרים לא נשמרים
  const story=withSceneIds(b.story);
- const safe={title:story.title,characters:story.characters,scenes:story.scenes,project_id,updated_at:new Date().toISOString()};
+ // ה-manifest (D3) — רק כשנשלח (השמירה הראשונה אחרי יצירה): נבדק ונשמר. בלעדיו העמודה לא נוגעת, ועדכון לא מוחק את מה שנרשם
+ const manifest=b.manifest===undefined?undefined:await verifyManifest(db,user.id,b.manifest,["brief"],"POST /api/storyboards");
+ const safe={title:story.title,characters:story.characters,scenes:story.scenes,project_id,updated_at:new Date().toISOString(),...(manifest?{source_manifest:manifest}:{})};
  const q=b.id?db.from("storyboards").update(safe).eq("id",b.id).eq("user_id",user.id):db.from("storyboards").insert({...safe,user_id:user.id});
  const {data,error}=await q.select().single();if(error)throw error;return NextResponse.json({story:data});
  }catch(err){logAiError("ai","POST /api/storyboards",err);return NextResponse.json({error:"פעולת הסיפור נכשלה"},{status:500});}

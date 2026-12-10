@@ -124,7 +124,7 @@ async function namesStep(db: SupabaseClient, userId: string, step: ClaimedStep, 
 async function deckStep(db: SupabaseClient, userId: string, ctx: StepContext, route: string): Promise<StepResult> {
   const { plan } = ctx;
   let name: string | null = null;
-  let source: { title: string; content: string } | undefined;
+  let source: { id: string; revision: number; title: string; content: string } | undefined;
   if (plan.template === "launch") {
     const choice = parseNameChoice(byKey(ctx.steps, "names")?.approval);
     if (!choice.ok) return fail("name_missing");
@@ -133,7 +133,7 @@ async function deckStep(db: SupabaseClient, userId: string, ctx: StepContext, ro
     const doc = await loadProjectDocument(db, userId, ctx.project.id, plan.document.id);
     if (!doc) return fail("document_missing");
     if (charCount(doc.content) > MAX_SOURCE_DOCUMENT_CHARS) return fail("document_too_long");
-    source = { title: doc.title, content: doc.content };
+    source = doc;
   }
   const made = await generatePresentation(db, userId, {
     topic: deckTopic(plan, name), count: plan.deck.count, audience: plan.deck.audience, project: ctx.project, source,
@@ -142,7 +142,8 @@ async function deckStep(db: SupabaseClient, userId: string, ctx: StepContext, ro
   return {
     ok: true, cost: made.cost,
     output: { title: made.deck.title, slides: made.deck.slides.length, warnings: made.warnings },
-    artifact: { type: "presentation", title: made.deck.title, slides: made.deck.slides },
+    // מה שנשלח למודל כהקשר (D3) — הבריף, ובמצגת ממסמך גם המסמך — נשמר עם המצגת, באותה פעולה של הסיום
+    artifact: { type: "presentation", title: made.deck.title, slides: made.deck.slides, source_manifest: made.manifest },
   };
 }
 

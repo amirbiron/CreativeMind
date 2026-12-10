@@ -15,6 +15,9 @@ function PresentationsStudio(){
  const [topic,setTopic]=useState("");const [audience,setAudience]=useState("");const [count,setCount]=useState(6);const [deck,setDeck]=useState<Deck>(newDeck);const [index,setIndex]=useState(0);const [theme,setTheme]=useState("light");const [saved,setSaved]=useState<Saved[]>([]);const [id,setId]=useState("");const [projectId,setProjectId]=useState("");const [projects,setProjects]=useState<{id:string;title:string}[]>([]);const [busy,setBusy]=useState(false);const [message,setMessage]=useState("");
  // הערות מהבדיקות בשרת על המצגת שנוצרה (lib/studio/checks.ts). מתאפסות כשמספר השקופיות משתנה או כשנטענת מצגת אחרת
  const [warnings,setWarnings]=useState<string[]>([]);
+ // מה שנשלח למודל כהקשר כשהמצגת נוצרה (D3) — נשלח בשמירה הראשונה אחרי היצירה, ומתאפס אחריה: עדכון בלי יצירה חדשה לא נוגע בו.
+ // מתאפס גם כשנטענת מצגת אחרת או חדשה, כדי שלא יישמר עם מצגת שלא נוצרה ממנו
+ const [manifest,setManifest]=useState<unknown>(null);
  // פתיחה מהצעה של העוזר (?proposal=): הנושא, מספר השקופיות, הקהל והפרויקט של השיחה נכנסים לטופס; "יצירה" נשארת לחיצה שלכם
  // prefilling — המילוי בדרך: השדות שהוא כותב אליהם, בחירת מצגת שמורה והפרויקט נעולים עד שהוא מסתיים
  const prefilling=useProposalPrefill("presentations",(p,project)=>{setTopic(p.topic);setCount(p.count);setAudience(p.audience);if(project)setProjectId(project);setMessage("הטופס מולא מההצעה של העוזר. בדקו את הפרטים ולחצו על יצירה.");},setMessage);
@@ -24,7 +27,7 @@ function PresentationsStudio(){
  useEffect(()=>{if(!openId||!listLoaded||opened.current===openId)return;opened.current=openId;const s=saved.find(x=>x.id===openId);if(s)openSaved(s);else setMessage("המצגת מהקישור לא נמצאה ברשימת המצגות השמורות.");},[openId,listLoaded,saved]);
  const slide=deck.slides[index];const colors=themes[theme]||themes.light;
  async function refresh(){const res=await fetch("/api/presentations");const d=await res.json();if(!res.ok)throw Error(d.error);setSaved(d.presentations);setListLoaded(true);}
- function openSaved(s:Saved){setWarnings([]);setDeck(withSlideIds({title:s.title,slides:s.slides}));setTheme(s.theme);setProjectId(s.project_id||"");setId(s.id);setIndex(0);}
+ function openSaved(s:Saved){setWarnings([]);setManifest(null);setDeck(withSlideIds({title:s.title,slides:s.slides}));setTheme(s.theme);setProjectId(s.project_id||"");setId(s.id);setIndex(0);}
  useEffect(()=>{refresh().catch(e=>setMessage(e.message));fetch("/api/projects").then(r=>r.json()).then(d=>setProjects(d.projects||[])).catch(()=>{});},[]);
  async function run(fn:()=>Promise<void>){setBusy(true);setMessage("");try{await fn();}catch(e){setMessage(e instanceof Error?e.message:"שגיאה");}finally{setBusy(false);}}
  async function request(body:object){const res=await fetch("/api/presentations",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const d=await res.json();if(!res.ok)throw Error(d.error);return d;}
@@ -34,7 +37,7 @@ function PresentationsStudio(){
  <StudioHeader/>
  <main className="mx-auto max-w-7xl px-4 py-10 md:px-8 md:py-12">
  <PageIntro title="סטודיו המצגות" description="נושא וקהל יעד, והעוזר בונה שלד של מצגת שאפשר לערוך ולייצא."/>
- <form onSubmit={e=>{e.preventDefault();void run(async()=>{setWarnings([]);const d=await request({action:"generate",topic,audience,count,projectId});setDeck(withSlideIds(d.deck));setWarnings(warningsFrom(d.warnings));setIndex(0);setId("");});}} className="mk-panel space-y-4 p-4 md:p-5">
+ <form onSubmit={e=>{e.preventDefault();void run(async()=>{setWarnings([]);const d=await request({action:"generate",topic,audience,count,projectId});setDeck(withSlideIds(d.deck));setManifest(d.manifest??null);setWarnings(warningsFrom(d.warnings));setIndex(0);setId("");});}} className="mk-panel space-y-4 p-4 md:p-5">
   <label className="block"><span className="mk-label">נושא המצגת</span><textarea required disabled={prefilling} maxLength={3000} value={topic} onChange={e=>setTopic(e.target.value)} placeholder="נושא המצגת" aria-label="נושא המצגת" className="mk-input min-h-24"/></label>
   <div className="flex flex-wrap items-end gap-3">
    <label className="block min-w-[200px] flex-1"><span className="mk-label">קהל יעד</span><input disabled={prefilling} value={audience} onChange={e=>setAudience(e.target.value)} placeholder="קהל יעד" aria-label="קהל יעד" className="mk-input"/></label>
@@ -48,13 +51,13 @@ function PresentationsStudio(){
 
  <div className="mk-card my-5 flex flex-wrap items-center gap-2 p-3">
   <select aria-label="מצגות שמורות" disabled={prefilling} value={id} onChange={e=>{const s=saved.find(x=>x.id===e.target.value);if(s)openSaved(s);}} className="mk-input w-auto min-w-[170px]"><option value="">מצגות שמורות</option>{saved.map(s=><option key={s.id} value={s.id}>{s.title}</option>)}</select>
-  <button disabled={busy} onClick={()=>{setWarnings([]);setId("");setDeck(newDeck());setIndex(0);}} className="mk-btn mk-btn-ghost"><FilePlus2 size={15}/>מצגת חדשה</button>
+  <button disabled={busy} onClick={()=>{setWarnings([]);setManifest(null);setId("");setDeck(newDeck());setIndex(0);}} className="mk-btn mk-btn-ghost"><FilePlus2 size={15}/>מצגת חדשה</button>
   <span className="mx-1 hidden h-6 w-px bg-mk-border sm:block" aria-hidden/>
   <select aria-label="פרויקט" disabled={prefilling} value={projectId} onChange={e=>setProjectId(e.target.value)} className="mk-input w-auto min-w-[150px]"><option value="">ללא פרויקט</option>{projects.map(p=><option key={p.id} value={p.id}>{p.title}</option>)}</select>
   <select aria-label="ערכת עיצוב" value={theme} onChange={e=>setTheme(e.target.value)} className="mk-input w-auto min-w-[110px]"><option value="light">בהיר</option><option value="dark">כהה</option><option value="warm">חם</option></select>
   <div className="ms-auto flex flex-wrap gap-2">
    <button disabled={busy} onClick={()=>run(exportDeck)} className="mk-btn mk-btn-secondary"><Download size={15}/>ייצוא PowerPoint</button>
-   <button disabled={busy} onClick={()=>run(async()=>{const d=await request({action:"save",id,deck,theme,projectId});setId(d.presentation.id);await refresh();setMessage("המצגת נשמרה");})} className="mk-btn mk-btn-primary"><Save size={15}/>שמירה</button>
+   <button disabled={busy} onClick={()=>run(async()=>{const d=await request({action:"save",id,deck,theme,projectId,...(manifest?{manifest}:{})});setManifest(null);setId(d.presentation.id);await refresh();setMessage("המצגת נשמרה");})} className="mk-btn mk-btn-primary"><Save size={15}/>שמירה</button>
   </div>
  </div>
 

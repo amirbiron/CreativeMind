@@ -3,9 +3,10 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { isAdmin } from "../ai/admin.ts";
 import { reserveBudget, settleBudget, type BudgetRefusal } from "../ai/budget.ts";
 import { textCostMicros } from "../ai/cost.ts";
-import { aiUsage, logAiError, logAiUsage, textRequest } from "../ai/model.ts";
-import { briefOrEmpty } from "../projects/brief-db.ts";
-import { projectForModel, type ProjectContext } from "../projects/context.ts";
+import { aiUsage, logAiUsage, textRequest } from "../ai/model.ts";
+import type { ProjectContext } from "../projects/context.ts";
+import { documentEntry, projectContext } from "../provenance/build.ts";
+import type { ContextManifest } from "../provenance/manifest.ts";
 import { deckWarnings } from "./checks.ts";
 import { deckFromModel, isDeck, keepSlideIdsByPosition, type Deck, type DeckInput } from "./presentation.ts";
 import { PRESENTATION_ANSWER_TOKENS, presentationMessages } from "./presentation-prompt.ts";
@@ -24,18 +25,22 @@ import { JSON_OBJECT_FORMAT } from "./response-format.ts";
  */
 
 /**
- * source — מסמך מהפרויקט שהמצגת נבנית ממנו (התבנית "מצגת ממסמך"); revise — המצגת הנוכחית ורשימת הבעיות של ה-Reviewer (סבב
- * התיקון). שניהם רק מהריצות (lib/runs/execute.ts); הסטודיו לא שולח אותם, והבקשה שלו זהה למה שהייתה (presentationMessages)
+ * source — מסמך מהפרויקט שהמצגת נבנית ממנו (התבנית "מצגת ממסמך"); למודל נשלחים רק הכותרת והתוכן, והמזהה והגרסה — לרשומה
+ * ב-manifest (D3). revise — המצגת הנוכחית ורשימת הבעיות של ה-Reviewer (סבב התיקון). שניהם רק מהריצות (lib/runs/execute.ts);
+ * הסטודיו לא שולח אותם, והבקשה שלו זהה למה שהייתה (presentationMessages)
  */
 export type PresentationInput = {
   topic: string; count: number; audience: string; project: ProjectContext | null;
-  source?: { title: string; content: string };
+  source?: { id: string; revision: number; title: string; content: string };
   revise?: { deck: DeckInput; issues: readonly unknown[] };
 };
 
-/** cost — העלות של הקריאה במיליוניות דולר, כשהיא ידועה (לשורת השלב בריצה; התקציב כבר נסגר כאן) */
+/**
+ * cost — העלות של הקריאה במיליוניות דולר, כשהיא ידועה (לשורת השלב בריצה; התקציב כבר נסגר כאן). manifest — מה שנשלח למודל כהקשר
+ * (D3): הבריף, ובמצגת ממסמך גם המסמך. הסטודיו מחזיר אותו לדפדפן, שמחזיר אותו בשמירה; הריצה שומרת אותו עם המצגת
+ */
 export type PresentationResult =
-  | { ok: true; deck: Deck; warnings: string[]; cost: number | null }
+  | { ok: true; deck: Deck; warnings: string[]; cost: number | null; manifest: ContextManifest }
   | { ok: false; code: "presentation_quota" | BudgetRefusal };
 
 /** route — שם הקורא, לשורות הלוג (למשל "POST /api/presentations" או "run deck") */
@@ -48,8 +53,9 @@ export async function generatePresentation(db: SupabaseClient, userId: string, i
   const reserved = await reserveBudget(db, userId, "presentation");
   if (!reserved.ok) return { ok: false, code: reserved.reason };
 
-  // הפרויקט עם הבריף, כנתון בהודעת המשתמש; כשל בקריאת הבריף נרשם בלוג, והמצגת נוצרת בלעדיו (briefOrEmpty)
-  const project = input.project && projectForModel(input.project, await briefOrEmpty(db, userId, input.project.id, (err) => logAiError("brief", route, err)));
+  // הפרויקט עם הבריף, כנתון בהודעת המשתמש, ורשומת הבריף ל-manifest — מאותה קריאה (projectContext). כשל בקריאת הבריף נרשם בלוג,
+  // והמצגת נוצרת בלעדיו ובלי רשומה
+  const { project, entries } = await projectContext(db, userId, input.project, route);
   const ai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
   let cost: number | null = null;
   let content: string | null | undefined;
@@ -59,7 +65,7 @@ export async function generatePresentation(db: SupabaseClient, userId: string, i
       response_format: JSON_OBJECT_FORMAT,
       messages: presentationMessages({
         topic: input.topic, count: input.count, audience: input.audience, project,
-        ...(input.source ? { source_document: input.source } : {}),
+        ...(input.source ? { source_document: { title: input.source.title, content: input.source.content } } : {}),
         ...(input.revise ? { revise: input.revise } : {}),
       }),
     });
@@ -75,5 +81,6 @@ export async function generatePresentation(db: SupabaseClient, userId: string, i
   // מקום, כשמספרן לא השתנה
   const fresh = deckFromModel(parsed);
   const deck = input.revise ? keepSlideIdsByPosition(input.revise.deck, fresh) : fresh;
-  return { ok: true, deck, warnings: deckWarnings(deck, input.count), cost };
+  const manifest: ContextManifest = { v: 1, entries: input.source ? [...entries, documentEntry(input.source)] : entries };
+  return { ok: true, deck, warnings: deckWarnings(deck, input.count), cost, manifest };
 }

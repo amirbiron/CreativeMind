@@ -24,6 +24,7 @@ import {
 } from "./fake-backend.mjs";
 import { copilotTools } from "../../lib/ai/tools/definitions.ts";
 import { argsHash } from "../../lib/ai/tools/proposals.ts";
+import { contentHash } from "../../lib/provenance/build.ts";
 import { PLAYBOOKS } from "../../lib/prompts/playbooks.ts";
 import { MAX_TOOL_ROUNDS } from "../../lib/ai/tool-rounds.ts";
 import { BUDGET_ESTIMATES } from "../../lib/ai/budget.ts";
@@ -485,9 +486,62 @@ async function idChecks(fake) {
   ok(legacy.status === 200 && legacyIds.length === 2 && legacyIds.every((x) => UUID.test(x)) && legacyIds[0] !== legacyIds[1], `D1 מצגת ישנה עם id: 1 / null: נשמרת עם מזהים חדשים (${legacy.status})`);
 }
 
+/**
+ * D3 — Context Manifest: היצירה מחזירה מה שנשלח למודל כהקשר (הבריף), וה-hash שבו הוא של מה שהגיע בפועל ל-OpenAI המדומה; השמירה
+ * בודקת אותו (רשומה של פרויקט של משתמש אחר נזרקת, צורה לא תקינה — לא נשמר כלום), ועדכון בלי manifest לא מוחק את מה שנשמר. ותמונת
+ * סצנה: עם סיפור שמור — רשומת סצנה ו-scene_id; בלי סיפור שמור — רק scene_id
+ */
+async function manifestChecks(fake) {
+  const read = async (path, body) => { const res = await post(path, body); return { status: res.status, data: await res.json().catch(() => ({})) }; };
+  const lastAi = () => fake.log.filter((c) => c.path === "/v1/chat/completions").at(-1)?.body;
+  const brief = (m) => m?.entries?.find((e) => e.kind === "brief");
+
+  const gen = await read("/api/presentations", { action: "generate", topic: "ים", count: 3, projectId: PROJECT_ID });
+  const sentBrief = JSON.parse(lastAi()?.messages?.[1]?.content ?? "{}").project?.brief;
+  const entry = brief(gen.data.manifest);
+  ok(gen.status === 200 && gen.data.manifest?.v === 1 && entry?.id === PROJECT_ID && entry.revision === BRIEF_VERSION && JSON.stringify(entry.parts) === JSON.stringify(["goal", "tone", "rejected"]),
+    `D3 מצגת: היצירה מחזירה manifest עם הבריף — הפרויקט, הגרסה, והשדות שנשלחו (${JSON.stringify(entry?.parts)})`);
+  ok(sentBrief && entry?.contentHash === contentHash(sentBrief), "D3 מצגת: ה-hash הוא של שדה הבריף כפי שהגיע למודל");
+  ok(!JSON.stringify(gen.data.manifest).includes(PROJECT_BRIEF.goal), "D3 מצגת: בלי תוכן ב-manifest — רק מזהים, גרסה, hash ושמות שדות");
+
+  const foreign = { kind: "brief", id: OTHER_PROJECT_ID, revision: 1, contentHash: "d".repeat(64), parts: ["goal"] };
+  const slide = { title: "א", bullets: [], notes: "" };
+  const saved = await read("/api/presentations", { action: "save", projectId: PROJECT_ID, deck: { title: "מצגת", slides: [slide] }, manifest: { v: 1, entries: [entry, foreign] } });
+  const row = fake.runs.presentations.find((p) => p.id === saved.data.presentation?.id);
+  ok(saved.status === 200 && JSON.stringify(row?.source_manifest) === JSON.stringify({ v: 1, entries: [entry] }), "D3 מצגת: השמירה שומרת את ה-manifest, ורשומה של פרויקט של משתמש אחר נזרקת");
+  const updated = await read("/api/presentations", { action: "save", id: row?.id, projectId: PROJECT_ID, deck: { title: "מצגת אחרי עריכה", slides: [slide] } });
+  ok(updated.status === 200 && row?.title === "מצגת אחרי עריכה" && JSON.stringify(row?.source_manifest) === JSON.stringify({ v: 1, entries: [entry] }), "D3 מצגת: עדכון בלי manifest לא מוחק את מה שנשמר ביצירה");
+  const bad = await read("/api/presentations", { action: "save", deck: { title: "מצגת", slides: [slide] }, manifest: { v: 2, entries: [] } });
+  ok(bad.status === 200 && fake.runs.presentations.find((p) => p.id === bad.data.presentation?.id)?.source_manifest === undefined, "D3 מצגת: manifest בצורה לא תקינה — נזרק כולו, והשמירה מצליחה");
+
+  const story = await read("/api/storyboards", { action: "generate", idea: "ים", count: 3, projectId: PROJECT_ID });
+  ok(story.status === 200 && brief(story.data.manifest)?.id === PROJECT_ID, "D3 לוח סיפור: היצירה מחזירה manifest עם הבריף");
+  const scene = { ...story.data.story.scenes[0], visual: "חוף בשקיעה" };
+  const storyEntry = brief(story.data.manifest);
+  const savedStory = await read("/api/storyboards", { action: "save", projectId: PROJECT_ID, story: { ...story.data.story, scenes: [scene] }, manifest: { v: 1, entries: [storyEntry, foreign] } });
+  const storyRow = fake.storyboards.find((x) => x.id === savedStory.data.story?.id);
+  ok(JSON.stringify(storyRow?.source_manifest) === JSON.stringify({ v: 1, entries: [storyEntry] }), "D3 לוח סיפור: ה-manifest נשמר עם הסיפור, ורשומה של פרויקט של משתמש אחר נזרקת");
+  const storyUpdated = await read("/api/storyboards", { action: "save", id: storyRow?.id, projectId: PROJECT_ID, story: { ...story.data.story, title: "סיפור אחרי עריכה", scenes: [scene] } });
+  ok(storyUpdated.status === 200 && storyRow?.title === "סיפור אחרי עריכה" && JSON.stringify(storyRow?.source_manifest) === JSON.stringify({ v: 1, entries: [storyEntry] }),
+    "D3 לוח סיפור: עדכון בלי manifest לא מוחק את מה שנשמר ביצירה");
+  const badStory = await read("/api/storyboards", { action: "save", story: { ...story.data.story, scenes: [scene] }, manifest: { v: 1, entries: "לא רשימה" } });
+  ok(badStory.status === 200 && fake.storyboards.find((x) => x.id === badStory.data.story?.id)?.source_manifest === undefined, "D3 לוח סיפור: manifest בצורה לא תקינה — נזרק כולו, והשמירה מצליחה");
+
+  // תמונת סצנה מסיפור שמור — הסצנה במסד זהה לתיאור שנשלח
+  const img = await read("/api/images", { prompt: "חוף בשקיעה", style: "illustration", ratio: "landscape", source: { storyboardId: storyRow?.id, sceneId: scene.id } });
+  const meta = fake.assets.at(-1)?.metadata;
+  ok(img.status === 200 && meta?.scene_id === scene.id && JSON.stringify(meta?.manifest?.entries?.find((e) => e.kind === "storyboard")) === JSON.stringify({ kind: "storyboard", id: storyRow?.id, contentHash: contentHash({ visual: "חוף בשקיעה" }), parts: [scene.id] }),
+    "D3 תמונת סצנה: מסיפור שמור — scene_id ורשומת סצנה עם ה-hash של התיאור החזותי");
+  await read("/api/images", { prompt: "חוף בשקיעה", style: "illustration", ratio: "landscape", source: { storyboardId: null, sceneId: scene.id } });
+  const unsaved = fake.assets.at(-1)?.metadata;
+  ok(unsaved?.scene_id === scene.id && JSON.stringify(unsaved?.manifest) === JSON.stringify({ v: 1, entries: [] }), "D3 תמונת סצנה: סיפור שעוד לא נשמר — scene_id בלבד, בלי רשומה");
+  ok((await read("/api/images", { prompt: "x", style: "photo", ratio: "square", source: { sceneId: "not-a-uuid" } })).status === 400, "D3 תמונה: source בצורה לא תקינה — 400");
+}
+
 const fake = await startFakeBackend(FAKE_PORT);
 try {
   await idChecks(fake);
+  await manifestChecks(fake);
   await projectContextChecks(fake);
   await briefAndAccountChecks(fake);
   await studioBrainChecks(fake);

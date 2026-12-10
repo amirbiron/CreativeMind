@@ -127,6 +127,7 @@ export function fakeDb(opts: FakeDbOpts = {}) {
     from(table: string) {
       events.push(`table:${table}`);
       const filters: [string, string, unknown][] = [];
+      const inFilters: [string, unknown[]][] = [];
       let insertRow: Row | null = null;
       const run = (): { data: unknown; error: unknown } => {
         if (opts.failTable === table) return { data: null, error: { message: "boom for test", code: "XX000" } };
@@ -136,13 +137,15 @@ export function fakeDb(opts: FakeDbOpts = {}) {
           inserts.push({ table, row });
           return { data: row, error: null };
         }
-        const rows = (tables[table] ?? []).filter((r) => filters.every(([op, col, val]) => (op === "eq" ? r[col] === val : r[col] !== val)));
+        const rows = (tables[table] ?? []).filter((r) => filters.every(([op, col, val]) => (op === "eq" ? r[col] === val : r[col] !== val))
+          && inFilters.every(([col, vals]) => vals.includes(r[col])));
         return { data: rows, error: null };
       };
       const chain = {
         select() { return chain; },
         eq(col: string, val: unknown) { filters.push(["eq", col, val]); return chain; },
         neq(col: string, val: unknown) { filters.push(["neq", col, val]); return chain; },
+        in(col: string, vals: unknown[]) { inFilters.push([col, vals]); return chain; },
         order() { return chain; },
         limit() { return chain; },
         insert(row: Row) { insertRow = row; return chain; },

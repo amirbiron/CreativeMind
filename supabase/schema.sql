@@ -183,6 +183,15 @@ create table if not exists public.presentations (
  title text not null, slides jsonb not null default '[]', theme text not null default 'light',
  created_at timestamptz not null default now(), updated_at timestamptz not null default now()
 );
+-- D3 (Context Manifest): מה שנשלח למודל כהקשר כשהתוצר נוצר — בריף, מסמך מקור (מזהה, גרסה, hash של מה שנשלח, שמות חלקים; בלי
+-- תוכן). נכתב ביצירה בלבד: הסטודיו שולח אותו בשמירה הראשונה אחרי יצירה (השרת בודק צורה ובעלות — lib/provenance/build.ts), והריצה
+-- שומרת אותו כשהיא יוצרת את המצגת (finish_workflow_step). null — נוצר לפני D3, או בלי יצירה של AI. בלי UPDATE גורף על שורות קיימות.
+-- ה-coalesce בבדיקה: שדה חסר נותן NULL, ו-CHECK מקבל NULL כעובר — בלעדיו {"v":1} בלי entries היה נשמר
+alter table public.presentations add column if not exists source_manifest jsonb;
+alter table public.presentations drop constraint if exists presentations_source_manifest_check;
+alter table public.presentations add constraint presentations_source_manifest_check
+ check (source_manifest is null or (jsonb_typeof(source_manifest) = 'object'
+  and coalesce(source_manifest->>'v' = '1', false) and coalesce(jsonb_typeof(source_manifest->'entries') = 'array', false)));
 alter table public.presentations enable row level security;
 drop policy if exists "Own presentations" on public.presentations;
 create policy "Own presentations" on public.presentations for all using(auth.uid()=user_id)
@@ -212,6 +221,12 @@ create table if not exists public.storyboards (
  title text not null, characters text not null default '', scenes jsonb not null default '[]',
  created_at timestamptz not null default now(), updated_at timestamptz not null default now()
 );
+-- D3 — כמו במצגות (למעלה)
+alter table public.storyboards add column if not exists source_manifest jsonb;
+alter table public.storyboards drop constraint if exists storyboards_source_manifest_check;
+alter table public.storyboards add constraint storyboards_source_manifest_check
+ check (source_manifest is null or (jsonb_typeof(source_manifest) = 'object'
+  and coalesce(source_manifest->>'v' = '1', false) and coalesce(jsonb_typeof(source_manifest->'entries') = 'array', false)));
 alter table public.storyboards enable row level security;
 drop policy if exists "Own storyboards" on public.storyboards;
 create policy "Own storyboards" on public.storyboards for all using(auth.uid()=user_id)
@@ -879,8 +894,10 @@ begin
      where id = (p_artifact->>'id')::uuid and user_id = uid and project_id = run.project_id returning id into art_id;
     if art_id is null then raise exception 'presentation not found'; end if;
    elsif art_type = 'presentation' then
-    insert into public.presentations(user_id, project_id, title, slides)
-     values (uid, run.project_id, p_artifact->>'title', p_artifact->'slides') returning id into art_id;
+    -- ה-manifest (D3) נשמר רק ביצירה; עדכון של מצגת קיימת (סבב התיקון, למעלה) לא נוגע בו
+    insert into public.presentations(user_id, project_id, title, slides, source_manifest)
+     values (uid, run.project_id, p_artifact->>'title', p_artifact->'slides',
+      case when jsonb_typeof(p_artifact->'source_manifest') = 'object' then p_artifact->'source_manifest' end) returning id into art_id;
    elsif art_type = 'asset' then
     select a.id into art_id from public.assets a where a.id = (p_artifact->>'id')::uuid and a.user_id = uid;
     if art_id is null then raise exception 'asset not found'; end if;

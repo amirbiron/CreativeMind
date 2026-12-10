@@ -189,8 +189,14 @@ const run2 = await asA(() => create(p2));
   ];
   const run3 = await createRun(deckSteps);
   const d = await asA(() => claim(run3));
-  await asA(() => finish(d.step.id, { artifact: { type: "presentation", title: "גרסה 1", slides: [] } }));
+  // D3: מה שנשלח למודל כהקשר נשמר עם המצגת כשהיא נוצרת
+  const manifest = { v: 1, entries: [{ kind: "brief", id: project, revision: 2, contentHash: "c".repeat(64), parts: ["goal"] }] };
+  await asA(() => finish(d.step.id, { artifact: { type: "presentation", title: "גרסה 1", slides: [], source_manifest: manifest } }));
   const created = (await stepRow(run3, "deck")).artifact_id;
+  // jsonb שומר מפתחות בסדר משלו — משווים בלי תלות בסדר
+  const sameJson = (a, b) => { const c = (v) => (Array.isArray(v) ? v.map(c) : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, c(v[k])])) : v); return JSON.stringify(c(a)) === JSON.stringify(c(b)); };
+  ok(sameJson((await one("select source_manifest from public.presentations where id=$1", [created])).source_manifest, manifest),
+    "D3 read back: the run saved the context manifest with the new presentation");
   const before = (await one("select count(*)::int as n from public.presentations")).n;
   const rv = await asA(() => claim(run3));
   await asA(() => finish(rv.step.id, { output: { verdict: "revise", issues: [{ severity: "major" }] } }));
@@ -203,6 +209,8 @@ const run2 = await asA(() => create(p2));
   const deck = await one("select title, jsonb_array_length(slides) as n from public.presentations where id=$1", [created]);
   ok(deck.title === "גרסה 2" && deck.n === 1 && (await one("select count(*)::int as n from public.presentations")).n === before, "read back: the fix updated the same presentation, and no new one was created");
   ok((await stepRow(run3, "fix")).artifact_id === created, "the fix step records the presentation it updated");
+  ok(sameJson((await one("select source_manifest from public.presentations where id=$1", [created])).source_manifest, manifest),
+    "D3 read back: the fix (an update) kept the manifest saved at creation");
   void run2;
 }
 
@@ -250,4 +258,19 @@ const run2 = await asA(() => create(p2));
   const changed = await asA(() => db.query("update public.workflow_steps set status = 'succeeded' where run_id = $1", [run]).then((x) => x.affectedRows ?? 0));
   ok(changed === 0, "the client cannot update steps directly");
   ok(await asA(() => fails(() => db.query("insert into public.workflow_runs(user_id, project_id, template, plan) values ($1, $2, 'launch', '{}')", [A, project]))), "the client cannot insert runs directly");
+}
+
+// D3: העמודה source_manifest במצגות ובלוחות הסיפור — רק אובייקט בצורה { v: 1, entries: [...] }, או null
+{
+  const good = JSON.stringify({ v: 1, entries: [] });
+  for (const table of ["presentations", "storyboards"]) {
+    const cols = table === "presentations" ? "user_id, project_id, title, slides" : "user_id, project_id, title, scenes";
+    const insert = (manifest) => asA(() => db.query(`insert into public.${table}(${cols}, source_manifest) values ($1, $2, 'מ', '[]', $3) returning source_manifest`, [A, project, manifest]));
+    ok((await insert(good)).rows[0].source_manifest.v === 1, `D3 ${table}: a manifest in the right shape is saved`);
+    ok((await insert(null)).rows[0].source_manifest === null, `D3 ${table}: null (no AI generation, or before D3) is allowed`);
+    // בלי v או בלי entries: בדיקה על שדה חסר מחזירה NULL, ו-CHECK מקבל NULL כעובר (U4) — ולכן הם במפורש כאן
+    for (const bad of [JSON.stringify({ v: 2, entries: [] }), JSON.stringify({ v: 1 }), JSON.stringify({ entries: [] }), JSON.stringify({ v: 1, entries: {} }), JSON.stringify([1])]) {
+      ok(await fails(() => insert(bad)), `D3 ${table}: a malformed manifest is refused (${bad})`);
+    }
+  }
 }
