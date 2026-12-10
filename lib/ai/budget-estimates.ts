@@ -4,7 +4,7 @@
  */
 
 /** סוגי הקריאות — זהים ל-check של העמודה kind בטבלה ai_cost_events */
-export const BUDGET_KINDS = ["chat", "document", "presentation", "storyboard", "image", "workflow", "director", "writer", "review"] as const;
+export const BUDGET_KINDS = ["chat", "document", "presentation", "storyboard", "image", "workflow", "director", "writer", "review", "inspiration"] as const;
 export type BudgetKind = (typeof BUDGET_KINDS)[number];
 
 /**
@@ -30,6 +30,8 @@ export const BUDGET_ESTIMATES: Readonly<Record<BudgetKind, number>> = {
   director: 20_000,
   writer: 20_000,
   review: 20_000,
+  // השראה — הכי יקרה שנמדדה 0.0103$ (insp-006, ‏evals/runs/2026-12-10-stage-inspiration; ממוצע 0.0073$), פי 1.5 ומעוגל למעלה
+  inspiration: 16_000,
 };
 
 /**

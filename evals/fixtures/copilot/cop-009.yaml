@@ -6,7 +6,7 @@ note: >-
   סימני שאלה נספרים רק מחוץ לרשימה (max_questions_outside_lists): ב-baseline התברר ששאלה רטורית בתוך פריט היא חלק מהתוצר, לא שאלה למשתמש. (כאן: הסלוגן "פנצ׳ר? קטן על תל אביב".)
 input:
   message: "Give me three short taglines for a bike repair shop in Tel Aviv"
-  context: { task: ideas }
+  context: { task: chat }
 checks:
   deterministic:
     - answer_language: en

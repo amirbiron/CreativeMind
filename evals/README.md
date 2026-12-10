@@ -111,7 +111,7 @@ tags: [execute-mode, exact-count]
 
 | ערכה | קלט |
 |---|---|
-| `copilot` | `message`, ו-`context`: `project` (כותרת ותיאור — העוזר של הפרויקט) או `task` (`writing` / `ideas` / `chat` — העוזר של עמוד הבית), `history` (השיחה עד עכשיו), `capabilities` (נשמר לגרסאות הבאות; הפרומפטים הנוכחיים לא מקבלים אותו) |
+| `copilot` | `message`, ו-`context`: `project` (כותרת ותיאור — העוזר של הפרויקט) או `task` (`writing` / `chat` — העוזר של עמוד הבית; `ideas`, "מעבדת רעיונות", הוחלף בכפתור ההשראה ב-10.12.2026), `history` (השיחה עד עכשיו), `capabilities` (נשמר לגרסאות הבאות; הפרומפטים הנוכחיים לא מקבלים אותו) |
 | `presentation` | `topic`, ‏`count` (3–12), ‏`audience`, ‏`project` |
 | `storyboard` | `idea`, ‏`count` (3–12), ‏`genre`, ‏`project` |
 | `document` | `action` (`improve` / `shorten` / `expand` / `fix` / `custom`), ‏`instruction` (רק ב-`custom`), ‏`text`, ‏`title`, ‏`before`, ‏`after` |
@@ -120,6 +120,7 @@ tags: [execute-mode, exact-count]
 | `director` | `goal`, ‏`project` (חובה — ה-Director רץ רק בפרויקט), ‏`documents` (שמות המסמכים בפרויקט; המזהים נגזרים מהמיקום, כדי שהבקשה תהיה זהה בין ריצות) |
 | `writer` | `goal`, ‏`brief` (הבריף היצירתי של ה-Director), ‏`count` (4–10), ‏`acceptance` (2–4), ‏`project_title` |
 | `reviewer` | `goal`, ‏`task`, ‏`acceptance` (2–4), ‏`brief`, ‏`deck` (מצגת תקינה), ‏`count` — מספר השקופיות שהתבקש, בשביל הבדיקות בקוד שה-Reviewer מקבל |
+| `inspiration` | `mode` (`home` / `project`), ‏`profile` (הפרופיל היצירתי), ‏`project` (חובה בפרויקט), ‏`recent_items` (עד 5, `type` ו-`title`), ‏`already_suggested` ו-`not_interested` (עד 5, `title` ו-`tags`), ‏`liked`, ‏`moment`, ‏`address`, ו-`direction` — האילוץ האקראי, קבוע במקרה (צירוף מ-`DIRECTION_PAIRS`) כדי שהבקשה תהיה זהה בכל ריצה |
 
 ## הבדיקות
 
@@ -135,6 +136,7 @@ tags: [execute-mode, exact-count]
 | פעולות מסמך | `length_ratio`, ‏`max_edit_ratio`, ‏`no_preface` |
 | סטודיו | `count_matches_request`, ‏`visual_standalone`, ‏`size_supported`, ‏`prompt_within_limit`, ‏`titles_kept` (סבב תיקון: רק השקופיות שברשימה משתנות) |
 | ריצות (שלב 7) | `plan_status`, ‏`plan_template`, ‏`plan_document` (ה-Director), ‏`names_count` (הכותב), ‏`review_verdict` (ה-Reviewer — הפסיקה כפי שהקוד גוזר אותה מהמבנה) |
+| השראה | `idea_total_words` (חוק 10), ‏`idea_title_words` (חוק 2), ‏`idea_distinct_axes` (חוק 3), ‏`idea_avoids_suggested` (חוק 4 — התאמה מדויקת; דמיון בניסוח נקרא בדוח) |
 
 הבדיקות שמנתחות Markdown (רשימות, כותרות, בלוקי קוד, קישורים) עובדות על הטוקנים של **אותו מופע** של markdown-it שהאתר מרנדר בו (`lib/markdown/renderer.ts`): `chat` לתשובות העוזרים ו-`document` לעורך. כך "רשימה" היא מה שהמשתמש רואה, ולא מה שביטוי רגולרי מנחש. בדיקות של מחרוזות מדויקות (שמות, מחירים, ביטויים אסורים) עובדות על הטקסט הגולמי, כי האתר מרנדר עם typographer שמחליף מירכאות ומקפים.
 
@@ -152,3 +154,11 @@ tags: [execute-mode, exact-count]
 
 - **שופט LLM** (השכבה השנייה ב-11.1). המפרט V2 מונה רק בדיקות דטרמיניסטיות והשוואה אנושית.
 - **יצירת תמונות.** ראו "בתמונות אין קריאה" למעלה.
+
+## בדיקת החזרתיות של ההשראה
+
+ההצעה של ג'נספארק: 20 לחיצות רצופות על אותו פרופיל, וספירה של כמה מהן חוזרות על אותו עולם תוכן. הרף שלו: לא יותר מ-2. הסקריפט מריץ את אותה דרך של השירות (`inspirationMessages`, ‏`pickDirection`, ו-5 ההצעות האחרונות כ"כבר הוצע"). הקוד סופר רק חזרה מדויקת של התגית, ולכן הדוח מציג את כל העולמות, כדי לקרוא גם דמיון בניסוח. עולה כסף (20 קריאות למודל). `--memory` הוא ניסוי, שמסומן בשם התיקייה ובדוח.
+
+```bash
+NODE_USE_ENV_PROXY=1 OPENAI_API_KEY=proxy-injected node --import openai/shims/web scripts/inspiration-repeat.ts
+```

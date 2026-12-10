@@ -16,10 +16,12 @@ import { plainTextDir } from "@/lib/markdown/plugins/block-dir";
  *
  * `children` — פעולות מתחת לבועה (בעמוד הפרויקט: "הוספה למשטח היצירה", שמעתיק את ה-Markdown הגולמי).
  * `streaming` — התשובה עדיין נכתבת (PendingReply): הרינדור ב-throttle, כדי שהטקסט יגדל על המסך בזמן הזרם (MarkdownPreview).
+ * `contentHidden` — תשובה של "תן לי השראה": הרעיונות מוצגים ככרטיסים ב-children (components/chat/IdeaCards.tsx), והטקסט —
+ *   שנשמר בשביל ההיסטוריה של העוזר — לא מוצג פעמיים.
  */
 export type ChatMessageData = { id: string; role: string; content: string };
 
-export function ChatMessage({ message, children, streaming = false }: { message: ChatMessageData; children?: ReactNode; streaming?: boolean }) {
+export function ChatMessage({ message, children, streaming = false, contentHidden = false }: { message: ChatMessageData; children?: ReactNode; streaming?: boolean; contentHidden?: boolean }) {
   const mine = message.role === "user";
   return (
     <article className={"mk-pop rounded-xl border p-3.5 " + (mine ? "border-mk-border bg-mk-hover/60" : "border-mk-ai/20 bg-mk-ai-bg")}>
@@ -27,7 +29,7 @@ export function ChatMessage({ message, children, streaming = false }: { message:
         {!mine && <Sparkles size={12} aria-hidden />}
         {mine ? "אני" : "העוזר"}
       </p>
-      {message.role === "assistant"
+      {contentHidden ? null : message.role === "assistant"
         ? <MarkdownPreview source={message.content} profile="chat" docId={message.id} label="תשובת העוזר" className="md-chat" throttle={streaming} />
         : <p dir={plainTextDir(message.content)} className="whitespace-pre-wrap break-words text-[14.5px] leading-7 text-mk-fg-body">{message.content}</p>}
       {children}

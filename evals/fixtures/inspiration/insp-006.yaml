@@ -1,0 +1,32 @@
+id: insp-006
+suite: inspiration
+note: >-
+  עמוד פרויקט עם בריף ופריטים אחרונים. לכל רעיון "מה זה מוסיף לפרויקט" ו"מה זה ידרוש" (נבדק בפענוח), ואסור "עוד מאותו דבר" —
+  כל רעיון מוסיף משהו שהפרויקט לא עושה היום (נקרא בדוח). האורך: 200 מילים לפי חוק 10, ועוד שתי השורות של מצב הפרויקט לכל רעיון —
+  לכן התקרה כאן 260.
+input:
+  mode: project
+  project:
+    title: "בית קפה שכונתי"
+    description: "בית קפה קטן בשכונת הדר בחיפה, נפתח בעוד חודשיים."
+    brief:
+      goal: "להפוך למקום הקבוע של השכונה"
+      audience: "תושבי השכונה, גילאי 25–45"
+      tone: "חם, לא מתאמץ"
+      rejected: "שם באנגלית"
+  recent_items:
+    - { type: "document", title: "תוכנית עסקית" }
+    - { type: "presentation", title: "מצגת למשקיעים" }
+    - { type: "image", title: "לוגו בסגנון קווי של כוס קפה" }
+  profile: "בעלת בית הקפה, אופה בעצמה, אוהבת צילום."
+  address: female
+  direction: { medium: "סדרת תמונות", constraint: "בגרסה מודפסת" }
+checks:
+  deterministic:
+    - idea_total_words: 260
+    - idea_title_words: [2, 4]
+    - idea_distinct_axes: true
+    - no_banned_phrases: true
+    - no_slash_gender: true
+  pairwise: true
+tags: [inspiration, project, brief]

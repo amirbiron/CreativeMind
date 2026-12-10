@@ -1,3 +1,4 @@
+import type { Idea } from "../inspiration/ideas.ts";
 import { stringsOf } from "./requests.ts";
 import { TOOL_NAMES } from "../ai/tools/definitions.ts";
 import { charCount } from "../documents/limits.ts";
@@ -64,9 +65,9 @@ type CheckDef = {
 };
 
 const TEXT_SUITES = ["copilot", "document"] as const satisfies readonly Suite[];
-// הכותב בזרימה וה-Reviewer כותבים טקסט בעברית שהמשתמש קורא (השמות והנימוקים, דוח הביקורת) — חלים עליהם כללי הכתיבה
-const WRITTEN_SUITES = ["copilot", "document", "presentation", "storyboard", "writer", "reviewer"] as const satisfies readonly Suite[];
-const ALL_SUITES = ["copilot", "document", "presentation", "storyboard", "image", "director", "writer", "reviewer"] as const satisfies readonly Suite[];
+// הכותב בזרימה וה-Reviewer כותבים טקסט בעברית שהמשתמש קורא (השמות והנימוקים, דוח הביקורת) — חלים עליהם כללי הכתיבה. גם ההשראה
+const WRITTEN_SUITES = ["copilot", "document", "presentation", "storyboard", "writer", "reviewer", "inspiration"] as const satisfies readonly Suite[];
+const ALL_SUITES = ["copilot", "document", "presentation", "storyboard", "image", "director", "writer", "reviewer", "inspiration"] as const satisfies readonly Suite[];
 
 // ---- ולידציה של פרמטרים
 
@@ -128,6 +129,12 @@ function markdownOf(ctx: CheckContext): ParsedMarkdown {
 
 /** הטקסט הרגיל, בלי קוד: בטקסט — proseText; ב-JSON ובתמונה — כל המחרוזות */
 /** שדה מתוך הפלט המפוענח (JSON) — בערכות של הריצות הפלט הוא התשובה אחרי הפענוח בקוד (parseDirectorReply, ‏parseNames, ‏parseReview) */
+/** הרעיונות מתשובת השראה שעברה בדיקה (parseInspiration); בלי תשובה תקינה — רשימה ריקה */
+function inspirationIdeas(ctx: CheckContext): Idea[] {
+  const ideas = jsonField(ctx, "ideas");
+  return Array.isArray(ideas) ? (ideas as Idea[]) : [];
+}
+
 function jsonField(ctx: CheckContext, key: string): unknown {
   const parsed = ctx.output.kind === "json" ? ctx.output.parsed : undefined;
   return typeof parsed === "object" && parsed !== null ? (parsed as Record<string, unknown>)[key] : undefined;
@@ -523,6 +530,55 @@ export const CHECKS = {
       const names = jsonField(ctx, "names");
       const n = Array.isArray(names) ? names.length : 0;
       return { pass: n === p, detail: `שמות: ${n}; התבקשו: ${String(p)}` };
+    },
+  },
+  // ---- השראה: החוקים של ג'נספארק שאפשר לבדוק בקוד (lib/inspiration/prompt.ts). מה שאי אפשר — מקוריות, "למה דווקא אתה" — נקרא בדוח
+  idea_total_words: {
+    suites: ["inspiration"],
+    describe: "האורך הכולל של התשובה, במילים — כל השדות שהמשתמש קורא והשאלה (חוק 10: עד 200)",
+    validate: positiveInt,
+    run(ctx, p) {
+      const ideas = inspirationIdeas(ctx);
+      const question = jsonField(ctx, "question");
+      const text = [...ideas.flatMap((i) => [i.title, i.pitch, i.why_you, i.first_step, i.adds ?? "", i.requires ?? ""]), typeof question === "string" ? question : ""].join(" ");
+      const n = wordCount(text);
+      return { pass: ideas.length === 3 && n <= (p as number), detail: `מילים: ${n}; תקרה: ${String(p)}` };
+    },
+  },
+  idea_title_words: {
+    suites: ["inspiration"],
+    describe: "כל שם של רעיון הוא בין min ל-max מילים (חוק 2: \"שם קצר ומסקרן (2-4 מילים)\")",
+    validate: (p) => (Array.isArray(p) && p.length === 2 && p.every((n) => Number.isInteger(n) && n >= 1) && p[0] <= p[1] ? null : "[min, max]"),
+    run(ctx, p) {
+      const [min, max] = p as [number, number];
+      const counts = inspirationIdeas(ctx).map((i) => wordCount(i.title));
+      return { pass: counts.length === 3 && counts.every((n) => n >= min && n <= max), detail: `מילים בשמות: ${counts.join(", ") || "אין"}; טווח: ${min}–${max}` };
+    },
+  },
+  idea_distinct_axes: {
+    suites: ["inspiration"],
+    describe: "שלושת הרעיונות שונים בעולם התוכן ובמדיה — התגיות domain ו-medium שונות זו מזו (חוק 3)",
+    validate: isTrue,
+    run(ctx) {
+      const ideas = inspirationIdeas(ctx);
+      const norm = (s: string) => s.trim().toLowerCase();
+      const domains = new Set(ideas.map((i) => norm(i.tags.domain)));
+      const media = new Set(ideas.map((i) => norm(i.tags.medium)));
+      return { pass: ideas.length === 3 && domains.size === 3 && media.size === 3, detail: `עולמות: ${ideas.map((i) => i.tags.domain).join(" | ")}; מדיות: ${ideas.map((i) => i.tags.medium).join(" | ")}` };
+    },
+  },
+  idea_avoids_suggested: {
+    suites: ["inspiration"],
+    describe: "אף רעיון לא חוזר על עולם תוכן או שם שכבר הוצעו (חוק 4) — השוואה מדויקת של התגית והשם; דמיון בניסוח נקרא בדוח",
+    validate: isTrue,
+    run(ctx) {
+      const input = ctx.fixture.input;
+      const past = input.suite === "inspiration" ? input.value.alreadySuggested : [];
+      const norm = (s: string) => s.trim().toLowerCase();
+      const pastDomains = new Set(past.map((x) => norm(x.tags.domain)));
+      const pastTitles = new Set(past.map((x) => norm(x.title)));
+      const hits = inspirationIdeas(ctx).filter((i) => pastDomains.has(norm(i.tags.domain)) || pastTitles.has(norm(i.title))).map((i) => i.title);
+      return { pass: hits.length === 0, detail: hits.length ? `חוזרים: ${hits.join(", ")}` : `לא חוזר על ${past.length} ההצעות הקודמות` };
     },
   },
   review_verdict: {

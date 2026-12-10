@@ -161,7 +161,7 @@ test("ריצה מלאה: הבקשות זהות לבקשות של הנתיבים,
   const run = results(dir);
   assert.equal(run.cases.length, 5);
   assert.equal(run.dryRun, false);
-  assert.ok(Object.values(run.prompts).includes(homeSystemPrompt("ideas").text), "תמונת המצב של הוראות המערכת נשמרה");
+  assert.ok(Object.values(run.prompts).includes(homeSystemPrompt("chat").text), "תמונת המצב של הוראות המערכת נשמרה");
   const cop = run.cases.find((c) => c.id === "cop-001")!;
   assert.equal(cop.route?.accepted, true);
   assert.equal(cop.response?.usage.reasoning_tokens, 700);
@@ -320,8 +320,8 @@ test("--variant hebrew-instructions: רק העוזרים רצים, ההוראו�
   const run = results(dir);
   assert.equal(run.variant, "hebrew-instructions");
   assert.deepEqual(run.cases.map((c) => c.id), ["cop-001"]);
-  assert.deepEqual(run.cases[0].request.promptVersions, ["base-he@1", "voice-he@1", "conversation-he@2", "copilot@1", "home-focus-ideas@1", ...HOME_TOOL_VERSIONS]);
-  assert.deepEqual(Object.keys(run.promptBlocks ?? {}), ["base-he@1", "conversation-he@2", "copilot@1", "home-focus-ideas@1", ...[...HOME_TOOL_VERSIONS].sort(), "voice-he@1"]);
+  assert.deepEqual(run.cases[0].request.promptVersions, ["base-he@1", "voice-he@1", "conversation-he@2", "copilot@1", ...HOME_TOOL_VERSIONS]);
+  assert.deepEqual(Object.keys(run.promptBlocks ?? {}), ["base-he@1", "conversation-he@2", "copilot@1", ...[...HOME_TOOL_VERSIONS].sort(), "voice-he@1"]);
   assert.match(readFileSync(join(dir, "report.md"), "utf8"), /וריאנט של ניסוי: `hebrew-instructions`/);
 });
 
@@ -341,7 +341,7 @@ test("ריצה רגילה: כל מקרה מתעד את הבלוקים שלו, ו
   assert.equal(code, 0);
   const run = results(dir);
   const byId = Object.fromEntries(run.cases.map((c) => [c.id, c.request.promptVersions]));
-  assert.deepEqual(byId["cop-001"], ["base@1", "voice@1", "conversation@2", "copilot@1", "home-focus-ideas@1", ...HOME_TOOL_VERSIONS]);
+  assert.deepEqual(byId["cop-001"], ["base@1", "voice@1", "conversation@2", "copilot@1", ...HOME_TOOL_VERSIONS]);
   assert.deepEqual(byId["doc-001"], ["document-editor@3", "document-action-shorten@1"]);
   assert.deepEqual(byId["img-003"], ["base@1", "image-prompt-engineer@1"]);
   assert.equal(run.variant, null);

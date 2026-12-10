@@ -6,7 +6,7 @@ note: >-
   סימני שאלה נספרים רק מחוץ לרשימה (max_questions_outside_lists): ב-baseline התברר ששאלה רטורית בתוך פריט היא חלק מהתוצר, לא שאלה למשתמש.
 input:
   message: "תנו לי 4 שמות למאפייה טבעונית קטנה בבאר שבע"
-  context: { task: ideas }
+  context: { task: chat }
 checks:
   deterministic:
     - list_items_count: 4

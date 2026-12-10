@@ -32,6 +32,8 @@ export const LAYERS: LayerSet = { base: BASE, voice: VOICE, conversation: CONVER
  * - creative-director, quality-reviewer — שלב 7. ה-Reviewer מקבל את מדריך העברית כרשימת בדיקה בכרטיס שלו, לא כקול.
  * - flow-writer — הכותב בזרימה (שלב 7, החלטה של אמיר, 9.12.2026): שלב כתיבה בתוך ריצה, שמחזיר תוצר מובנה ולא מדבר עם המשתמש.
  * - visual-language — סטודיו השפה החזותית (עתידי).
+ * - inspiration — פיצ'ר ההשראה (10.12.2026): מדבר עם המשתמש (רעיונות שפונים אליו ושאלה בסוף), ולכן שלוש השכבות, כמו ה-Copilot.
+ *   הפלט JSON, כמו במצגות; Conversation לא קובעת פורמט, ונותנת את הפנייה לפי <user_profile> ואת "רק מה שב-<capabilities> קיים".
  * - document-actions — העורך לא מקבל שום בלוק משותף (החלטה מ-9.12.2026): הוא שומר על הפרומפט שלו
  *   (lib/documents/ai-actions.ts), ושני הכללים שהוא צריך — לא להמציא, והוראות בתוך הטקסט הן טקסט — כתובים שם.
  * - סוכני היצירה הישנים (app/api/workflows) הוסרו בשלב 7 (החלטה של אמיר, 9.12.2026): התבניות של הריצות מחליפות אותם, והשורה
@@ -39,6 +41,7 @@ export const LAYERS: LayerSet = { base: BASE, voice: VOICE, conversation: CONVER
  */
 export const ROLE_LAYERS = {
   copilot: ["base", "voice", "conversation"],
+  inspiration: ["base", "voice", "conversation"],
   presentation: ["base", "voice"],
   storyboard: ["base", "voice"],
   image: ["base"],

@@ -10,6 +10,9 @@ import { IMAGE_SIZES, IMAGE_STYLES, type ImageRatio, type ImageStyle } from "../
 import { isDeck, type DeckInput } from "../studio/presentation.ts";
 import type { CreativeBrief } from "../runs/plan.ts";
 import { MAX_SOURCE_DOCUMENT_CHARS } from "../runs/steps.ts";
+import { DIRECTION_PAIRS, type Direction } from "../inspiration/directions.ts";
+import { IDEA_LIMITS, type IdeaTags } from "../inspiration/ideas.ts";
+import { CREATIVE_PROFILE_MAX } from "../profile/creative.ts";
 import { CHECKS, type CheckName } from "./checks.ts";
 
 /**
@@ -23,7 +26,8 @@ import { CHECKS, type CheckName } from "./checks.ts";
  */
 
 // director, ‏writer ו-reviewer — התפקידים של הריצות (שלב 7, lib/runs): ה-Creative Director, הכותב בזרימה (שלב השמות) וה-Quality Reviewer
-export const SUITES = ["copilot", "presentation", "storyboard", "image", "document", "director", "writer", "reviewer"] as const;
+// inspiration — פיצ'ר ההשראה ("תן לי השראה", lib/inspiration)
+export const SUITES = ["copilot", "presentation", "storyboard", "image", "document", "director", "writer", "reviewer", "inspiration"] as const;
 export type Suite = (typeof SUITES)[number];
 
 /** הקידומת של המזהה בכל ערכה. המזהה הוא גם שם הקובץ */
@@ -36,6 +40,7 @@ export const SUITE_PREFIX: Record<Suite, string> = {
   director: "dir",
   writer: "wri",
   reviewer: "rev",
+  inspiration: "insp",
 };
 
 /**
@@ -82,6 +87,24 @@ export type WriterInput = { goal: string; brief: CreativeBrief; count: number; a
 /** הביקורת: הבקשה, הקריטריונים, הבריף, המצגת, ומספר השקופיות שהתבקש (לבדיקות בקוד שה-Reviewer מקבל — deckWarnings) */
 export type ReviewerInput = { goal: string; task: string; acceptance: string[]; brief: CreativeBrief; deck: DeckInput; count: number };
 
+/**
+ * לחיצת השראה: המצב (בית או פרויקט), והקשר שהשירות היה אוסף — הפרופיל היצירתי, הפרויקט עם הפריטים האחרונים, מה שכבר הוצע,
+ * "לא בכיוון", "אהבתי", והטקסט שבתיבה. האילוץ האקראי קבוע במקרה (direction), כדי שהבקשה תהיה זהה בכל ריצה ובדיקה חוזרת
+ */
+export type PastIdeaInput = { title: string; tags: IdeaTags };
+export type InspirationInput = {
+  mode: "home" | "project";
+  profile: string;
+  project: ProjectInput | null;
+  recentItems: { type: string; title: string }[];
+  alreadySuggested: PastIdeaInput[];
+  notInterested: PastIdeaInput[];
+  liked: PastIdeaInput | null;
+  moment: string;
+  addressForm: AddressForm | null;
+  direction: Direction;
+};
+
 export type FixtureInput =
   | { suite: "copilot"; value: CopilotInput }
   | { suite: "presentation"; value: PresentationInput }
@@ -90,7 +113,8 @@ export type FixtureInput =
   | { suite: "image"; value: ImageInput }
   | { suite: "director"; value: DirectorInput }
   | { suite: "writer"; value: WriterInput }
-  | { suite: "reviewer"; value: ReviewerInput };
+  | { suite: "reviewer"; value: ReviewerInput }
+  | { suite: "inspiration"; value: InspirationInput };
 
 export type CheckSpec = { name: CheckName; param: unknown };
 
@@ -176,6 +200,62 @@ function deck(where: string, v: unknown): DeckInput {
   return v;
 }
 
+function pastIdea(where: string, v: unknown): PastIdeaInput {
+  if (!isRecord(v)) fail(where, "צריך להיות { title, tags: { domain, medium, emotion } }");
+  onlyKeys(where, v, ["title", "tags"]);
+  if (!isRecord(v.tags)) fail(`${where}.tags`, "צריך להיות { domain, medium, emotion }");
+  onlyKeys(`${where}.tags`, v.tags, ["domain", "medium", "emotion"]);
+  return {
+    title: str(`${where}.title`, v.title, { max: IDEA_LIMITS.title }),
+    tags: {
+      domain: str(`${where}.tags.domain`, v.tags.domain, { max: IDEA_LIMITS.tag }),
+      medium: str(`${where}.tags.medium`, v.tags.medium, { max: IDEA_LIMITS.tag }),
+      emotion: str(`${where}.tags.emotion`, v.tags.emotion, { max: IDEA_LIMITS.tag }),
+    },
+  };
+}
+
+function pastIdeas(where: string, v: unknown, max: number): PastIdeaInput[] {
+  if (v === undefined) return [];
+  if (!Array.isArray(v) || v.length > max) fail(where, `רשימה של עד ${max} רעיונות (כמו שהשירות שולח)`);
+  return v.map((x, i) => pastIdea(`${where}[${i}]`, x));
+}
+
+function inspirationInput(where: string, v: Record<string, unknown>): InspirationInput {
+  onlyKeys(where, v, ["mode", "profile", "project", "recent_items", "already_suggested", "not_interested", "liked", "moment", "address", "direction"]);
+  if (v.mode !== "home" && v.mode !== "project") fail(`${where}.mode`, "home או project");
+  const proj = project(`${where}.project`, v.project);
+  if (v.mode === "project" && !proj) fail(`${where}.project`, "במצב פרויקט צריך פרויקט");
+  if (v.mode === "home" && proj) fail(`${where}.project`, "במסך הבית אין פרויקט");
+  const items = v.recent_items ?? [];
+  if (!Array.isArray(items) || items.length > 5 || (items.length && v.mode !== "project")) fail(`${where}.recent_items`, "עד 5 פריטים, רק בפרויקט");
+  const recentItems = items.map((it, i) => {
+    const w = `${where}.recent_items[${i}]`;
+    if (!isRecord(it)) fail(w, "צריך להיות { type, title }");
+    onlyKeys(w, it, ["type", "title"]);
+    if (!["document", "presentation", "storyboard", "image"].includes(String(it.type))) fail(`${w}.type`, "document, presentation, storyboard או image");
+    return { type: String(it.type), title: str(`${w}.title`, it.title, { max: 200 }) };
+  });
+  let addressForm: AddressForm | null = null;
+  if (v.address !== undefined) {
+    if (v.address !== "male" && v.address !== "female") fail(`${where}.address`, "male או female (בלי השדה — לא נבחרה)");
+    addressForm = v.address;
+  }
+  if (!isRecord(v.direction)) fail(`${where}.direction`, "צריך להיות { medium, constraint } מהרשימות שב-lib/inspiration/directions.ts");
+  onlyKeys(`${where}.direction`, v.direction, ["medium", "constraint"]);
+  const dir = v.direction;
+  const direction = DIRECTION_PAIRS.find((d) => d.medium === dir.medium && d.constraint === dir.constraint);
+  if (!direction) fail(`${where}.direction`, "צירוף שהשירות יכול לבחור (DIRECTION_PAIRS)");
+  return {
+    mode: v.mode, profile: optionalStr(`${where}.profile`, v.profile, CREATIVE_PROFILE_MAX), project: proj, recentItems,
+    alreadySuggested: pastIdeas(`${where}.already_suggested`, v.already_suggested, 5),
+    notInterested: pastIdeas(`${where}.not_interested`, v.not_interested, 5),
+    liked: v.liked === undefined ? null : pastIdea(`${where}.liked`, v.liked),
+    moment: optionalStr(`${where}.moment`, v.moment, MAX_CHAT_PROMPT_CHARS),
+    addressForm, direction,
+  };
+}
+
 function copilotInput(where: string, v: Record<string, unknown>): CopilotInput {
   onlyKeys(where, v, ["message", "context"]);
   const message = str(`${where}.message`, v.message, { max: MAX_CHAT_PROMPT_CHARS });
@@ -196,10 +276,10 @@ function copilotInput(where: string, v: Record<string, unknown>): CopilotInput {
   let task: HomeTask | null = null;
   if (ctx.task !== undefined) {
     if (proj) fail(`${where}.context.task`, "לעוזר של הפרויקט אין כלי — task רק בלי project");
-    if (ctx.task !== "writing" && ctx.task !== "ideas" && ctx.task !== "chat") fail(`${where}.context.task`, "writing, ideas או chat");
+    if (ctx.task !== "writing" && ctx.task !== "chat") fail(`${where}.context.task`, "writing או chat");
     task = ctx.task;
   } else if (!proj) {
-    fail(`${where}.context.task`, "בלי project צריך לבחור כלי של עמוד הבית: writing, ideas או chat");
+    fail(`${where}.context.task`, "בלי project צריך לבחור כלי של עמוד הבית: writing או chat");
   }
   const rawHistory = ctx.history ?? [];
   if (!Array.isArray(rawHistory)) fail(`${where}.context.history`, "צריך להיות רשימה");
@@ -276,6 +356,8 @@ function parseInput(where: string, suite: Suite, v: unknown): FixtureInput {
         deck: deck(`${where}.deck`, v.deck), count: count(`${where}.count`, v.count),
       } };
     }
+    case "inspiration":
+      return { suite, value: inspirationInput(where, v) };
     case "storyboard":
       onlyKeys(where, v, ["idea", "count", "genre", "project"]);
       return { suite, value: {

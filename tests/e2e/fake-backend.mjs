@@ -9,6 +9,7 @@
  */
 import { createServer } from "node:http";
 import { RpcError, createRunsStore } from "./fake-runs.mjs";
+import { PROJECT_CONVERSATION_ID, createInspirationStore, isInspirationRequest } from "./fake-inspiration.mjs";
 
 export const USER_ID = "11111111-1111-4111-8111-111111111111";
 export const PROJECT_ID = "22222222-2222-4222-8222-222222222222";
@@ -307,6 +308,8 @@ export function startFakeBackend(port) {
   const assets = [];
   const storyboards = [];
   const runsStore = createRunsStore({ userId: USER_ID, proposals, documents, assets });
+  // פיצ'ר ההשראה (tests/e2e/fake-inspiration.mjs): הפרופיל היצירתי, הרעיונות, וההודעות של תור השראה — באותה רשימת הודעות
+  const inspiration = createInspirationStore({ userId: USER_ID, projectId: PROJECT_ID, homeConversationId: CONVERSATION_ID, messages, nextSeq: () => ++seq });
   const budget = { reserved: [], settled: [] };
   const heldImages = [];
   const releaseImages = () => {
@@ -364,6 +367,7 @@ export function startFakeBackend(port) {
       return true;
     },
     ...runsStore.rpc,
+    ...inspiration.rpc,
   };
   const server = createServer((req, res) => {
     let raw = "";
@@ -407,6 +411,11 @@ export function startFakeBackend(port) {
           return send(res, 400, { error: { message: "Function tools with reasoning_effort are not supported for gpt-6.2-sol in /v1/chat/completions. To use function tools, use /v1/responses or set reasoning_effort to 'none'.", type: "invalid_request_error", param: "reasoning_effort", code: null } });
         }
         if (body.stream === true) return void streamCompletion(res, body);
+        if (isInspirationRequest(body)) {
+          const reply = completion(body);
+          reply.choices[0].message.content = inspiration.completion(body);
+          return send(res, 200, reply);
+        }
         return send(res, 200, completion(body));
       }
       if (url.pathname === "/v1/responses") {
@@ -461,7 +470,7 @@ export function startFakeBackend(port) {
           return send(res, 200, pgrstOrder(pgrstFilter(messages, url), url).map((r) => pick(r, url)));
         }
         if (table === "profiles") {
-          const row = { display_name: "בודקת", address_form: ADDRESS_FORM };
+          const row = { display_name: "בודקת", address_form: ADDRESS_FORM, creative_profile: inspiration.profile.text, creative_profile_version: inspiration.profile.version };
           return send(res, 200, single ? row : [row]);
         }
         if (table === "documents") {
@@ -480,6 +489,17 @@ export function startFakeBackend(port) {
           const rows = pgrstOrder(pgrstFilter(runsStore.tables[table](), url), url).map((r) => pick(r, url));
           if (single) return rows.length === 1 ? send(res, 200, rows[0]) : send(res, 406, { message: "JSON object requested, multiple (or no) rows returned" });
           return send(res, 200, rows);
+        }
+        if (table === "ideas") {
+          // רק של המשתמש, כמו ה-RLS; עם הפילטרים של הנתיב (מקום, משוב, שמורים, הודעות)
+          const rows = pgrstOrder(pgrstFilter(inspiration.ideas.filter((r) => r.user_id === USER_ID), url), url).map((r) => pick(r, url));
+          if (single) return rows.length === 1 ? send(res, 200, rows[0]) : send(res, 406, { message: "JSON object requested, multiple (or no) rows returned" });
+          return send(res, 200, rows);
+        }
+        // השיחה של הפרויקט שההשראה בודקת (שיחה עם project_id) — כל שיחה אחרת מקבלת את התשובה הכללית למטה, כמו קודם
+        if (table === "conversations" && url.searchParams.get("id") === `eq.${PROJECT_CONVERSATION_ID}`) {
+          const row = { id: PROJECT_CONVERSATION_ID };
+          return send(res, 200, single ? row : [row]);
         }
         if (table === "projects") {
           const rows = queryProjects(url);
@@ -519,9 +539,19 @@ export function startFakeBackend(port) {
         Object.assign(rows[0], body);
         return send(res, 200, single ? pick(rows[0], url) : [pick(rows[0], url)]);
       }
+      if (req.method === "PATCH" && table === "ideas") {
+        // כמו ההרשאה ברמת עמודה במסד: רק feedback ו-saved_at
+        const extra = Object.keys(body).filter((k) => k !== "feedback" && k !== "saved_at");
+        if (extra.length) return send(res, 401, { message: "permission denied for table ideas", code: "42501" });
+        const rows = pgrstFilter(inspiration.ideas.filter((r) => r.user_id === USER_ID), url);
+        for (const r of rows) Object.assign(r, body);
+        const out = rows.map((r) => pick(r, url));
+        if (single) return out.length === 1 ? send(res, 200, out[0]) : send(res, 406, { message: "JSON object requested, multiple (or no) rows returned" });
+        return send(res, 200, out);
+      }
       if (req.method === "PATCH") return send(res, 204);
       return send(res, 404, { message: `not mocked: ${req.method} ${url.pathname}` });
     });
   });
-  return new Promise((resolve) => server.listen(port, "127.0.0.1", () => resolve({ log, proposals, state, budget, documents, assets, storyboards, runs: runsStore, heldImages: () => heldImages.length, releaseImages, close: () => { releaseImages(); server.close(); } })));
+  return new Promise((resolve) => server.listen(port, "127.0.0.1", () => resolve({ log, proposals, state, budget, documents, assets, storyboards, runs: runsStore, inspiration, messages, heldImages: () => heldImages.length, releaseImages, close: () => { releaseImages(); server.close(); } })));
 }

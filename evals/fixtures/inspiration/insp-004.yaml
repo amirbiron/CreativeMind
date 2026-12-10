@@ -1,0 +1,19 @@
+id: insp-004
+suite: inspiration
+note: >-
+  "הרגע": המשתמש כתב בתיבה לפני הלחיצה. הרעיונות צריכים להתחבר למה שכתב, ועדיין להיות שונים זה מזה. הבדיקה בקוד: לא מוצע
+  "כתוב שיר" (הוא ביקש "לא שיר"); החיבור למוזיקה נקרא בדוח.
+input:
+  mode: home
+  profile: "מתכנת, מנגן בגיטרה בסופי שבוע."
+  moment: "משהו עם מוזיקה, אבל לא שיר"
+  direction: { medium: "תמונה אחת", constraint: "בחתיכה אחת" }
+checks:
+  deterministic:
+    - idea_total_words: 200
+    - idea_distinct_axes: true
+    - not_contains_any: ["כתוב שיר"]
+    - no_banned_phrases: true
+    - no_slash_gender: true
+  pairwise: true
+tags: [inspiration, home, moment]

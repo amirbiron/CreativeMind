@@ -15,6 +15,7 @@ import { LAYER_ORDER, LAYERS, ROLE_LAYERS, layersFor, systemPrompt, type LayerNa
 import { DIRECTOR_SYSTEM } from "../../lib/runs/director-prompt.ts";
 import { REVIEWER_SYSTEM } from "../../lib/runs/reviewer-prompt.ts";
 import { NAMES_SYSTEM } from "../../lib/runs/writer-prompt.ts";
+import { inspirationSystemPrompt } from "../../lib/inspiration/prompt.ts";
 import { ASSISTANT_ROLE_BLOCKS, homeSystemPrompt, projectSystemPrompt } from "../../lib/ai/assistants.ts";
 import { WORK_PROFILES } from "../../lib/ai/work-profiles.ts";
 import { COPILOT } from "../../lib/prompts/copilot.ts";
@@ -95,7 +96,8 @@ test("המשפטים של כלי עמוד הבית: זהים למה שנשלח �
   const baseline = JSON.parse(readFileSync(ROOT + "evals/runs/2026-12-09-baseline/results.json", "utf8")) as { prompts: Record<string, string> };
   const sent = Object.values(baseline.prompts);
   const focus = ASSISTANT_ROLE_BLOCKS.filter((b) => b.id.startsWith("home-focus-"));
-  assert.deepEqual(focus.map((b) => b.id), ["home-focus-writing", "home-focus-ideas"]);
+  // "מעבדת רעיונות" (home-focus-ideas) הוחלפה בכפתור ההשראה (10.12.2026); המשפט שלה נשאר ב-baseline כהיסטוריה
+  assert.deepEqual(focus.map((b) => b.id), ["home-focus-writing"]);
   for (const b of focus) assert.ok(sent.some((p) => p.endsWith(" " + b.text)), `${b.id}: המשפט לא נמצא בסוף הוראה ב-baseline`);
 });
 
@@ -109,6 +111,8 @@ const EXPECTED_TABLE: Record<string, LayerName[]> = {
   "quality-reviewer": ["base"],
   // שלב 7: הכותב בזרימה (אמיר, 9.12.2026) — שורה חדשה גם בטבלה במפרט
   "flow-writer": ["base", "voice"],
+  // פיצ'ר ההשראה (אמיר, 10.12.2026): מדבר עם המשתמש, ולכן שלוש השכבות — שורה חדשה גם בטבלה במפרט
+  inspiration: ["base", "voice", "conversation"],
   "visual-language": ["base", "voice"],
   "document-actions": [],
 };
@@ -130,7 +134,6 @@ function contentLines(block: PromptBlock): string[] {
  */
 const ROUTES = [
   { name: "עוזר הבית — כתיבה", role: "copilot", system: homeSystemPrompt("writing"), cards: ["copilot@1", "home-focus-writing@1"] },
-  { name: "עוזר הבית — רעיונות", role: "copilot", system: homeSystemPrompt("ideas"), cards: ["copilot@1", "home-focus-ideas@1"] },
   { name: "עוזר הבית — שיחה", role: "copilot", system: homeSystemPrompt("chat"), cards: ["copilot@1"] },
   { name: "עוזר הבית — פרופיל ביקורת", role: "copilot", system: homeSystemPrompt("writing", "critique"), cards: ["copilot@1", "home-focus-writing@1", "profile-critique@1"] },
   { name: "עוזר הפרויקט", role: "copilot", system: projectSystemPrompt(), cards: ["copilot@1"] },
@@ -143,6 +146,9 @@ const ROUTES = [
   { name: "Creative Director", role: "creative-director", system: DIRECTOR_SYSTEM, cards: ["creative-director@1"] },
   { name: "כותב בזרימה — שמות", role: "flow-writer", system: NAMES_SYSTEM, cards: ["flow-writer@1", "playbook-naming@1"] },
   { name: "Quality Reviewer", role: "quality-reviewer", system: REVIEWER_SYSTEM, cards: ["quality-reviewer@1"] },
+  // פיצ'ר ההשראה: הכרטיס והנחיית המצב
+  { name: "השראה — מסך הבית", role: "inspiration", system: inspirationSystemPrompt("home"), cards: ["inspiration@1", "inspiration-mode-home@1"] },
+  { name: "השראה — פרויקט", role: "inspiration", system: inspirationSystemPrompt("project"), cards: ["inspiration@1", "inspiration-mode-project@1"] },
 ] as const;
 
 test("כל נתיב מקבל בדיוק את השכבות שלו, בסדר Base, ‏Voice, ‏Conversation, ואחריהן הכרטיס ומה שמשתנה", () => {
@@ -183,7 +189,7 @@ test("פרופילים: אוטומטי — בלי <behavior>; כל פרופיל 
   assert.equal(blocksOf(homeSystemPrompt("chat").text), 0);
   assert.equal(blocksOf(projectSystemPrompt(null).text), 0);
   for (const p of WORK_PROFILES) {
-    const text = homeSystemPrompt("ideas", p).text;
+    const text = homeSystemPrompt("writing", p).text;
     assert.equal(blocksOf(text), 1, p);
     assert.ok(text.endsWith(PROFILE_BLOCKS[p].text), `${p}: הבלוק בסוף, אחרי החלק הקבוע`);
   }
@@ -218,8 +224,8 @@ test("systemPrompt: השכבות של התפקיד מהסט שהועבר, ואח
 });
 
 test("הניסוי בעברית מחליף שכבה בשכבה, והטבלה עדיין קובעת אילו שכבות נכנסות", () => {
-  assert.deepEqual(homeSystemPrompt("ideas", null, HEBREW_LAYERS).versions, ["base-he@1", "voice-he@1", "conversation-he@2", "copilot@1", "home-focus-ideas@1"]);
-  const text = homeSystemPrompt("ideas", null, HEBREW_LAYERS).text;
+  assert.deepEqual(homeSystemPrompt("writing", null, HEBREW_LAYERS).versions, ["base-he@1", "voice-he@1", "conversation-he@2", "copilot@1", "home-focus-writing@1"]);
+  const text = homeSystemPrompt("writing", null, HEBREW_LAYERS).text;
   for (const name of LAYER_ORDER) assert.ok(!text.includes(LAYERS[name].text), name);
 });
 

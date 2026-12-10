@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import {
-  ArrowLeft, ArrowUp, BookOpen, CircleUser, FileText, FolderOpen, Image as ImageIcon,
+  ArrowLeft, ArrowUp, BookOpen, BookmarkCheck, CircleUser, FileText, FolderOpen, Image as ImageIcon,
   Lightbulb, Menu, MessageCircle, PenLine, Plus, Presentation,
   Settings2, Sparkles, WandSparkles, X
 } from "lucide-react";
@@ -11,6 +11,9 @@ import { Bookmark, Logo, Notice, SectionTitle, Spinner, catStyle, type Category 
 import { ChatMessage, type ChatMessageData } from "@/components/chat/ChatMessage";
 import { PendingReply } from "@/components/chat/PendingReply";
 import { ProposalCard } from "@/components/chat/ProposalCard";
+import { IdeaCards, startIdeaPrompt } from "@/components/chat/IdeaCards";
+import { isIdeaView, type IdeaView } from "@/lib/inspiration/ideas";
+import { START_DRAFT_KEY } from "@/lib/inspiration/draft";
 import { isProposalView, type ProposalView } from "@/lib/ai/chat-events";
 import { ProfileTag } from "@/components/chat/ProfileTag";
 import { isAbort, useStreamingReply } from "@/components/chat/useStreamingReply";
@@ -36,14 +39,15 @@ async function api<T>(url: string, body?: object): Promise<T> {
 }
 
 // href: כלים שיש להם עמוד משלהם. כלים בלי href פועלים מתוך תיבת היצירה בעמוד הזה.
+// action: "inspire" — האריח לא בוחר מצב לעוזר אלא מבקש שלושה רעיונות (פיצ'ר ההשראה, במקום "מעבדת רעיונות" — החלטה של אמיר, 10.12.2026).
 // cat: צבע הקטגוריה של הכלי (הסימנייה ואריח האייקון).
-const tools: { id: string; title: string; desc: string; icon: typeof Sparkles; tag: string; cat: Category; href?: string }[] = [
+const tools: { id: string; title: string; desc: string; icon: typeof Sparkles; tag: string; cat: Category; href?: string; action?: "inspire" }[] = [
   { id: "documents", title: "סטודיו המסמכים", desc: "מסמכי Markdown עם תצוגה חיה וגרסאות", icon: FileText, tag: "כתיבה", cat: "mauve", href: "/documents" },
   { id: "workflow", title: "תבניות עבודה", desc: "השקה, מצגת ממסמך — שלב אחרי שלב", icon: Sparkles, tag: "AI", cat: "plum", href: "/workflows" },
   { id: "storyboard", title: "סטודיו סיפורים", desc: "דמויות, תסריטים ולוחות סיפור", icon: BookOpen, tag: "יצירה", cat: "clay", href: "/storyboards" },
   { id: "image", title: "יצירת תמונות", desc: "הפכו רעיונות לתמונות מרהיבות", icon: ImageIcon, tag: "חזותי", cat: "sage", href: "/images" },
   { id: "writer", title: "כתיבה חכמה", desc: "סיפורים, מאמרים ותוכן איכותי", icon: PenLine, tag: "כתיבה", cat: "indigo" },
-  { id: "ideas", title: "מעבדת רעיונות", desc: "סיעור מוחות ופיתוח כיוונים חדשים", icon: Lightbulb, tag: "חשיבה", cat: "ochre" },
+  { id: "inspire", title: "תן לי השראה", desc: "שלושה רעיונות שמתאימים לך — ובוחרים מאיפה להתחיל", icon: Lightbulb, tag: "השראה", cat: "ochre", action: "inspire" },
   { id: "slides", title: "יצירת מצגות", desc: "מבנה ותוכן למצגת מקצועית", icon: Presentation, tag: "עבודה", cat: "olive", href: "/presentations" },
 ];
 
@@ -54,18 +58,32 @@ export default function HomePage() {
   const [mobileNav, setMobileNav] = useState(false);
   // "send" — שליחה וחיכוי לתשובה; "open" — טעינת שיחה מהרשימה. בזמן ששניהם רצים אי אפשר לעבור שיחה,
   // כדי שתשובה לא תיכנס לשרשור של שיחה אחרת
-  const [busy, setBusy] = useState<"" | "send" | "open">("");
+  const [busy, setBusy] = useState<"" | "send" | "open" | "inspire">("");
   const [conversations, setConversations] = useState<ConversationItem[]>([]);
   const [activeConversation, setActiveConversation] = useState("");
   const [messages, setMessages] = useState<ChatMessageData[]>([]);
   // הצעות הפעולה של השיחה (שלב 6): כל כרטיס מוצג מתחת להודעת העוזר שהציעה אותו (messageId)
   const [proposals, setProposals] = useState<ProposalView[]>([]);
+  // הרעיונות של "תן לי השראה": שלושה כרטיסים מתחת להודעת העוזר שהציגה אותם (messageId)
+  const [ideas, setIdeas] = useState<IdeaView[]>([]);
   const [profile, setProfile] = useState<WorkProfile | null>(null);
   const { pending, send } = useStreamingReply();
 
   const [recent,setRecent]=useState<{id:string;title:string;description:string}[]>([]);
   const [account,setAccount]=useState("");
   const [loaded,setLoaded]=useState(false);
+  // "בוא נתחיל" ממדף הרעיונות (app/ideas): ההודעה המוכנה נכנסת לתיבה, והשליחה נשארת לחיצה של המשתמש
+  useEffect(() => {
+    try {
+      const draft = sessionStorage.getItem(START_DRAFT_KEY);
+      if (draft) {
+        sessionStorage.removeItem(START_DRAFT_KEY);
+        setPrompt(Array.from(draft).slice(0, MAX_PROMPT_CHARS).join(""));
+      }
+    } catch {
+      // בלי sessionStorage אין טיוטה להעביר — העמוד נפתח כרגיל
+    }
+  }, []);
   useEffect(()=>{fetch("/api/account").then(r=>r.json()).then(d=>setAccount(d.email||"")).catch(()=>{});fetch("/api/projects").then(r=>r.json()).then(d=>{setRecent((d.projects||[]).filter((p:{status:string})=>p.status==="active").slice(0,6));setLoaded(true);}).catch(()=>setLoaded(true));void refreshConversations();},[]);
 
   // משתמש שלא מחובר מקבל 401 — אז פשוט אין רשימה
@@ -82,6 +100,7 @@ export default function HomePage() {
     setActiveConversation("");
     setMessages([]);
     setProposals([]);
+    setIdeas([]);
     setPrompt("");
     setNotice("");
     setActiveTool("כלי יצירה");
@@ -92,11 +111,12 @@ export default function HomePage() {
     setBusy("open");
     setNotice("");
     try {
-      const d = await api<{ messages: ChatMessageData[]; proposals?: unknown }>("/api/conversations/" + id);
+      const d = await api<{ messages: ChatMessageData[]; proposals?: unknown; ideas?: unknown }>("/api/conversations/" + id);
       setActiveConversation(id);
       setMessages(d.messages || []);
       // רק הצעות בצורה הנכונה (U3) — הדף לא נשען על השרת
       setProposals(Array.isArray(d.proposals) ? d.proposals.filter(isProposalView) : []);
+      setIdeas(Array.isArray(d.ideas) ? d.ideas.filter(isIdeaView) : []);
       setMobileNav(false);
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "טעינת השיחה נכשלה.");
@@ -115,18 +135,52 @@ export default function HomePage() {
       setNotice("כתבו כמה מילים על מה שתרצו ליצור.");
       return;
     }
+    await sendText(prompt, activeTool === "כתיבה חכמה" ? "writing" : "chat");
+  }
+
+  // שיחה נפתחת במסד רק כשנשלחת ההודעה הראשונה בה. אם השליחה נכשלה, השיחה נשארת פעילה — והניסיון הבא נכנס אליה
+  async function ensureConversation(): Promise<string> {
+    if (activeConversation) return activeConversation;
+    const d = await api<{ conversation: ConversationItem }>("/api/conversations", {});
+    setActiveConversation(d.conversation.id);
+    return d.conversation.id;
+  }
+
+  // "תן לי השראה" (או "עוד מהכיוון הזה" על רעיון): שלושה רעיונות בשיחה הנוכחית. הטקסט שבתיבה, אם יש, נשלח כ"הרגע"
+  async function inspire(moreLike?: IdeaView) {
+    if (busy) return;
+    setBusy("inspire");
+    setNotice("");
+    const moment = moreLike ? "" : prompt;
+    try {
+      const id = await ensureConversation();
+      const d = await api<{ messages: ChatMessageData[]; ideas?: unknown }>("/api/conversations/" + id + "/inspire", { moment, moreLike: moreLike?.id ?? null });
+      setMessages((m) => [...m, ...d.messages]);
+      setIdeas((list) => [
+        ...list.map((i) => (moreLike && i.id === moreLike.id ? { ...i, feedback: "more" as const } : i)),
+        ...(Array.isArray(d.ideas) ? d.ideas.filter(isIdeaView) : []),
+      ]);
+      // הטקסט שבתיבה נכנס ל"הרגע": מנקים רק אם עדיין יש בה בדיוק אותו טקסט, כדי לא למחוק טיוטה חדשה
+      if (moment) setPrompt((current) => (current === moment ? "" : current));
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "לא הצלחנו להציע רעיונות. נסו שוב.");
+    } finally {
+      setBusy("");
+      void refreshConversations();
+    }
+  }
+
+  function updateIdea(next: IdeaView) {
+    setIdeas((list) => list.map((i) => (i.id === next.id ? next : i)));
+  }
+
+  async function sendText(text: string, task: "writing" | "chat") {
     setBusy("send");
     setNotice("");
-    const sent = prompt;
+    const sent = text;
     try {
       // שיחה נפתחת במסד רק כשנשלחת ההודעה הראשונה בה. אם השליחה נכשלה, השיחה נשארת פעילה — והניסיון הבא נכנס אליה
-      let id = activeConversation;
-      if (!id) {
-        const d = await api<{ conversation: ConversationItem }>("/api/conversations", {});
-        id = d.conversation.id;
-        setActiveConversation(id);
-      }
-      const task = activeTool === "כתיבה חכמה" ? "writing" : activeTool === "מעבדת רעיונות" ? "ideas" : "chat";
+      const id = await ensureConversation();
       const saved = await send("/api/conversations/" + id, { prompt: sent, task, profile }, sent);
       setMessages((m) => [...m, ...saved.messages]);
       setProposals((p) => [...p, ...saved.proposals]);
@@ -162,9 +216,12 @@ export default function HomePage() {
             <NavLink href="/projects" icon={<FolderOpen size={17}/>} label="הפרויקטים שלי"/>
             <NavLink href="/images" icon={<ImageIcon size={17}/>} label="גלריית יצירות"/>
             <NavLink href="/projects" icon={<MessageCircle size={17}/>} label="שיחות בפרויקטים"/>
+            <NavLink href="/ideas" icon={<BookmarkCheck size={17}/>} label="מדף הרעיונות"/>
             <p className="mb-2 mt-7 px-3 text-xs text-mk-muted-ink">כלי יצירה</p>
             {tools.map((tool) => tool.href
               ? <NavLink key={tool.id} href={tool.href} icon={<tool.icon size={17}/>} label={tool.title}/>
+              : tool.action === "inspire"
+              ? <button key={tool.id} disabled={!!busy} onClick={() => { setMobileNav(false); void inspire(); }} className={navItemClass(false) + " disabled:opacity-60"}><tool.icon size={17}/>{tool.title}</button>
               : <button key={tool.id} onClick={() => { setActiveTool(tool.title); setNotice(`נבחר כלי: ${tool.title}.`); }} aria-pressed={activeTool === tool.title} className={navItemClass(activeTool === tool.title)}><tool.icon size={17}/>{tool.title}</button>)}
             {account && <>
               <p className="mb-2 mt-7 px-3 text-xs text-mk-muted-ink">שיחות אחרונות</p>
@@ -210,16 +267,24 @@ export default function HomePage() {
                 <span className="text-xs text-mk-muted">העוזר היצירתי שלך</span>
               </div>
               {busy === "open" && <p className="mk-fade-in mb-3 flex items-center gap-2.5 text-sm text-mk-muted-ink"><Spinner/> פותחים את השיחה...</p>}
-              {(messages.length > 0 || pending) && <div className="mb-4 space-y-3" aria-label="השיחה">
-                {messages.map((m) => <ChatMessage key={m.id} message={m}>
-                  {proposals.filter((p) => p.messageId === m.id).map((p) => <ProposalCard key={p.id} proposal={p} onChange={updateProposal}/>)}
-                </ChatMessage>)}
+              {(messages.length > 0 || pending || busy === "inspire") && <div className="mb-4 space-y-3" aria-label="השיחה">
+                {messages.map((m) => {
+                  const mine = ideas.filter((i) => i.messageId === m.id);
+                  return <ChatMessage key={m.id} message={m} contentHidden={mine.length > 0}>
+                    {proposals.filter((p) => p.messageId === m.id).map((p) => <ProposalCard key={p.id} proposal={p} onChange={updateProposal}/>)}
+                    {mine.length > 0 && <IdeaCards ideas={mine} disabled={!!busy} onStart={(idea) => void sendText(startIdeaPrompt(idea), "chat")} onMore={(idea) => void inspire(idea)} onChange={updateIdea}/>}
+                  </ChatMessage>;
+                })}
                 <PendingReply pending={pending}/>
+                {busy === "inspire" && <p role="status" className="mk-fade-in flex items-center gap-2.5 text-sm text-mk-muted-ink"><Spinner/> מחפשים רעיונות שיתאימו לך...</p>}
               </div>}
               <textarea aria-label="תיאור הרעיון" value={prompt} maxLength={MAX_PROMPT_CHARS} onChange={(e) => { setPrompt(e.target.value); setNotice(""); }} placeholder={messages.length ? "ממשיכים את השיחה..." : "תארו את הרעיון שלכם... למשל: כתבו ברכה מרגשת ליום הולדת בעיצוב אלגנטי"} className="min-h-[110px] w-full resize-y border-0 bg-transparent text-base leading-7 text-mk-fg outline-none placeholder:text-mk-muted md:text-[15px]"/>
               <div className="flex items-center justify-between gap-3 border-t border-mk-border pt-3">
                 <span className="mk-meta">{prompt.length}/{MAX_PROMPT_CHARS}</span>
+                <span className="flex flex-wrap items-center gap-2">
+                <button disabled={!!busy} onClick={() => void inspire()} className="mk-btn mk-btn-secondary disabled:cursor-wait">{busy === "inspire" ? <Spinner/> : <Lightbulb size={16}/>} תן לי השראה</button>
                 <button disabled={!!busy} onClick={startCreation} className="mk-btn mk-btn-primary mk-sheen disabled:cursor-wait">{busy === "send" ? <><Spinner/> יוצרים...</> : <>{messages.length ? "שליחה" : "מתחילים ליצור"} <ArrowUp size={16}/></>}</button>
+                </span>
               </div>
               {notice && <Notice className="mt-3">{notice}</Notice>}
             </div>
@@ -234,6 +299,8 @@ export default function HomePage() {
                 const className = "mk-card mk-card-interactive group relative flex flex-col p-5 text-start";
                 return tool.href
                   ? <Link key={tool.id} href={tool.href} className={className} style={catStyle(tool.cat)}>{inner}</Link>
+                  : tool.action === "inspire"
+                  ? <button key={tool.id} disabled={!!busy} onClick={() => { document.querySelector("textarea")?.scrollIntoView({ block: "center" }); void inspire(); }} className={className} style={catStyle(tool.cat)}>{inner}</button>
                   : <button key={tool.id} onClick={() => { setActiveTool(tool.title); setNotice(`נבחר כלי: ${tool.title}. כתבו את הבקשה שלכם בתיבת היצירה.`); document.querySelector("textarea")?.focus(); }} className={className} style={catStyle(tool.cat)}>{inner}</button>;
               })}
             </div>
