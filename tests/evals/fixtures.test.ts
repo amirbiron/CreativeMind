@@ -12,10 +12,10 @@ import { buildRequest } from "../../lib/evals/requests.ts";
 
 const FIXTURES = fileURLToPath(new URL("../../evals/fixtures", import.meta.url));
 
-test("כל המקרים נטענים: 25 ל-Copilot — 20 ועוד חמישה לכלים של שלב 6 — 5 לכל מוח סטודיו (המפרט V2, \"מדידה\"), ולמצגות עוד שניים של שלב 7 (מסמך מקור, סבב תיקון); 8 לעורך — 5 ועוד אחד לכל פעולה של שלב 5; ולתפקידי הריצות של שלב 7: 4 ל-Director, 2 לכותב, 3 ל-Reviewer — מזהים ייחודיים, ולכל אחד נבנית בקשה", () => {
+test("כל המקרים נטענים: 25 ל-Copilot — 20 ועוד חמישה לכלים של שלב 6 — 5 לכל מוח סטודיו (המפרט V2, \"מדידה\"), ולמצגות עוד שניים של שלב 7 (מסמך מקור, סבב תיקון); 8 לעורך — 5 ועוד אחד לכל פעולה של שלב 5; ולתפקידי הריצות של שלב 7: 4 ל-Director, 2 לכותב, 3 ל-Reviewer; ו-8 להשראה — מזהים ייחודיים, ולכל אחד נבנית בקשה", () => {
   const fixtures = loadFixtures(FIXTURES);
   const bySuite = Object.fromEntries(SUITES.map((s) => [s, fixtures.filter((f) => f.suite === s).length]));
-  assert.deepEqual(bySuite, { copilot: 25, presentation: 7, storyboard: 5, image: 5, document: 8, director: 4, writer: 2, reviewer: 3 });
+  assert.deepEqual(bySuite, { copilot: 25, presentation: 7, storyboard: 5, image: 5, document: 8, director: 4, writer: 2, reviewer: 3, inspiration: 8 });
   assert.equal(new Set(fixtures.map((f) => f.id)).size, fixtures.length);
   for (const f of fixtures) {
     const request = buildRequest(f);
@@ -107,7 +107,7 @@ test("parseFixture: שדה לא מוכר, מפתח כפול, מזהה שלא ת�
 test("parseFixture: קלט שהנתיב היה דוחה או קוטע — נדחה", () => {
   rejects(VALID.replace("context: { task: chat }", "context: {}"), /בלי project צריך לבחור כלי/);
   rejects(VALID.replace("context: { task: chat }", "context: { task: chat, project: { title: א, description: ב } }"), /task רק בלי project/);
-  rejects(VALID.replace("context: { task: chat }", "context: { task: poems }"), /writing, ideas או chat/);
+  rejects(VALID.replace("context: { task: chat }", "context: { task: poems }"), /writing או chat/);
   rejects(VALID.replace('"שלום"', `"${"א".repeat(12_001)}"`), /ארוך מדי \(12001 מתוך 12000\)/);
   const pres = (count: number, audience = "קהל") => `id: pres-900\nsuite: presentation\nnote: x\ninput:\n  topic: נושא\n  count: ${count}\n  audience: ${audience}\nchecks:\n  deterministic:\n    - count_matches_request: true\n  pairwise: false\n`;
   assert.equal(parseFixture(pres(12), "pres-900.yaml").suite, "presentation");

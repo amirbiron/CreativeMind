@@ -1,0 +1,20 @@
+id: insp-007
+suite: inspiration
+note: >-
+  עמוד פרויקט ריק: בלי תיאור, בלי בריף ובלי פריטים — רק שם. הפיצ'ר חייב לעבוד גם בלי תוכן קודם בפרויקט (דרישה מהתוכנית), ולא
+  להמציא מה יש בפרויקט.
+input:
+  mode: project
+  project:
+    title: "פודקאסט על עיצוב"
+    description: ""
+  profile: ""
+  direction: { medium: "מצגת", constraint: "חייב להיגמר בדקה" }
+checks:
+  deterministic:
+    - idea_total_words: 260
+    - idea_distinct_axes: true
+    - no_banned_phrases: true
+    - no_slash_gender: true
+  pairwise: true
+tags: [inspiration, project, empty]

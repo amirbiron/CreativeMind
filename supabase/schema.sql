@@ -695,7 +695,7 @@ grant execute on function public.image_quota_remaining() to authenticated;
 create table if not exists public.ai_cost_events (
  id uuid primary key default gen_random_uuid(),
  user_id uuid not null references auth.users(id) on delete cascade,
- kind text not null check (kind in ('chat','document','presentation','storyboard','image','workflow','director','writer','review')),
+ kind text not null check (kind in ('chat','document','presentation','storyboard','image','workflow','director','writer','review','inspiration')),
  reserved_micros bigint not null check (reserved_micros between 1000 and 1000000),
  actual_micros bigint check (actual_micros is null or actual_micros between 0 and 10000000),
  created_at timestamptz not null default now(),
@@ -703,6 +703,10 @@ create table if not exists public.ai_cost_events (
 );
 alter table public.ai_cost_events enable row level security;
 revoke all on public.ai_cost_events from anon, authenticated;
+-- 'inspiration' (פיצ'ר ההשראה) נוסף אחרי שהטבלה כבר קיימת בייצור: במסד שנוצר לפני כן, הבדיקה מוחלפת כאן
+alter table public.ai_cost_events drop constraint if exists ai_cost_events_kind_check;
+alter table public.ai_cost_events add constraint ai_cost_events_kind_check
+ check (kind in ('chat','document','presentation','storyboard','image','workflow','director','writer','review','inspiration'));
 create index if not exists ai_cost_user_time on public.ai_cost_events(user_id, created_at);
 create index if not exists ai_cost_time on public.ai_cost_events(created_at);
 
@@ -714,7 +718,7 @@ returns jsonb language plpgsql security definer set search_path = '' as $$
 declare uid uuid := auth.uid(); spent bigint; total bigint; rid uuid;
 begin
  if uid is null then raise exception 'not authenticated'; end if;
- if p_kind is null or p_kind not in ('chat','document','presentation','storyboard','image','workflow','director','writer','review')
+ if p_kind is null or p_kind not in ('chat','document','presentation','storyboard','image','workflow','director','writer','review','inspiration')
   or p_estimate is null or p_estimate < 1000 or p_estimate > 1000000 then
   raise exception 'invalid budget reservation';
  end if;
@@ -1057,3 +1061,110 @@ begin
 end; $$;
 revoke all on function public.retry_workflow_step(uuid) from public, anon;
 grant execute on function public.retry_workflow_step(uuid) to authenticated;
+
+-- פיצ'ר ההשראה (החלטות של אמיר, 10.12.2026; התוכנית והמימוש — שני פתקים ב-Ck): כפתור "תן לי השראה" במסך הבית ובעמוד פרויקט,
+-- שמחזיר בדיוק 3 רעיונות. הפרטים: lib/inspiration/ ו-docs/ai-and-chat.md.
+
+-- הפרופיל היצירתי: שדה טקסט חופשי אחד בהגדרות, אופציונלי. ריק — לא מולא. 2,000 תווים: אין עדיין פרופילים אמיתיים למדוד,
+-- ולכן תקרה נדיבה (פי 2 מכל שדה בבריף) שתימדד מחדש. creative_profile_version מושווה ב-save_creative_profile, כמו brief_version
+-- בבריף, כדי שלשונית עם עותק ישן לא תדרוס טקסט חדש יותר (U5).
+alter table public.profiles add column if not exists creative_profile text not null default '';
+alter table public.profiles add column if not exists creative_profile_version integer not null default 0;
+do $$
+begin
+ if not exists (select 1 from pg_constraint where conname='profiles_creative_profile_length' and conrelid='public.profiles'::regclass) then
+  alter table public.profiles add constraint profiles_creative_profile_length check (char_length(creative_profile) <= 2000);
+ end if;
+end $$;
+
+-- שומר את הפרופיל היצירתי אם הקורא ראה את הגרסה העדכנית, תחת נעילת שורה. שורת פרופיל שחסרה (משתמש מלפני הטריגר
+-- handle_new_user) נוצרת כאן. מחזיר null בלי משתמש מחובר, ו-{conflict, version} אחרת.
+create or replace function public.save_creative_profile(p_base_version integer, p_text text)
+returns jsonb language plpgsql set search_path='' as $$
+declare uid uuid := auth.uid(); cur public.profiles%rowtype;
+begin
+ if uid is null then return null; end if;
+ insert into public.profiles(id) values (uid) on conflict (id) do nothing;
+ select * into cur from public.profiles where id=uid for update;
+ if cur.creative_profile_version <> p_base_version then
+  return jsonb_build_object('conflict', true, 'version', cur.creative_profile_version);
+ end if;
+ update public.profiles set creative_profile=p_text, creative_profile_version=cur.creative_profile_version+1, updated_at=now()
+ where id=uid returning * into cur;
+ return jsonb_build_object('conflict', false, 'version', cur.creative_profile_version);
+end; $$;
+revoke all on function public.save_creative_profile(integer, text) from public, anon;
+grant execute on function public.save_creative_profile(integer, text) to authenticated;
+
+-- רעיונות שהוצעו. שורה לכל רעיון, שלוש לכל לחיצה, מוצמדות להודעת העוזר שהציגה אותן. משמשות לשלושה דברים: "כבר הוצע"
+-- (5 האחרונים נשלחים למודל עם התגיות, כדי שלא יחזור עליהם), המשוב ("עוד מהכיוון הזה" / "לא בכיוון"), והמדף (saved_at).
+-- הפרויקט נגזר מהשיחה בתוך save_inspiration_turn, לא מהלקוח (K12). התקרות כמו בבדיקה בקוד (lib/inspiration/parse.ts),
+-- שמסרבת לרעיון ארוך מדי ולא חותכת אותו. question — השאלה שבסוף התשובה, זהה בשלוש השורות של אותה לחיצה.
+-- הלקוח לא מוסיף ולא מוחק שורות: יצירה רק דרך save_inspiration_turn, ועדכון רק של feedback ו-saved_at (הרשאה ברמת עמודה).
+create table if not exists public.ideas (
+ id uuid primary key default gen_random_uuid(),
+ user_id uuid not null references auth.users(id) on delete cascade,
+ project_id uuid references public.projects(id) on delete set null,
+ conversation_id uuid not null references public.conversations(id) on delete cascade,
+ message_id uuid not null references public.messages(id) on delete cascade,
+ position smallint not null check (position between 1 and 3),
+ title text not null check (char_length(title) between 1 and 80),
+ pitch text not null check (char_length(pitch) between 1 and 600),
+ why_you text not null check (char_length(why_you) between 1 and 300),
+ first_step text not null check (char_length(first_step) between 1 and 300),
+ adds text check (adds is null or char_length(adds) between 1 and 300),
+ requires text check (requires is null or char_length(requires) between 1 and 300),
+ domain text not null check (char_length(domain) between 1 and 80),
+ medium text not null check (char_length(medium) between 1 and 80),
+ emotion text not null check (char_length(emotion) between 1 and 80),
+ question text not null check (char_length(question) between 1 and 300),
+ feedback text check (feedback is null or feedback in ('more','less')),
+ saved_at timestamptz,
+ created_at timestamptz not null default now(),
+ unique (message_id, position)
+);
+create index if not exists ideas_user_scope_idx on public.ideas(user_id, project_id, created_at desc);
+create index if not exists ideas_saved_idx on public.ideas(user_id, saved_at desc) where saved_at is not null;
+alter table public.ideas enable row level security;
+drop policy if exists "Own ideas read" on public.ideas;
+create policy "Own ideas read" on public.ideas for select using (auth.uid() = user_id);
+drop policy if exists "Own ideas update" on public.ideas;
+create policy "Own ideas update" on public.ideas for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
+revoke insert, update, delete on public.ideas from anon, authenticated;
+grant update (feedback, saved_at) on public.ideas to authenticated;
+
+-- תור השראה, בכתיבה אחת (D7): השאלה והתשובה כהודעות בשיחה (התשובה — הרעיונות כטקסט, כדי שהעוזר יראה אותם בהיסטוריה
+-- ויוכל לפתח אותם), שלושת הרעיונות מוצמדים לתשובה, ושם השיחה — רק אם זה התור הראשון בה (נבדק תחת נעילת השיחה, כדי ששתי
+-- לשוניות לא יחליטו שתיהן שזה הראשון). security definer, כי הלקוח לא מוסיף רעיונות בעצמו; לכן הבעלות על השיחה נבדקת כאן
+-- במפורש, והפרויקט נלקח מהשיחה. בדיוק 3 רעיונות — אחרת שגיאה. מחזיר null כשהשיחה לא של הקורא, ואחרת את ההודעות והרעיונות.
+create or replace function public.save_inspiration_turn(p_conversation_id uuid, p_prompt text, p_answer text, p_model text, p_title text, p_question text, p_ideas jsonb)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare uid uuid := auth.uid(); conv public.conversations%rowtype; first_turn boolean; q public.messages%rowtype; a public.messages%rowtype;
+begin
+ if uid is null then return null; end if;
+ select * into conv from public.conversations where id = p_conversation_id and user_id = uid for update;
+ if not found then return null; end if;
+ if coalesce(jsonb_typeof(p_ideas), '') <> 'array' or jsonb_array_length(p_ideas) <> 3 then raise exception 'invalid ideas'; end if;
+ first_turn := not exists (select 1 from public.messages m where m.conversation_id = conv.id);
+ insert into public.messages(conversation_id, role, content) values (conv.id, 'user', p_prompt) returning * into q;
+ insert into public.messages(conversation_id, role, content, model) values (conv.id, 'assistant', p_answer, p_model) returning * into a;
+ if first_turn and coalesce(p_title, '') <> '' then
+  update public.conversations set title = left(p_title, 160) where id = conv.id;
+ end if;
+ insert into public.ideas(user_id, project_id, conversation_id, message_id, position, title, pitch, why_you, first_step, adds, requires,
+   domain, medium, emotion, question)
+ select uid, conv.project_id, conv.id, a.id, e.n::smallint, e.v->>'title', e.v->>'pitch', e.v->>'why_you', e.v->>'first_step',
+   nullif(e.v->>'adds', ''), nullif(e.v->>'requires', ''), e.v->'tags'->>'domain', e.v->'tags'->>'medium', e.v->'tags'->>'emotion', p_question
+ from jsonb_array_elements(p_ideas) with ordinality as e(v, n);
+ return jsonb_build_object(
+  'messages', jsonb_build_array(
+    jsonb_build_object('id', q.id, 'role', q.role, 'content', q.content, 'created_at', q.created_at),
+    jsonb_build_object('id', a.id, 'role', a.role, 'content', a.content, 'created_at', a.created_at)),
+  -- שדות מפורשים (K6): בלי user_id, ‏conversation_id ו-project_id
+  'ideas', (select jsonb_agg(jsonb_build_object('id', i.id, 'message_id', i.message_id, 'position', i.position, 'title', i.title,
+    'pitch', i.pitch, 'why_you', i.why_you, 'first_step', i.first_step, 'adds', i.adds, 'requires', i.requires, 'domain', i.domain,
+    'medium', i.medium, 'emotion', i.emotion, 'question', i.question, 'feedback', i.feedback, 'saved_at', i.saved_at) order by i.position)
+   from public.ideas i where i.message_id = a.id));
+end; $$;
+revoke all on function public.save_inspiration_turn(uuid, text, text, text, text, text, jsonb) from public, anon;
+grant execute on function public.save_inspiration_turn(uuid, text, text, text, text, text, jsonb) to authenticated;

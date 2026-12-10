@@ -21,16 +21,17 @@ import type { WorkProfile } from "./work-profiles.ts";
  */
 
 /**
- * המשפט של הכלי בעמוד הבית ("כתיבה חכמה", "מעבדת רעיונות"). לפי המפרט הכפתורים האלה יטענו Playbook, וה-Playbooks
- * ייכתבו בהמשך; עד אז — החלטה של אמיר מ-9.12.2026 — נשאר המשפט הקצר שהיה בהם, מילה במילה. בלי כלי ("chat") אין משפט:
- * הכרטיס עצמו מכסה את זה. מה שהיה לפני המשפטים ("אתה CreativeMind AI. השב בעברית.") ירד, כי הכרטיס והשכבות אומרים את זה.
+ * המשפט של הכלי בעמוד הבית ("כתיבה חכמה"). לפי המפרט הכפתורים האלה יטענו Playbook, וה-Playbooks ייכתבו בהמשך; עד אז —
+ * החלטה של אמיר מ-9.12.2026 — נשאר המשפט הקצר שהיה בהם, מילה במילה. בלי כלי ("chat") אין משפט: הכרטיס עצמו מכסה את זה.
+ * מה שהיה לפני המשפטים ("אתה CreativeMind AI. השב בעברית.") ירד, כי הכרטיס והשכבות אומרים את זה.
+ * "מעבדת רעיונות" (המשפט "התמקד בסיעור מוחות") הוחלפה בכפתור ההשראה (lib/inspiration/, החלטה של אמיר מ-10.12.2026). דפדפן
+ * ישן שעוד שולח "ideas" מקבל את העוזר הרגיל: homeTask הופך ערך לא מוכר ל-"chat".
  */
 const HOME_FOCUS = {
   writing: { id: "home-focus-writing", version: 1, text: "התמקד בכתיבה" },
-  ideas: { id: "home-focus-ideas", version: 1, text: "התמקד בסיעור מוחות" },
 } as const satisfies Record<string, PromptBlock>;
 
-const HOME_TASKS = ["writing", "ideas", "chat"] as const;
+const HOME_TASKS = ["writing", "chat"] as const;
 export type HomeTask = (typeof HOME_TASKS)[number];
 
 /** כל בלוקי העוזרים — בשביל רשימת הגרסאות (lib/prompts/registry.ts) */

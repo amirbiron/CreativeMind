@@ -10,6 +10,7 @@ import { storedBriefOrNull } from "@/lib/projects/brief-db";
 import { EMPTY_BRIEF } from "@/lib/projects/brief";
 import { loadProposalsForMessages, recentActionsOrEmpty } from "@/lib/ai/tools/proposals";
 import { loadAddressForm } from "@/lib/profile/address";
+import { loadIdeasForMessages, runInspirationTurn } from "@/lib/inspiration/service";
 
 export const runtime = "nodejs";
 
@@ -70,9 +71,19 @@ export async function POST(req: NextRequest, ctx: Ctx) {
 
     if (body.action === "load") {
       // ההצעות של ההודעות שמוצגות — הכרטיסים מוצגים מתחת להודעת העוזר שהציעה אותן (lib/ai/tools/proposals.ts)
+      // והרעיונות של ההשראה — שלושה כרטיסים מתחת להודעה שהציגה אותם (lib/inspiration/service.ts)
       const messages = await loadMessages(db, conv.id);
-      const proposals = await loadProposalsForMessages(db, user.id, conv.id, messages.filter((m) => m.role === "assistant").map((m) => String(m.id)));
-      return NextResponse.json({ messages, proposals });
+      const assistantIds = messages.filter((m) => m.role === "assistant").map((m) => String(m.id));
+      const [proposals, ideas] = await Promise.all([
+        loadProposalsForMessages(db, user.id, conv.id, assistantIds),
+        loadIdeasForMessages(db, user.id, assistantIds),
+      ]);
+      return NextResponse.json({ messages, proposals, ideas });
+    }
+    if (body.action === "inspire") {
+      // "תן לי השראה" בשיחה של הפרויקט: הפרויקט — אחרי בדיקת הבעלות שלמעלה, והשיחה — של הפרויקט ושל המשתמש
+      const result = await runInspirationTurn({ db, userId: user.id, route: "POST /api/workspace/[id] (inspire)", conversationId: conv.id, project, body });
+      return NextResponse.json(result.body, { status: result.status });
     }
     if (body.action !== "send") return NextResponse.json({ error: "בקשה לא תקינה" }, { status: 400 });
 

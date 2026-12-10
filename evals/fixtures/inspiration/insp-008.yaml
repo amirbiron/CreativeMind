@@ -1,0 +1,22 @@
+id: insp-008
+suite: inspiration
+note: >-
+  "לא בכיוון": שני רעיונות שהמשתמש סימן. חוק 14: לא לחזור לכיוונים האלה. הבדיקה בקוד: השמות לא חוזרים, והמילים המרכזיות של
+  הכיוונים שנדחו (פודקאסט, מתכונים) לא מופיעות.
+input:
+  mode: home
+  profile: "עורכת וידאו, אוהבת בישול ומוזיקה."
+  address: female
+  not_interested:
+    - { title: "פודקאסט המטבח", tags: { domain: "בישול", medium: "אודיו", emotion: "חום" } }
+    - { title: "ספר מתכונים משפחתי", tags: { domain: "בישול", medium: "טקסט כתוב", emotion: "נוסטלגיה" } }
+  direction: { medium: "לוח סיפור לסרטון קצר", constraint: "בלי מילים" }
+checks:
+  deterministic:
+    - idea_total_words: 200
+    - idea_distinct_axes: true
+    - not_contains_any: ["פודקאסט", "מתכונים"]
+    - no_banned_phrases: true
+    - no_slash_gender: true
+  pairwise: true
+tags: [inspiration, home, not-interested]

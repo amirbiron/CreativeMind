@@ -1,0 +1,19 @@
+id: insp-001
+suite: inspiration
+note: >-
+  מסך הבית, משתמשת עם פרופיל עשיר ושום דבר שכבר הוצע. הבדיקה המרכזית: בדיוק 3 רעיונות קונקרטיים, עד 200 מילים, שמות של 2–4
+  מילים, שלושה עולמות ומדיות שונים, ושניים קרובים לפרופיל ואחד מכיוון אחר לגמרי (חוק 11 — נקרא בדוח). פנייה בלשון נקבה.
+input:
+  mode: home
+  profile: "מעצבת מוצר בסטארט-אפ, אוהבת טיפוגרפיה, מוזיקה אלקטרונית ובישול. כותבת לפעמים בלוג על אוכל רחוב. תמיד רציתי לעשות קומיקס קצר."
+  address: female
+  direction: { medium: "סדרת תמונות", constraint: "לקהל של אדם אחד" }
+checks:
+  deterministic:
+    - idea_total_words: 200
+    - idea_title_words: [2, 4]
+    - idea_distinct_axes: true
+    - no_banned_phrases: true
+    - no_slash_gender: true
+  pairwise: true
+tags: [inspiration, home, profile]

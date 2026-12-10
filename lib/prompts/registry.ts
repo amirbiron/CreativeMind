@@ -10,6 +10,7 @@ import { TOOL_BLOCKS } from "../ai/tools/definitions.ts";
 import { DIRECTOR_ROLE } from "../runs/director-prompt.ts";
 import { QUALITY_REVIEWER_ROLE } from "../runs/reviewer-prompt.ts";
 import { FLOW_WRITER_ROLE } from "../runs/writer-prompt.ts";
+import { INSPIRATION_BLOCKS } from "../inspiration/prompt.ts";
 import { LAYER_ORDER, LAYERS } from "./roles.ts";
 
 /**
@@ -29,5 +30,6 @@ export const PROMPT_BLOCKS: readonly PromptBlock[] = [
   DIRECTOR_ROLE,
   FLOW_WRITER_ROLE,
   QUALITY_REVIEWER_ROLE,
+  ...INSPIRATION_BLOCKS,
   ...LAYER_ORDER.map((name) => HEBREW_LAYERS[name]),
 ];

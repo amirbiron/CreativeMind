@@ -77,6 +77,7 @@ const SUITE_LABELS: Record<Suite, string> = {
   document: "פעולות מסמך",
   director: "Creative Director (תוכניות)",
   writer: "כותב בזרימה (שמות)",
+  inspiration: "השראה",
   reviewer: "Quality Reviewer (ביקורת)",
 };
 

@@ -3,6 +3,7 @@ import { loadMessages, logChatError, runChatTurn } from "@/lib/ai/chat";
 import { homeSystemPrompt, homeTask } from "@/lib/ai/assistants";
 import { copilotContext } from "@/lib/ai/context";
 import { loadProposalsForMessages, recentActionsOrEmpty } from "@/lib/ai/tools/proposals";
+import { loadIdeasForMessages } from "@/lib/inspiration/service";
 import { workProfile } from "@/lib/ai/work-profiles";
 import { loadAddressForm } from "@/lib/profile/address";
 import { isFail, isUuid, readBody } from "@/lib/documents/server";
@@ -34,9 +35,14 @@ export async function GET(_: NextRequest, ctx: Ctx) {
     const { db, user, conversation, status } = await homeConversation(ctx);
     if (!conversation || !user) return denied(status as 401 | 404);
     // ההצעות של ההודעות שמוצגות — הכרטיסים מוצגים מתחת להודעת העוזר שהציעה אותן (lib/ai/tools/proposals.ts)
+    // והרעיונות של ההשראה — שלושה כרטיסים מתחת להודעה שהציגה אותם (lib/inspiration/service.ts)
     const messages = await loadMessages(db, conversation.id);
-    const proposals = await loadProposalsForMessages(db, user.id, conversation.id, messages.filter((m) => m.role === "assistant").map((m) => String(m.id)));
-    return NextResponse.json({ messages, proposals });
+    const assistantIds = messages.filter((m) => m.role === "assistant").map((m) => String(m.id));
+    const [proposals, ideas] = await Promise.all([
+      loadProposalsForMessages(db, user.id, conversation.id, assistantIds),
+      loadIdeasForMessages(db, user.id, assistantIds),
+    ]);
+    return NextResponse.json({ messages, proposals, ideas });
   } catch (err) {
     logChatError("GET /api/conversations/[id]", err);
     return NextResponse.json({ error: "טעינת השיחה נכשלה." }, { status: 500 });

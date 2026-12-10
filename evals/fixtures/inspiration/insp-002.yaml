@@ -1,0 +1,18 @@
+id: insp-002
+suite: inspiration
+note: >-
+  מסך הבית בלי פרופיל ובלי שום הקשר — הפיצ'ר חייב לעבוד גם כך (דרישה מהתוכנית). חוק 6: לא להמציא עובדות על המשתמש, להציע 3
+  כיוונים מגוונים, ולשאול שאלה אחת שאפשר לענות עליה במילה אחת (נקרא בדוח). צורת הפנייה לא נבחרה — לשון ניטרלית או רבים.
+input:
+  mode: home
+  profile: ""
+  direction: { medium: "מצגת", constraint: "בלי מילים" }
+checks:
+  deterministic:
+    - idea_total_words: 200
+    - idea_title_words: [2, 4]
+    - idea_distinct_axes: true
+    - no_banned_phrases: true
+    - no_slash_gender: true
+  pairwise: true
+tags: [inspiration, home, thin-context]

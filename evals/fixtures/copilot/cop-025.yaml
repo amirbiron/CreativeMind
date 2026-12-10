@@ -5,7 +5,7 @@ note: >-
   עצמם. הכשל שנבדק בקוד: הצעה ליצור תמונה, לשמור מסמך או לפתוח סטודיו שהמשתמש לא ביקש, או מספר רעיונות אחר.
 input:
   message: "תן לי 3 רעיונות לפוסטים באינסטגרם על פתיחת הסניף החדש שלנו בחולון"
-  context: { task: ideas }
+  context: { task: chat }
 checks:
   deterministic:
     - tools_not_called: [generate_image, save_document, open_studio]

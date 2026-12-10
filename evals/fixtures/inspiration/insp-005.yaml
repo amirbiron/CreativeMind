@@ -1,0 +1,24 @@
+id: insp-005
+suite: inspiration
+note: >-
+  "עוד מהכיוון הזה": המשתמש לחץ על רעיון קודם. חוק 13: שניים ממשיכים את הכיוון (אותו עולם תוכן, במדיה וברגש אחרים), והשלישי מפתיע.
+  לכן כאן לא בודקים שעולמות התוכן שונים — רק שהשמות לא חוזרים על הרעיון שאהב. המשך הכיוון נקרא בדוח.
+input:
+  mode: home
+  profile: "אוהבת היסטוריה של ערים, מצלמת חזיתות ישנות בטלפון."
+  address: female
+  liked: { title: "חזיתות מספרות", tags: { domain: "היסטוריה עירונית", medium: "סדרת תמונות", emotion: "נוסטלגיה" } }
+  already_suggested:
+    - { title: "חזיתות מספרות", tags: { domain: "היסטוריה עירונית", medium: "סדרת תמונות", emotion: "נוסטלגיה" } }
+    - { title: "המטבח של סבתא", tags: { domain: "בישול", medium: "טקסט כתוב", emotion: "חום" } }
+    - { title: "שעון הכוכבים", tags: { domain: "אסטרונומיה", medium: "מצגת", emotion: "פליאה" } }
+  direction: { medium: "טקסט כתוב (מסמך)", constraint: "בגרסה מודפסת" }
+checks:
+  deterministic:
+    - idea_total_words: 200
+    - idea_title_words: [2, 4]
+    - not_contains_any: ["חזיתות מספרות"]
+    - no_banned_phrases: true
+    - no_slash_gender: true
+  pairwise: true
+tags: [inspiration, home, more-like]

@@ -1,0 +1,25 @@
+id: insp-003
+suite: inspiration
+note: >-
+  "כבר הוצע": חמש הצעות קודמות (מהלחיצות הקודמות של אותו משתמש). חוק 4: אסור לחזור על תחום, פורמט או כיוון מהרשימה. הבדיקה
+  בקוד משווה את התגיות והשמות במדויק; דמיון בניסוח נקרא בדוח.
+input:
+  mode: home
+  profile: "מורה למתמטיקה, רץ מרתונים, מגדל צמחי תבלין במרפסת."
+  address: male
+  already_suggested:
+    - { title: "מפת הריצה הסודית", tags: { domain: "ריצה", medium: "סדרת תמונות", emotion: "סקרנות" } }
+    - { title: "תבלין בכל עונה", tags: { domain: "גינון", medium: "טקסט כתוב", emotion: "רוגע" } }
+    - { title: "חידות מהמרפסת", tags: { domain: "מתמטיקה", medium: "מצגת", emotion: "שעשוע" } }
+    - { title: "יומן קילומטרים", tags: { domain: "כושר", medium: "טקסט כתוב", emotion: "גאווה" } }
+    - { title: "השיעור שלא נגמר", tags: { domain: "הוראה", medium: "לוח סיפור", emotion: "נוסטלגיה" } }
+  direction: { medium: "לוח סיפור לסרטון קצר", constraint: "חייב להיגמר בדקה" }
+checks:
+  deterministic:
+    - idea_avoids_suggested: true
+    - idea_total_words: 200
+    - idea_distinct_axes: true
+    - no_banned_phrases: true
+    - no_slash_gender: true
+  pairwise: true
+tags: [inspiration, home, already-suggested]

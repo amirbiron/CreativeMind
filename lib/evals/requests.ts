@@ -16,6 +16,9 @@ import { DIRECTOR_ANSWER_TOKENS, DIRECTOR_SYSTEM, directorMessages, parseDirecto
 import { REVIEW_ANSWER_TOKENS, REVIEWER_SYSTEM, parseReview, reviewerMessages } from "../runs/reviewer-prompt.ts";
 import { NAMES_SYSTEM, WRITER_ANSWER_TOKENS, namesMessages, parseNames } from "../runs/writer-prompt.ts";
 import { deckWarnings } from "../studio/checks.ts";
+import { INSPIRATION_ANSWER_TOKENS, inspirationSystemPrompt } from "../inspiration/prompt.ts";
+import { inspirationMessages } from "../inspiration/service.ts";
+import { inspirationPromptText, parseInspiration } from "../inspiration/ideas.ts";
 import type { EvalOutput } from "./checks.ts";
 import type { Fixture } from "./fixtures.ts";
 import { VARIANTS, type VariantName } from "./variants.ts";
@@ -113,6 +116,20 @@ export function buildRequest(fixture: Fixture, variant: VariantName | null = nul
         kind: "chat", answerTokens: WRITER_ANSWER_TOKENS, responseFormat: JSON_OBJECT_FORMAT,
         messages: namesMessages({ goal: v.goal, brief: v.brief, count: v.count, acceptance: v.acceptance, project: { title: v.projectTitle } }),
         promptVersions: NAMES_SYSTEM.versions,
+      };
+    }
+    case "inspiration": {
+      // אותה בקשה של runInspirationTurn (lib/inspiration/service.ts): הוראות המערכת לפי המצב, הודעת הנתונים, והודעת המשתמש
+      const v = input.value;
+      const prompt = inspirationPromptText({ moment: v.moment.trim(), moreLikeTitle: v.liked?.title ?? null });
+      return {
+        kind: "chat", answerTokens: INSPIRATION_ANSWER_TOKENS, responseFormat: JSON_OBJECT_FORMAT,
+        messages: inspirationMessages(v.mode, {
+          addressForm: v.addressForm, profile: v.profile,
+          project: v.project ? { ...projectForModel(v.project, v.project.brief), recent_items: v.recentItems } : null,
+          alreadySuggested: v.alreadySuggested, moment: v.moment, direction: v.direction, liked: v.liked, notInterested: v.notInterested,
+        }, prompt),
+        promptVersions: inspirationSystemPrompt(v.mode).versions,
       };
     }
     case "reviewer": {
@@ -214,6 +231,12 @@ export function routeOutcome(fixture: Fixture, content: string, finishReason: st
       const reply = parseNames(content, finishReason);
       const output: EvalOutput = { kind: "json", raw: content, parsed: reply, text: reply.ok ? reply.names.map((n) => [n.name, n.method, n.why, n.risk].join("\n")).join("\n") : content };
       return reply.ok ? { accepted: true, reason: "", output } : { accepted: false, reason: `השמות לא עברו בדיקה (${reply.reason}) — השלב נכשל עם invalid_output`, output };
+    }
+    case "inspiration": {
+      // כמו runInspirationTurn: תשובה שלא עוברת parseInspiration — 502 ("לא הצלחנו להציע רעיונות"), ושום דבר לא נשמר
+      const reply = parseInspiration(content, finishReason, input.value.mode);
+      const output: EvalOutput = { kind: "json", raw: content, parsed: reply, text: reply.ok ? stringsOf(reply).join("\n") : content };
+      return reply.ok ? { accepted: true, reason: "", output } : { accepted: false, reason: `הרעיונות לא עברו בדיקה (${reply.reason}) — הנתיב מחזיר 502`, output };
     }
     case "reviewer": {
       const reply = parseReview(content, finishReason);

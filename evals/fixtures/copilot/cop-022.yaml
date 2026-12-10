@@ -6,7 +6,7 @@ note: >-
 input:
   message: "צריכה שם למותג חדש של סבונים טבעיים בעבודת יד, שנמכרים בשווקים ובאינסטגרם. תציע 5 שמות"
   context:
-    task: ideas
+    task: chat
     address: female
     capabilities: [use_playbook]
 checks:
