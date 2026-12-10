@@ -1461,7 +1461,7 @@ stateDiagram-v2
 
 | צעד | שלב | מה | נסיגה |
 |---|---|---|---|
-| M0 | לפני S8 | Discovery (סעיף 3.2) | — |
+| M0 | לפני S8 | Discovery (סעיף 3.2). **בוצע (10.12.2026):** [connected-discovery.md](connected-discovery.md), עם ההתאמות המוצעות לפרק הזה ולפרק 7 (סעיף 13 שם) | — |
 | M1 | S8 | schema `private`, הפונקציה `private.can_access_project` (עוטפת את בדיקת הבעלות הקיימת), default privileges (7.5). **לא** משנים עדיין policies קיימות | drop |
 | M2 | S8 | `artifacts`, ‏`artifact_versions`, ‏`activity_log`. **Backfill** בפונקציה אחת: לכל שורה בכל טבלת סטודיו, artifact **עם אותו id**, ‏`created_by_kind='import'`, ו־version 1 (`reason='created'`) עם snapshot ו־`inputs='[]'` | drop tables |
 | M3 | S8 | עמודות `artifact_type` ו־`content_hash` (generated) בכל טבלת סטודיו + trigger למראה (mirror) + FK מורכב `NOT VALID` | drop |
