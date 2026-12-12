@@ -1098,7 +1098,7 @@ grant execute on function public.save_creative_profile(integer, text) to authent
 
 -- רעיונות שהוצעו. שורה לכל רעיון, שלוש לכל לחיצה, מוצמדות להודעת העוזר שהציגה אותן. משמשות לשלושה דברים: "כבר הוצע"
 -- (5 האחרונים נשלחים למודל עם התגיות, כדי שלא יחזור עליהם), המשוב ("עוד מהכיוון הזה" / "לא בכיוון"), והמדף (saved_at).
--- הפרויקט נגזר מהשיחה בתוך save_inspiration_turn, לא מהלקוח (K12). התקרות כמו בבדיקה בקוד (lib/inspiration/parse.ts),
+-- הפרויקט נגזר מהשיחה בתוך save_inspiration_turn, לא מהלקוח (K12). התקרות כמו בבדיקה בקוד (parseInspiration ב-lib/inspiration/ideas.ts),
 -- שמסרבת לרעיון ארוך מדי ולא חותכת אותו. question — השאלה שבסוף התשובה, זהה בשלוש השורות של אותה לחיצה.
 -- הלקוח לא מוסיף ולא מוחק שורות: יצירה רק דרך save_inspiration_turn, ועדכון רק של feedback ו-saved_at (הרשאה ברמת עמודה).
 create table if not exists public.ideas (

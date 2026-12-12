@@ -19,6 +19,8 @@ export function isInspirationRequest(body) {
 export function createInspirationStore({ userId, projectId, homeConversationId, messages, nextSeq }) {
   const ideas = [];
   const profile = { text: "", version: 0 };
+  // profileColumns: false — כמו בייצור כשהקוד עלה לפני השינויים במסד: קריאה של עמודות הפרופיל היצירתי נכשלת (400, ‏42703)
+  const schema = { profileColumns: true };
   // השיחות שההשראה מכירה, והפרויקט של כל אחת — save_inspiration_turn גוזר ממנה את הפרויקט, כמו הפונקציה במסד
   const conversations = new Map([[homeConversationId, null], [PROJECT_CONVERSATION_ID, projectId]]);
   const titled = new Set();
@@ -74,5 +76,5 @@ export function createInspirationStore({ userId, projectId, homeConversationId, 
     return JSON.stringify({ ideas: ideasOut, question: "איזה מהם מתחשק?" });
   }
 
-  return { ideas, profile, rpc, completion, view, conversations, calls: () => calls };
+  return { ideas, profile, schema, rpc, completion, view, conversations, calls: () => calls };
 }
