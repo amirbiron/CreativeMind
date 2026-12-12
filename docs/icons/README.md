@@ -1,16 +1,21 @@
 # CreativeMind favicon
 
-העלו את כל הקבצים בתיקייה לשורש האתר, והוסיפו ל-<head>:
+## איפה הקבצים שבשימוש
 
-```html
-<link rel="icon" href="/favicon.ico" sizes="48x48">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="manifest" href="/site.webmanifest">
-```
+שלושה קבצים מהחבילה עברו לתיקייה `app/`, ו-Next.js מוסיף לבד את תגיות ה-`<link>` שלהם ל-`<head>` של כל עמוד (מוסכמת הקבצים של Next, בלי קוד ב-`layout.tsx`):
 
-- favicon.svg: הגרסה הראשית. ה-C מתחלף לקרם במצב כהה.
-- favicon.ico: 16/32/48, לדפדפנים ישנים.
-- favicon-16.png, favicon-32.png: גיבוי PNG.
-- apple-touch-icon.png: 180×180, על רקע קרם (iOS לא תומך ברקע שקוף).
-- icon-192.png, icon-512.png + site.webmanifest: לאנדרואיד ולהוספה למסך הבית.
+| הקובץ באתר | השם בחבילה המקורית | מה הוא עושה |
+| --- | --- | --- |
+| `app/icon.svg` | `favicon.svg` | האייקון הראשי בלשונית הדפדפן. ה-C נצבע בקרם (`#f4f1ea`) כשהדפדפן או המערכת במצב כהה. |
+| `app/favicon.ico` | `favicon.ico` | גיבוי לדפדפנים שלא מציגים SVG בלשונית. |
+| `app/apple-icon.png` | `apple-touch-icon.png` | 180×180 על רקע קרם, לאייקון במסך הבית של אייפון ואייפד. |
+
+כדי להחליף את האייקון: מחליפים את הקבצים ב-`app/` באותם שמות. לקבצים `icon.svg` ו-`apple-icon.png` מוסיף Next לכתובת חותמת של התוכן, כך שדפדפן שכבר שמר את הגרסה הקודמת יטען את החדשה.
+
+## מה תוקן בקובץ ה-SVG
+
+ב-README המקורי של החבילה נכתב שה-C מתחלף לקרם במצב כהה, אבל בקובץ עצמו לא היה כלל כזה: הצבע הכהה (`#000141`) היה קבוע, ובלשונית כהה ה-C כמעט נעלם. נוסף כלל `prefers-color-scheme: dark`, והוסר הצבע הקבוע שהיה כתוב ישירות על הקו (הוא גובר על כללי CSS רגילים, ולכן היה מבטל את התיקון). הוסרה גם חתימת המקור (C2PA) שהייתה מוטמעת בקובץ: היא מאמתת את התוכן המקורי, ואחרי השינוי כבר לא הייתה תואמת לו.
+
+## מה נשאר כאן ולא בשימוש
+
+`site.webmanifest`, `icon-192.png` ו-`icon-512.png` שייכים להתקנת האתר כאפליקציה במסך הבית (נפתח בלי שורת כתובת). הוחלט לא להפעיל את זה כרגע, ולכן הם לא מוגשים באתר. `favicon-16.png` ו-`favicon-32.png` הם גיבוי PNG שה-`.ico` כבר מכסה. אם יוחלט להפעיל את ההתקנה כאפליקציה, הדרך של Next היא קובץ `app/manifest.ts`, ואת שני קובצי ה-PNG מעבירים ל-`public/`. עדיף `manifest.ts` על העתקת `site.webmanifest` כמו שהוא ל-`app/manifest.webmanifest`: את הקובץ הסטטי Next מגיש בפרודקשן עם מטמון של שנה (`immutable`) בכתובת בלי חותמת תוכן, כך שעדכון שלו לא יגיע לדפדפנים ששמרו אותו, ואילו את `manifest.ts` הוא מגיש עם `must-revalidate` (מקור: `next/dist/build/webpack/loaders/next-metadata-route-loader.js` בגרסה 15.5.29, הפונקציות `getStaticAssetRouteCode` ו-`getDynamicTextRouteCode`).
