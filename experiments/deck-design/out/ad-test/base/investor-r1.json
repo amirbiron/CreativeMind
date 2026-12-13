@@ -1,0 +1,125 @@
+{
+  "name_he": "התפר שמחזיר את הרצף",
+  "concept_he": "המצגת נראית כמו גיליון בקרה שבו פס אחד נקטע, חוזר לאותו קו, ומפנה מקום למדד שמראה מה השתנה.",
+  "rationale_he": "המשקיעים צריכים להבחין בין מוצר שכבר נמכר, תוצאות פיילוט לדוגמה ותוכנית שהסבב נועד לממן. התפר ממחיש מה מבדיל תיקון מהתראה: הרצף לא רק מסומן כשבור, אלא חוזר לפעול. היררכיה טיפוגרפית קבועה שומרת את סטטוס הנתון צמוד למספר, כך שגם בהצגה חיה ברור מה מתואר כתוצאה, מהו אומדן ומה מוצג כתחזית.",
+  "alternatives": [
+    {
+      "name_he": "יומן חריגות",
+      "concept_he": "רישום מול רישום, כמו ביומן תפעול: מה השתבש, מה תוקן ומה נמדד אחר כך. הוא מתאים לפיילוט, אבל פחות גמיש להצגת צמיחה ובקשת השקעה."
+    },
+    {
+      "name_he": "חתך של שנת מנוי",
+      "concept_he": "לוח שנה מדוד מחבר בין חודש הפיילוט, שנת המנוי ורבעוני הצמיחה. הוא מבהיר את חלונות הזמן, אבל שם את הדגש על קצב ולא על מנגנון התיקון."
+    }
+  ],
+  "mood": [
+    "measured",
+    "operational",
+    "assured"
+  ],
+  "references": [
+    "Editorial financial statements",
+    "Industrial tolerance drawings"
+  ],
+  "palette": {
+    "background": "#F6F3EB",
+    "text": "#19251F",
+    "text_muted": "#4D5B52",
+    "accent": "#006047"
+  },
+  "type": {
+    "display_font": "Frank Ruhl Libre",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": "148px",
+      "title": "62px",
+      "body": "38px",
+      "caption": "30px"
+    },
+    "weights": {
+      "display": 700,
+      "title": 700,
+      "body": 400,
+      "caption": 500
+    },
+    "line_height": {
+      "display": 1.06,
+      "title": 1.14,
+      "body": 1.38,
+      "caption": 1.33
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": "96px horizontal / 80px vertical",
+    "gutter": "24px"
+  },
+  "motif": {
+    "description_he": "קו אופקי דק מתחיל מימין. ליד נקודת התקלה מופיע מקטע קצר שזז מעט מהציר; אחריו הקו חוזר לאותו גובה. בחלקים שאינם מתארים תיקון, התפר יושב בשוליים כדי שלא ייקרא כנתון.",
+    "usage": "Start the reading path at the top right and set Hebrew copy flush right with no tracking or case-based hierarchy. Isolate numeral–unit groups and quarter labels in LTR spans. On quiet slides, shorten the seam and keep it neutral. In the product sequence, show both the offset and the return. At peaks, extend the neutral rule across the composition but reserve green for one directly labeled focal mark. Keep the seam outside quantitative plots and distinct from arrows, axes and targets; never rely on color alone. Set data status and measurement scope at caption size next to the metric."
+  },
+  "imagery": {
+    "style_he": "בלי צילום ובלי איור אווירה. השפה החזותית נשענת על דיאגרמות וקטור שטוחות: מסילות זמן, רצפים סיבתיים וסימוני תחום. בונים אותן על הגריד ומוסיפים תוויות כטקסט חי.",
+    "prompt_prefix_en": "Flat editorial vector schematic on warm ivory, near-black precision rules, generous negative space, at most one dark green focal mark, orthographic and untextured, no embedded text or invented data.",
+    "avoid": [
+      "Photography",
+      "Dashboard mockups",
+      "Decorative waveforms",
+      "Glowing network nodes",
+      "Invented axis values",
+      "Unlabeled geographic shading"
+    ]
+  },
+  "signature_move_he": "ברגע שבו תהליך החיוב חוזר לפעול, שני קטעי הקו נפגשים בדיוק על אותו ציר. בנקודת החיבור מופיעה תווית שמציינת מה חזר לעבוד. זה הרגע היחיד שבו התפר משמש דיאגרמה של המוצר, ולא סימן בשוליים.",
+  "composition_range": [
+    {
+      "idea": "A right-aligned metric monument with separate space for its unit and an adjacent scope label. Let wide values span more columns rather than shrink the type.",
+      "use_for": "Opening traction and quiet pilot proof; distinguish active paying organizations at a point in time from pilot outcomes within 30 days."
+    },
+    {
+      "idea": "A bounded horizontal measure with a neutral full span and either a proportional segment or one directly labeled marker.",
+      "use_for": "Operational burden and payback; distinguish an illustrative share of team time from a payback point within a 12-month subscription."
+    },
+    {
+      "idea": "A right-to-left causal track with uneven intervals and one visibly offset segment that rejoins the baseline.",
+      "use_for": "The product turn: follow one billing workflow from mapping through verified return to operation."
+    },
+    {
+      "idea": "A wide plot with an explicit left-to-right time axis beneath an RTL headline. Retain all observed quarters, directly label both endpoints, and accent only the final observation.",
+      "use_for": "The ARR peak: show the illustrative series from Q4 2025 through Q4 2026 without implying intra-quarter observations."
+    },
+    {
+      "idea": "An enclosing bracket with a shared label and one nested focal region; the commercial focus gets the stronger label, not the enclosing estimate.",
+      "use_for": "North American sales focus within the combined North America and Europe market estimate."
+    },
+    {
+      "idea": "An asymmetric progression: the funding ask anchors the right, the work it funds occupies the middle, and a separate labeled milestone sits on the left.",
+      "use_for": "The closing ask: separate the Seed amount from the illustrative ARR target and give each its own label."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F6F3EB",
+    "--c-text": "#19251F",
+    "--c-muted": "#4D5B52",
+    "--c-accent": "#006047",
+    "--f-display": "Frank Ruhl Libre",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "148px",
+    "--s-title": "62px",
+    "--s-body": "38px",
+    "--s-caption": "30px",
+    "--w-display": "700",
+    "--w-title": "700",
+    "--w-body": "400",
+    "--w-caption": "500",
+    "--lh-display": "1.06",
+    "--lh-title": "1.14",
+    "--lh-body": "1.38",
+    "--lh-caption": "1.33",
+    "--grid-columns": "12",
+    "--grid-margin-inline": "96px",
+    "--grid-margin-block": "80px",
+    "--grid-gutter": "24px"
+  }
+}

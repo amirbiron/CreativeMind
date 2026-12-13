@@ -1,0 +1,33 @@
+{
+  "name": "deck-design-experiment",
+  "private": true,
+  "type": "module",
+  "description": "ניסוי עיצוב מצגות — מבודד מהאפליקציה. לא מיובא ממנה, ולא נכנס ל-build",
+  "scripts": {},
+  "dependencies": {
+    "@fontsource/alef": "^5.3.1",
+    "@fontsource/amatic-sc": "^5.3.1",
+    "@fontsource/assistant": "^5.3.1",
+    "@fontsource/bellefair": "^5.3.1",
+    "@fontsource/david-libre": "^5.3.1",
+    "@fontsource/frank-ruhl-libre": "^5.3.1",
+    "@fontsource/heebo": "^5.3.1",
+    "@fontsource/ibm-plex-sans-hebrew": "^5.3.1",
+    "@fontsource/karantina": "^5.3.1",
+    "@fontsource/miriam-libre": "^5.3.1",
+    "@fontsource/noto-sans-hebrew": "^5.3.1",
+    "@fontsource/noto-serif-hebrew": "^5.3.1",
+    "@fontsource/rubik": "^5.3.1",
+    "@fontsource/secular-one": "^5.3.1",
+    "@fontsource/suez-one": "^5.3.1",
+    "@fontsource/varela-round": "^5.3.1",
+    "dom-to-pptx": "^2.1.3",
+    "dompurify": "^3.5.1",
+    "https-proxy-agent": "^9.1.0",
+    "jsdom": "^31.2.0",
+    "jszip": "^3.10.2",
+    "openai": "^4.104.0",
+    "postcss": "^8.5.35",
+    "zod": "^3.25.76"
+  }
+}

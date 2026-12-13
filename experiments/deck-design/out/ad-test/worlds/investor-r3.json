@@ -1,0 +1,125 @@
+{
+  "name_he": "סרט המדידה",
+  "concept_he": "המצגת נראית כמו סרט נייר מרשם תעשייתי: רואים היכן התהליך נקטע, היכן חזר לפעול ומה נמדד אחר כך.",
+  "rationale_he": "במקום להמחיש אוטונומיה כרשת זוהרת, השפה מציגה למשקיעים את מה שאפשר לבחון: פעולה, תוצאה והמשמעות העסקית שלה. אותו קו משמש פעם כנתיב תהליך ופעם כציר מדידה, אבל הסימונים מבהירים מה הוא מייצג בכל שקף. תווית ״נתוני דוגמה״ נשארת קרובה לערך, גם בשקפי השיא; אומדן, תוצאת פיילוט ותחזית מקבלים כל אחד תווית מפורשת.",
+  "alternatives": [
+    {
+      "name_he": "לוח ממסרים",
+      "concept_he": "לוח פיקוד בכחול־לילה עם סימוני מנטה וטיפוגרפיה דחוסה ב־Karantina מציג מעבר מתקלה לחזרה לפעילות; הוא פחות מתאים כי הוא עלול להיראות כמו ממשק המוצר."
+    },
+    {
+      "name_he": "פנקס ההשקעה",
+      "concept_he": "פנקס כרוך על נייר לילך בהיר, עם דיו ירוק־יער וכותרות ב־David Libre, מציב תוצאות מול הנחות; הוא מדגיש את המשמעת הפיננסית אבל פחות ממחיש את רגע התיקון."
+    }
+  ],
+  "mood": [
+    "measured",
+    "tactile",
+    "decisive"
+  ],
+  "references": [
+    "Industrial strip-chart recorders",
+    "Financial editorial graphics"
+  ],
+  "palette": {
+    "background": "#F5F0E6",
+    "surface": "#EAE2D3",
+    "text": "#201D19",
+    "text_muted": "#575047",
+    "accent": "#A13722"
+  },
+  "type": {
+    "display_font": "Suez One",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": "144px",
+      "title": "54px",
+      "body": "36px",
+      "caption": "28px"
+    },
+    "weights": {
+      "display": 400,
+      "title": 600,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.05,
+      "body": 1.35
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": "96px horizontal / 72px vertical",
+    "gutter": "24px"
+  },
+  "motif": {
+    "description_he": "קו רישום דק עם שנתות קצרות. השנתות מציינות רק נקודות שיש להן משמעות: רבעון, חודש או שלב בתהליך. במדד נקודתי נשאר חריץ יחיד, בלי להמציא ציר.",
+    "usage": "Start the reading path at the top right. On quiet slides, keep the trace short and show only the mark needed to read the measure. At peaks, let it span up to ten columns. Use one oxide-red mark at most, for the decision-relevant endpoint or threshold. Keep chronological charts locally left-to-right with explicit quarter labels and isolate numbers and units so RTL does not reorder them. Distinguish observed example series from forecasts with direct labels and solid versus dashed strokes, never with color alone."
+  },
+  "imagery": {
+    "style_he": "ללא תצלומים או איורים. בונים תרשימים וקטוריים שטוחים על רקע נייר חם, בלי טקסטורת נייר. קווים, שנתות וחיתוכים מופיעים רק כשיש להם תפקיד בקריאה.",
+    "prompt_prefix_en": "Flat vector graphic in the visual language of an industrial strip-chart recorder, warm ivory ground, near-black ink, precise trace, sparse calibrated ticks, one optional oxide-red mark, generous negative space; add data and RTL typography manually.",
+    "avoid": [
+      "stock photography",
+      "AI network imagery",
+      "dashboard chrome",
+      "paper grain at projection scale",
+      "decorative ticks",
+      "generated labels or values"
+    ]
+  },
+  "signature_move_he": "ברגע התיקון, קוטעים את קו הרישום בחיתוך אלכסוני ומשאירים רווח נראה לעין. הקו חוזר למפלס המקורי בדיוק בנקודה המסומנת ״חזרה לפעילות״. את החיתוך שומרים לרגע הזה בלבד: הוא מסמן תיקון, לא צמיחה ולא מעבר בין שקפים.",
+  "composition_range": [
+    {
+      "idea": "Set a large figure in the right half with its definition directly beneath it. Use a single notch rather than an axis; let the numeral take more width before reducing type size.",
+      "use_for": "Opening traction and quiet pilot proof; keep the active-paying definition or pilot scope and 30-day window attached to the figure."
+    },
+    {
+      "idea": "Use a bounded horizontal measure with one meaningful intervention: a proportionally sized segment for share, or a single threshold marker for elapsed time. Label the denominator or full span directly.",
+      "use_for": "Operational time burden and CAC payback; distinguish an example estimate from the annual subscription comparison."
+    },
+    {
+      "idea": "Run a right-to-left causal trace with text at the transitions, not inside boxes. Reserve the diagonal break and return to baseline for restored operation.",
+      "use_for": "Product turning point through one billing workflow."
+    },
+    {
+      "idea": "Let a locally left-to-right quarterly trace occupy the widest field. Retain all intermediate observations, use equal time spacing, and give the opening and closing values priority without smoothing the line.",
+      "use_for": "ARR peak from Q4 2025 to Q4 2026; plot only supplied values."
+    },
+    {
+      "idea": "Use one outer scope bracket for both regions, with a subordinate mark identifying the single expansion focus. Attach the estimate to the outer bracket, not to either region.",
+      "use_for": "Reachable market across North America and Europe versus the North American sales focus."
+    },
+    {
+      "idea": "Set the raise as the dominant figure at the right-hand entry. Place the work it funds along a short reading path and finish at a smaller, directly labeled forecast marker. Do not put the two figures on a shared quantitative scale.",
+      "use_for": "Seed decision: separate capital requested from the illustrative ARR milestone."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F5F0E6",
+    "--c-surface": "#EAE2D3",
+    "--c-text": "#201D19",
+    "--c-muted": "#575047",
+    "--c-accent": "#A13722",
+    "--f-display": "Suez One",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "144px",
+    "--s-title": "54px",
+    "--s-body": "36px",
+    "--s-caption": "28px",
+    "--w-display": 400,
+    "--w-title": 600,
+    "--w-body": 400,
+    "--w-caption": 500,
+    "--lh-display": 1.05,
+    "--lh-title": 1.12,
+    "--lh-body": 1.35,
+    "--lh-caption": 1.3,
+    "--grid-columns": 12,
+    "--grid-margin-inline": "96px",
+    "--grid-margin-block": "72px",
+    "--grid-gutter": "24px",
+    "--trace-width": "3px"
+  }
+}

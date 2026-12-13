@@ -1,0 +1,123 @@
+{
+  "name_he": "פס הרישום",
+  "concept_he": "המצגת נראית כמו סרט נייר שיוצא ממכשיר רישום תעשייתי: הוא מתעד איפה העבודה נעצרת, מה חוזר לפעול ומה הנתונים לדוגמה מצדיקים לבדוק לפני ההשקעה.",
+  "rationale_he": "פס הרישום מחבר בין פעולת המוצר לבין השאלות שהמשקיעים צריכים להכריע בהן: מה תוקן, מה נמדד ומה הגיוס אמור לממן. במקום אסתטיקת AI זוהרת, נייר חם, ספרות סריפיות וסימון תחמוצת יחיד נותנים לכל ראיה משקל. הקו מתאר קשר רק כשיש כזה: הפיילוט, ההכנסות והתחזית אינם מוצגים כהמשך של אותה מדידה.",
+  "alternatives": [
+    {
+      "name_he": "לוח בקרה לילי",
+      "concept_he": "שדה כחול־שחור, כתב Karantina דחוס וסימון ירוק־ליים הופכים כל שקף לקריאת מצב אחת; הכיוון מתאים להדגמת המוצר, אבל צפוי יותר במצגת AI למשקיעים."
+    },
+    {
+      "name_he": "מפת זיכיון",
+      "concept_he": "אטלס מסחרי בגוני לילך בהיר וסגול־שזיף, עם כותרות Noto Serif Hebrew, מפריד בין גבולות השוק למוקד המכירות; הוא חד בשאלת צפון אמריקה, אבל פחות טבעי להצגת הפיילוט וה־ARR."
+    }
+  ],
+  "mood": [
+    "measured",
+    "tactile",
+    "decisive"
+  ],
+  "references": [
+    "Industrial strip-chart recorders",
+    "Letterpress financial ledgers"
+  ],
+  "palette": {
+    "background": "#F6F0E5",
+    "surface": "#FFF9EF",
+    "text": "#24211D",
+    "text_muted": "#5E574E",
+    "accent": "#9B3224"
+  },
+  "type": {
+    "display_font": "Frank Ruhl Libre",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": "160px",
+      "title": "62px",
+      "body": "34px",
+      "caption": "25px"
+    },
+    "weights": {
+      "display": 700,
+      "title": 600,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.04,
+      "body": 1.36
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": "144px horizontal; 96px vertical",
+    "gutter": "24px"
+  },
+  "motif": {
+    "description_he": "קו רישום אופקי דק, שנכנס מימין. בשקף של נתון יחיד הוא קו ייחוס בלי שנתות; בשקף עם רצף הוא נושא שלבים או נקודות מדידה רק במקום שבו החומר מספק אותם.",
+    "usage": "On quiet slides, shorten the rule and let the figure carry the slide. At the ARR peak, render the series in ink and reserve the accent for the last observed point. At the ask, use the accent on the requested raise and keep the illustrative ARR target separate, labeled, and unconnected. Keep Hebrew flush right with no tracking; isolate numeric labels as LTR runs. Use the display serif for figures and the text family for sentence titles, at 1.12 line height. Place sample-data and forecast labels next to their values, not in a remote footer. Never infer missing quarter values."
+  },
+  "imagery": {
+    "style_he": "בלי תצלומים ואיורים: קווים וקטוריים חדים וסימוני מדידה מדודים על רקע נייר שטוח. אין טקסטורה מתחת לטקסט, ואין סימון שאין לו פירוש.",
+    "prompt_prefix_en": "Flat vector editorial diagram for a Hebrew investor deck, warm ivory paper field, charcoal ink rules, right-to-left composition, one restrained oxide-red mark only where specified, precise strip-chart geometry, generous negative space, no embedded text, no invented data marks:",
+    "avoid": [
+      "Photography or illustrative hero images",
+      "ECG spikes and decorative waveforms",
+      "AI circuitry, gradients, glow, or faux dashboard chrome",
+      "Vintage paper distress or texture behind labels",
+      "Unlabeled ticks, fabricated series, or decorative map contours"
+    ]
+  },
+  "signature_move_he": "את פעולת התיקון מציגים בלי סמל ובלי חץ: קו אחד נקטע בנקודת הכשל, מתחדש באותו גובה בנקודת התיקון ומסתיים באימות החזרה לפעילות. שומרים את הקטיעה לרגע הזה בלבד, כדי שלא תיקרא בטעות כחסר בסדרת ה־ARR.",
+  "composition_range": [
+    {
+      "idea": "Off-center figure registered against a short rule, with its definition and scope directly beneath it.",
+      "use_for": "Opening traction and quiet pilot proof; distinguish active paying organizations from pilot outcomes."
+    },
+    {
+      "idea": "One proportional strip, either filled to show a share of the whole or marked at a single point on a bounded time scale.",
+      "use_for": "Operational burden and payback; identify the denominator or the 12-month reference period beside the graphic."
+    },
+    {
+      "idea": "A right-to-left causal trace with named stages and a break only at the product failure.",
+      "use_for": "The product turn, from mapping a billing workflow to verifying recovery."
+    },
+    {
+      "idea": "A full-width chart with breathing room around the endpoint values; read quarters from right to left, label the two endpoints, and retain measured intermediate quarters.",
+      "use_for": "The ARR peak, comparing Q4 2025 with Q4 2026 without inventing missing observations."
+    },
+    {
+      "idea": "A shared boundary for the combined market estimate, with a single registration mark for the sales focus inside it.",
+      "use_for": "Market scope versus execution focus; attach the estimate to North America and Europe together."
+    },
+    {
+      "idea": "A dominant capital figure with the work it funds set in a slimmer adjacent column; separate the forecast milestone with whitespace rather than a connecting line.",
+      "use_for": "The closing decision; distinguish the $2.5M Seed ask from the illustrative ARR target."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F6F0E5",
+    "--c-surface": "#FFF9EF",
+    "--c-text": "#24211D",
+    "--c-muted": "#5E574E",
+    "--c-accent": "#9B3224",
+    "--f-display": "Frank Ruhl Libre",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "160px",
+    "--s-title": "62px",
+    "--s-body": "34px",
+    "--s-caption": "25px",
+    "--w-display": "700",
+    "--w-title": "600",
+    "--w-body": "400",
+    "--w-caption": "500",
+    "--lh-display": "1.04",
+    "--lh-title": "1.12",
+    "--lh-body": "1.36",
+    "--lh-caption": "1.32",
+    "--grid-columns": "12",
+    "--grid-margin-x": "144px",
+    "--grid-margin-y": "96px",
+    "--grid-gutter": "24px"
+  }
+}

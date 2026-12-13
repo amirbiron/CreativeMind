@@ -1,0 +1,120 @@
+{
+  "name_he": "כרטיס נוכחות מחורר",
+  "concept_he": "המצגת נראית כמו כרטיס נוכחות של עסק קטן: העבודה נשארת, אבל שעות ההקלדה נגרעות מהכרטיס ומשאירות אחריהן מקום פנוי.",
+  "rationale_he": "לבעלי עסק קטן, שעה שחוזרת ליומן מוחשית יותר מעוד הבטחה על אוטומציה. כרטיס הנוכחות מחבר בין שמונה השעות שאובדות, שלוש המשימות שכדאי להעביר קודם והרגע שבו ההשקעה מחזירה את עצמה. הוא נותן למספר 340% לעמוד לבד, בלי להפוך את המצגת להדגמת תוכנה. ליד הנתון מציינים מקור ותקופת מדידה; לא מצמידים אותו לחצי שנה כאילו נמדד בפרק הזמן הזה, אלא אם המקור מאשר זאת.",
+  "alternatives": [
+    {
+      "name_he": "לוח משלוחים מגנטי",
+      "concept_he": "על לוח כחול כהה, פסי ציאן מעבירים משימות בין נתיבים ממוספרים ב־IBM Plex Sans Hebrew, כאילו העסק מסדר מחדש את סבב המשלוחים שלו."
+    },
+    {
+      "name_he": "ספר חשבונות בשני דיו",
+      "concept_he": "טורי זכות וחובה על נייר לילך, עם סימוני ירוק בקבוק וכותרות ב־Frank Ruhl Libre, מציגים את שעות העבודה כהוצאה שאפשר לקזז."
+    }
+  ],
+  "mood": [
+    "hands-on",
+    "precise",
+    "quietly assertive"
+  ],
+  "references": [
+    "mechanical time-clock stationery",
+    "letterpress numeric broadsides"
+  ],
+  "palette": {
+    "background": "#F7F0E4",
+    "surface": "#EDE1CE",
+    "text": "#241D17",
+    "text_muted": "#625448",
+    "accent": "#9E2D25"
+  },
+  "type": {
+    "display_font": "Suez One",
+    "text_font": "Miriam Libre",
+    "scale": {
+      "display": "264px",
+      "title": "56px",
+      "body": "36px",
+      "caption": "24px"
+    },
+    "weights": {
+      "display": 400,
+      "title": 700,
+      "body": 400,
+      "caption": 500
+    },
+    "line_height": {
+      "display": 1,
+      "title": 1.12,
+      "body": 1.35,
+      "caption": 1.3
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": "96px horizontal, 72px vertical",
+    "gutter": "24px"
+  },
+  "motif": {
+    "description_he": "מגרעת מלבנית פתוחה משמאל, כמו ניקוב בשפת כרטיס נוכחות. היא מסמנת איפה העבודה הידנית מפנה מקום; מחוץ לתרשים עם ציר, הגודל שלה אינו מדד לזמן.",
+    "usage": "Start the RTL reading path in the top right. On quiet slides, use a shallow notch only where the manual work ends. On the peak, deepen it into a broad open area next to the number. Render percentages as intact LTR runs within RTL text. Use the accent once per slide at most, for a result or a collective mark; keep secondary text in muted ink, not reduced opacity."
+  },
+  "imagery": {
+    "style_he": "צילום תיעודי בגובה העיניים, מתוך עסק שעובד באמת. אור בוקר חם, נייר ושעם במרקם טבעי, ואנשים באמצע פעולה. במאפייה רואים את בעלת העסק מצמידה פתק ללוח, בלי מבט למצלמה ובלי טקסט שחייבים לקרוא.",
+    "prompt_prefix_en": "Observational documentary photograph inside a real small business, eye-level framing, warm morning window light, subtle grain, restrained warm paper and wood tones, unposed person mid-task, tactile work surfaces, no readable text; scene:",
+    "avoid": [
+      "Stock-photo handshakes and staged smiles",
+      "People pointing at screens",
+      "Robots, gears and floating interfaces",
+      "Perfectly styled workspaces and heavy amber filters",
+      "Generated lettering that the audience needs to read"
+    ]
+  },
+  "signature_move_he": "הכרטיס נקטע דווקא במקום שבו העין מצפה לעוד שורה. בשיא, המגרעת גדלה לשדה פתוח שבו 340% מופיע לבדו באדום כהה. המגרעת חותכת את הכרטיס, לא את הספרות, והשדה מתאים את רוחבו לנתון מאומת בכל אורך.",
+  "composition_range": [
+    {
+      "idea": "One oversized result beside open space, with the explanatory title and legible source kept in a quiet stack. Allow the title to wrap rather than shrink it.",
+      "use_for": "Peak claims and payoff"
+    },
+    {
+      "idea": "Matched work rows on a shared baseline: the denser manual state starts on the right; its automated counterpart retains the task labels and drops the typing marks.",
+      "use_for": "Before-and-after turns where only the method changes"
+    },
+    {
+      "idea": "A right-to-left route with five numbered stops, paired with an offset documentary crop near the start. The photograph shows the first action without becoming a sixth stop.",
+      "use_for": "Short processes that begin with hands-on work"
+    },
+    {
+      "idea": "A ranked chart with a common zero baseline and a single accent bracket spanning the first three bars. Keep the remaining bars and their labels legible in muted ink; give the quotation its own narrow margin.",
+      "use_for": "Proof that a small group accounts for most of the manual work"
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F7F0E4",
+    "--c-surface": "#EDE1CE",
+    "--c-text": "#241D17",
+    "--c-muted": "#625448",
+    "--c-accent": "#9E2D25",
+    "--f-display": "Suez One",
+    "--f-text": "Miriam Libre",
+    "--s-display": "264px",
+    "--s-title": "56px",
+    "--s-body": "36px",
+    "--s-caption": "24px",
+    "--w-display": "400",
+    "--w-title": "700",
+    "--w-body": "400",
+    "--w-caption": "500",
+    "--lh-display": "1",
+    "--lh-title": "1.12",
+    "--lh-body": "1.35",
+    "--lh-caption": "1.3",
+    "--grid-columns": "12",
+    "--grid-margin-inline": "96px",
+    "--grid-margin-block": "72px",
+    "--grid-gutter": "24px",
+    "--letter-spacing-he": "normal",
+    "--reading-direction": "rtl"
+  }
+}

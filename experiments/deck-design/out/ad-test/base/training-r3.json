@@ -1,0 +1,120 @@
+{
+  "name_he": "קו הרישום",
+  "concept_he": "ספר הנהלים נראה כמו יומן תפעול פתוח: רואים מה מפעיל כל נוהל, מה עושים עכשיו ומה נשאר רשום למי שממשיך.",
+  "rationale_he": "העובדים לא צריכים לזכור עמוד בספר. הם צריכים לזהות רגע מוכר ולדעת מה לעשות בו. קו הרישום נותן להם עוגן קבוע: על הקו מופיע הצעד שמבצעים, ולצדו מופיע מה ששומרים בכתב, כשנדרש תיעוד. כך רואים ששיחה דחופה ורישום החלטה משלימים זה את זה, ושזמן תגובה ראשוני אינו זמן פתרון. המראה רשמי כמו מדריך מחייב, אבל ההמחשות קצרות מספיק להדרכה חיה.",
+  "alternatives": [
+    {
+      "name_he": "לוח ניתוב",
+      "concept_he": "כל מצב נכנס ללוח ומנותב לערוץ, לגורם ולמועד הנכונים; כיוון חזק לבחירת ערוץ, אך פחות מתאים להמחשת מה שנשאר אחרי הפעולה."
+    },
+    {
+      "name_he": "תיק מסירה",
+      "concept_he": "כל כלל נלמד מתוך מסמך שעובר לעובד הבא; כיוון חזק לתיעוד וחפיפה, אבל פחות חד בהחלטות שצריך לקבל מיד."
+    }
+  ],
+  "mood": [
+    "practical",
+    "composed",
+    "decisive"
+  ],
+  "references": [
+    "ruled operations logbooks",
+    "editorial instruction manuals"
+  ],
+  "palette": {
+    "background": "#F7F4EA",
+    "surface": "#EDE7D9",
+    "text": "#1E2724",
+    "text_muted": "#49544E",
+    "accent": "#9D3C21"
+  },
+  "type": {
+    "display_font": "Frank Ruhl Libre",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": 112,
+      "title": 68,
+      "body": 38,
+      "caption": 26
+    },
+    "weights": {
+      "display": 800,
+      "title": 700,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.08,
+      "body": 1.38
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 96,
+    "gutter": 24
+  },
+  "motif": {
+    "description_he": "קו אנכי צמוד לשול הימני, עם שנתות קצרות שפונות שמאלה אל הפעולות. השנתות מסמנות צעדים ברצף, לא מרווחי זמן. כשנדרש תיעוד, הוא מופיע לצד השנתה של הפעולה שיצרה אותו.",
+    "usage": "Anchor the reading path at top right and read down the rail. On quiet slides, show one short tick in muted ink. At normal energy, extend the rail only across the steps shown. At peaks, pull one tick across two columns in rust, then attach the focal action or response target. Use at most one rust element per slide; it marks the focal point, not a universal urgency level."
+  },
+  "imagery": {
+    "style_he": "בלי תמונות: בונים קטעי מסמך שטוחים מטיפוגרפיה וקווים — פנייה, הודעה, כרטיס או רשומת מסירה. מציגים רק את השדות שעוזרים לקבל החלטה, בלי לחקות ממשק או להציג מידע אמיתי.",
+    "prompt_prefix_en": "Flat editorial diagram inspired by a ruled operations logbook, warm paper and dark ink, right-to-left reading path anchored by a single vertical rail, sparse empty fields, no rendered lettering; set all Hebrew labels as editable type.",
+    "avoid": [
+      "photography",
+      "full UI screenshots",
+      "real employee data",
+      "clickable-looking links",
+      "decorative icons",
+      "distressed paper textures"
+    ]
+  },
+  "signature_move_he": "בשקף השיא ״15 דקות״ יושב על שנתת התגובה הראשונה, עם התווית ״תגובה ראשונית לפנייה קריטית בלבד״ צמודה למספר. קו הרישום ממשיך בבירור אל שלב הסגירה, שלא מקבל זמן: רואים במבט אחד שהשעון מודד תגובה, לא פתרון.",
+  "composition_range": [
+    {
+      "idea": "One short tick, one written request, and empty space where action would otherwise follow.",
+      "use_for": "Quiet openings that teach employees to pause and ask before acting."
+    },
+    {
+      "idea": "A descending rail with brief entries and explicit time or channel labels; vary spacing with content rather than suggesting a time scale.",
+      "use_for": "Onboarding sequences and comparisons between planned, same-day, and immediate reporting."
+    },
+    {
+      "idea": "An asymmetric split with the immediate action at the rail and the record it leaves in a narrower field to the left. Stack the display value and its qualifier if the value widens.",
+      "use_for": "Verbal decisions followed by documentation, and proof points that distinguish first response from closure."
+    },
+    {
+      "idea": "A cropped document excerpt on a flat paper surface. Extend one tick beyond the excerpt to name the next action.",
+      "use_for": "Decision moments with one correct next step, especially reporting suspected phishing."
+    },
+    {
+      "idea": "A single record with labeled lines, not equal panels; expand the line that determines what someone does next.",
+      "use_for": "Handoff recaps and closing exercises with independently checkable actions."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F7F4EA",
+    "--c-surface": "#EDE7D9",
+    "--c-text": "#1E2724",
+    "--c-muted": "#49544E",
+    "--c-accent": "#9D3C21",
+    "--f-display": "Frank Ruhl Libre",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "112px",
+    "--s-title": "68px",
+    "--s-body": "38px",
+    "--s-caption": "26px",
+    "--w-display": "800",
+    "--w-title": "700",
+    "--w-body": "400",
+    "--w-caption": "500",
+    "--lh-display": "1.08",
+    "--lh-title": "1.12",
+    "--lh-body": "1.38",
+    "--lh-caption": "1.35",
+    "--grid-columns": "12",
+    "--grid-margin": "96px",
+    "--grid-gutter": "24px",
+    "--reading-direction": "rtl"
+  }
+}

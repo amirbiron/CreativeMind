@@ -1,0 +1,124 @@
+{
+  "name_he": "שורת ההמשך",
+  "concept_he": "המצגת בנויה כמו טופס מסירה פתוח: בכל רגע של ספק, דחיפות או העברת אחריות, קו הרישום נקטע בדיוק במקום שבו צריך להבהיר, לדווח או לתעד.",
+  "rationale_he": "העובדים לא צריכים לשנן ספר נהלים. הם צריכים לזהות מה עושים עכשיו ומה משאירים למי שממשיך. הקיטוע בקו מבדיל בין ההקשר לבין הפעולה הנדרשת, בלי להפוך כל שקף לתרשים זרימה. בהדרכה חיה, המרצה יכול לעצור בנקודה הזאת, לבקש תשובה ורק אז לחשוף את הפעולה.",
+  "alternatives": [
+    {
+      "name_he": "לוח ניתוב",
+      "concept_he": "כל מקרה מנותב לערוץ, לגורם ולמועד הנכונים; כיוון שמחדד את בחירת הכתובת, אבל פחות ברור בו מה צריך להישאר מתועד."
+    },
+    {
+      "name_he": "יומן משמרת",
+      "concept_he": "כל מקרה נרשם לפי מה קרה, מה נעשה ומה נשאר פתוח; כיוון שמחזק את החפיפה, אבל מדגיש את הרישום בדיעבד יותר מההחלטה בזמן אמת."
+    }
+  ],
+  "mood": [
+    "calm",
+    "precise",
+    "practical"
+  ],
+  "references": [
+    "Operational handover forms",
+    "Typographic work instructions"
+  ],
+  "palette": {
+    "background": "#F7F4EC",
+    "surface": "#E9E4D7",
+    "text": "#1D2824",
+    "text_muted": "#4E5952",
+    "accent": "#A32C1A"
+  },
+  "type": {
+    "display_font": "Miriam Libre",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": "84px",
+      "title": "60px",
+      "body": "38px",
+      "caption": "26px"
+    },
+    "weights": {
+      "display": 700,
+      "title": 700,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.08,
+      "body": 1.38
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": "96px on all sides",
+    "gutter": "24px"
+  },
+  "motif": {
+    "description_he": "קו רישום אופקי שנקרא מימין לשמאל. בקיטוע שלו מופיע הפועל או הנתון שמשנה את הצעד הבא. הקו מסמן מעבר, לא בהכרח זמן; הוא הופך לציר זמן רק כשיש מועדים מפורשים.",
+    "usage": "At 1920×1080, start the reading path at the top right and align the rule to the column grid. Use a 2px muted rule with one deliberate gap. On quiet slides, keep the gap local and use dark text. At peaks, widen the gap to fit one action or one metric in accent, expanding by grid spans rather than assuming a fixed character count. Use no more than one accent emphasis per slide, and never rely on color alone to signal the required action."
+  },
+  "imagery": {
+    "style_he": "ללא תמונות. בונים את הדוגמאות כמקטעי מסמך: שורת הודעה, שדה בכרטיס או רשומת מסירה. משתמשים בקווים, במשטח נייר משני ובטקסט חי בלבד. בדוגמת הדיוג משאירים רק את ההקשר הדרוש לזיהוי המצב ומציגים את הדיווח כפעולה היחידה.",
+    "prompt_prefix_en": "Create a flat, diagram-only fragment of an internal handover form for a 1920×1080 RTL training deck. Use warm off-white paper, dark ink, a single interrupted horizontal rule, square unboxed fields, and ample space for separately typeset Hebrew. Keep only the fields needed to understand the decision. Reserve oxide red for one required action or critical metric.",
+    "avoid": [
+      "Photography, illustration, and decorative icons",
+      "Real product chrome, logos, or branded phishing simulations",
+      "Generated Hebrew lettering",
+      "Paper grain, shadows, and vintage office props",
+      "Clickable-looking controls that compete with the demonstrated action"
+    ]
+  },
+  "signature_move_he": "ברגע השיא, הקו ממש נפתח סביב הפעולה או המדד. כשמופיעות ״15 דקות״, מצמידים אליהן באותו קיטוע את הכיתוב ״זמן תגובה ראשוני לפנייה קריטית בלבד — לא זמן לפתרון״. ההסתייגות נקראת יחד עם המספר, לא בהערת שוליים.",
+  "composition_range": [
+    {
+      "idea": "Short rule with an isolated gap and generous empty space beyond it.",
+      "use_for": "Quiet openings where pausing to ask is the action."
+    },
+    {
+      "idea": "One horizontal register with unequal spans and explicit milestone labels.",
+      "use_for": "Timing distinctions such as first-day setup versus a later deadline, or advance notice versus immediate contact."
+    },
+    {
+      "idea": "Two staggered entries linked by the same rule, with the second entry visibly smaller.",
+      "use_for": "Showing how a fast exchange becomes a durable written record without presenting them as competing channels."
+    },
+    {
+      "idea": "A restrained document fragment on the secondary surface, interrupted by one clearly labeled action.",
+      "use_for": "Decision turns where incidental details must recede and reporting must remain the only demonstrated action."
+    },
+    {
+      "idea": "An enlarged gap holding a metric and its qualifier as one typographic unit.",
+      "use_for": "Peak proof points where the scope of a service commitment must stay attached to the number."
+    },
+    {
+      "idea": "A right-aligned case lead above a stepped register of fields or checkable actions, with unequal row lengths.",
+      "use_for": "Quiet handover recaps or peak practice; shift the emphasis from the open task to the first action as needed."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F7F4EC",
+    "--c-surface": "#E9E4D7",
+    "--c-text": "#1D2824",
+    "--c-muted": "#4E5952",
+    "--c-accent": "#A32C1A",
+    "--f-display": "\"Miriam Libre\", sans-serif",
+    "--f-text": "\"IBM Plex Sans Hebrew\", sans-serif",
+    "--s-display": "84px",
+    "--s-title": "60px",
+    "--s-body": "38px",
+    "--s-caption": "26px",
+    "--w-display": "700",
+    "--w-title": "700",
+    "--w-body": "400",
+    "--w-caption": "400",
+    "--lh-display": "1.08",
+    "--lh-title": "1.12",
+    "--lh-body": "1.38",
+    "--lh-caption": "1.35",
+    "--ls-hebrew": "0",
+    "--grid-columns": "12",
+    "--grid-margin": "96px",
+    "--grid-gutter": "24px",
+    "--rule-width": "2px"
+  }
+}

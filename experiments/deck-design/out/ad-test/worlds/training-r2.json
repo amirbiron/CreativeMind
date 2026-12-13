@@ -1,0 +1,126 @@
+{
+  "name_he": "העותק שנשאר",
+  "concept_he": "המצגת נראית כמו פנקס טפסים עם פס תלישה: מימין רואים מה עושים עכשיו, ומשמאל מה נשאר מתועד או למי מעבירים את הטיפול.",
+  "rationale_he": "עובדים צריכים לזהות בזמן אמת את הצעד הבא, לא לזכור עמוד מספר הנהלים. פס התלישה מפריד בין הפעולה המיידית לבין מה שצריך להישאר אחריה: הבהרה בכתב, החלטה מתועדת או כרטיס שאפשר להמשיך לטפל בו. ההפרדה מחדדת גם את מה שלא קרה עדיין: שיחה אינה תיעוד, ומענה ראשוני אינו פתרון.",
+  "alternatives": [
+    {
+      "name_he": "לוח יציאות אנלוגי",
+      "concept_he": "על רקע כחול לילה, זמני פעולה בענבר ובאותיות Heebo חדות מכוונים לערוץ הנכון; השפה מצוינת למועדים, אבל נותנת לתיעוד פחות מקום."
+    },
+    {
+      "name_he": "הגהות בשולי הספר",
+      "concept_he": "על נייר שנהב, כותרות ב־Frank Ruhl Libre ותיקוני שוליים בכחול קובלט מבהירים מה לעשות במקום לנחש; זו שפה טובה לקריאה עצמאית, אבל פחות מיידית בתרגול חי."
+    }
+  ],
+  "mood": [
+    "practical",
+    "attentive",
+    "matter-of-fact"
+  ],
+  "references": [
+    "Carbonless duplicate work-order pads",
+    "Editorial typography for printed operating manuals"
+  ],
+  "palette": {
+    "background": "#EDF2E8",
+    "surface": "#FAFCF7",
+    "text": "#18251E",
+    "text_muted": "#48594E",
+    "accent": "#8F253D"
+  },
+  "type": {
+    "display_font": "Miriam Libre",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": "108px",
+      "title": "60px",
+      "body": "38px",
+      "caption": "26px"
+    },
+    "weights": {
+      "display": 700,
+      "title": 700,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.06,
+      "body": 1.36
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": "96px horizontal / 72px vertical at 1920×1080",
+    "gutter": "24px"
+  },
+  "motif": {
+    "description_he": "פס תלישה אנכי מפריד בין הפעולה לבין הרשומה או ההעברה שהיא משאירה. ליד הפס כותבים מה בדיוק עבר: שאלה, החלטה, דיווח או אחריות.",
+    "usage": "Start at the top right and cross the perforation only when the example moves from action to record or handoff. On quiet slides, use a short muted seam next to a single field. On peak slides, enlarge the field at the crossing and use burgundy on just one required action or qualified deadline. Reserve solid rules for sequence, never for the tear seam."
+  },
+  "imagery": {
+    "style_he": "בלי צילום או איור. בונים דוגמאות קצרות כקטעי טופס טיפוגרפיים: שורת שאלה, שדה בכרטיס או הודעת דמה. אלה אביזרי תרגול, לא צילומי מסך ולא חיקוי מדויק של מערכת ארגונית.",
+    "prompt_prefix_en": "Flat print-design study of a carbonless work-order slip, pale sage paper, deep green-black ink, one muted vertical perforation, blank form fields, orthographic view, no shadows, no lettering; use only to explore the visual language, then typeset all Hebrew manually:",
+    "avoid": [
+      "Generated imagery in the delivered deck",
+      "Fake application chrome",
+      "Clickable-looking links in simulated messages",
+      "Stock photography",
+      "Decorative icons",
+      "Distressed paper textures"
+    ]
+  },
+  "signature_move_he": "הכותרת נשארת מימין, אבל השדה שאיתו אפשר להמשיך מופיע משמאל לפס, כאילו נתלש מהטופס. ברגע השיא הכרטיס נפתח לפני הפס ונסגר אחריו, ובאמצע מופיע בלוק אחד: ״15 דקות — זמן תגובה ראשוני לפנייה קריטית בלבד״. הסגירה נשארת שלב נפרד, בלי שיוצמד לה זמן.",
+  "composition_range": [
+    {
+      "idea": "Pause before the seam: leave generous space and set one short written question as a filled-in field.",
+      "use_for": "Quiet openings and decisions that must wait for clarification."
+    },
+    {
+      "idea": "Uneven right-to-left sequence: give the immediate action the most space, with later milestones set as smaller typographic stops.",
+      "use_for": "Onboarding and timing comparisons; distinguish urgency through position and explicit labels, not color alone."
+    },
+    {
+      "idea": "Two sides of one event: show the direct contact to the right of the seam and the resulting record to the left.",
+      "use_for": "Examples where a conversation does not replace documentation, or a handoff must preserve enough detail to resume work."
+    },
+    {
+      "idea": "Single action in focus: set a neutral specimen with one accent-marked response and no competing control.",
+      "use_for": "Recognition moments, including a simulated suspicious message where reporting is the only illustrated action."
+    },
+    {
+      "idea": "Oversized checkpoint on an otherwise spare path: keep the time, response type, and urgency qualifier in one visual block; leave the closure step separate.",
+      "use_for": "A live teaching peak centered on the initial response time for a critical ticket."
+    },
+    {
+      "idea": "One case with a prominent first action and two shorter verification lines, rather than three equal panels.",
+      "use_for": "Live practice: learners open the ticket, report the suspicious message, and leave a documented next task."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#EDF2E8",
+    "--c-surface": "#FAFCF7",
+    "--c-text": "#18251E",
+    "--c-muted": "#48594E",
+    "--c-accent": "#8F253D",
+    "--f-display": "Miriam Libre",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "108px",
+    "--s-title": "60px",
+    "--s-body": "38px",
+    "--s-caption": "26px",
+    "--w-display": "700",
+    "--w-title": "700",
+    "--w-body": "400",
+    "--w-caption": "500",
+    "--lh-display": "1.06",
+    "--lh-title": "1.12",
+    "--lh-body": "1.36",
+    "--lh-caption": "1.32",
+    "--tracking-he": "0",
+    "--grid-columns": "12",
+    "--grid-margin-inline": "96px",
+    "--grid-margin-block": "72px",
+    "--grid-gutter": "24px",
+    "--direction": "rtl"
+  }
+}

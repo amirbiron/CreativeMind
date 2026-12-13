@@ -1,0 +1,126 @@
+{
+  "name_he": "מקום ליד השולחן",
+  "concept_he": "קו שחוצים בדרך לקפה הופך לשפת השולחן של Verdant — מקום לעצור לידו, לשתות ולהכיר.",
+  "rationale_he": "המצגת מתחילה בקפה שמחזיקים תוך כדי הליכה ומסתיימת בכפית שמושיטים מעבר לשולחן. אותו קו אופקי מקבל משמעות אחרת כשהקצב משתנה: בהתחלה עוברים אותו, בשיא מתיישבים מולו, ובסוף מזמינים מישהו להצטרף. האור, הקרמיקה והאלון עושים את עבודת האירוח בלי להעמיס על הקהל הסברים.",
+  "alternatives": [
+    {
+      "name_he": "יומן אצוות",
+      "concept_he": "דפי רישום מבית הקלייה מחברים בין העבודה השבועית, מקור הפולים והטעם בכוס."
+    },
+    {
+      "name_he": "האור שנכנס בבוקר",
+      "concept_he": "כתם אור אחד נע מהרחוב אל בר האספרסו ואל שולחן הטעימות, ומספר את הבוקר דרך החומרים שהוא פוגש."
+    }
+  ],
+  "mood": [
+    "unhurried",
+    "hands-on",
+    "welcoming"
+  ],
+  "references": [
+    "Documentary food editorial",
+    "Material-led hospitality art direction"
+  ],
+  "palette": {
+    "background": "#F5F0E6",
+    "surface": "#1F3D2B",
+    "text": "#1F3D2B",
+    "text_muted": "#496253",
+    "accent": "#C67D5B",
+    "secondary": "#B88B58"
+  },
+  "type": {
+    "display_font": "Frank Ruhl Libre",
+    "text_font": "Assistant",
+    "scale": {
+      "display": "104px",
+      "title": "76px",
+      "body": "42px",
+      "caption": "30px"
+    },
+    "weights": {
+      "display": 700,
+      "title": 600,
+      "body": 500
+    },
+    "line_height": {
+      "display": 1.08,
+      "body": 1.36
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": "96px",
+    "gutter": "24px"
+  },
+  "motif": {
+    "description_he": "שפת שולחן אחת: קו אופקי שנולד מסימון מעבר החצייה וממשיך כשפת מגש הקירור, משטח החליטה והשולחן שסביבו נפגשים.",
+    "usage": "Use a shared baseline at y=760px. On quiet slides, let a short edge appear in a crop or as a 2px forest-green rule spanning two columns. On standard slides, let that edge separate copy from image or organize the two tasting entries. Use a short terracotta section only at the first seated moment and the final invitation, where it marks the guest's place. At the peak, replace the graphic rule with a real tabletop edge across the frame; never draw a second line over it."
+  },
+  "imagery": {
+    "style_he": "צילום תיעודי בגובה היד או בגובה העיניים, באור בוקר צדי. ברחוב משאירים מעט תנועה ברקע; בפנים נותנים לקרמיקה בעבודת יד, לעץ האלון, לטרוורטין ולנייר המט להיראות כפי שהם. מצלמים ידיים בזמן פעולה, לא בתנוחה למצלמה. כשצילומי המותג זמינים, משתמשים בהם כמקור למראה האריזות והחלל. שקף השוואת הטעמים נשאר טיפוגרפי.",
+    "prompt_prefix_en": "Documentary editorial photography for Verdant, a neighborhood specialty coffee roastery in Tel Aviv; soft directional morning daylight, natural skin tones, warm cream and deep forest green, true-to-life materials, tactile details, candid gestures, one clear focal subject, asymmetrical framing. Where appropriate to the scene, use handmade ceramic, natural oak, travertine, terracotta, or matte paper. Follow supplied brand photography for the real space and packaging; leave any packaging without a supplied reference unlettered. Compose the relevant physical edge as a horizontal anchor; leave clean upper-right space when copy shares the frame.",
+    "avoid": [
+      "Staged smiles, handshakes, or hands posed toward camera",
+      "Sepia grading, crushed shadows, artificial steam, or exaggerated sun flares",
+      "Generic latte-art hero shots that obscure the gesture or setting",
+      "Invented packaging graphics, wordmarks, or storefront details",
+      "Overhead flat lays that lose the guest's point of view"
+    ]
+  },
+  "signature_move_he": "בשיא, השפה הקדמית של שולחן האלון חוצה את כל המסך בדיוק בגובה שבו הופיע הקו הדק בפתיחה. מצלמים מגובה העיניים של מי שהתיישב עכשיו: הכוס ולחמניית ההל מעבר לשפה, והקהל בצד של האורח.",
+  "composition_range": [
+    {
+      "idea": "Start the RTL reading path at the upper right. Let a diagonal gesture inside a street photograph cross the low horizontal anchor, while the headline sits still on cream.",
+      "use_for": "Quiet opening; establish the ordinary rush without speeding up the deck."
+    },
+    {
+      "idea": "Frame a handover or working gesture at close range in an off-center photograph. Align a solid cream copy field with the physical edge that holds the scene together.",
+      "use_for": "The turn and process proof; explain welcome or craft through a single action."
+    },
+    {
+      "idea": "Set two unlabeled-by-number tasting entries on a shared baseline with unequal widths: an anchored house blend at the right and a shorter seasonal entry to the left. Keep it typographic, without cards or pictograms.",
+      "use_for": "Evidence; make the standing offer and the rotating discovery easy to compare."
+    },
+    {
+      "idea": "Use a wide seated point of view and reserve an uninterrupted cream field at the upper right for one large statement. Let the actual table edge carry the entire visual weight of the motif.",
+      "use_for": "Peak; make staying feel like a physical choice."
+    },
+    {
+      "idea": "Place a tighter scene low in the grid, with a hand, tool, or product entering from the left toward an RTL text field at the upper right. A forest-green field with cream type can mark the invitation.",
+      "use_for": "Quiet follow-through, shared activity, or the closing invitation."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F5F0E6",
+    "--c-surface": "#1F3D2B",
+    "--c-text": "#1F3D2B",
+    "--c-muted": "#496253",
+    "--c-accent": "#C67D5B",
+    "--c-secondary": "#B88B58",
+    "--c-on-surface": "#F5F0E6",
+    "--f-display": "Frank Ruhl Libre",
+    "--f-text": "Assistant",
+    "--s-display": "104px",
+    "--s-title": "76px",
+    "--s-body": "42px",
+    "--s-caption": "30px",
+    "--w-display": "700",
+    "--w-title": "600",
+    "--w-body": "500",
+    "--w-caption": "500",
+    "--lh-display": "1.08",
+    "--lh-title": "1.10",
+    "--lh-body": "1.36",
+    "--lh-caption": "1.36",
+    "--tracking-he": "normal",
+    "--grid-columns": "12",
+    "--grid-margin": "96px",
+    "--grid-gutter": "24px",
+    "--motif-baseline": "760px",
+    "--motif-rule": "2px",
+    "contrast_usage": "Forest and muted forest on cream, and cream on forest, all exceed WCAG 4.5:1. Muted forest is a tint derived from the brand palette. On forest, use cream for all text, including captions. Terracotta and oak are non-text colors and never carry meaning alone. Keep type on solid fields, not on uncontrolled photographic detail.",
+    "type_check": "Proof the live Hebrew headlines at 1920×1080 in Frank Ruhl Libre 700 at 104px and 600 at 76px. Set line breaks by meaning, preserve RTL flow around Latin product names, and rebalance the copy width before reducing type."
+  }
+}

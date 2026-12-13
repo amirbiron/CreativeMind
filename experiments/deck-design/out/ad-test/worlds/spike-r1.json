@@ -1,0 +1,113 @@
+{
+  "name_he": "ספח השעות",
+  "concept_he": "המצגת נראית כמו פנקס עבודה מהדלפק: קו תלישה מפריד בין מה שהעסק צריך לעשות לבין ההקלדה שאפשר להוריד מהיום.",
+  "rationale_he": "בעלי עסקים קטנים לא צריכים לראות עוד ממשק תוכנה. הם צריכים לזהות את העבודה שכבר עוברת אצלם בידיים. נייר שמנת, דיו כהה וקו תלישה לוקחים את הסיפור לדלפק: אותו צוות, אותן משימות, פחות הקלדה. 340% מקבל את הבמה בלי תחרות; בשאר המצגת הקו מכוון את הקריאה, והאדום חוזר רק כשיש קבוצה אחת שצריך לראות לפני כל היתר.",
+  "alternatives": [
+    {
+      "name_he": "שידור חוזר מחדר העריכה",
+      "concept_he": "על רקע חציל כהה, פסי זמן בליים ובטיפוגרפיה דחוסה של Karantina מציגים את אותו יום בשתי גרסאות: לפני ואחרי העריכה."
+    },
+    {
+      "name_he": "טבלת יציאות",
+      "concept_he": "לוח תחנות על רקע תכלת קר, עם כחול קובלט וטיפוגרפיה גאומטרית של Miriam Libre, הופך חמש פעולות למסלול אחד שאפשר לעקוב אחריו."
+    }
+  ],
+  "mood": [
+    "hands-on",
+    "matter-of-fact",
+    "quietly bold"
+  ],
+  "references": [
+    "Letterpress counterfoil job books",
+    "Independent retail order pads"
+  ],
+  "palette": {
+    "background": "#F8F0DD",
+    "surface": "#EFE3CA",
+    "text": "#271E18",
+    "text_muted": "#66584C",
+    "accent": "#A02420"
+  },
+  "type": {
+    "display_font": "Suez One",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": "320px",
+      "title": "58px",
+      "body": "36px",
+      "caption": "26px"
+    },
+    "weights": {
+      "display": 400,
+      "title": 600,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.04,
+      "body": 1.36
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": "96px on all sides",
+    "gutter": "24px"
+  },
+  "motif": {
+    "description_he": "קו תלישה דק, כמו בפנקס הזמנות. במבט מלמעלה הוא מסמן שינוי בעבודה: מה נשאר אצל הצוות, מה עובר לאוטומציה, ואיפה מתחיל הצעד הבא.",
+    "usage": "Start the reading path at the top right and work leftward. Use short, muted perforations on quiet slides. In process views, run the perforation right to left and mark only the actual stops. At the peak, extend a single vertical perforation to the canvas edge. Never use perforation lengths or adjacent areas to encode quantities."
+  },
+  "imagery": {
+    "style_he": "צילום תיעודי בגובה העיניים, מתוך העסק עצמו. בבייקרי קטן בשעת פתיחה, בעלת המקום מצמידה הזמנות ללוח שעם ומחברת ביניהן בחצים. אור בוקר מהצד, ידיים באמצע העבודה, בלי פוזה למצלמה. הצילום נכנס כחלון מלבני רק כשהוא מראה איך העבודה נעשית; הוא לא משמש רקע לנתונים.",
+    "prompt_prefix_en": "Observational editorial photography inside a real small business at opening time, eye-level view, one owner absorbed in a practical task, hands interacting with paper order slips and work surfaces, warm side-window morning light, restrained cream and brown tones, natural wear, candid framing, clear gesture, no posing, no readable text.",
+    "avoid": [
+      "Staged stock-photo gestures",
+      "Screens or floating software interfaces as shorthand for automation",
+      "Stylized vintage filters or fake paper grain",
+      "Legible AI-generated handwriting",
+      "Full-bleed photography behind data"
+    ]
+  },
+  "signature_move_he": "בשקף הפתיחה הספח כמעט נתלש: קו אנכי מגיע עד שפת המסך, ומשמאלו נשאר שטח נייר ריק. מימין, 340% באדום תופס כמעט את כל הגובה הפנוי מעל שורת ההסבר. ההסבר והמקור נשארים בדיו כהה. הספח הריק מסמן את העבודה שנגרעה; הוא לא מייצג שיעור או כמות.",
+  "composition_range": [
+    {
+      "idea": "Oversized figure on the retained sheet, with an empty counterfoil beyond the perforation. Set the figure as one left-to-right run. Place the explanation and source on separate baselines in dark ink.",
+      "use_for": "Peak claims where the figure leads and the timeframe and source must remain legible."
+    },
+    {
+      "idea": "Repeat the same task anchors on both sides of a perforation. Begin with the manual side on the right; on the left, preserve the anchors but remove the marks for repeated typing.",
+      "use_for": "Before-and-after turns where the audience must see that the team and tasks have not changed."
+    },
+    {
+      "idea": "Run five stops along a single right-to-left line. Set a rectangular documentary photograph off the line, next to the stop it helps explain rather than behind the whole sequence.",
+      "use_for": "Process explanations, especially when the first action is done by hand."
+    },
+    {
+      "idea": "On a shared zero baseline, rank bars from the right. Give the top three the same neutral fill and join them with one thin red bracket. Keep the remaining bars visible in muted ink. Give the quote its own narrow margin.",
+      "use_for": "Evidence where the combined share of the first three matters more than the differences among them."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F8F0DD",
+    "--c-surface": "#EFE3CA",
+    "--c-text": "#271E18",
+    "--c-muted": "#66584C",
+    "--c-accent": "#A02420",
+    "--f-display": "'Suez One'",
+    "--f-text": "'IBM Plex Sans Hebrew'",
+    "--s-display": "320px",
+    "--s-title": "58px",
+    "--s-body": "36px",
+    "--s-caption": "26px",
+    "--w-display": "400",
+    "--w-title": "600",
+    "--w-body": "400",
+    "--lh-display": "1.04",
+    "--lh-body": "1.36",
+    "--tracking-hebrew": "normal",
+    "--grid-columns": "12",
+    "--grid-margin": "96px",
+    "--grid-gutter": "24px",
+    "--direction": "rtl"
+  }
+}

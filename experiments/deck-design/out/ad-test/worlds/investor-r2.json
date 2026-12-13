@@ -1,0 +1,136 @@
+{
+  "name_he": "קו שחוזר לעבוד",
+  "concept_he": "המצגת נראית כמו הגהת דפוס שבה פס אחד אינו מיושר, וסימון תיקון יחיד מראה איפה הרצף חוזר למקומו.",
+  "rationale_he": "במקום להמחיש AI, הכיוון ממחיש את מה שהלקוח קונה: תהליך שממשיך לעבוד אחרי תקלה. הקו וההיסט הקטן הופכים את ההבדל בין איתור לתיקון לקריא גם מרחוק. הנייר החם והטיפוגרפיה הכבדה נותנים למצגת אופי של גיליון מדידה, בלי להיראות כמו לוח בקרה. תוויות גלויות מבדילות בין נתוני דוגמה, אומדן, תוצאות פיילוט ותחזית.",
+  "alternatives": [
+    {
+      "name_he": "לוח ניתוב",
+      "concept_he": "לוח תפעול לילי בכחול עמוק, עם אותיות IBM Plex Sans Hebrew וחיווי מנטה יחיד שמראה מתי תהליך שב לפעולה; ישיר, אבל קרוב מדי למראה המקובל במצגות AI."
+    },
+    {
+      "name_he": "חלון מסירה",
+      "concept_he": "גיליון שילוח על רקע ורוד־חרסית עם כותרות David Libre וסימון חרדל כהה, שמבודד את יעד ההתרחבות מתוך השוק הרחב; חד מסחרית, אבל שם את הגאוגרפיה לפני המוצר."
+    }
+  ],
+  "mood": [
+    "precise",
+    "tactile",
+    "restrained"
+  ],
+  "references": [
+    "Offset print registration proofs",
+    "Editorial financial graphics"
+  ],
+  "palette": {
+    "background": "#F7F3E9",
+    "surface": "#E9E3D7",
+    "text": "#202522",
+    "text_muted": "#535852",
+    "accent": "#A33423"
+  },
+  "type": {
+    "display_font": "Secular One",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": 144,
+      "title": 56,
+      "body": 34,
+      "caption": 25
+    },
+    "weights": {
+      "display": 400,
+      "title": 400,
+      "body": 400,
+      "caption": 500
+    },
+    "line_height": {
+      "display": 1.04,
+      "title": 1.12,
+      "body": 1.36,
+      "caption": 1.3
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": {
+      "inline": 108,
+      "block": 84
+    },
+    "gutter": 24,
+    "reading_path": "Anchor headlines and annotations at the top right. Read causal flows right to left. For chronological charts, keep time running left to right, with explicit endpoint labels and an RTL reading order for surrounding copy. Keep numeric strings intact with bidi isolation; place long metric qualifiers on a separate line rather than shrinking the figure."
+  },
+  "motif": {
+    "description_he": "קו פחם דק עם היסט קטן בין שני מקטעים. סימון אדום־חלודה מופיע רק בנקודה שבה תיקון, מדידה או החלטה משנים את משמעות הרצף.",
+    "usage": "On quiet slides, reduce the motif to a short rule and an aligned evidence label. In the product explanation, show the offset and its repair. At the ARR peak, let the actual series carry the line and use the accent only at the final measured point. At the ask, keep the accent on the requested raise and separate the forecast with space and an explicit label. Never introduce a decorative break, offset, or extension into a quantitative mark."
+  },
+  "imagery": {
+    "style_he": "בלי צילום או איור. כל הדימויים נבנים בקווים וקטוריים שטוחים ובמשטחי צבע אחיד, כמו הגהת דפוס בלי גרעיניות. תרשימים, תוויות וערכים נבנים ידנית מנתוני המקור.",
+    "prompt_prefix_en": "Flat abstract vector detail inspired by an offset print registration proof, warm ivory paper field, charcoal hairlines, one small rust-red alignment mark, generous negative space, crisp orthographic geometry, no text, no numerals, no chart data:",
+    "avoid": [
+      "Stock photography",
+      "AI brains and circuitry",
+      "Dashboard mockups",
+      "Decorative maps",
+      "Paper grain",
+      "Generated charts or labels"
+    ]
+  },
+  "signature_move_he": "בהסבר המוצר, קו החיוב נשבר בהיסט אנכי קצר. דווקא סימון התיקון האדום מחבר בין שני המקטעים, וממנו הקו ממשיך בשחור. האדום מסמן את הפעולה שהחזירה את התהליך לעבודה, לא את התקלה.",
+  "composition_range": [
+    {
+      "idea": "An oversized figure in a right-anchored field, with its definition directly beneath and the opposite side left open.",
+      "use_for": "Opening traction and quiet pilot proof. Keep the active-paying snapshot or the 30-day pilot scope attached to the figure, not relegated to a footnote."
+    },
+    {
+      "idea": "A calibrated span with one interruption or crossing. Mark the comparison baseline in plain type.",
+      "use_for": "Operational burden and payback. Use a full work-time bar for the example estimate and a separate 12-month subscription span for payback. Do not imply North American sales validation."
+    },
+    {
+      "idea": "One causal line with a visible offset and repair, surrounded by short annotations rather than boxes.",
+      "use_for": "The product turn: follow one billing flow from mapping through verified recovery, without implying the diagram is quantitative."
+    },
+    {
+      "idea": "One wide chart with the start and end labeled directly, a single endpoint accent, and every intervening quarter plotted.",
+      "use_for": "The ARR peak. Show Q4 2025 through Q4 2026, preserve the source values and label them as example data. Do not interpolate missing quarters."
+    },
+    {
+      "idea": "A broad unfilled outline with a neutral focus surface inside it; distinguish scope through containment rather than area or geographic scale.",
+      "use_for": "Market focus. Attach the market estimate to the combined North America and Europe outline, and label North America alone as the expansion focus."
+    },
+    {
+      "idea": "Two deliberately unequal fields separated by a generous gap: a dominant funding figure and a smaller milestone with a short explanation of what the funding enables.",
+      "use_for": "The closing decision. Label the Seed raise as the request and the ARR target as an example forecast. Do not join them with a chart line or imply that the target has already been reached."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F7F3E9",
+    "--c-surface": "#E9E3D7",
+    "--c-text": "#202522",
+    "--c-muted": "#535852",
+    "--c-accent": "#A33423",
+    "--f-display": "Secular One",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "144px",
+    "--s-title": "56px",
+    "--s-body": "34px",
+    "--s-caption": "25px",
+    "--w-display": "400",
+    "--w-title": "400",
+    "--w-body": "400",
+    "--w-caption": "500",
+    "--lh-display": "1.04",
+    "--lh-title": "1.12",
+    "--lh-body": "1.36",
+    "--lh-caption": "1.3",
+    "--tracking-he": "0",
+    "--canvas-w": "1920px",
+    "--canvas-h": "1080px",
+    "--grid-columns": "12",
+    "--grid-margin-inline": "108px",
+    "--grid-margin-block": "84px",
+    "--grid-gutter": "24px",
+    "--stroke-base": "2px",
+    "--stroke-focus": "4px"
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "name_he": "מפס החצייה לשפת השולחן",
+  "concept_he": "קו הבוקר של Verdant מתחיל כפס שחוצים בתל אביב והופך לשפת השולחן שנשארים לידו.",
+  "rationale_he": "המצגת מתחילה בגובה היד, עם כוס נייר בדרך לעבודה, ומגיעה לגובה העיניים של מי שזה עתה התיישב לקפה וללחמניית הל. המעבר מתנועה לישיבה נותן לקהל להרגיש את ההבטחה של Verdant לפני שמסבירים אותה. הקלייה המקומית, החליטה בבית והטעימה עם שותפים מראים איך אותו רגע מקבל מקום גם מחוץ לבית הקפה.",
+  "alternatives": [
+    {
+      "name_he": "יומן אצוות שבועי",
+      "concept_he": "רישומי קלייה ותצלומי תקריב חושפים את העבודה מאחורי כל כוס; כיוון מדויק למוצר, אבל פחות מזמין למצגת השקה."
+    },
+    {
+      "name_he": "מיד ליד",
+      "concept_he": "מחוות של הגשה, מזיגה והושטת כפית מחברות בין האורח, הקולה והשותפים; כיוון אישי שמספר פחות על ההאטה בקצב הבוקר."
+    }
+  ],
+  "mood": [
+    "unhurried",
+    "tactile",
+    "neighborly"
+  ],
+  "references": [
+    "Observational food and place photography",
+    "Independent food magazine art direction"
+  ],
+  "palette": {
+    "background": "#F5F0E6",
+    "text": "#1F3D2B",
+    "text_muted": "#4D6053",
+    "accent": "#C67D5B",
+    "secondary": "#B88B58"
+  },
+  "type": {
+    "display_font": "Frank Ruhl Libre",
+    "text_font": "Assistant",
+    "scale": {
+      "display": 88,
+      "title": 64,
+      "body": 36,
+      "caption": 26
+    },
+    "weights": {
+      "display": 600,
+      "title": 600,
+      "body": 400,
+      "caption": 600
+    },
+    "line_height": {
+      "display": 1.06,
+      "title": 1.12,
+      "body": 1.36,
+      "caption": 1.3
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 96,
+    "gutter": 24
+  },
+  "motif": {
+    "description_he": "קו סף אחד, שמקבל את הזווית והאורך שלו מהפעולה בפריים: פס מעבר חצייה, שפת מגש הקירור או קצה משטח שעוצרים לידו.",
+    "usage": "Start reading at the upper right. Keep the threshold short and oblique in the opening; use it as a quiet crop or divider in evidence beats. At the peak, let the photographed tabletop edge carry the motif across the canvas without a drawn line. Set copy on solid cream, never over a busy photograph. Forest and muted green both exceed 4.5:1 on cream; reserve terracotta for a single invitation cue and oak for photographed material. Neither carries text or meaning on its own."
+  },
+  "imagery": {
+    "style_he": "צילום תיעודי בגובה האורח או היד העובדת, באור בוקר טבעי מהצד. ברחוב מותר מעט טשטוש תנועה; בפנים מחפשים חדות בחומר ובמחווה: זיגוג קרמי, סיבי אלון, טרוורטין ונייר מט. כשהתצלומים הממותגים זמינים, הם קובעים את גוון האור והחומרים. שומרים על המיתוג המקורי באריזות ולא ממציאים תוויות.",
+    "prompt_prefix_en": "Observational editorial photography for Verdant Roastery & Cafe in Tel Aviv, photographed from guest or working-hand height, natural side-lit morning light, restrained warm color, true-to-life material texture, one candid gesture or object in focus, use only the materials and props relevant to the scene:",
+    "avoid": [
+      "Generic cafe stock poses or people smiling at camera",
+      "Sepia grading, heavy orange casts or artificial steam",
+      "Overhead flat lays that remove the guest's point of view",
+      "Invented Verdant logos, labels or packaging text",
+      "Substituting a retail packshot for a home brewing scene"
+    ]
+  },
+  "signature_move_he": "בשיא, מצלמים מגובה הישיבה ומיישרים את שפת השולחן המצולמת עם המפגש בין התמונה לשדה השמנת. באותו רגע הקו שליווה את המצגת מפסיק להיות סימן גרפי והופך לשולחן שהקהל מוזמן לשבת לידו.",
+  "composition_range": [
+    {
+      "idea": "Passing glimpse: use a narrow, off-axis crop and leave a generous cream field for a short right-aligned line.",
+      "use_for": "Quiet opening and fleeting gestures."
+    },
+    {
+      "idea": "Working detail: crop close enough to read the hand, material or tool, but keep one surrounding edge to establish scale.",
+      "use_for": "Roasting, preparation and at-home proof."
+    },
+    {
+      "idea": "Tasting strip: stack two right-aligned entries on cream with shared label positions and one thin threshold between them; distinguish them by wording, not color.",
+      "use_for": "Image-free comparisons between the house blend and seasonal coffees."
+    },
+    {
+      "idea": "Seated view: give a guest-height photograph most of the canvas width and align the real tabletop edge with the cream copy field.",
+      "use_for": "The hospitality peak."
+    },
+    {
+      "idea": "Open seat: crop a shared action from the guest side and let the gesture meet the image boundary beside an uncluttered invitation field.",
+      "use_for": "Community and participation, with extra room for the next step at the close."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F5F0E6",
+    "--c-text": "#1F3D2B",
+    "--c-muted": "#4D6053",
+    "--c-accent": "#C67D5B",
+    "--c-secondary": "#B88B58",
+    "--f-display": "Frank Ruhl Libre",
+    "--f-text": "Assistant",
+    "--s-display": "88px",
+    "--s-title": "64px",
+    "--s-body": "36px",
+    "--s-caption": "26px",
+    "--w-display": "600",
+    "--w-title": "600",
+    "--w-body": "400",
+    "--w-caption": "600",
+    "--lh-display": "1.06",
+    "--lh-title": "1.12",
+    "--lh-body": "1.36",
+    "--lh-caption": "1.3",
+    "--grid-columns": "12",
+    "--grid-margin": "96px",
+    "--grid-gutter": "24px"
+  }
+}

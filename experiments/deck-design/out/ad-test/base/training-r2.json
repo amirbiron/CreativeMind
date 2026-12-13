@@ -1,0 +1,123 @@
+{
+  "name_he": "העותק שנשאר",
+  "concept_he": "המצגת בנויה כפנקס עם עותק תפעולי: מעל קו התלישה רואים מה קורה עכשיו, ומתחתיו רואים מה נרשם, איפה ולמי.",
+  "rationale_he": "פנקס עם עותק ממחיש הבדל שעובדים צריכים לזהות בזמן אמת: שיחה או פעולה יכולות להסתיים, אבל המידע הדרוש להמשך חייב להישאר בערוץ מאושר ולהגיע לגורם הנכון. קו התלישה מסמן את ההבדל בלי להוסיף הסבר לכל דוגמה. העיצוב שואל מהפנקס את המבנה, לא את חומרי העבודה: הכרטיסים, ההודעות והרישומים נשארים דיגיטליים.",
+  "alternatives": [
+    {
+      "name_he": "לוח היציאות",
+      "concept_he": "לוח תפעולי מצמיד לכל מצב מועד וערוץ פנייה; הוא מחדד דחיפות, אבל לא מראה באותה בהירות מה צריך להישאר מתועד."
+    },
+    {
+      "name_he": "קלסר עם סימניות",
+      "concept_he": "סימניות מחלקות את הנהלים לפי מצבי עבודה; הן נוחות לאיתור, אבל הופכות הדרכה חיה לסיור בתוכן עניינים."
+    }
+  ],
+  "mood": [
+    "matter-of-fact",
+    "tactile",
+    "composed"
+  ],
+  "references": [
+    "Carbonless duplicate forms",
+    "Editorial specimen sheets"
+  ],
+  "palette": {
+    "background": "#F6F1E7",
+    "surface": "#EAE2D3",
+    "text": "#202720",
+    "text_muted": "#515A50",
+    "accent": "#8F351F"
+  },
+  "type": {
+    "display_font": "Frank Ruhl Libre",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": 112,
+      "title": 66,
+      "body": 36,
+      "caption": 26
+    },
+    "weights": {
+      "display": 700,
+      "title": 700,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.08,
+      "body": 1.38
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 96,
+    "gutter": 24
+  },
+  "motif": {
+    "description_he": "קו תלישה אופקי, עשוי מקפים קצרים, מפריד בין רגע הפעולה לרישום שמאפשר להמשיך. הקו מופיע רק כשיש קשר ממשי בין השניים.",
+    "usage": "Start each reading path at the top right and align related fragments on their right edges. On quiet slides, use a short perforation under one field group. At peaks, extend it across the active composition so the audience can see what becomes a record. Use the rust accent on at most one decision, deadline, or required action per slide, and name it in text rather than relying on color."
+  },
+  "imagery": {
+    "style_he": "בלי תצלומים או איורים. בונים בטקסט ובקווים דקים דוגמאות קצרות של הודעה, כרטיס או רישום מסירה. אלה דגימות קריאות להדרכה חיה, לא צילומי מסך. בדוגמת הדיוג רק פעולת הדיווח מקבלת מראה של כפתור; הקובץ נשאר טקסט ללא קישור.",
+    "prompt_prefix_en": "Vector-only editorial specimen for a live Hebrew employee training deck, inspired by carbonless duplicate forms; warm off-white ground, crisp RTL alignment, short horizontal perforation rule, restrained field labels, generous empty space, one optional rust accent. Leave all text to be typeset separately. No photography or illustration.",
+    "avoid": [
+      "Stock photography",
+      "Paper-grain overlays",
+      "Decorative rubber stamps",
+      "Generic icons",
+      "Branded interface replicas",
+      "Generated Hebrew lettering"
+    ]
+  },
+  "signature_move_he": "רק הפרט שצריך להישאר מתועד חוזר משני צדי קו התלישה: מעליו הוא חלק מהאירוע, ומתחתיו הוא מקבל שם שדה ויעד. למשל, החלטה שנאמרה בשיחה חוזרת כרישום ההחלטה בערוץ המאושר. שאר השיחה לא משוכפלת.",
+  "composition_range": [
+    {
+      "idea": "A short, right-aligned record specimen with a single writable field and generous blank space around it.",
+      "use_for": "Quiet openings and pauses before action, where one written question is the takeaway."
+    },
+    {
+      "idea": "An RTL timing strip with unequal intervals and labeled endpoints; expand the segment that actually affects the employee's decision.",
+      "use_for": "Onboarding and absence reporting, where timing distinguishes similar-looking obligations."
+    },
+    {
+      "idea": "Two vertically offset fragments share a right edge and a repeated detail across the perforation.",
+      "use_for": "Direct contact followed by documentation, or a handoff that preserves the next task and its owner."
+    },
+    {
+      "idea": "An inert message fragment sits in muted type beside one isolated reporting control, with no competing affordances.",
+      "use_for": "A recognition moment with one correct action, such as reporting suspected phishing."
+    },
+    {
+      "idea": "A large metric and its full qualifier share one block above a smaller ticket lifecycle. Size the metric block by content, not by digit count.",
+      "use_for": "A proof peak: identify 15 minutes as the initial response time for critical tickets only, never as resolution time."
+    },
+    {
+      "idea": "One case brief precedes a staggered list of three verifiable outputs; emphasize the first action without boxing the others.",
+      "use_for": "A closing exercise that lets employees practice and check what they produced."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F6F1E7",
+    "--c-surface": "#EAE2D3",
+    "--c-text": "#202720",
+    "--c-muted": "#515A50",
+    "--c-accent": "#8F351F",
+    "--f-display": "Frank Ruhl Libre",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "112px",
+    "--s-title": "66px",
+    "--s-body": "36px",
+    "--s-caption": "26px",
+    "--w-display": "700",
+    "--w-title": "700",
+    "--w-body": "400",
+    "--w-caption": "500",
+    "--lh-display": "1.08",
+    "--lh-title": "1.12",
+    "--lh-body": "1.38",
+    "--lh-caption": "1.35",
+    "--grid-columns": "12",
+    "--grid-margin": "96px",
+    "--grid-gutter": "24px"
+  }
+}

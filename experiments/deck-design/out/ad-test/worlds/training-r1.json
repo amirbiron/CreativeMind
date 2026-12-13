@@ -1,0 +1,125 @@
+{
+  "name_he": "עותק להמשך טיפול",
+  "concept_he": "המצגת בנויה כמו טופס עם נייר העתקה: בשורה העליונה רואים מה עושים עכשיו, ומתחתיה מה נשאר כתוב כדי שמישהו אחר יוכל להמשיך.",
+  "rationale_he": "לעובדים קל יותר לזכור נוהל כשהם רואים את רגע הפעולה ואת מה שקורה אחריו. שיחה דחופה מקבלת מענה, אבל ההחלטה נשארת ברישום; כרטיס נפתח עכשיו, ומישהו אחר יכול להמשיך ממנו. שורת ההעתק מופיעה רק כשיש מה לשמור או להעביר, ולא מרמזת שכל פעולה מחייבת תיעוד נוסף.",
+  "alternatives": [
+    {
+      "name_he": "לוח ניתוב",
+      "concept_he": "לוח שילוט מתחנת רכבת לילית: רקע כחול־שחור, סימוני ענבר וכותרות ב־Karantina שמבליטות לאן פונים ומתי יוצאים מהמסלול הרגיל."
+    },
+    {
+      "name_he": "ספר כרוך עם לשוניות",
+      "concept_he": "מדריך ספרייה על רקע ירוק־מרווה בהיר, עם לשוניות בסגול חציל וכותרות ב־Frank Ruhl Libre שמבדילות בין שגרה, חריג ומסירה."
+    }
+  ],
+  "mood": [
+    "matter-of-fact",
+    "attentive",
+    "tactile"
+  ],
+  "references": [
+    "Carbon-copy business forms",
+    "Modernist forms typography"
+  ],
+  "palette": {
+    "background": "#F5EFE5",
+    "surface": "#E8E0D2",
+    "text": "#192A30",
+    "text_muted": "#475A60",
+    "accent": "#9C3023"
+  },
+  "type": {
+    "display_font": "Suez One",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": "112px",
+      "title": "56px",
+      "body": "34px",
+      "caption": "24px"
+    },
+    "weights": {
+      "display": 400,
+      "title": 400,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.08,
+      "body": 1.36
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": "96px",
+    "gutter": "24px"
+  },
+  "motif": {
+    "description_he": "קו דיו דק יוצא מימין ומסמן את רצף הפעולה. כשנשאר רישום להמשך, קטע מהקו חוזר שורה אחת למטה, מיושר בדיוק מתחת לפעולה שיצרה אותו.",
+    "usage": "Read from top right and move left along the rule. Keep quiet slides to a short neutral segment; extend it only for a meaningful sequence or transfer. At peaks, use brick red on one segment or one marker to locate the focal action or deadline. Keep all other marks neutral. Use explicit labels and position so color is never the sole signal."
+  },
+  "imagery": {
+    "style_he": "בלי צילומים או איורים עצמאיים. הודעה, כרטיס פנייה ורישום מסירה מופיעים כקטעי טופס שטוחים, עם שדות ישרים וקווי דיו. מרכיבים אותם בווקטור ומקלידים את הטקסט בנפרד. הודעת הדיוג מוצגת כהדמיה ללא קישור או קובץ פעיל; הדיווח הוא הפקד היחיד שמקבל מראה לחיץ.",
+    "prompt_prefix_en": "Flat vector fragment of an internal carbon-copy form, warm ivory paper, dark blue-black ink, sparse square-corner rules, right-to-left field alignment, one optional brick-red decision mark, blank fields for separately typeset Hebrew, no shadows, no photographic realism.",
+    "avoid": [
+      "Photography",
+      "Branded UI replicas",
+      "Generated Hebrew text",
+      "Live links or attachments",
+      "Torn paper and decorative distressing",
+      "Rounded icon cards"
+    ]
+  },
+  "signature_move_he": "כשפעולה משאירה תיעוד, קו הדיו מופיע שוב בדיוק מתחת לנקודה שבה התיעוד נוצר. אחרי שיחה דחופה הוא מוביל לשורת ההחלטה; במסירה הוא מוביל למה שעדיין פתוח. הקו הכפול מופיע רק כשבאמת נשאר משהו להמשך.",
+  "composition_range": [
+    {
+      "idea": "A short rule stops at a single written field, with generous empty space beyond it.",
+      "use_for": "Quiet openings and moments when the right move is to pause and ask for clarification."
+    },
+    {
+      "idea": "An RTL route with unequal spans and labeled checkpoints. Treat spacing as reading order, not a scaled timeline.",
+      "use_for": "Onboarding deadlines and absence scenarios; distinguish time from communication channel."
+    },
+    {
+      "idea": "Two offset registers share one alignment point: the action above, its usable record directly below.",
+      "use_for": "Showing how a direct conversation becomes a recorded decision, or how a handoff preserves open work."
+    },
+    {
+      "idea": "A flat specimen gives context in neutral ink and isolates one square-corner control in the accent color.",
+      "use_for": "A decision moment such as reporting suspected phishing, with no competing action."
+    },
+    {
+      "idea": "One enlarged checkpoint interrupts a thin route. Lock the number and its qualifier into the same reading block.",
+      "use_for": "Peak emphasis on 15 minutes as the initial response time for critical tickets only, not the resolution time."
+    },
+    {
+      "idea": "One case fragment leads into a stepped stack of three observable outputs, with only the starting action marked in accent.",
+      "use_for": "Live practice: verify a new ticket, a suspicious-message report, and a recorded follow-up task."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F5EFE5",
+    "--c-surface": "#E8E0D2",
+    "--c-text": "#192A30",
+    "--c-muted": "#475A60",
+    "--c-accent": "#9C3023",
+    "--f-display": "Suez One",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "112px",
+    "--s-title": "56px",
+    "--s-body": "34px",
+    "--s-caption": "24px",
+    "--w-display": "400",
+    "--w-title": "400",
+    "--w-body": "400",
+    "--w-caption": "500",
+    "--lh-display": "1.08",
+    "--lh-title": "1.12",
+    "--lh-body": "1.36",
+    "--lh-caption": "1.30",
+    "--grid-columns": "12",
+    "--grid-margin": "96px",
+    "--grid-gutter": "24px",
+    "--rule-width": "2px",
+    "--rule-peak-width": "6px"
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "name_he": "מהמדרכה לשולחן",
+  "concept_he": "קו המדרכה של הבוקר התל־אביבי הופך בהדרגה לשפת שולחן האלון של Verdant — ממקום שעוברים בו למקום שמתיישבים בו.",
+  "rationale_he": "במקום לפתוח בתצלום יפה של בית הקפה, המצגת מתחילה בגובה היד, עם כוס נייר ותנועה ברחוב. אותו קו אופקי מקבל בכל פעם תפקיד אחר: הוא עובר משפת המדרכה למשטח עבודה, ובשיא הופך לשולחן שנראה מהמקום שבו האורח יושב. כך הלקוחות מרגישים את השינוי בקצב, והשותפים רואים סביב מה אפשר להפגיש אנשים.",
+  "alternatives": [
+    {
+      "name_he": "פנקס הקלייה השבועי",
+      "concept_he": "דפי תיעוד בירוק יער, עם סימוני שמנת וטיפוגרפיה מונוספייסית באופייה, מספרים את סיפור המקום דרך האצוות הקטנות ושגרת הקלייה."
+    },
+    {
+      "name_he": "מדף הבוקר",
+      "concept_he": "תצוגת חומרים על רקע אלון, עם סימוני ירוק יער וכותרות סריפיות דקות, מציגה את הקפה, הקרמיקה והמאפים כמו חפצים שנבחרו בקפידה למדף שכונתי."
+    }
+  ],
+  "mood": [
+    "unhurried",
+    "tactile",
+    "neighborly"
+  ],
+  "references": [
+    "Observational street photography",
+    "Material-led hospitality editorials"
+  ],
+  "palette": {
+    "background": "#F5F0E6",
+    "surface": "#B88B58",
+    "text": "#1F3D2B",
+    "text_muted": "#506052",
+    "accent": "#C67D5B"
+  },
+  "type": {
+    "display_font": "Frank Ruhl Libre",
+    "text_font": "Alef",
+    "scale": {
+      "display": 104,
+      "title": 72,
+      "body": 36,
+      "caption": 26
+    },
+    "weights": {
+      "display": 500,
+      "title": 500,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.08,
+      "body": 1.36
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 96,
+    "gutter": 24
+  },
+  "motif": {
+    "description_he": "קו אופקי שנולד מחומר אמיתי: שפת מדרכה, שפת מגש הקירור או קצה משטח. גם בלי צילום, הקו נשאר משטח שמניחים עליו משהו, לא עיטור.",
+    "usage": "Use the 72% canvas-height line as a crop guide. On quiet slides, show a short edge within the image and leave the cream field open. On the peak, let the photographed oak edge span the frame. On the image-free tasting comparison, use one forest-green baseline to hold both entries. Reserve terracotta graphic marks for the final invitation; do not use terracotta or oak for text. Set primary and muted text on cream only, not directly on photography."
+  },
+  "imagery": {
+    "style_he": "צילום תיעודי באור בוקר צדדי, בגובה היד או העיניים, בלי לביים אנשים למצלמה. ברחוב משאירים מעט טשטוש תנועה; בפנים עוברים לפרטים חדים של קרמיקה, אלון, טרוורטין ונייר מט. משתמשים בתצלומי המותג כשהם תומכים ברגע המתואר. לתמונת השיא בוחרים זווית ישיבה ושולחן אלון, ולא מחליפים אותם בתקריב הכוס על הטרוורטין.",
+    "prompt_prefix_en": "Observational editorial photograph in a Tel Aviv neighborhood on a real morning; viewpoint at hand or seated eye level as appropriate, natural side light, restrained contrast, warm cream with true forest green and terracotta, tangible unretouched materials such as handmade ceramic, natural oak, travertine and matte paper where relevant; use a real horizontal edge in the scene as a crop anchor; unposed gestures, no invented branding or added text. Subject:",
+    "avoid": [
+      "Overhead flat lays",
+      "Staged steam and exaggerated latte art",
+      "Orange color grading",
+      "Luxury showroom lighting",
+      "Posed workshop participants",
+      "Fabricated logos or packaging typography"
+    ]
+  },
+  "signature_move_he": "לצלם את השיא ממקום הישיבה של האורח: שפת שולחן האלון חוצה את כל רוחב המסך, והכוס ולחמניית ההל נמצאות ממש מעבר לה, בהישג יד. זה אותו קו שחתך את הפריים ברחוב, רק שעכשיו הוא לא מוביל הלאה.",
+  "composition_range": [
+    {
+      "idea": "Start the RTL reading path with a headline in the upper-right cream field; let an off-center street crop carry motion without filling the frame.",
+      "use_for": "Quiet opening and recognition"
+    },
+    {
+      "idea": "Start from a small text field at the upper right, then let a single hand gesture cross into a wider image toward the left.",
+      "use_for": "The hospitality turn and shared actions"
+    },
+    {
+      "idea": "Magnify one material or process detail against a slim right-hand reading field; leave the boundaries of the object partly outside the crop.",
+      "use_for": "Proof of small-batch roasting and coffee prepared at home"
+    },
+    {
+      "idea": "Place two tasting notes along one baseline, with the house blend reading first on the right and the seasonal entry offset to the left. Use space rather than containers.",
+      "use_for": "Image-free comparison of familiar and seasonal coffee"
+    },
+    {
+      "idea": "Open into a full-width seated-eye photograph with a continuous table edge; keep the headline in a compact cream field at the upper right.",
+      "use_for": "The emotional peak"
+    },
+    {
+      "idea": "Pull back to a cream field with the invitation at the upper right and a tightly cropped hand-off image to its left. Use one short terracotta mark to locate the next step.",
+      "use_for": "The soft-launch invitation"
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F5F0E6",
+    "--c-surface": "#B88B58",
+    "--c-text": "#1F3D2B",
+    "--c-muted": "#506052",
+    "--c-accent": "#C67D5B",
+    "--f-display": "Frank Ruhl Libre",
+    "--f-text": "Alef",
+    "--s-display": "104px",
+    "--s-title": "72px",
+    "--s-body": "36px",
+    "--s-caption": "26px",
+    "--w-display": "500",
+    "--w-title": "500",
+    "--w-body": "400",
+    "--w-caption": "400",
+    "--lh-display": "1.08",
+    "--lh-title": "1.08",
+    "--lh-body": "1.36",
+    "--lh-caption": "1.36",
+    "--grid-columns": "12",
+    "--grid-margin": "96px",
+    "--grid-gutter": "24px",
+    "--edge-guide-y": "72%"
+  }
+}

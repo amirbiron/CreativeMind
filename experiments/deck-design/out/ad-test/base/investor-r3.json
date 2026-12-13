@@ -1,0 +1,120 @@
+{
+  "name_he": "קו עם תפר",
+  "concept_he": "כמו בשרטוט תיקון, קו שנקטע וחובר מחדש ממחיש את הרגע שבו FlowPulse AI מחזירה תהליך לפעולה.",
+  "rationale_he": "מצגת על תיקון אוטונומי לא צריכה להיראות כמו לוח התראות. בחרתי בסימון אחד שמראה מה קורה אחרי הזיהוי: מקטע חסר חוזר למקומו והקו ממשיך. כך אפשר להסביר את המוצר בלי צילומי מסך, ולהשאיר את הבמה למספרים כשהמשקיעים בוחנים את העסק. תוויות צמודות לערכים מבדילות בין נתוני הדוגמה, תוצאת הפיילוט לדוגמה, בקשת הגיוס ויעד ה־ARR החזוי.",
+  "alternatives": [
+    {
+      "name_he": "שעון נוכחות",
+      "concept_he": "כרטיס שעות תפעולי נותן צורה לזמן שנגרע מהצוות; הוא חד בשקפי הבעיה וההחזר, אבל פחות מתאים לסיפור המכירות."
+    },
+    {
+      "name_he": "ספר תחזוקה",
+      "concept_he": "יומן שירות מתעד תקלה, פעולה ותוצאה; הוא מתאים להוכחת הפיילוט, אבל עלול לגרום למצגת ההשקעה להיראות כמו דוח טכני."
+    }
+  ],
+  "mood": [
+    "precise",
+    "measured",
+    "assured"
+  ],
+  "references": [
+    "Industrial maintenance drawings",
+    "Editorial financial charts"
+  ],
+  "palette": {
+    "background": "#FAF7F0",
+    "text": "#222521",
+    "text_muted": "#55564F",
+    "accent": "#9B3828"
+  },
+  "type": {
+    "display_font": "Miriam Libre",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": "148px",
+      "title": "60px",
+      "body": "34px",
+      "caption": "26px"
+    },
+    "weights": {
+      "display": 700,
+      "title": 700,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.05,
+      "body": 1.38
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": "96px",
+    "gutter": "24px"
+  },
+  "motif": {
+    "description_he": "קו דק ובו רווח אחד. מקטע קצר בצבע חלודה ממלא את הרווח רק בנקודת החזרה לפעילות.",
+    "usage": "On quiet slides, use a short monochrome seam beside the evidence label, outside any measurement scale. In the product sequence, read right to left: show the break, then show the segment flush with the restored line. On peak slides, extend the rule across the composition without turning it into a data series. Use at most one accent mark per slide; if the repair is not depicted, reserve the accent for the decisive endpoint or the investment ask."
+  },
+  "imagery": {
+    "style_he": "ללא תצלומים. כל התרשימים וקטוריים ושטוחים, עם קווים דקים ותוויות קצרות צמודות לנתון. רק תרשים המוצר נראה כמו שרטוט תיקון; תרשימי המדידה נשארים נאמנים לסרגל ולערכים.",
+    "prompt_prefix_en": "Flat vector editorial diagram on warm ivory, graphite rules and direct labels, inspired by industrial maintenance drawings; reserve a single oxidized-red mark for a verified repair point or a focal value. Keep decorative marks outside quantitative plots.",
+    "avoid": [
+      "Photography and stock imagery",
+      "Glowing dashboards, circuit-board patterns, and AI mascots",
+      "Isometric infrastructure and generic icon sets",
+      "Decorative breaks in data lines",
+      "Unlabeled estimates or invented intermediate values"
+    ]
+  },
+  "signature_move_he": "בנקודת המפנה, המקטע בצבע חלודה נכנס בדיוק לרווח בקו החיוב. בלי חץ ובלי אייקון הצלחה: מה שמעיד על התיקון הוא אותו קו שממשיך.",
+  "composition_range": [
+    {
+      "idea": "Anchor the title and definition at the upper right. Give the focal figure a flexible horizontal span; keep its value intact and let the unit or qualifier move to a separate line.",
+      "use_for": "Opening and quiet single-metric proof; attach the population, measurement window, or sample-data status to the figure."
+    },
+    {
+      "idea": "Give the full quantity a single measured rail and show the part or checkpoint against that whole. Keep the seam off the rail so it cannot be mistaken for a missing interval.",
+      "use_for": "Operational time lost and payback against a full subscription year."
+    },
+    {
+      "idea": "Carry one process line across a wide field, with causal labels above or below it and the restored state visible at the end.",
+      "use_for": "Product turn, from mapping the billing workflow to confirming recovery."
+    },
+    {
+      "idea": "Let the chart take most of the slide width. Keep the Hebrew reading entry at the upper right and the chronological axis left to right. Plot every supplied quarter, label both endpoints directly, and place the sample-data note next to the plot.",
+      "use_for": "ARR peak; the final value gets emphasis without hiding the intervening quarters."
+    },
+    {
+      "idea": "Use one enclosing bracket for the combined market estimate, with North America and Europe named inside it. Give North America a distinct inset or weight, not a separate estimate.",
+      "use_for": "Commercial focus within a wider addressable market."
+    },
+    {
+      "idea": "Start with the ask at the right. Set the funded work on a short connecting rule and end at a smaller, independently labeled forecast. Do not reuse the historical chart treatment.",
+      "use_for": "Closing peak; distinguish capital requested from forecast ARR."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#FAF7F0",
+    "--c-text": "#222521",
+    "--c-muted": "#55564F",
+    "--c-accent": "#9B3828",
+    "--f-display": "Miriam Libre",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "148px",
+    "--s-title": "60px",
+    "--s-body": "34px",
+    "--s-caption": "26px",
+    "--w-display": "700",
+    "--w-title": "700",
+    "--w-body": "400",
+    "--w-caption": "500",
+    "--lh-display": "1.05",
+    "--lh-title": "1.13",
+    "--lh-body": "1.38",
+    "--lh-caption": "1.35",
+    "--grid-columns": "12",
+    "--grid-margin": "96px",
+    "--grid-gutter": "24px"
+  }
+}

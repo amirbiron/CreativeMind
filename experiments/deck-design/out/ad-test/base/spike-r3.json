@@ -1,0 +1,120 @@
+{
+  "name_he": "מסילת הפתקים",
+  "concept_he": "יום העבודה נראה כמו מסילת הזמנות מעל הדלפק: ההזמנות נשארות, אבל פתקי ההקלדה הידנית נשלפים ומשאירים מקום פנוי.",
+  "rationale_he": "בעלי עסקים מכירים את ההבדל בין לטפל בהזמנה לבין להקליד אותה שוב. מסילת הפתקים מראה מה משתנה בלי להראות ממשק תוכנה: אותו עסק, אותן משימות, פחות עבודה כפולה. השטח שמתפנה על המסילה נותן לזמן שנחסך צורה שאפשר לראות גם מהשורה האחרונה.",
+  "alternatives": [
+    {
+      "name_he": "יומן שהתרווח",
+      "concept_he": "יומן שבועי נפתח מחדש כשבלוקים של עבודה ידנית יוצאים ממנו ומפנים מקום לעבודה עם לקוחות."
+    },
+    {
+      "name_he": "פנקס ההעתקות",
+      "concept_he": "טופס עם עותקי פחם חושף כמה פעמים הצוות מזין את אותו מידע, עד שנשאר רק העותק שבאמת צריך."
+    }
+  ],
+  "mood": [
+    "hands-on",
+    "warm",
+    "matter-of-fact"
+  ],
+  "references": [
+    "Bakery order-ticket rails",
+    "Editorial information graphics"
+  ],
+  "palette": {
+    "background": "#F8F3E9",
+    "surface": "#EFE5D5",
+    "text": "#231D18",
+    "text_muted": "#63584D",
+    "accent": "#A33421",
+    "secondary": "#B5A79A"
+  },
+  "type": {
+    "display_font": "Karantina",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": 304,
+      "title": 66,
+      "body": 38,
+      "caption": 26
+    },
+    "weights": {
+      "display": 700,
+      "title": 600,
+      "body": 400,
+      "caption": 400
+    },
+    "line_height": {
+      "display": 1.03,
+      "title": 1.14,
+      "body": 1.36,
+      "caption": 1.3
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 96,
+    "gutter": 24
+  },
+  "motif": {
+    "description_he": "קו דק עם חריצי תפיסה קצרים, כמו מסילה שמחזיקה פתקי הזמנה. חריץ תפוס מסמן עבודה שמישהו עדיין צריך לעשות; חריץ ריק מסמן פעולה שירדה מהידיים של הצוות.",
+    "usage": "Start at the top right and read leftward. On quiet slides, use a short rail segment to anchor steps or labels. At the peak, extend the rail across several columns and leave a broad run of bare clips. Gaps are qualitative, not units of time. Use muted ink for the rail, reserve red for one focal claim or group at a time, and use the secondary color only for non-text marks."
+  },
+  "imagery": {
+    "style_he": "צילום תיעודי בגובה העיניים, באור בוקר חם. במאפייה רואים את בעלת העסק באמצע העבודה: היא מצמידה הזמנות ללוח שעם ומחברת ביניהן בחיצים. הידיים והפתקים בפוקוס; לא צריך לקרוא את הכתוב עליהם. הצילום נשאר בתוך מסגרת ישרה ומשאיר את מסלול הקריאה נקי.",
+    "prompt_prefix_en": "Naturalistic small-business editorial documentary photography, candid owner mid-task, eye-level medium framing, warm early-morning window light, tactile paper and work surfaces, restrained cream and brown palette, believable everyday clutter, focus on hands interacting with real materials,",
+    "avoid": [
+      "Posed stock-photo smiles",
+      "Futuristic automation interfaces",
+      "Robots or glowing overlays",
+      "Legible generated text or invented logos",
+      "Overstyled rustic props"
+    ]
+  },
+  "signature_move_he": "בשקף השיא, המספר נכנס למקום שבו היו תלויים הפתקים: חריצי התפיסה נשארים, הפתקים נעלמים, והמספר עומד כמעט לבד. הכותרת, פרק הזמן והמקור נשארים מחוץ לשטח שהתפנה, בדיו רגוע.",
+  "composition_range": [
+    {
+      "idea": "Claim in the gap: let an oversized figure occupy the empty span of the rail. Keep the title, timeframe and readable source in a compact right-aligned block. Test 340% as an isolated left-to-right run at display size, including percent-sign clearance, then fit the figure to its available span rather than assuming a fixed character count.",
+      "use_for": "Opening peak or a single return claim. Verify that the source defines the percentage and its measurement period; distinguish ROI from payback time rather than implying they are the same metric."
+    },
+    {
+      "idea": "Matched states, unequal density: keep the same task labels and order on both sides. Stack duplicate input slips on the right; on the left keep the same underlying work, but remove the duplicate typing slips and let the empty space show.",
+      "use_for": "Before-and-after turn."
+    },
+    {
+      "idea": "Rail with a workbench window: hang five numbered stops from a right-to-left rail. Place the documentary image in a separate, offset window near the first stop, without putting labels over the photograph.",
+      "use_for": "A practical process that starts by mapping work on paper."
+    },
+    {
+      "idea": "One bracket, three bars: rank tasks from right to left on a shared zero baseline. Group the first three with a single accent bracket and carry the remaining bars in a quiet neutral. Keep labels readable and place the supplied quote beside the chart, outside the plotting area.",
+      "use_for": "Concentration proof, where the combined share matters more than any individual bar."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F8F3E9",
+    "--c-surface": "#EFE5D5",
+    "--c-text": "#231D18",
+    "--c-muted": "#63584D",
+    "--c-accent": "#A33421",
+    "--c-secondary": "#B5A79A",
+    "--f-display": "Karantina",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "304px",
+    "--s-title": "66px",
+    "--s-body": "38px",
+    "--s-caption": "26px",
+    "--w-display": "700",
+    "--w-title": "600",
+    "--w-body": "400",
+    "--w-caption": "400",
+    "--lh-display": "1.03",
+    "--lh-title": "1.14",
+    "--lh-body": "1.36",
+    "--lh-caption": "1.3",
+    "--grid-cols": "12",
+    "--grid-margin": "96px",
+    "--grid-gutter": "24px",
+    "--direction": "rtl"
+  }
+}

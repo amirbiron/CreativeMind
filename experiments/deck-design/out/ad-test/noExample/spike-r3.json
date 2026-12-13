@@ -1,0 +1,119 @@
+{
+  "name_he": "תלוש השעות",
+  "concept_he": "המצגת נראית כמו פנקס עבודה עם קו תלישה: הפעולות שהצוות עדיין עושה נשארות על הדף, וההקלדה החוזרת יוצאת ממנו.",
+  "rationale_he": "פנקס הזמנות מוכר לבעלי עסקים קטנים יותר מממשק של מערכת אוטומציה. הוא ממחיש את הטענה בפעולה אחת: אותה הזמנה, אותו צוות, פחות עבודה ידנית. בחרתי בתלוש על פני שעון או לוח משימות כי אפשר לראות בו לא רק כמה זמן נחסך, אלא מה בדיוק יורד מהידיים. את 340% מציגים כהחזר על השקעה, בנפרד מ־8 השעות השבועיות וממשך הזמן עד להחזר. לכל נתון מצרפים מקור קריא; לא משלימים נתונים או מקורות שלא נמסרו.",
+  "alternatives": [
+    {
+      "name_he": "שעון הנוכחות",
+      "concept_he": "פס של שעות עבודה מתרוקן בכל פעם שמשימה עוברת לאוטומציה; המחיר בזמן ברור מיד, אבל אובדן השעות מקבל יותר במה מהפעולות שגורמות לו."
+    },
+    {
+      "name_he": "לוח ההזמנות",
+      "concept_he": "פתקי הזמנה עוברים על לוח שעם ממטלה פתוחה למטלה סגורה; הוא מתאים להדרכה מעשית, אבל ריבוי הפתקים מחליש את רגע השיא המספרי."
+    }
+  ],
+  "mood": [
+    "tactile",
+    "plainspoken",
+    "assured"
+  ],
+  "references": [
+    "Utility stationery and perforated order books",
+    "Documentary small-business reportage"
+  ],
+  "palette": {
+    "background": "#FAF4E8",
+    "surface": "#EFE5D4",
+    "text": "#241E19",
+    "text_muted": "#62574C",
+    "accent": "#9B3023"
+  },
+  "type": {
+    "display_font": "Suez One",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": "264px",
+      "title": "68px",
+      "body": "38px",
+      "caption": "26px"
+    },
+    "weights": {
+      "display": 400,
+      "title": 600,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.04,
+      "body": 1.38
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": "96px",
+    "gutter": "24px"
+  },
+  "motif": {
+    "description_he": "קו תלישה קצר במקצב קבוע של חריצים. הוא מסמן את הגבול בין עבודה שנשארת אצל הצוות לבין פעולות חוזרות שאפשר להעביר לאוטומציה.",
+    "usage": "On quiet slides, keep the perforation short and muted, and use it only where it marks a real boundary. At the peak, let it span an empty strip. Start reading at the top right; keep percentages in isolated left-to-right runs. Reserve brick red for a decisive figure or one group marker, never both."
+  },
+  "imagery": {
+    "style_he": "צילום תיעודי בגובה העיניים, עם אור בוקר שנכנס מהצד. במאפייה רואים את בעלת העסק באמצע העבודה: יד מצמידה הזמנה ללוח שעם, ולצדה פתקים וחצים שכבר שורטטו. הלוח צריך להיראות בשימוש, לא מסודר לצילום. תמונות נכנסות רק כשהן מראות פעולה שקשה להבין מהטקסט לבדו.",
+    "prompt_prefix_en": "Observational documentary photography in a real small-business workspace, eye-level framing, warm early-morning side light, quiet concentration, worn paper and working surfaces, hands caught mid-task, unposed composition:",
+    "avoid": [
+      "Posed stock photography",
+      "Showroom-clean workspaces",
+      "Invented legible order details or logos",
+      "Floating interface graphics",
+      "Heavy sepia or faux-vintage filters"
+    ]
+  },
+  "signature_move_he": "ברגע השיא משאירים מעבר לקו התלישה רצועה ריקה לגמרי. לא שמים בה מספר, סמל או הסבר: זה המקום שהעבודה הידנית תפסה. הנתון הגדול נשאר בצד הדף, והחלל לא מייצג כמות.",
+  "composition_range": [
+    {
+      "idea": "A single oversized figure anchored to the right, with an empty strip beyond the perforation and a compact claim-and-source block.",
+      "use_for": "Peak claims; allow the explanation to wrap without shrinking the figure or the source."
+    },
+    {
+      "idea": "Two impressions of the same order: keep the task labels aligned and make repeated manual entries visible only in the first impression.",
+      "use_for": "Before-and-after turns where the work stays the same but the typing changes."
+    },
+    {
+      "idea": "An open right-to-left sequence of numbered stops, with a documentary crop beside it rather than underneath the labels.",
+      "use_for": "Practical walkthroughs that need both a clear reading order and a real-world example."
+    },
+    {
+      "idea": "A shared-baseline ranking with one bracket around the leading group; keep the remaining labels readable and set the quote in a separate margin.",
+      "use_for": "Evidence about concentration; distinguish the leading group without assigning a separate accent to each item."
+    },
+    {
+      "idea": "A narrow, right-aligned text block with open paper around it and no photograph.",
+      "use_for": "Quiet bridges and takeaways after dense evidence or a numerical peak."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#FAF4E8",
+    "--c-surface": "#EFE5D4",
+    "--c-text": "#241E19",
+    "--c-muted": "#62574C",
+    "--c-accent": "#9B3023",
+    "--f-display": "Suez One",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "264px",
+    "--s-title": "68px",
+    "--s-body": "38px",
+    "--s-caption": "26px",
+    "--w-display": "400",
+    "--w-title": "600",
+    "--w-body": "400",
+    "--w-caption": "400",
+    "--lh-display": "1.04",
+    "--lh-title": "1.12",
+    "--lh-body": "1.38",
+    "--lh-caption": "1.35",
+    "--grid-columns": "12",
+    "--grid-margin": "96px",
+    "--grid-gutter": "24px",
+    "--grid-column-width": "122px"
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "name_he": "תפר רציפות",
+  "concept_he": "המצגת נראית כמו גיליון בדיקה לתהליך חיוב: חתך בקו מסמן כשל, ותפר קצר מחבר מחדש רק את מה שהמוצר תיקן ובדק.",
+  "rationale_he": "משקיעים צריכים להבין מה קורה אחרי ההתראה: האם תהליך החיוב חזר לפעול, ואיך יודעים. התפר ממחיש את ההבדל בין זיהוי לתיקון בלי להעמיס ממשק מוצר. בשקפי הראיות הקו משמש למדידה ולא לקישוט: 42 הארגונים הם תמונת מצב, הירידה בתקלות תחומה לפיילוט בן 30 יום, ויעד ה־ARR מוצג כתחזית לדוגמה, לא כהמשך של סדרת ההכנסות. תוויות כמו ״אומדן לדוגמה״ ו״נתוני פיילוט לדוגמה״ יושבות ליד הערך שהן מסייגות, לא בהערת שוליים.",
+  "alternatives": [
+    {
+      "name_he": "פנקס התאמות",
+      "concept_he": "פנקס חשבונאי שמצמיד לכל טענה את המדד ואת גבולות המדידה שלה; מדויק למשקיעים, אבל נותן פחות ביטוי לרגע התיקון."
+    },
+    {
+      "name_he": "משמרת שהתפנתה",
+      "concept_he": "לוח משמרות שמראה איפה עבודה ידנית תופסת זמן ואיפה האוטומציה מפנה אותו; חד בהצגת הבעיה, אבל פחות מתאים לנתוני ההכנסה ולבקשת הגיוס."
+    }
+  ],
+  "mood": [
+    "precise",
+    "measured",
+    "unembellished"
+  ],
+  "references": [
+    "industrial inspection sheets",
+    "editorial financial typesetting"
+  ],
+  "palette": {
+    "background": "#F4F0E7",
+    "text": "#202621",
+    "text_muted": "#515952",
+    "accent": "#8C3829"
+  },
+  "type": {
+    "display_font": "Frank Ruhl Libre",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": "136px",
+      "title": "58px",
+      "body": "34px",
+      "caption": "26px"
+    },
+    "weights": {
+      "display": 700,
+      "title": 600,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.04,
+      "body": 1.36
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": "96px on all edges at 1920×1080",
+    "gutter": "24px"
+  },
+  "motif": {
+    "description_he": "קו מדידה דק ותפר חלודה יחיד: שני קצות קו עם רווח קטן ביניהם, שרק מקטע מחבר קצר חוצה. משתמשים בתפר כשהרצף באמת נקטע ותוקן; בגרף או בציר זמן הקו נשאר שלם והצבע מסמן נקודה, לא שבר.",
+    "usage": "On quiet slides, use a short graphite measure with no accent unless a threshold needs marking; a standalone count needs no baseline. On peak slides, expand the line across the grid and spend the accent on one decision point, never on the entire series. Start the Hebrew reading path at the top right. Isolate numerals, currency strings, and quarter labels as LTR runs; plot chronological axes left to right with labeled endpoints."
+  },
+  "imagery": {
+    "style_he": "ללא תצלומים או איורים. השפה החזותית עשויה מקווים וקטוריים חדים, סימוני מדידה וטיפוגרפיה על רקע בגוון נייר חם. כל סימן מציין שלב, תחום או ערך.",
+    "prompt_prefix_en": "Flat vector information graphic on a warm ivory field, charcoal rules and precise measurement ticks, one restrained oxide-red mark only at the verified repair or focal threshold; use only supplied data, reserve labels for typesetting, no decorative elements.",
+    "avoid": [
+      "photography",
+      "literal stitching or textile texture",
+      "stock maps",
+      "glowing traces",
+      "dashboard chrome",
+      "invented datapoints",
+      "decorative ticks"
+    ]
+  },
+  "signature_move_he": "ברגע התיקון, ומשם בלבד, מעבירים תפר חלודה אחד על פני הרווח בקו תהליך החיוב. הקו מתחדש באותו גובה וממשיך עד לסימון הבדיקה: כך רואים בנפרד את פעולת התיקון ואת האימות שהתהליך חזר לפעול.",
+  "composition_range": [
+    {
+      "idea": "Set one oversized value against open space, with its definition and scope directly attached. Reserve enough grid width for either a short count or a full currency amount.",
+      "use_for": "Opening traction and quiet pilot evidence; distinguish a point-in-time count from a 30-day change."
+    },
+    {
+      "idea": "Use a measured span for part-to-whole comparisons. Show a proportional occupied segment for time consumed and a single tick for a threshold within a fixed term.",
+      "use_for": "Manual-maintenance tension and payback relative to a full annual subscription."
+    },
+    {
+      "idea": "Run a single causal trace with short stage labels. Separate the repair splice from the downstream verification mark.",
+      "use_for": "The product turn, following one billing workflow from mapping to verified recovery."
+    },
+    {
+      "idea": "Give the trajectory most of the width. Label the first and last quarters, retain all intermediate observations, and use only supplied values.",
+      "use_for": "The ARR peak across Q4 2025 to Q4 2026; keep the illustrative-data label in the chart field."
+    },
+    {
+      "idea": "Use a shared scope bracket over both regions and one local marker inside it. Place the estimate on the bracket, not beside the marker.",
+      "use_for": "Commercial focus in North America within a reach estimate covering North America and Europe."
+    },
+    {
+      "idea": "Anchor the requested capital as the dominant figure. Place the work it funds between the ask and a separately labeled illustrative ARR target; do not join the target to the historical series.",
+      "use_for": "Closing investment decision and milestone framing."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F4F0E7",
+    "--c-text": "#202621",
+    "--c-muted": "#515952",
+    "--c-accent": "#8C3829",
+    "--f-display": "Frank Ruhl Libre",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "136px",
+    "--s-title": "58px",
+    "--s-body": "34px",
+    "--s-caption": "26px",
+    "--w-display": "700",
+    "--w-title": "600",
+    "--w-body": "400",
+    "--w-caption": "500",
+    "--lh-display": "1.04",
+    "--lh-title": "1.12",
+    "--lh-body": "1.36",
+    "--lh-caption": "1.3",
+    "--grid-columns": "12",
+    "--grid-margin": "96px",
+    "--grid-gutter": "24px",
+    "--stroke-rule": "2px",
+    "--stroke-splice": "6px"
+  }
+}
