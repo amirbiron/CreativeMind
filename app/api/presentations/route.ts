@@ -6,10 +6,10 @@ import {isDeckOutline,outlineColumns,withOutlineIds} from "@/lib/studio/deck-out
 import {generatePresentation} from "@/lib/studio/presentation-service";
 import {loadOwnedProject} from "@/lib/projects/context";
 import {verifyManifest} from "@/lib/provenance/build";
-import {designImages,generateDesign,generateDirection} from "@/lib/studio/design/design-service";
+import {designImages,fixDesign,generateDesign,generateDirection} from "@/lib/studio/design/design-service";
 import {assembleDeck} from "@/lib/studio/design/assemble";
 import {validateDirection} from "@/lib/studio/design/direction";
-import {validateStoredDesign} from "@/lib/studio/design/design";
+import {parseFixIssues,validateStoredDesign} from "@/lib/studio/design/design";
 import {isUuid} from "@/lib/uuid";
 // השדות שהדפדפן מקבל — רשימה מפורשת ולא select("*"), כדי שעמודה שתתווסף לטבלה (למשל design או outline, שלב 2) לא תגיע לדפדפן
 // מעצמה (K6). revision — מונה השמירות, שהעורך שולח בחזרה בשמירה הבאה (save_presentation). outline — השדות של המצגת כולה
@@ -58,7 +58,8 @@ export async function POST(req:NextRequest){
  // הכיוון האמנותי והעיצוב (Presentation Studio V2, שלב 2ב): הבקשה השנייה והשלישית אחרי התוכן (החלטה של אמיר: שלוש בקשות קצרות ולא
  // אחת ארוכה). הדפדפן שולח את התוכן — ובעיצוב גם את הכיוון — מהבקשות הקודמות, והם נבדקים שוב כאן: הדפדפן אינו מקור מהימן. מכסת
  // המצגות לא נספרת שוב (זו אותה מצגת); התקציב — לכל קריאה (lib/studio/design/design-service.ts)
- if(b.action==="direction"||b.action==="design"){
+ // התיקון (שלב 3ב) עובר באותו מסלול: אותה בדיקה של המצגת, אותו מפתח ואותו פרויקט
+ if(b.action==="direction"||b.action==="design"||b.action==="fix"){
  if(!isDeckOutline(b.deck))return NextResponse.json({error:"מצגת לא תקינה"},{status:400});
  if(!process.env.OPENAI_API_KEY)return NextResponse.json({error:"מפתח AI חסר"},{status:503});
  const project=b.projectId?await loadOwnedProject(db,user.id,b.projectId):null;
@@ -69,6 +70,19 @@ export async function POST(req:NextRequest){
   const r=await generateDirection(db,user.id,input,route);
   if(!r.ok)return NextResponse.json({error:BUDGET_MESSAGES[r.code]},{status:429});
   return NextResponse.json({direction:r.direction,warnings:r.warnings});
+ }
+ // התיקון (שלב 3ב, החלטה 2): הדפדפן שולח את העיצוב ואת הפגמים שהוא ראה, ושניהם נבדקים שוב. התשובה — המועמד (רק השקופיות שסומנו
+ // מוחלפות) והמסמך שלו, והדפדפן מודד אותו ומקבל שקופית אחרי שקופית. בתקציב של העיצוב (slide_design)
+ if(b.action==="fix"){
+  const ids=input.deck.slides.map((s)=>s.id);
+  const design=validateStoredDesign(b.design,ids);
+  if(!design)return NextResponse.json({error:"עיצוב לא תקין"},{status:400});
+  const issues=parseFixIssues(b.issues,ids);
+  if(!issues)return NextResponse.json({error:"בקשת תיקון לא תקינה"},{status:400});
+  const r=await fixDesign(db,user.id,{...input,design,issues},route);
+  if(!r.ok)return NextResponse.json({error:BUDGET_MESSAGES[r.code]},{status:429});
+  const shown=assembleDeck({deck:input.deck,design:r.design,images:await designImages(db,user.id,project?.id??null,r.design)});
+  return NextResponse.json({design:r.design,replaced:r.replaced,document:shown.document,token:shown.token,findings:shown.findings});
  }
  const direction=validateDirection(b.direction);
  if(!direction.ok)return NextResponse.json({error:"כיוון אמנותי לא תקין"},{status:400});

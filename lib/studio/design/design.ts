@@ -1,7 +1,7 @@
 import { slideContentHash } from "../deck-outline-hash.ts";
 import type { DeckOutline, OutlineSlide } from "../deck-outline.ts";
 import { directionHash, validateDirection } from "./direction.ts";
-import type { DeckDesign, Direction, SlideDesign } from "./types.ts";
+import { FIX_CHECKS, FIX_LIMITS, type DeckDesign, type Direction, type FixIssue, type SlideDesign } from "./types.ts";
 import { domWindow, sanitizeCss, sanitizeHtml } from "./sanitize.ts";
 
 /**
@@ -133,4 +133,70 @@ export function validateStoredDesign(raw: unknown, slideIds: readonly string[]):
     slides[id] = { html: clean.html, css: clean.css, content_hash: s.content_hash, ...(typeof s.intent_he === "string" && s.intent_he ? { intent_he: s.intent_he } : {}) };
   }
   return { v: 1, direction: direction.direction, direction_hash: directionHash(direction.direction), css: sanitizeCss(raw.css).css, slides };
+}
+
+/**
+ * הבעיות שהדפדפן שולח לתיקון (שלב 3ב) ← רשימה בדוקה, או null (400). הדפדפן אינו מקור מהימן (U3): כל שקופית במצגת ופעם אחת, כל
+ * בדיקה מהרשימה הסגורה (FIX_CHECKS — טיפוס לפני חברות), והתקרות של FIX_LIMITS — סירוב ולא חיתוך
+ */
+export function parseFixIssues(raw: unknown, slideIds: readonly string[]): FixIssue[] | null {
+  if (!Array.isArray(raw) || raw.length === 0 || raw.length > slideIds.length) return null;
+  const ids = new Set(slideIds);
+  const seen = new Set<string>();
+  const out: FixIssue[] = [];
+  for (const issue of raw) {
+    if (!isRecord(issue) || typeof issue.slide_id !== "string" || !ids.has(issue.slide_id) || seen.has(issue.slide_id)) return null;
+    seen.add(issue.slide_id);
+    if (!Array.isArray(issue.checks) || issue.checks.length === 0 || issue.checks.length > FIX_LIMITS.checksPerSlide) return null;
+    const checks: FixIssue["checks"] = [];
+    for (const c of issue.checks) {
+      if (!isRecord(c) || typeof c.check !== "string" || !(FIX_CHECKS as readonly string[]).includes(c.check)) return null;
+      if (c.element !== undefined && (typeof c.element !== "string" || c.element.length > FIX_LIMITS.elementChars)) return null;
+      if (c.detail !== undefined && (typeof c.detail !== "string" || c.detail.length > FIX_LIMITS.detailChars)) return null;
+      checks.push({ check: c.check as FixIssue["checks"][number]["check"], ...(c.element ? { element: c.element } : {}), ...(c.detail ? { detail: c.detail } : {}) });
+    }
+    out.push({ slide_id: issue.slide_id, checks });
+  }
+  return out;
+}
+
+/**
+ * הגרסה הקודמת של השקופיות שסומנו, כפי שהיא נשלחת למעצב במצב תיקון (slideDesignerFixMessages): לפי סדר הבעיות, עם הכוונה כשיש.
+ * שקופית שלא עוצבה — בלי גרסה קודמת, והמעצב מעצב אותה מאפס. אחת לנתיב (fixDesign) ולערכת הבדיקות (lib/evals/requests.ts), כדי
+ * שההערכה תשלח בדיוק את מה שהנתיב שולח
+ */
+export function fixPreviousSlides(design: DeckDesign, issues: readonly FixIssue[]): { id: string; html: string; css: string; intent_he?: string }[] {
+  return issues.flatMap((i) => {
+    const s = design.slides[i.slide_id];
+    return s ? [{ id: i.slide_id, html: s.html, css: s.css, ...(s.intent_he ? { intent_he: s.intent_he } : {}) }] : [];
+  });
+}
+
+/**
+ * הפלט של ה-Slide Designer במצב תיקון ← המועמד (שלב 3ב): העיצוב הנוכחי, כשרק השקופיות שסומנו (flagged) מוחלפות בגרסה שחזרה — אחרי
+ * אותו ניקוי ואותן תקרות כמו בעיצוב (buildDesign), עם טביעת אצבע של התוכן העדכני. שקופית שלא סומנה ולא חזרה נשארת; שקופית שחזרה ולא
+ * סומנה, ו-CSS משותף ששונה — לא נכנסים (הגיליון המשותף נעול במצב תיקון, כמו בניסוי). replaced — מה הוחלף; removed — כמה דברים הסיר
+ * הניקוי. הקבלה עצמה — שקופית אחרי שקופית, אחרי מדידה בדפדפן (החלטה 2). פלט שאינו בצורה { slides } — זריקה
+ */
+export function buildFixCandidate(raw: unknown, deck: DeckOutline, design: DeckDesign, flagged: readonly string[]): { design: DeckDesign; replaced: string[]; removed: number } {
+  if (!isRecord(raw) || !Array.isArray(raw.slides)) throw new Error("invalid fix: expected { slides }");
+  const wanted = new Set(flagged);
+  const byId = new Map<string, Record<string, unknown>>();
+  for (const s of raw.slides) if (isRecord(s) && typeof s.id === "string" && wanted.has(s.id) && !byId.has(s.id)) byId.set(s.id, s);
+  const slides: Record<string, SlideDesign> = { ...design.slides };
+  const replaced: string[] = [];
+  let removed = 0;
+  for (const slide of deck.slides) {
+    const s = byId.get(slide.id);
+    if (!s) continue;
+    const html = typeof s.html === "string" ? s.html : "";
+    const css = typeof s.css === "string" ? s.css : "";
+    if (!html.trim() || html.length > DESIGN_LIMITS.slideHtmlChars || css.length > DESIGN_LIMITS.slideCssChars) continue;
+    const clean = cleanSlide(slide.id, html, css);
+    removed += clean.violations;
+    const intent = typeof s.intent_he === "string" && s.intent_he.trim() && s.intent_he.length <= DESIGN_LIMITS.intentChars ? s.intent_he : undefined;
+    slides[slide.id] = { html: clean.html, css: clean.css, content_hash: slideContentHash(slide), ...(intent ? { intent_he: intent } : {}) };
+    replaced.push(slide.id);
+  }
+  return { design: { ...design, slides }, replaced, removed };
 }
