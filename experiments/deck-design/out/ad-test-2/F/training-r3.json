@@ -1,0 +1,130 @@
+{
+  "name_he": "עד כאן, מכאן",
+  "concept_he": "המצגת היא תרשים ניתוב תפעולי: קו שמתחיל מימין ונקטע בדיוק במקום שבו צריך לבחור ערוץ מאושר, להשאיר תיעוד או לערב את הגורם הנכון.",
+  "rationale_he": "עובדים לא צריכים לזכור את העמוד בספר הנהלים; הם צריכים לזהות מה לעשות כשהמקרה מגיע אליהם. החיתוך בקו מסמן את הרגע הזה. הוא מפריד בין שיחה לתיעוד, בין תגובה ראשונית לפתרון ובין מסירת משימה להשלמתה. כך אותה שפה חזותית מלמדת גם פעולה מהירה וגם עבודה מסודרת.",
+  "alternatives": [
+    {
+      "name_he": "יומן המשמרת",
+      "concept_he": "כל מקרה מופיע כרישום קצר ביומן עבודה: מה קרה, מה הוחלט ומה נשאר פתוח. מתאים במיוחד לתיעוד ולחפיפה, פחות לבחירת ערוץ ברגע דחוף."
+    },
+    {
+      "name_he": "חותמת מעבר",
+      "concept_he": "כל פעולה מוצגת כמסמך שיכול לעבור הלאה רק אחרי בדיקה, אישור או רישום. מתאים לאופי המחייב של המדריך, אבל עלול להציג גם דיווח מיידי כשלב בירוקרטי."
+    }
+  ],
+  "mood": [
+    "precise",
+    "calm",
+    "practical"
+  ],
+  "references": [
+    "telecommunications routing diagrams",
+    "technical field-manual typography"
+  ],
+  "palette": {
+    "background": "#F7F5EE",
+    "surface": "#E9EDE8",
+    "text": "#182420",
+    "text_muted": "#4C5954",
+    "accent": "#1948A7"
+  },
+  "type": {
+    "display_font": "Miriam Libre",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": 104,
+      "title": 60,
+      "body": 36,
+      "caption": 24
+    },
+    "weights": {
+      "display": 700,
+      "title": 700,
+      "body": 400,
+      "caption": 500
+    },
+    "line_height": {
+      "display": 1.06,
+      "title": 1.12,
+      "body": 1.38,
+      "caption": 1.3
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 112,
+    "gutter": 24
+  },
+  "motif": {
+    "description_he": "קו מסלול דק עם חיתוך אנכי. מימין לחיתוך מופיע המצב שמפעיל את הנוהל; משמאלו מופיעה הפעולה, הכתובת או הרשומה שמאפשרת להמשיך.",
+    "usage": "Start the reading path at the top right and route right to left. On quiet slides, use one short route with an unfilled gate. At peaks, extend the cut vertically and use blue only on the active gate or its focal label. Use arrowheads only for actual sequence; use separate branches for alternatives. Keep time values and mixed-direction labels in isolated text runs. Use theme colors over the background or surface, not muted text over blue."
+  },
+  "imagery": {
+    "style_he": "בלי צילומים ובלי איורים. המוצגים הם קטעים קצרים מתוך העבודה עצמה: בקשת הבהרה, שורת רישום, כרטיס פנייה או הודעה מדומה. בונים אותם כטקסט חי עם קווים ישרים, בלי לחקות מוצר מסוים.",
+    "prompt_prefix_en": "Flat vector diagram components for an employee operations manual, warm off-white ground, dark ink hairlines, square corners, RTL routing from the upper right, one vertical gate cut, restrained cobalt only at the active checkpoint, generous negative space, no generated text; all copy added separately as live type.",
+    "avoid": [
+      "photography",
+      "fake application chrome",
+      "generated Hebrew lettering",
+      "decorative icons",
+      "rounded cards",
+      "real links or attachment payloads in examples"
+    ]
+  },
+  "signature_move_he": "בכל שקופית הפעולה הקובעת יושבת על החיתוך בקו, לא בתיבה נפרדת. בשיא החיתוך חוצה את אזור התוכן, ולידו מופיע מוקד אחד בגדול. אם המוקד הוא ״15 דקות״, הכיתוב ״תגובה ראשונית לפנייה קריטית״ צמוד אליו באותו בלוק; סגירת הכרטיס מופיעה בהמשך הקו, בלי זמן משויך.",
+  "composition_range": [
+    {
+      "idea": "A short route stops at one gate; a single live-text example shows what lets work resume.",
+      "use_for": "Quiet openings and clarification before action"
+    },
+    {
+      "idea": "An uneven right-to-left route separates immediate setup from a later deadline; the last stop carries the date label.",
+      "use_for": "Onboarding sequences and deadline orientation"
+    },
+    {
+      "idea": "Two offset fragments share one case marker: the first shows the contact, the second preserves what was decided or what remains open.",
+      "use_for": "Direct communication, decision records, and handovers"
+    },
+    {
+      "idea": "A subdued evidence fragment sits upstream of the gate; one labeled action is the only prominent exit.",
+      "use_for": "Decision moments such as reporting a suspicious message"
+    },
+    {
+      "idea": "A tall gate anchors one oversized time value and its qualifier; the remaining route continues at body scale with no timing claim at closure.",
+      "use_for": "Peak evidence and the distinction between initial response and resolution"
+    },
+    {
+      "idea": "One shared case branches into staggered action labels along a common spine, with the first action prominent and no implied sequence unless the procedure requires it.",
+      "use_for": "Practice and comparisons between channels"
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F7F5EE",
+    "--c-surface": "#E9EDE8",
+    "--c-text": "#182420",
+    "--c-muted": "#4C5954",
+    "--c-accent": "#1948A7",
+    "--f-display": "Miriam Libre",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "104px",
+    "--s-title": "60px",
+    "--s-body": "36px",
+    "--s-caption": "24px",
+    "--w-display": 700,
+    "--w-title": 700,
+    "--w-body": 400,
+    "--w-caption": 500,
+    "--lh-display": 1.06,
+    "--lh-title": 1.12,
+    "--lh-body": 1.38,
+    "--lh-caption": 1.3,
+    "--canvas-width": "1920px",
+    "--canvas-height": "1080px",
+    "--grid-columns": 12,
+    "--grid-margin": "112px",
+    "--grid-gutter": "24px",
+    "--route-stroke": "2px",
+    "--gate-stroke": "4px"
+  }
+}

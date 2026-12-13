@@ -1,0 +1,21 @@
+{
+  "role": "slide-designer",
+  "arm": "training",
+  "phase": "visual-base",
+  "slides": [
+    {
+      "order": 1,
+      "id": "sl_d570cc",
+      "title": "כשנוהל לא ברור, מבקשים הבהרה בכתב לפני שפועלים.",
+      "measured": [],
+      "pipeline": []
+    },
+    {
+      "order": 2,
+      "id": "sl_474668",
+      "title": "כל פנייה מתחילה בכרטיס, ורמת הדחיפות קובעת את זמן התגובה.",
+      "measured": [],
+      "pipeline": []
+    }
+  ]
+}

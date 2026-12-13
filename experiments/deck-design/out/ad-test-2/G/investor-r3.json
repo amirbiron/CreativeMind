@@ -1,0 +1,141 @@
+{
+  "name_he": "פס התיקון",
+  "concept_he": "המצגת נראית כמו תרשים של תהליך חיוב שנקטע: פס צר מחבר את שני קצות המסילה, ומסמן את המקום שבו FlowPulse AI מחזירה את העבודה למסלולה.",
+  "rationale_he": "הפס ממחיש את ההבדל בין התראה לתיקון: התראה מסמנת את השבר; תיקון מחבר מחדש את התהליך. אחרי שהקהל רואה את הפעולה הזאת על תהליך חיוב אחד, אותה שפה מפנה את הבמה לראיות ולבקשת ההשקעה. נתוני דוגמה ותחזיות מסומנים ליד הערך עצמו, כדי שמשקיעים לא יצטרכו לקרוא הערת שוליים כדי להבין מה מוצג.",
+  "alternatives": [
+    {
+      "name_he": "ספר משמרת",
+      "concept_he": "יומן תפעול שמעמיד זה מול זה את הזמן שנגרע מהצוות ואת התהליך שחזר לעבוד; חד בהצגת הבעיה, פחות חד בהמחשת התיקון."
+    },
+    {
+      "name_he": "קבלות על השולחן",
+      "concept_he": "כל ראיה מוצגת כרשומה קצרה עם ערך, תקופה וסיווג; נוח לסריקה, אבל לא נותן למנגנון התיקון צורה משלו."
+    }
+  ],
+  "mood": [
+    "precise",
+    "restrained",
+    "decisive"
+  ],
+  "references": [
+    "industrial maintenance schematics",
+    "financial editorial graphics"
+  ],
+  "palette": {
+    "background": "#F7F5ED",
+    "surface": "#ECEFE9",
+    "text": "#142521",
+    "text_muted": "#465953",
+    "accent": "#006456"
+  },
+  "type": {
+    "display_font": "Heebo",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": "132px",
+      "title": "54px",
+      "body": "32px",
+      "caption": "24px"
+    },
+    "weights": {
+      "display": 800,
+      "title": 700,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.05,
+      "body": 1.38
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": "120px horizontal, 88px vertical",
+    "gutter": "24px",
+    "direction": "RTL; start at the top right and advance chronological and causal sequences from right to left"
+  },
+  "motif": {
+    "description_he": "מסילת גרפיט דקה עם חיתוך מלבני. פס ירוק צר חופף לשני צדי החיתוך, כמו לוחית שמחברת קטע שנשבר.",
+    "usage": "On quiet slides, use the joint as a short edge mark beside the metric definition. On the product turn, make it the actual repair event in the billing sequence. At peaks, enlarge it at the edge of the reading field to frame the focal value, never inside the plot or between unlike financial amounts."
+  },
+  "imagery": {
+    "style_he": "בלי צילומים או איורים דקורטיביים. כל הוויזואליה בנויה כשרטוט וקטורי שטוח: קווים דקים, חיתוכים ישרים ורקע בגוון נייר. מבדילים בין מדידה לתחזית באמצעות תווית וצורה, לא באמצעות צבע בלבד.",
+    "prompt_prefix_en": "Flat vector schematic on warm off-white, thin graphite tracks, squared cuts, one deep-teal rectangular splice where a process is repaired, generous negative space, right-to-left progression, no rendered text or numbers;",
+    "avoid": [
+      "stock photography",
+      "glowing AI networks",
+      "gradients",
+      "3D dashboards",
+      "generated lettering",
+      "decorative breaks in data lines"
+    ]
+  },
+  "signature_move_he": "רק ברגע שבו המוצר מתקן את הכשל, הפס הירוק נכנס לתוך התרשים וסוגר את החיתוך במסילה. אחריו מופיעה תווית קצרה שמאשרת שתהליך החיוב חזר לפעול. בכל תרשים נתונים הפס נשאר מחוץ לשטח המדידה.",
+  "composition_range": [
+    {
+      "idea": "Anchor one oversized value at the right, with its definition and evidence status directly underneath; keep the opposite field open.",
+      "use_for": "Opening traction and quiet proof; keep the active paying-customer snapshot distinct from the pilot result and its 30-day window."
+    },
+    {
+      "idea": "Use one calibrated horizontal strip with a labeled reference span; show either a filled share or a single checkpoint, never both at once.",
+      "use_for": "Operational time share as a sample estimate, or payback against a 12-month subscription without implying North American channel validation."
+    },
+    {
+      "idea": "Draw one right-to-left causal track with a visible break, one repair joint, and a labeled return to operation.",
+      "use_for": "The product turn: follow one billing process from mapping to confirmed recovery."
+    },
+    {
+      "idea": "Give one uninterrupted plot the widest field in the deck. Label the two endpoints prominently and retain all intervening quarter markers.",
+      "use_for": "ARR peak from Q4 2025 to Q4 2026, using only supplied sample values."
+    },
+    {
+      "idea": "Set a two-region market field inside one enclosing bracket and mark only the commercial focus with a solid treatment and a direct label.",
+      "use_for": "Market scope: attach the estimate to North America and Europe together, and the sales expansion to North America alone."
+    },
+    {
+      "idea": "Place the funding ask and the ARR milestone in two unequal type fields, with the funded work between them and no shared numerical scale.",
+      "use_for": "Decision peak: make the seed ask dominant and label the ARR milestone as an illustrative forecast, not achieved revenue."
+    }
+  ],
+  "overrides": [
+    {
+      "rule": "Keep the same light background at both peaks; increase scale and occupied width instead of switching to an accent background.",
+      "reason": "The live deck gains emphasis without weakening chart legibility or making the ask look like a different visual system."
+    },
+    {
+      "rule": "Set titles at 1.12 line-height and captions at 1.30, with zero tracking on Hebrew text. Use bidi isolation for currency, values, ARR, and quarter labels.",
+      "reason": "Hebrew headlines need room to wrap cleanly, while mixed-direction labels must keep their units and order on screen."
+    },
+    {
+      "rule": "Keep sample, estimate, and forecast labels adjacent to the values they qualify. Reserve flexible-width space for values and units; do not fabricate missing quarter values, sources, or milestones.",
+      "reason": "Investors need to distinguish evidence types at a glance, and the system must hold when placeholders are replaced."
+    }
+  ],
+  "tokens": {
+    "--c-bg": "#F7F5ED",
+    "--c-surface": "#ECEFE9",
+    "--c-text": "#142521",
+    "--c-muted": "#465953",
+    "--c-accent": "#006456",
+    "--f-display": "Heebo",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "132px",
+    "--s-title": "54px",
+    "--s-body": "32px",
+    "--s-caption": "24px",
+    "--w-display": "800",
+    "--w-title": "700",
+    "--w-body": "400",
+    "--w-caption": "500",
+    "--lh-display": "1.05",
+    "--lh-title": "1.12",
+    "--lh-body": "1.38",
+    "--lh-caption": "1.30",
+    "--tracking-he": "0",
+    "--grid-columns": "12",
+    "--grid-margin-inline": "120px",
+    "--grid-margin-block": "88px",
+    "--grid-gutter": "24px",
+    "--track-stroke": "3px",
+    "--splice-thickness": "12px"
+  }
+}

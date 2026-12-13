@@ -1,0 +1,122 @@
+{
+  "name_he": "התפר שמחזיר את הרצף",
+  "concept_he": "המצגת בנויה סביב תפר תיקון: שני קצוות שלא נפגשים מתחברים בנקודה אחת, וממנה התהליך חוזר לרוץ.",
+  "rationale_he": "ההבדל בין התראה לתיקון נראה עוד לפני שקוראים את הכותרת: לא רק מסמנים איפה הרצף נקטע, אלא מראים מה מחבר אותו מחדש. לקהל המשקיעים, התפר נותן למוצר סימן שקל לזכור, בלי להעמיס על הנתונים שצריכים להכריע. המספרים נשארים גדולים ומאופקים, וההבחנה בין אומדן, תוצאת פיילוט לדוגמה ותחזית מופיעה בצמוד לערך, לא בהערת שוליים.",
+  "alternatives": [
+    {
+      "name_he": "פנקס השעות האבודות",
+      "concept_he": "פנקס תפעולי מציג את הזמן שנגרע משבוע העבודה ואת הרגע שבו הטיפול הידני מסתיים."
+    },
+    {
+      "name_he": "מסילת החיוב",
+      "concept_he": "תוואי חיוב אחד עובר בין תחנות, והמעקב אחריו מראה איפה העבודה נתקעת ואיך היא חוזרת למסלול."
+    }
+  ],
+  "mood": [
+    "precise",
+    "restrained",
+    "decisive"
+  ],
+  "references": [
+    "Technical service-manual diagrams",
+    "Editorial financial exhibits"
+  ],
+  "palette": {
+    "background": "#F6F2E9",
+    "surface": "#EDE7DA",
+    "text": "#1E2522",
+    "text_muted": "#535950",
+    "accent": "#9B3C26"
+  },
+  "type": {
+    "display_font": "Frank Ruhl Libre",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": "148px",
+      "title": "60px",
+      "body": "34px",
+      "caption": "24px"
+    },
+    "weights": {
+      "display": 700,
+      "title": 600,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.05,
+      "body": 1.38
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": "96px horizontal, 72px vertical",
+    "gutter": "24px"
+  },
+  "motif": {
+    "description_he": "קו דק נקטע לשני קצוות בהיסט קטן. מחבר קצר בצבע תחמוצת מגשר ביניהם רק כשמוצג תיקון שהושלם. בלי זוהר, בלי חץ ובלי אפקט של ממשק.",
+    "usage": "Start the reading path at the top right. On quiet slides, reduce the motif to a small neutral notch outside the plot or evidence label. At peak moments, give the seam room to span the composition, but reserve the colored connector for a completed repair. For the investment ask, keep the gap open and label the forecast explicitly. Never draw the motif through a data series or use it as an axis break."
+  },
+  "imagery": {
+    "style_he": "ללא צילום או איור אווירה. השפה החזותית נשענת על תרשימים וקטוריים, קו מדוד וטיפוגרפיה. כל קו מציין שלב, משך, תחום או קשר; אם אין לו תפקיד, הוא יורד.",
+    "prompt_prefix_en": "Flat vector figure for an RTL investor deck, technical service-manual linework on warm off-white, charcoal strokes, one short iron-oxide connector only where a completed repair is depicted, generous negative space, no embedded text, no invented data:",
+    "avoid": [
+      "Photography and atmospheric illustration",
+      "Glowing pipelines, neural networks, and generic AI imagery",
+      "Dashboard mockups and decorative icon sets",
+      "Charts with generated labels or invented values"
+    ]
+  },
+  "signature_move_he": "ברגע שבו תהליך החיוב חוזר לפעול, התפר גדל לרוחב הבמה: מימין קו שנקטע, באמצע גשר קצר בצבע תחמוצת, ומשמאל קו שממשיך באותו עובי. בבקשת הגיוס הפער נשאר פתוח: אבן הדרך מוצגת כיעד, לא כהישג.",
+  "composition_range": [
+    {
+      "idea": "Set one oversized value on the right with its definition and evidence status directly beside or below it. Reserve a wide field so the layout survives a longer value.",
+      "use_for": "Opening credibility and quiet single-metric proof."
+    },
+    {
+      "idea": "Use a measured horizontal span with one interruption or marker. Keep endpoints, units, and the comparison denominator visible.",
+      "use_for": "Maintenance burden and payback against the annual subscription term."
+    },
+    {
+      "idea": "Read a causal strip from right to left. Place the recovery step at the seam rather than splitting the process into equally weighted boxes.",
+      "use_for": "The product turn from detection to completed repair."
+    },
+    {
+      "idea": "Give one continuous line the wide field. Label the two comparison endpoints directly, retain all intervening quarters, and leave unprovided values unplotted. Keep numeric runs and quarter labels LTR within the RTL layout.",
+      "use_for": "Peak ARR evidence, once the underlying quarterly values are supplied."
+    },
+    {
+      "idea": "Nest an emphasized focus within a wider frame. Label the outer frame as the full scope and the inner focus as the sales priority; do not imply proportional market sizes.",
+      "use_for": "Separating the combined North America and Europe estimate from the North America sales focus."
+    },
+    {
+      "idea": "Place the requested capital on the right and the ARR milestone across an open seam. Use the space between them for the work funded; attach the forecast status directly to the milestone.",
+      "use_for": "The investment decision, with a clear distinction between the Seed ask and the illustrative ARR target."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F6F2E9",
+    "--c-surface": "#EDE7DA",
+    "--c-text": "#1E2522",
+    "--c-muted": "#535950",
+    "--c-accent": "#9B3C26",
+    "--f-display": "Frank Ruhl Libre",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "148px",
+    "--s-title": "60px",
+    "--s-body": "34px",
+    "--s-caption": "24px",
+    "--w-display": "700",
+    "--w-title": "600",
+    "--w-body": "400",
+    "--w-caption": "500",
+    "--lh-display": "1.05",
+    "--lh-title": "1.12",
+    "--lh-body": "1.38",
+    "--lh-caption": "1.30",
+    "--grid-columns": "12",
+    "--grid-margin-x": "96px",
+    "--grid-margin-y": "72px",
+    "--grid-gutter": "24px"
+  }
+}

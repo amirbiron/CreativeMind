@@ -1,0 +1,117 @@
+{
+  "name_he": "גזרת הזמן",
+  "concept_he": "יום העבודה נראה כמו משטח חיתוך: שלוש משימות ידניות נגרעות ממנו, והחלל שהן משאירות הוא הזמן שחוזר לעסק.",
+  "rationale_he": "הגאומטריה ממחישה את ההבדל בין עבודה ידנית לאוטומציה בלי להראות מסכים או קוד: מימין הזמן דחוס לרצועות, ומשמאל נפתח מרווח. הקהל רואה מה משתחרר עוד לפני שהוא קורא את ההסבר. החיתוך מבטא את הרעיון; רק התרשים והמספרים מציגים כמויות.",
+  "alternatives": [
+    {
+      "name_he": "לוח המשמרות",
+      "concept_he": "שבוע העבודה מופיע כלוח משמרות, ומטלות שהועברו לאוטומציה משאירות בו משבצות פנויות."
+    },
+    {
+      "name_he": "דלפק ההזמנות",
+      "concept_he": "משימות ידניות נערמות כמו פתקי הזמנה ליד הקופה, עד ששלושה סוגי פתקים יוצאים מהתור."
+    }
+  ],
+  "mood": [
+    "tactile",
+    "decisive",
+    "relieved"
+  ],
+  "references": [
+    "Geometric poster design",
+    "Die-cut paper graphics"
+  ],
+  "palette": {
+    "background": "#F7F1E6",
+    "surface": "#E8DFCF",
+    "text": "#211D18",
+    "text_muted": "#5D5348",
+    "accent": "#A53620"
+  },
+  "type": {
+    "display_font": "Karantina",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": "384px",
+      "title": "54px",
+      "body": "34px",
+      "caption": "24px"
+    },
+    "weights": {
+      "display": 700,
+      "title": 600,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1,
+      "body": 1.38
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": "96px horizontal, 80px vertical",
+    "gutter": "24px"
+  },
+  "motif": {
+    "description_he": "קו חיתוך מדורג מפריד בין רצועות עבודה צפופות מימין לשטח פתוח משמאל. המדרגות מבטאות מעבר מעומס למרווח, לא יחידות זמן.",
+    "usage": "On quiet slides, use a single fine step as a guide or divider. At the peak, enlarge the cut into a broad opening for the display metric. Reserve brick red for the hero metric or a single collective emphasis. Keep the cut out of quantitative marks unless the geometry is data-driven."
+  },
+  "imagery": {
+    "style_he": "צילום תיעודי מתוך העסק, עם אור בוקר טבעי וחומרים שאפשר כמעט למשש. במאפייה רואים את הבעלים באמצע הצמדת פתק ללוח השעם, לא מביטה למצלמה. חותכים את הפריים סביב היד, הלוח וסביבת העבודה, כך שהצילום מראה איך מתחילים למפות משימה.",
+    "prompt_prefix_en": "Observational documentary photography inside a real small business, warm natural morning side light, candid mid-action gesture, tactile paper and cork, restrained warm neutrals, preserve the working hand and key objects within a crop-safe rectangular frame, realistic unstaged workspace;",
+    "avoid": [
+      "Posed stock smiles",
+      "Handshakes or people pointing at screens",
+      "Futuristic interfaces",
+      "Legible generated text",
+      "Artificial glow",
+      "Collage or rounded photo masks"
+    ]
+  },
+  "signature_move_he": "בשקף השיא 340% יושב כמעט לבדו בתוך החלל שנפתח בחיתוך. הכותרת נשארת מימין, בקצב רגוע; תקופת המדידה והמקור נשארים קריאים, בלי למסגר את המספר ובלי להציג החזר השקעה ותשואה כאותו מדד.",
+  "composition_range": [
+    {
+      "idea": "Oversized display metric in open space, with a quieter upper-right title and a readable source line. Size the opening for the final value rather than fitting the shape to individual glyphs. Keep the numeric run left-to-right within the RTL layout and verify the metric definition and time period before publication.",
+      "use_for": "Peak moments where one verified figure must carry the room"
+    },
+    {
+      "idea": "Asymmetric before-and-after field: start at the upper right, stack manual activity tightly, then carry matching task labels into a wider and quieter field on the left.",
+      "use_for": "A turn where the tasks and team stay the same but manual entry changes"
+    },
+    {
+      "idea": "Right-to-left path with five numbered stops along a thin stepped guide and one rectangular documentary image. Use continuous spacing, not five isolated boxes.",
+      "use_for": "A process explanation that starts with paper and does not require code"
+    },
+    {
+      "idea": "Ranked bars on a common baseline and scale. Keep the first three visually grouped with one brick-red treatment; use the muted tone for the rest. Give the quote a separate margin so it reads as testimony, not a data label.",
+      "use_for": "Evidence where the concentration of manual time matters more than any single task"
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F7F1E6",
+    "--c-surface": "#E8DFCF",
+    "--c-text": "#211D18",
+    "--c-muted": "#5D5348",
+    "--c-accent": "#A53620",
+    "--f-display": "Karantina",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "384px",
+    "--s-title": "54px",
+    "--s-body": "34px",
+    "--s-caption": "24px",
+    "--w-display": "700",
+    "--w-title": "600",
+    "--w-body": "400",
+    "--w-caption": "500",
+    "--lh-display": "1",
+    "--lh-title": "1.15",
+    "--lh-body": "1.38",
+    "--lh-caption": "1.35",
+    "--grid-columns": "12",
+    "--grid-column-width": "122px",
+    "--grid-margin-x": "96px",
+    "--grid-margin-y": "80px",
+    "--grid-gutter": "24px"
+  }
+}

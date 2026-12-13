@@ -1,0 +1,118 @@
+{
+  "name_he": "השעון מחזיר שעות",
+  "concept_he": "המצגת נראית כמו כרטיס נוכחות של עסק קטן, שממנו נתלש הזמן שהצוות כבר לא צריך לבזבז על הקלדה.",
+  "rationale_he": "כרטיס נוכחות הופך את הטענה על שמונה שעות בשבוע למשהו שאפשר לראות: אותן משימות נשארות, אבל חלק מהעבודה הידנית יוצא מהכרטיס. זה דימוי מעולם העבודה, לא מעולם התוכנה. הניגוד בין שורות צפופות לשטח שהתפנה מעביר את ההבדל עוד לפני שקוראים את הכותרת.",
+  "alternatives": [
+    {
+      "name_he": "סליל הקופה",
+      "concept_he": "סרט קופה ארוך מצטבר על הדלפק ומראה איך פעולות קטנות וחוזרות הופכות להוצאה שבועית גדולה."
+    },
+    {
+      "name_he": "דלפק בסוף משמרת",
+      "concept_he": "אותו דלפק נראה לפני ואחרי סגירת העסק: ערמות ההזמנות מתחלפות במשטח פנוי, בלי לשנות את מה שהעסק מספק."
+    }
+  ],
+  "mood": [
+    "hands-on",
+    "direct",
+    "quietly dramatic"
+  ],
+  "references": [
+    "Industrial timecard typography",
+    "Observational small-business documentary photography"
+  ],
+  "palette": {
+    "background": "#F6EFDF",
+    "surface": "#E7DDCB",
+    "text": "#201C17",
+    "text_muted": "#5C5145",
+    "accent": "#963C25"
+  },
+  "type": {
+    "display_font": "Karantina",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": 320,
+      "title": 64,
+      "body": 34,
+      "caption": 25
+    },
+    "weights": {
+      "display": 700,
+      "title": 600,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.02,
+      "body": 1.38
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 102,
+    "gutter": 24
+  },
+  "motif": {
+    "description_he": "שורות רישום דקות מסתיימות בשפת ניקוב מחורצת, כאילו רצועה נתלשה מכרטיס הנוכחות. השטח שמעבר לשפה נשאר פנוי.",
+    "usage": "Start the RTL reading path at the top right. On quiet slides, use a short perforation to mark a handoff or close a group. At a peak, enlarge the torn edge and let the empty field carry the focal point. The tear marks a change in work, not a quantity: never use its width as a data scale. Reserve rust red for one mark per slide, such as a return figure or a single grouping bracket. Primary, muted and accent text all exceed 4.5:1 on both paper tones."
+  },
+  "imagery": {
+    "style_he": "צילום תיעודי בגובה העיניים, עם אור בוקר מהצד ושוליים בצל. במאפייה, בעלת העסק נתפסת באמצע הצמדת הזמנה ללוח השעם, לא בתנוחה למצלמה. הנייר, הסיכות והידיים מספרים את הסיפור; אין צורך לקרוא את הפתקים.",
+    "prompt_prefix_en": "Observational documentary still in a real Israeli small business, candid mid-action at eye level, warm side light from an early morning window, deep natural shadows, restrained cream and charcoal palette, tactile paper and cork, practical workspace, unposed subject, no legible writing:",
+    "avoid": [
+      "posed stock photography",
+      "handshakes",
+      "people pointing at screens",
+      "floating software UI",
+      "neon lighting",
+      "fake Hebrew lettering",
+      "decorative analog distress"
+    ]
+  },
+  "signature_move_he": "קורעים דווקא את שורות ההקלדה, לא את המשימות. בשקף שיא המספר תופס את המקום שהתפנה: ‎340%‎ מופיע בדיו חלודה, בלי מסגרת ובלי צל. הכותרת והמקור נשארים על הכרטיס, כדי שאפשר יהיה לקרוא את הטענה ואת הבסיס שלה גם מרחוק.",
+  "composition_range": [
+    {
+      "idea": "Oversized return stamp in the cleared field. Keep the numeral and percent sign together as an LTR unit; optically fit the whole value rather than locking the digit count. Set the explanation apart from the figure and keep the source at caption size. State the ROI measurement period separately from the payback period if they differ.",
+      "use_for": "Opening peaks and sourced headline metrics."
+    },
+    {
+      "idea": "Two states on one continuous register. Align identical task labels on the same baselines; stack manual-entry marks on the right and remove those marks on the left, keeping one confirmation mark. Preserve the task rows so the comparison does not imply that work disappears.",
+      "use_for": "Before-and-after turns where the workload stays the same but ownership changes."
+    },
+    {
+      "idea": "A numbered work trace running right to left over a single baseline, with one off-center documentary photo interrupting the paper field. Keep the station labels on paper and leave note text inside the image unreadable.",
+      "use_for": "Practical sequences where a real example shows how to begin."
+    },
+    {
+      "idea": "A ranked time register with a shared zero baseline. Enclose the first three bars with one rust bracket rather than three accent fills. Subdue the remaining bars without fading the labels; place the quote in a separate margin note so it reads as testimony, not data.",
+      "use_for": "Concentration claims supported by measured values and a human voice."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F6EFDF",
+    "--c-surface": "#E7DDCB",
+    "--c-text": "#201C17",
+    "--c-muted": "#5C5145",
+    "--c-accent": "#963C25",
+    "--f-display": "Karantina",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "320px",
+    "--s-title": "64px",
+    "--s-body": "34px",
+    "--s-caption": "25px",
+    "--w-display": "700",
+    "--w-title": "600",
+    "--w-body": "400",
+    "--w-caption": "400",
+    "--lh-display": "1.02",
+    "--lh-title": "1.12",
+    "--lh-body": "1.38",
+    "--lh-caption": "1.35",
+    "--grid-columns": "12",
+    "--grid-margin": "102px",
+    "--grid-gutter": "24px",
+    "--grid-top-bottom-inset": "80px",
+    "--reading-direction": "rtl"
+  }
+}

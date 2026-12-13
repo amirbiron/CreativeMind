@@ -1,0 +1,117 @@
+{
+  "name_he": "הקבלה על הזמן",
+  "concept_he": "שבוע העבודה נראה כמו קבלה מהקופה: כל שורה היא משימה שגובה זמן, וקו תלישה מסמן את הזמן שאפשר להחזיר לעסק.",
+  "rationale_he": "בעלי עסקים קטנים רגילים לבדוק לאן הלך הכסף. הקבלה מציעה להם לבדוק באותה צורה לאן הלך השבוע. המבנה מפריד בין עלות בזמן, צעדים לביצוע והחזר כספי: ה־340% מקבל במה כמספר החזר, חצי השנה נשארת נקודת זמן נפרדת, ושלוש המשימות הבולטות נקראות כקבוצה אחת. המקור לנתון יושב סמוך אליו ונשאר קריא בהקרנה.",
+  "alternatives": [
+    {
+      "name_he": "לוח המשמרות",
+      "concept_he": "לוח שיבוץ חושף את רצפי ההקלדה שתופסים מקום בשבוע ומראה אילו מקטעים אפשר לפנות."
+    },
+    {
+      "name_he": "דלפק ההזמנות",
+      "concept_he": "פתקי הזמנה נעים לאורך דלפק אחד, מהטיפול הידני ועד לרגע שבו המשימה עוברת הלאה בלי שמישהו יקליד שוב."
+    }
+  ],
+  "mood": [
+    "matter-of-fact",
+    "tactile",
+    "assured"
+  ],
+  "references": [
+    "Thermal receipt typography",
+    "Documentary retail photography"
+  ],
+  "palette": {
+    "background": "#FFF7E8",
+    "surface": "#F2E6D2",
+    "text": "#241D18",
+    "text_muted": "#66584B",
+    "accent": "#9E321D"
+  },
+  "type": {
+    "display_font": "Karantina",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": 320,
+      "title": 62,
+      "body": 36,
+      "caption": 26
+    },
+    "weights": {
+      "display": 700,
+      "title": 600,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.02,
+      "body": 1.38
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 96,
+    "gutter": 24
+  },
+  "motif": {
+    "description_he": "קו תלישה אופקי, עשוי מקפים מרובעים, מפריד בין שורות העבודה לבין מה שהעסק יכול להחזיר לעצמו.",
+    "usage": "Set the reading origin at the top right on the 1920×1080 canvas. On quiet slides, run a short muted perforation only where it marks a handoff or a group subtotal. At the peak, extend it across the claim area and let the return figure interrupt it. Reserve rust for the single focal value or group; never use it for decoration. Set Hebrew flush right with no tracking. Keep each percentage and its sign together in an isolated LTR run, and leave enough width for the final value."
+  },
+  "imagery": {
+    "style_he": "צילום תיעודי בגובה העיניים, בתוך עסק פעיל ובאור הקיים. במאפייה רואים את בעלת העסק באמצע המיפוי: היד על הפתק, לוח השעם לפניה ואור בוקר מהצד. הצילום נכנס כחלון מלבני בשולי הגריד, בלי אפקט נייר ובלי לדרוש מהקהל לקרוא את הפתקים.",
+    "prompt_prefix_en": "Eye-level documentary photograph inside a working small business, available warm morning light, tactile paper and work surfaces, candid mid-task gesture, restrained natural colors, unstyled composition, no legible generated text. Subject and action:",
+    "avoid": [
+      "Posed stock-photo teamwork",
+      "Laptop hero shots",
+      "Artificial sepia and distressed paper overlays",
+      "Legible generated writing on notes",
+      "Decorative imagery on number-led or data-led slides"
+    ]
+  },
+  "signature_move_he": "בשקף השיא ה־340% קוטע את קו התלישה: הקו נעצר משני צדי המספר, בלי לחצות את הספרות. הכותרת נשארת גוש הסבר שקט, והמקור מופיע ליד הטענה ולא בפינת השקף.",
+  "composition_range": [
+    {
+      "idea": "Interrupted total: one oversized, width-resilient figure breaks the perforation; the long supporting title wraps naturally below it without competing for scale.",
+      "use_for": "Peak claim with a readable source and a separately stated payback period."
+    },
+    {
+      "idea": "Matched entries: align the same task labels across an RTL before-and-after comparison. Start on the right with the manual entries; remove repeated entries on the left without moving their anchors.",
+      "use_for": "A turn where the team and tasks stay the same but the typing changes."
+    },
+    {
+      "idea": "Numbered work strip: five short stations progress from right to left; a rectangular documentary crop sits off the strip so the photo does not interrupt the sequence.",
+      "use_for": "Practical steps that begin with mapping actual work on paper."
+    },
+    {
+      "idea": "Ranked entries with one subtotal: keep one chart scale and treat the top three bars as a single rust-colored group. Keep the remaining bars neutral and their labels readable; give the quote its own margin.",
+      "use_for": "Evidence about concentration, with the quote as context rather than proof."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#FFF7E8",
+    "--c-surface": "#F2E6D2",
+    "--c-text": "#241D18",
+    "--c-muted": "#66584B",
+    "--c-accent": "#9E321D",
+    "--f-display": "Karantina",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "320px",
+    "--s-title": "62px",
+    "--s-body": "36px",
+    "--s-caption": "26px",
+    "--w-display": "700",
+    "--w-title": "600",
+    "--w-body": "400",
+    "--w-caption": "400",
+    "--lh-display": "1.02",
+    "--lh-title": "1.12",
+    "--lh-body": "1.38",
+    "--lh-caption": "1.35",
+    "--grid-columns": "12",
+    "--grid-margin": "96px",
+    "--grid-gutter": "24px",
+    "--grid-column-width": "122px",
+    "--he-letter-spacing": "normal",
+    "--reading-direction": "rtl"
+  }
+}

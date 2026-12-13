@@ -1,0 +1,111 @@
+{
+  "name_he": "הקאט שמחזיר את היום",
+  "concept_he": "יום העבודה נראה כמו סרט בעריכה: חזרות ידניות נדחסות מימין, וקאט חד פותח משמאל את הזמן שהאוטומציה מחזירה לעסק.",
+  "rationale_he": "לבעלי עסק קטן קל לזהות יום עמוס עוד לפני שמראים להם גרף. לכן הניגוד הקולנועי כאן הוא בין פריים צפוף לפריים שמותר לו לנשום, לא בין עסק ישן לעסק עתידני. הפתיחה נותנת ל־340% לתפוס את החדר; בהמשך הפער מתגלה בהקלדה שנעלמת, במיפוי שמתחיל בנייר ובשלוש המשימות שתופסות את רוב הזמן הידני. את ה־340% מציגים עם הגדרת המדד ומקור קריא, בנפרד מזמן החזר ההשקעה.",
+  "alternatives": [
+    {
+      "name_he": "סליל הקבלות",
+      "concept_he": "סרט קופה ארוך מונה את דקות העבודה הידנית עד שמצטבר ממנו חשבון שבועי שבעל העסק יכול לזהות."
+    },
+    {
+      "name_he": "המגש שמתפנה",
+      "concept_he": "מגש הזמנות על דלפק מאפייה מתרוקן ממשימות חוזרות, בלי שהעסק, הצוות או הלקוחות מתחלפים."
+    }
+  ],
+  "mood": [
+    "cinematic",
+    "grounded",
+    "relieved"
+  ],
+  "references": [
+    "Editorial film titles",
+    "Observational small-business documentary"
+  ],
+  "palette": {
+    "background": "#15171A",
+    "surface": "#24272B",
+    "text": "#F7F1E5",
+    "text_muted": "#B9B2A6",
+    "accent": "#FFC36A"
+  },
+  "type": {
+    "display_font": "Karantina",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": 320,
+      "title": 64,
+      "body": 36,
+      "caption": 26
+    },
+    "weights": {
+      "display": 700,
+      "title": 600,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.02,
+      "body": 1.36
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 96,
+    "gutter": 24
+  },
+  "motif": {
+    "description_he": "פס קצר של שנתות צפופות נגמר בחיתוך אנכי חד. מימין לחיתוך רואים חזרתיות; משמאל נשאר שטח פתוח. השנתות אינן יחידות זמן, אלא אם יש להן ציר מתויג.",
+    "usage": "Anchor reading at the top right and progress leftward. Use a short, low-key strip on quiet slides, align the cut with the change of state on turn slides, and enlarge the gap rather than multiplying marks on peak slides. Use amber only for the primary metric or the validated leading group; keep all supporting labels readable in muted text."
+  },
+  "imagery": {
+    "style_he": "סטיל תיעודי אחד מהמאפייה לפני הפתיחה. אור בוקר צדי מאיר את הידיים ואת לוח השעם, ושאר החלל נשאר בצל רך. תופסים את בעלת המאפייה באמצע הצמדת הזמנה, לא בפוזה. החיתוך האנכי של הפריים ממשיך את שפת המצגת. שקפי הנתונים נשארים בלי צילום.",
+    "prompt_prefix_en": "Observational documentary still inside a real small independent bakery before opening, warm side-lit morning, soft charcoal shadows, natural posture, tactile cork and paper, candid mid-action framing, restrained color grading, clean straight crop; keep the working hands and order board legible as shapes, with no readable generated text.",
+    "avoid": [
+      "Posed stock photography",
+      "Glossy tech props or UI overlays",
+      "Teal-orange blockbuster grading",
+      "Film sprockets and faux grain",
+      "Legible synthetic handwriting"
+    ]
+  },
+  "signature_move_he": "בשיא, ה־340% עומד בימין כמו כותרת פתיחה, ולפחות ארבע עמודות משמאל נשארות ריקות. לא ממלאים אותן באיור או בנתון נוסף: זה המקום של הזמן שחזר. הכותרת הארוכה נשארת מתחת למספר, והמקור בתחתית, קריא גם מהשורות האחוריות. למספר מקצים רוחב גמיש כדי שהמהלך יעבוד גם אם הנתון ישתנה.",
+  "composition_range": [
+    {
+      "idea": "Hard cut at scale: set the oversized metric as one unbroken LTR run in a right-anchored RTL frame. Reserve a wide empty field on the left and set the explanatory headline below in the text family at body scale.",
+      "use_for": "Opening peak and single-metric claims"
+    },
+    {
+      "idea": "Unequal split: repeat the same task labels in the same order on both sides of the cut. Show repeated manual actions on the right and remove those marks on the left, without changing the team or the task list.",
+      "use_for": "Before-and-after turns where only the operator changes"
+    },
+    {
+      "idea": "Right-to-left work strip: number five stops along one continuous line, with visible gaps between them. Give the bakery still its own straight-edged window, clear of the labels and route.",
+      "use_for": "Process evidence that starts on paper"
+    },
+    {
+      "idea": "Ranked columns with a collective bracket: begin with the highest value on the right and use one continuous amber bracket over the leading three. Keep the remaining bars and labels legible on the same scale. Set the quote in a separate margin, outside the plot.",
+      "use_for": "Proof that a small subset accounts for most manual time"
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#15171A",
+    "--c-surface": "#24272B",
+    "--c-text": "#F7F1E5",
+    "--c-muted": "#B9B2A6",
+    "--c-accent": "#FFC36A",
+    "--f-display": "Karantina",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "320px",
+    "--s-title": "64px",
+    "--s-body": "36px",
+    "--s-caption": "26px",
+    "--w-display": "700",
+    "--w-title": "600",
+    "--w-body": "400",
+    "--lh-display": "1.02",
+    "--lh-body": "1.36",
+    "--grid-cols": "12",
+    "--grid-margin": "96px",
+    "--grid-gutter": "24px"
+  }
+}

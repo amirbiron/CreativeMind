@@ -1,0 +1,141 @@
+{
+  "name_he": "שובר ניתוב",
+  "concept_he": "הנהלים נראים כמו שובר ניתוב: בצד אחד הפעולה שעושים עכשיו, ובצד השני הרישום שנשאר למי שצריך להמשיך.",
+  "rationale_he": "בהדרכה חיה העובדים צריכים לזהות פעולה, לא לקרוא סעיף. קו ההפרדה בשובר מחדד את ההבדל בין מה שעושים ברגע האמת לבין מה שנשאר אחר כך: שיחה אינה תיעוד, ותגובה ראשונית אינה פתרון. לצד כל פעולה מופיע רק פרט הניתוב שעוזר לבצע אותה: למי פונים, באיזה ערוץ או עד מתי.",
+  "alternatives": [
+    {
+      "name_he": "לוח יציאות",
+      "concept_he": "לוח תחנה שמסדר כל נוהל לפי שלוש שאלות: מתי יוצאים, באיזה ערוץ ולמי מגיעים."
+    },
+    {
+      "name_he": "שולחן מסירה",
+      "concept_he": "משטח עבודה שבו רואים מה נבדק, מה נשאר פתוח ומה צריך לדעת האדם הבא בתור."
+    }
+  ],
+  "mood": [
+    "direct",
+    "tactile",
+    "calm"
+  ],
+  "references": [
+    "perforated dispatch forms",
+    "industrial wayfinding"
+  ],
+  "palette": {
+    "background": "#F7F2E8",
+    "surface": "#FFFFFF",
+    "text": "#22201E",
+    "text_muted": "#585451",
+    "accent": "#9C341F"
+  },
+  "type": {
+    "display_font": "Heebo",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": 112,
+      "title": 56,
+      "body": 36,
+      "caption": 26
+    },
+    "weights": {
+      "display": 800,
+      "title": 700,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.06,
+      "body": 1.38
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 96,
+    "gutter": 24
+  },
+  "motif": {
+    "description_he": "קו ניקוב אנכי מפריד בין הפעולה מימין לרישום שנשאר משמאל. אם הפעולה טרם בוצעה או שאין מה להציג אחריה, הצד השמאלי נשאר ריק.",
+    "usage": "On quiet slides, show the perforation only near the action and leave the continuation side open when appropriate. At normal energy, run it the full height of the focal artifact. At peaks, extend it through the main content band and mark only the decisive crossing in accent; keep the remaining marks muted."
+  },
+  "imagery": {
+    "style_he": "בלי תמונות. מציירים ב־Vector שטוח רק את הפריט שהעובד צריך לזהות: בקשה כתובה, הודעה, כרטיס או רשומת מסירה. מדמים את מבנה הפריט, לא את המסך כולו.",
+    "prompt_prefix_en": "Flat vector training diagram of one fictional workplace artifact, warm paper ground, dark ink, a vertical perforation dividing action from record, right-to-left reading path, oxide red reserved for the decisive action, no rendered text; add live Hebrew labels in layout:",
+    "avoid": [
+      "stock photography",
+      "full application screenshots",
+      "vendor logos",
+      "real links or attachments",
+      "paper aging effects",
+      "decorative icons"
+    ]
+  },
+  "signature_move_he": "בשקף זמן התגובה קו הניקוב עובר מיד אחרי רגע התגובה: ״15 דקות״ ו״תגובה ראשונית לפנייה קריטית בלבד״ מופיעים כיחידה אחת, ומסלול הטיפול ממשיך משמאל בקנה מידה רגיל. כך לא קוראים את המספר כזמן לפתרון.",
+  "composition_range": [
+    {
+      "idea": "Hold at the perforation: one enlarged action on the right, deliberate blank space beyond the cut.",
+      "use_for": "Quiet moments where employees must stop and clarify before acting."
+    },
+    {
+      "idea": "Two moments on one slip: place the trigger and immediate action on the right, and the written trace on the left. Use the perforation instead of separate cards.",
+      "use_for": "Showing how direct contact and documentation serve different purposes in the same case."
+    },
+    {
+      "idea": "Run a single right-to-left sequence, using spatial grouping to separate timing windows and putting the channel next to its action.",
+      "use_for": "Onboarding deadlines and absence scenarios where timing changes what to do."
+    },
+    {
+      "idea": "Crop to one decisive control. Suppress all other controls or show them as inert context.",
+      "use_for": "The phishing-report decision, where the only demonstrated interaction is reporting."
+    },
+    {
+      "idea": "Bring the retained stub forward as the largest artifact; align checked work, the open task, and the next contact as distinct live labels.",
+      "use_for": "Quiet handoff examples that should be usable by the next employee."
+    },
+    {
+      "idea": "Place one scenario on the right of the perforation and three labeled spaces for the resulting records on the left; reveal each only after the action is attempted.",
+      "use_for": "Peak live practice with three observable actions."
+    }
+  ],
+  "overrides": [
+    {
+      "rule": "At 1920×1080, anchor the title at top right. Set titles at 1.10 line height and allow up to two lines. Use no tracking on Hebrew; isolate mixed-direction terms such as 2FA.",
+      "reason": "Keeps long, sentence-style headings readable aloud and mixed-script terms stable in RTL."
+    },
+    {
+      "rule": "Use accent for the focal action or checkpoint, never as the sole urgency cue. Keep qualifications attached to display values and allow the value group to wrap without shrinking into caption size.",
+      "reason": "Urgency and response-time scope must survive a quick glance, a different value length, and grayscale."
+    },
+    {
+      "rule": "Do not invent channel names, owners, or policy details. Show phishing examples as inert mockups without live links or files.",
+      "reason": "Training examples must not look like new policy or invite interaction with the simulated message."
+    },
+    {
+      "rule": "Use text colors only on the specified background or surface. Against the background, text is approximately 14.5:1, muted text 6.7:1, and accent 6.2:1; all three ratios increase on the white surface.",
+      "reason": "All text roles clear WCAG 4.5:1 on both approved reading surfaces."
+    }
+  ],
+  "tokens": {
+    "--c-bg": "#F7F2E8",
+    "--c-surface": "#FFFFFF",
+    "--c-text": "#22201E",
+    "--c-muted": "#585451",
+    "--c-accent": "#9C341F",
+    "--f-display": "Heebo",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "112px",
+    "--s-title": "56px",
+    "--s-body": "36px",
+    "--s-caption": "26px",
+    "--w-display": "800",
+    "--w-title": "700",
+    "--w-body": "400",
+    "--w-caption": "400",
+    "--lh-display": "1.06",
+    "--lh-title": "1.10",
+    "--lh-body": "1.38",
+    "--lh-caption": "1.30",
+    "--grid-columns": "12",
+    "--grid-margin": "96px",
+    "--grid-gutter": "24px",
+    "--reading-direction": "rtl"
+  }
+}

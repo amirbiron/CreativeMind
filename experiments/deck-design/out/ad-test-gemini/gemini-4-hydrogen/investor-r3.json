@@ -1,0 +1,120 @@
+{
+  "name_he": "גיליון כיול הנדסי",
+  "concept_he": "המצגת בנויה כגיליון מדידה וכיול של מהנדס מערכות, שבו הנתונים מונחים על רשת מדויקת וקו זרימה רציף מתקן את עצמו משקף לשקף.",
+  "rationale_he": "משקיעים בסבב Seed בוחנים מוצר תשתיתי של תיקון אוטונומי דרך אמינות ודיוק, לא דרך קישוטים. שפה של מכשיר מדידה שוויצרי על נייר טכני בהיר מבדלת את המצגת משקפי ה-AI הכהים והצפויים, ומעניקה לנתוני הדוגמה ולמדדי הפיילוט סמכות שקטה וברורה.",
+  "alternatives": [
+    {
+      "name_he": "חדר בקרה לילי",
+      "concept_he": "ממשק טלמטריה כהה עם תצוגת מסוף וקו זרחני שמדגיש התראות בזמן אמת."
+    },
+    {
+      "name_he": "ספר חשבונות תפעולי",
+      "concept_he": "דף מאזן מערכתי בשילוב טיפוגרפיה סריפית שמציג כשלים ותיקונים כרווח והפסד של זמן צוות."
+    }
+  ],
+  "mood": [
+    "precise",
+    "authoritative",
+    "unhurried"
+  ],
+  "references": [
+    "Swiss technical instrumentation (Braun / Dieter Rams)",
+    "Architectural engineering specification sheets"
+  ],
+  "palette": {
+    "background": "#F4F3EF",
+    "surface": "#EAE8E1",
+    "text": "#121417",
+    "text_muted": "#525760",
+    "accent": "#C83E1B",
+    "secondary": "#1F4E5F"
+  },
+  "type": {
+    "display_font": "IBM Plex Sans Hebrew",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": "120px",
+      "title": "44px",
+      "body": "24px",
+      "caption": "16px"
+    },
+    "weights": {
+      "display": 600,
+      "title": 600,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.05,
+      "body": 1.38
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": "96px",
+    "gutter": "32px"
+  },
+  "motif": {
+    "description_he": "קו כיול דק בעובי 1.5px הנמתח לרוחב השקף עם שנתות מדידה ומספור טכני מימין לשמאל, שנקטע בנקודת השבר ומתחבר מחדש בנקודת התיקון.",
+    "usage": "On quiet proof and evidence slides, the line stays minimal along the top margin as a clean registration rule. On tension slides, it drops 12px at a break point; on turn and peak slides, a single vermilion node bridges the gap or marks the terminal value."
+  },
+  "imagery": {
+    "style_he": "המצגת נמנעת מצילומים ונשענת על תרשימים וקטוריים יבשים, קווי מתאר מדויקים וייצוגי נתונים גאומטריים ללא אפקטים.",
+    "prompt_prefix_en": "Minimalist Swiss technical schematic diagram on warm off-white #F4F3EF paper, crisp 1.5px charcoal #121417 vector lines, single vermilion #C83E1B calibration point, flat orthographic projection, no gradients, no shadows",
+    "avoid": [
+      "Stock photography of offices or people",
+      "3D glowing servers or futuristic AI brains",
+      "Glassmorphism, drop shadows, and soft blobs",
+      "Decorative icons inside rounded cards"
+    ]
+  },
+  "signature_move_he": "סרגל הכיול העליון משנה מצב פיזית לאורך המצגת: הוא נקטע ונשבר בשקף הבעיה, נסגר חזרה על ידי צומת כתום-שני יחיד בשקף הפתרון, וננעל כקו רציף בשקפי הצמיחה והגיוס.",
+  "composition_range": [
+    {
+      "idea": "Asymmetric 7/5 split with focal metric anchored top-right and concise definition bottom-left",
+      "use_for": "opening and quiet proof slides with a single hero number"
+    },
+    {
+      "idea": "Full-width proportional bar cut along a 100% baseline with isolated remainder block",
+      "use_for": "tension and payback evidence slides showing a fraction of time or a year"
+    },
+    {
+      "idea": "Horizontal RTL 3-stage causal rail connected by unbroken 1.5px lines and one vermilion repair node",
+      "use_for": "turn slide illustrating detection through autonomous restoration"
+    },
+    {
+      "idea": "Expansive stepped area/line plot spanning 10 columns with only start and end values called out",
+      "use_for": "peak ARR growth slide"
+    },
+    {
+      "idea": "Nested proportional frame comparing broad addressable area in secondary slate against one highlighted commercial zone",
+      "use_for": "market focus evidence slide"
+    },
+    {
+      "idea": "Two-tier capital-to-milestone ledger anchored by a heavy horizontal rule and isolated ask figure",
+      "use_for": "peak ask slide connecting Seed funding to the target milestone"
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F4F3EF",
+    "--c-surface": "#EAE8E1",
+    "--c-text": "#121417",
+    "--c-muted": "#525760",
+    "--c-accent": "#C83E1B",
+    "--c-secondary": "#1F4E5F",
+    "--f-display": "'IBM Plex Sans Hebrew', sans-serif",
+    "--f-text": "'IBM Plex Sans Hebrew', sans-serif",
+    "--s-display": "120px",
+    "--s-title": "44px",
+    "--s-body": "24px",
+    "--s-caption": "16px",
+    "--w-display": "600",
+    "--w-title": "600",
+    "--w-body": "400",
+    "--lh-display": "1.05",
+    "--lh-body": "1.38",
+    "--g-columns": "12",
+    "--g-margin": "96px",
+    "--g-gutter": "32px"
+  }
+}

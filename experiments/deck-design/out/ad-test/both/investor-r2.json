@@ -1,0 +1,127 @@
+{
+  "name_he": "קו חיבור",
+  "concept_he": "קו תפעולי שנקטע ומתחבר מחדש הופך לשפה החזותית של המצגת: החיבור מראה מה FlowPulse AI מתקנת, והמדידה מראה מה השתנה אחריו.",
+  "rationale_he": "משקיעים צריכים להבחין מהר בין פעולת המוצר, תוצאות הפיילוט והיעד שהגיוס נועד לממן. שפת שרטוט של מחבר מכני ממחישה את ההבדל בין התראה לתיקון בלי להיראות כמו מסך ניטור. המספרים נשארים במרכז, וליד כל נתון מופיעה תווית שמבהירה אם מדובר באומדן, בנתון פיילוט לדוגמה או בתחזית לדוגמה.",
+  "alternatives": [
+    {
+      "name_he": "עותק ביקורת",
+      "concept_he": "גיליון הגהה כחול־קרח, עם כותרות Noto Serif Hebrew ותיקוני דיו באינדיגו, מציג כל תקלה כסטייה מסומנת ואת פעולת המוצר כתיקון שאפשר לבדוק."
+    },
+    {
+      "name_he": "שולחן עריכה",
+      "concept_he": "פסי עריכה על רקע חציל כהה, עם ספרות צרות ב־Karantina וסימוני צהוב חומצי, ממחישים כמה זמן נחתך משבוע העבודה ואיפה הרצף חוזר לפעול."
+    }
+  ],
+  "mood": [
+    "precise",
+    "tactile",
+    "restrained"
+  ],
+  "references": [
+    "mechanical assembly drawings",
+    "letterpress specimen sheets"
+  ],
+  "palette": {
+    "background": "#F4EFE6",
+    "surface": "#E8E0D3",
+    "text": "#221D18",
+    "text_muted": "#62574C",
+    "accent": "#9C3526"
+  },
+  "type": {
+    "display_font": "Suez One",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": "144px",
+      "title": "58px",
+      "body": "34px",
+      "caption": "24px"
+    },
+    "weights": {
+      "display": 400,
+      "title": 600,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.05,
+      "title": 1.18,
+      "body": 1.35,
+      "caption": 1.3
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": "108px horizontal / 84px vertical",
+    "gutter": "24px",
+    "direction": "RTL; start at the top right. Set numerals, currency amounts and quarter labels as isolated LTR runs. Give display values a flexible span; wrap descriptors before shrinking figures."
+  },
+  "motif": {
+    "description_he": "תפר מדידה: זוג קווים קצרים וניצבים לקו התהליך, כמו סימון של מחבר בשרטוט. הסימון מציין שינוי שאפשר לנקוב בשמו: תיקון, החזר או נקודת ייחוס.",
+    "usage": "On quiet slides, use one small graphite joint beside the relevant reference point, or omit it if it has no job. On peak slides, enlarge the interval or separation and spend the oxide accent on at most one meaningful mark. Keep the joint off quantitative traces where it could imply a gap, a break in scale or a missing observation."
+  },
+  "imagery": {
+    "style_he": "בלי צילומים ואיורים קישוטיים. הדימויים הם שרטוטים וקטוריים שטוחים: קווי תהליך, סרגלי זמן ומחברים. בונים תרשימי נתונים ישירות מהערכים, לא באמצעות מחולל תמונות.",
+    "prompt_prefix_en": "Flat vector study of a mechanical splice on warm ivory, inspired by a precision assembly drawing; graphite strokes, at most one oxide-red registration mark, generous negative space, no labels, no numerals, no dimensional effects.",
+    "avoid": [
+      "stock photography",
+      "AI dashboards",
+      "robot imagery",
+      "decorative texture",
+      "generated charts or numbers",
+      "ornamental circuit traces"
+    ]
+  },
+  "signature_move_he": "בהמחשת המוצר, קו החיוב נע מימין לשמאל ונעצר ברווח גלוי. מחבר אחד באדום תחמוצת סוגר את הרווח, והקו ממשיך בגרפיט עד למדידה. האדום מסמן את פעולת התיקון עצמה, לא את ההתראה.",
+  "composition_range": [
+    {
+      "idea": "Use an oversized figure anchored to the right, with its definition and qualification immediately underneath. Set display figures in Suez One and all titles, labels and body copy in IBM Plex Sans Hebrew.",
+      "use_for": "Opening traction and quiet proof; keep active paying organizations distinct from cumulative pilots, and pair the pilot reduction with its 30-day window."
+    },
+    {
+      "idea": "Use a calibrated strip with visible endpoints and a single segment or marker. Label the applicable baseline directly on the strip.",
+      "use_for": "Operational tension and payback; distinguish an illustrative share of team time from a point on a 12-month subscription term."
+    },
+    {
+      "idea": "Build a right-to-left process trace, with one visible interruption and one physical splice. Leave generous space around the splice instead of boxing every step.",
+      "use_for": "The product turn; follow a single billing process from mapping through repair to verified recovery."
+    },
+    {
+      "idea": "Give one continuous data trace the widest span in the deck. Label the first and last observations directly, keep all intermediate quarters visible, and keep the motif outside the plotting area.",
+      "use_for": "The ARR peak; compare Q4 2025 with Q4 2026 without inventing values for any quarter."
+    },
+    {
+      "idea": "Pair a wider perimeter with a clearly labeled inner focus. Attach any aggregate figure to the perimeter, not to the highlighted interior.",
+      "use_for": "Commercial scope; bind the market estimate to North America and Europe together while highlighting North America as the expansion focus."
+    },
+    {
+      "idea": "Separate two unequal typographic blocks with a wide unprinted interval. Name the work funded across that interval, but do not draw a trend line from the ask to the target.",
+      "use_for": "The closing ask; distinguish the $2.5 million Seed raise from the illustrative ARR target. Give the forecast label the same visual weight as the target descriptor."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F4EFE6",
+    "--c-surface": "#E8E0D3",
+    "--c-text": "#221D18",
+    "--c-muted": "#62574C",
+    "--c-accent": "#9C3526",
+    "--f-display": "Suez One",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "144px",
+    "--s-title": "58px",
+    "--s-body": "34px",
+    "--s-caption": "24px",
+    "--w-display": "400",
+    "--w-title": "600",
+    "--w-body": "400",
+    "--w-caption": "400",
+    "--lh-display": "1.05",
+    "--lh-title": "1.18",
+    "--lh-body": "1.35",
+    "--lh-caption": "1.3",
+    "--grid-columns": "12",
+    "--grid-margin-x": "108px",
+    "--grid-margin-y": "84px",
+    "--grid-gutter": "24px"
+  }
+}

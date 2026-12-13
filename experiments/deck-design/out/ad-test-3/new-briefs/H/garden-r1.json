@@ -1,0 +1,126 @@
+{
+  "name_he": "הדרך הביתה עוברת כאן",
+  "concept_he": "קו אחד עוקב אחרי קיצור הדרך שכבר חוצה את המגרש, מתרחב לפינת ישיבה פתוחה לכולם ונקטע במקום שבו עדיין חסר מימון לתחזוקה.",
+  "rationale_he": "ההצעה מתחילה בהרגל שהתושבים כבר מכירים: לעבור במגרש בדרך הביתה. כך העירייה רואה מה ההקצאה תוסיף למקום גם למי שלא יגדל בו דבר. הקו מחבר את הערך הציבורי לבקשת ההחלטה, אבל משאיר הבדל ברור בין מה שמבקשים לאשר עכשיו לבין מה שצריך להסדיר כדי שהגינה תיפתח ותישאר פעילה.",
+  "alternatives": [
+    {
+      "name_he": "גובה הספסל",
+      "concept_he": "כל ההצעה נבחנת מנקודת המבט של מי שעוצר לשבת בלי ערוגה; זו זווית חזקה לערך הציבורי, אבל פחות טובה להמחשת הדרך שכבר עוברת במגרש."
+    },
+    {
+      "name_he": "תשתית מתחת לגינה",
+      "concept_he": "חתך דמיוני מפריד בין מה שרואים מעל הקרקע לבין המים, הכסף והאחריות שמתחתיה; הוא מבהיר את התנאים, אבל הופך את השימוש היומיומי לסיפור משני."
+    }
+  ],
+  "mood": [
+    "observational",
+    "neighborly",
+    "matter-of-fact"
+  ],
+  "references": [
+    "Pedestrian wayfinding graphics",
+    "Street-level documentary photography"
+  ],
+  "palette": {
+    "background": "#182229",
+    "surface": "#25333B",
+    "text": "#F5F8F7",
+    "text_muted": "#BDC9CC",
+    "accent": "#F4CE58"
+  },
+  "type": {
+    "display_font": "Miriam Libre",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": 112,
+      "title": 64,
+      "body": 38,
+      "caption": 28
+    },
+    "weights": {
+      "display": 700,
+      "title": 700,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.08,
+      "body": 1.36
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 96,
+    "gutter": 24
+  },
+  "motif": {
+    "description_he": "קו הליכה זוויתי שנכנס מימין. בקצב שקט הוא מסמן כיוון ומפנה מקום לטקסט; בשיא אחד הוא מתרחב סביב פינת הישיבה, ובשיא ההחלטה הוא משאיר פער גלוי ליד התנאי שעדיין פתוח.",
+    "usage": "Start the reading path at the upper right. Use a thin muted stroke on quiet beats and enlarge its footprint, not its ornament, at peaks. Keep the maintenance gap the only break with a semantic meaning, and label it in words. Reserve yellow for that unresolved interval and its label. The line is a reading device, never a site plan, boundary, or promise of public access before approval."
+  },
+  "imagery": {
+    "style_he": "צילום המחשה בגובה העיניים, במרחק של הולך רגל ובאור יום טבעי. במגרש הקיים השביל מוביל את המבט פנימה; בגינה המוצעת המבט נעצר על שיחה בצל עץ תאנה. לשמור על קנה מידה ומרקם שכונתיים בשתי התמונות, ולסמן כל אחת כהמחשה — לא כתיעוד של המגרש או של גינה שכבר הוקמה.",
+    "prompt_prefix_en": "Illustrative street-level documentary photograph of an ordinary Israeli residential block, eye-level pedestrian viewpoint, natural daylight, restrained colors, unposed everyday detail, realistic modest municipal materials, clear visual approach from the right edge, no text or graphic overlays:",
+    "avoid": [
+      "Aerial site plans or photorealistic development renders",
+      "Golden-hour grading or exaggerated litter",
+      "Posed volunteers, ceremonial ribbon cuttings, or luxury landscaping",
+      "Before-and-after framing that implies the proposal has already been built"
+    ]
+  },
+  "signature_move_he": "במקום לסגור את קו המסלול בשקף ההחלטה, משאירים בו פער ברוחב טור. בצד ימין קוראים את שלושת רכיבי הבקשה כחבילה אחת — הקצאה, מים והשתתפות בהקמה. ממש בפער מופיע הכיתוב ״מימון התחזוקה טרם הוסדר״. לא מציירים את ההמשך כאילו אושר.",
+  "composition_range": [
+    {
+      "idea": "A right-anchored sentence with generous open space and a short route stroke below the reading zone. Let syntax, not equal panels, distinguish the municipality from the committee.",
+      "use_for": "Quiet opening and shared responsibility"
+    },
+    {
+      "idea": "An off-center pedestrian view with copy on an opaque field. In the existing-site view the route leads into depth; in the public-use view it widens around the bench without crossing a face or becoming a drawn feature of the site.",
+      "use_for": "Contrast between present friction and the public-use peak"
+    },
+    {
+      "idea": "One dominant figure in a flexible-width numeric area, with the example label immediately adjacent and the maintenance commitment on a separate baseline. Avoid scales or charts that imply a denominator.",
+      "use_for": "Illustrative evidence that distinguishes signatures from commitments"
+    },
+    {
+      "idea": "Unequal text spans on a shared right edge: a short trigger followed by a longer response. For costs, give the one-time proposal a complete text block and the recurring expense an open-ended span with an explicit status.",
+      "use_for": "Operational rules and the distinction between setup and annual funding"
+    },
+    {
+      "idea": "One continuous right-to-left path with three markers. Place the conditional spring opening after the markers, not inside a finished milestone badge.",
+      "use_for": "Sequencing approvals and setup before opening"
+    },
+    {
+      "idea": "Stack the three municipal commitments as one right-aligned decision block, then use the open interval to isolate the maintenance condition without treating it as a fourth municipal commitment.",
+      "use_for": "Decision peak and close"
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#182229",
+    "--c-surface": "#25333B",
+    "--c-text": "#F5F8F7",
+    "--c-muted": "#BDC9CC",
+    "--c-accent": "#F4CE58",
+    "--f-display": "Miriam Libre",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "112px",
+    "--s-title": "64px",
+    "--s-body": "38px",
+    "--s-caption": "28px",
+    "--w-display": "700",
+    "--w-title": "700",
+    "--w-body": "400",
+    "--w-caption": "500",
+    "--lh-display": "1.08",
+    "--lh-title": "1.12",
+    "--lh-body": "1.36",
+    "--lh-caption": "1.32",
+    "--grid-columns": "12",
+    "--grid-margin": "96px",
+    "--grid-gutter": "24px",
+    "--grid-column-width": "122px",
+    "--route-stroke-quiet": "2px",
+    "--route-stroke-peak": "4px",
+    "--route-gap": "122px",
+    "--dir": "rtl"
+  }
+}

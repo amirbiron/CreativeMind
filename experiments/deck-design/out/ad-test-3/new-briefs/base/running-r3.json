@@ -1,0 +1,123 @@
+{
+  "name_he": "קו המדרכה",
+  "concept_he": "השביל השכונתי נהפך לקו שמוליך את העין במצגת: הוא מתחיל בצעד הליכה, ממשיך מאותה נקודה אחרי הפסקה ומחבר שתי הזמנות ליציאה אחת.",
+  "rationale_he": "במקום לפתוח בקו זינוק, המצגת מתחילה במקום מוכר: המדרכה ליד הבית. לתצלומים יש תפקיד אחד — להראות איך נראית יציאה אמיתית, לבד או יחד. לקו יש תפקיד אחר — להמחיש מה התוכנית מאפשרת גם בלי להציג מסך מהאפליקציה. כך מתחילות רואות שאפשר להגיע כמו שהן, ושותפים רואים לאיזו יציאה הם מוזמנים לעזור.",
+  "alternatives": [
+    {
+      "name_he": "לוח המודעות השכונתי",
+      "concept_he": "מודעות נייר על לוח בכניסה לפארק הופכות תוכנית, תיאום והזמנה לדברים שאפשר לקבוע יחד; הכיוון מתאים לאירוע ההשקה יותר מאשר לקצב האישי."
+    },
+    {
+      "name_he": "יומן בלי רצף מושלם",
+      "concept_he": "יומן שבועי עם ימים מסומנים וימים ריקים נותן להפסקה מקום בלי למחוק את מה שכבר קרה; הכיוון חזק בחזרה לשגרה, אבל פחות במפגש בין רצות."
+    }
+  ],
+  "mood": [
+    "neighborly",
+    "unhurried",
+    "assured"
+  ],
+  "references": [
+    "Everyday municipal wayfinding",
+    "Observational neighborhood photo essays"
+  ],
+  "palette": {
+    "background": "#F5F0E6",
+    "surface": "#E8E0D1",
+    "text": "#222822",
+    "text_muted": "#50594F",
+    "accent": "#9D381F"
+  },
+  "type": {
+    "display_font": "Miriam Libre",
+    "text_font": "Assistant",
+    "scale": {
+      "display": "112px",
+      "title": "64px",
+      "body": "38px",
+      "caption": "28px"
+    },
+    "weights": {
+      "display": 700,
+      "title": 700,
+      "body": 600
+    },
+    "line_height": {
+      "display": 1.06,
+      "body": 1.36
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": "96px",
+    "gutter": "24px"
+  },
+  "motif": {
+    "description_he": "קו כהה עם פנייה אחת, כמו החיבור בין שתי יציקות במדרכה. בתצלום הוא נאחז בשפת השביל; בשקף בלי תצלום הוא ממשיך לבדו. הקו נקרא מימין לשמאל ואינו ציר זמן או מדד מרחק.",
+    "usage": "At 1920×1080, draw a crisp 3px line. On quiet slides show only the necessary segment; for a missed week, resume on the same baseline after a short blank, with no reset mark. On the peak, let two ink segments converge into one terracotta segment. Reserve terracotta for the point of return and the shared departure; keep the evidence slide free of route marks that could be mistaken for data. Start text at the upper right. Set Hebrew flush right with no tracking, and use solid background or surface for all copy, never a photograph. Set captions at weight 600 and 1.36 line height; isolate percentages as LTR runs."
+  },
+  "imagery": {
+    "style_he": "צילום תיעודי מגובה המדרכה בשכונה ישראלית: שפת בטון, אספלט, תאורת רחוב ובגדי ספורט רגילים. מצלמים את הרגע שבו מישהי יוצאת, מחכה או מצטרפת, לא את הרגע שבו היא נראית הכי מהירה. כשאפשר, חוזרים לאותה רצה ולאותו סוג שביל. שומרים על מראה עקבי באור בוקר, בין ערביים ותאורת רחוב, בלי להפוך חושך לאיום מבוים.",
+    "prompt_prefix_en": "Observational editorial photography of beginner women runners in an ordinary Israeli neighborhood, sidewalk-height viewpoint, candid pauses and natural movement, everyday sportswear, believable daylight or municipal street lighting, restrained color and contrast, a clearly visible pavement edge, no embedded text; scene: ",
+    "avoid": [
+      "Fitness advertising poses and finish-line triumph",
+      "A cast made up only of visibly trained athletes",
+      "Stock-photo smiles and staged high-fives",
+      "Cinematic threat lighting or surveillance framing",
+      "Neon running trails, fake app overlays and visible sportswear logos"
+    ]
+  },
+  "signature_move_he": "מכניסים את שפת המדרכה מהצילום לתוך השקף: בנקודה שבה הבטון נוגע בחיתוך, ממשיכים אותו בקו דק על הרקע הבהיר. בשקף השיא משתמשים באותו חיבור בלי צילום: קו אחד מגיע מהרצות וקו אחד מהשותפים; רק הקטע המשותף מקבל צבע.",
+  "composition_range": [
+    {
+      "idea": "A pavement-height photo crop with the edge of the path continuing onto blank paper; keep the sentence on the paper, not the image.",
+      "use_for": "Quiet opening and the first step at walking pace"
+    },
+    {
+      "idea": "Hold the eye at a visible boundary inside a wide photograph: a lit pavement edge, with unlit space beyond it and no graphic alarm cues.",
+      "use_for": "Tension and a recognizable moment of hesitation"
+    },
+    {
+      "idea": "Use one horizontal seam on a spare field. Give progression a few named stages; give a pause an empty interval and an aligned continuation.",
+      "use_for": "The gradual plan and the return after a missed week"
+    },
+    {
+      "idea": "Frame the shared entrance rather than the runners as heroes. Leave room in the frame for arriving, waiting, walking and beginning to run.",
+      "use_for": "The paired meetup and the spring launch scene"
+    },
+    {
+      "idea": "Anchor a large metric at the right edge of the reading block, with the denominator in prose and a clearly legible simulated-data label immediately beside or below it. Let the number block expand with the value; add no comparison mark.",
+      "use_for": "Standalone evidence that cannot be mistaken for a real beta result or a measured improvement"
+    },
+    {
+      "idea": "Place two unequal invitations at heights that suit their copy, then join their lines at one shared departure point.",
+      "use_for": "The closing ask: participation from runners and practical support from partners"
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F5F0E6",
+    "--c-surface": "#E8E0D1",
+    "--c-text": "#222822",
+    "--c-muted": "#50594F",
+    "--c-accent": "#9D381F",
+    "--f-display": "Miriam Libre",
+    "--f-text": "Assistant",
+    "--s-display": "112px",
+    "--s-title": "64px",
+    "--s-body": "38px",
+    "--s-caption": "28px",
+    "--w-display": "700",
+    "--w-title": "700",
+    "--w-body": "600",
+    "--w-caption": "600",
+    "--lh-display": "1.06",
+    "--lh-title": "1.06",
+    "--lh-body": "1.36",
+    "--lh-caption": "1.36",
+    "--grid-columns": "12",
+    "--grid-margin": "96px",
+    "--grid-gutter": "24px",
+    "--seam-stroke": "3px"
+  }
+}

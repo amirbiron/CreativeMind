@@ -1,0 +1,119 @@
+{
+  "name_he": "עד הפנס הבא",
+  "concept_he": "השביל השכונתי נחשף מקטע מואר אחד בכל פעם: מתחילות בהליכה, נפגשות בדרך, ואחרי הפסקה חוזרות לנקודה שבה עצרנו.",
+  "rationale_he": "במקום מסלול אצטדיון וקו סיום, המצגת נותנת לצעד נקודת ייחוס מוכרת: הפנס הבא בשכונה. הקהל רואה מה אפשר לעשות עכשיו, גם בלי לדעת כמה רחוק יגיע. לשותפים יש תפקיד באותה תמונה: לעזור לקיים את היציאה הראשונה. אור הרחוב מתחיל כפרט בצילום והופך לשפה גרפית שמראה קצב, הפוגה ומפגש, בלי להפוך אותם למדדי ביצוע.",
+  "alternatives": [
+    {
+      "name_he": "בין שני צעדים",
+      "concept_he": "רצף פריימים בגובה המדרכה נותן להליכה ולריצה אותו משקל, והמרווח בין הפריימים משאיר מקום להפסקה."
+    },
+    {
+      "name_he": "באותה פנייה",
+      "concept_he": "מפת שכונה מופשטת מחברת דרכים אישיות לנקודת מפגש אחת, עם מקום לפניות ולעצירות בדרך."
+    }
+  ],
+  "mood": [
+    "neighborly",
+    "unhurried",
+    "quietly confident"
+  ],
+  "references": [
+    "Observational neighborhood photography",
+    "Pedestrian wayfinding graphics"
+  ],
+  "palette": {
+    "background": "#141E29",
+    "surface": "#233341",
+    "text": "#F4F7F8",
+    "text_muted": "#AEBEC9",
+    "accent": "#D9F780"
+  },
+  "type": {
+    "display_font": "Miriam Libre",
+    "text_font": "Heebo",
+    "scale": {
+      "display": "112px",
+      "title": "76px",
+      "body": "42px",
+      "caption": "30px"
+    },
+    "weights": {
+      "display": 700,
+      "title": 700,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.08,
+      "body": 1.36
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": "120px horizontal / 88px vertical",
+    "gutter": "24px"
+  },
+  "motif": {
+    "description_he": "כתם אור חתוך: טרפז צר ושטוח על קו הקרקע, כמו אור מפנס שנופל באלכסון על מדרכה. המקטעים נקראים מימין לשמאל. המרווחים ביניהם מסמנים שינוי בקצב או הפוגה, לא מרחק או זמן מדודים.",
+    "usage": "On quiet slides, use a single short footprint in surface blue or leave a deliberate gap between two footprints. On photographic slides, favor an existing patch of light in the scene; do not overlay decorative light. Use lime only to identify the active point on a graphic route. At the peak, widen one shared footprint across the stage. Text enters from the top right and stays on a solid dark ground."
+  },
+  "imagery": {
+    "style_he": "צילום תיעודי בגובה הרחוב: שבילים ליד הבית, כניסות לפארק ובגדי אימון רגילים. שומרים על צבעי סביבה טבעיים ומחפשים היכן האור נוגע בקרקע, מתאורת מדרכה לפנות ערב ועד אור בוקר בפארק. תופסים יציאה, עצירה או מפגש, לא פוזת ריצה למצלמה.",
+    "prompt_prefix_en": "Observational editorial photography of an everyday Israeli neighborhood, camera at pedestrian height, natural available light falling across the pavement, ordinary athletic clothing, adult women with varied body types, candid gestures, realistic walking and jogging posture, restrained natural color, wide landscape frame with room for a separate right-side text field:",
+    "avoid": [
+      "Elite-runner poses, racing uniforms, finish lines, and fitness-ad retouching",
+      "Night scenes staged as a threat, or lighting presented as a guarantee of safety",
+      "Neon glows, artificial light streaks, and heavy color grading",
+      "Handshakes, posed team portraits, and unexplained phone close-ups"
+    ]
+  },
+  "signature_move_he": "בשיא המצגת שני נתיבי גישה נפרדים נכנסים לאותו כתם אור רחב: הרצות מגיעות למפגש, והשותפים מאפשרים לו לקרות. בתוך הכתם הכותרת מתארת יציאה אחת משותפת. זה המקום היחיד שבו צבע ההדגשה הופך למשטח גדול; הטקסט עליו נשאר כהה.",
+  "composition_range": [
+    {
+      "idea": "Street-level diptych: keep the copy in a quiet right-hand field and let the curb or path carry the eye into a wide photograph.",
+      "use_for": "Opening and hesitation; let a small physical detail set the energy."
+    },
+    {
+      "idea": "Route in profile: place differently spaced light footprints on one baseline. For a pause, reserve an empty interval and resume on that same baseline without restarting the sequence.",
+      "use_for": "Walk-to-run progression and return after a missed week; avoid axes, pace scores, and implied timelines."
+    },
+    {
+      "idea": "Meeting threshold: give a wide photograph room to show two people or a group entering the same path at different paces.",
+      "use_for": "Proof of a shared outing and the spring launch invitation; the action matters more than faces looking at camera."
+    },
+    {
+      "idea": "Isolated measure: anchor the figure and its label to the same right edge. Keep the simulated-data label in the primary reading block, not in a footer; allow the numeral field to grow leftward as the value changes.",
+      "use_for": "Evidence; show the completion rate among simulated beta participants, with no comparison or causal claim."
+    },
+    {
+      "idea": "Convergence: start the two asks at different vertical positions and bring their graphic paths into one broad light footprint with a single shared destination.",
+      "use_for": "Peak and call to action; distinguish what runners and partners each do without splitting the event into two competing messages."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#141E29",
+    "--c-surface": "#233341",
+    "--c-text": "#F4F7F8",
+    "--c-muted": "#AEBEC9",
+    "--c-accent": "#D9F780",
+    "--c-on-accent": "#141E29",
+    "--f-display": "Miriam Libre",
+    "--f-text": "Heebo",
+    "--s-display": "112px",
+    "--s-title": "76px",
+    "--s-body": "42px",
+    "--s-caption": "30px",
+    "--w-display": "700",
+    "--w-title": "700",
+    "--w-body": "400",
+    "--w-caption": "500",
+    "--lh-display": "1.08",
+    "--lh-title": "1.12",
+    "--lh-body": "1.36",
+    "--lh-caption": "1.30",
+    "--grid-columns": "12",
+    "--grid-margin-x": "120px",
+    "--grid-margin-y": "88px",
+    "--grid-gutter": "24px"
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "name_he": "כרטיסיית הקלייה שעל שולחן הטרוורטין",
+  "concept_he": "שפה של כרטיסיות קלייה שבועיות ותפריט בוקר מודפס על נייר שמנת עבה, המונחות על אבן טרוורטין באור תל אביבי טבעי.",
+  "rationale_he": "הקהל של Verdant מחפש הפוגה מהקצב העירוני, והמותג נשען על חומרים כנים: שמנת חמה, ירוק יער, טרקוטה ואלון. עולם של דפוס מוקפד וקלייה ידנית מחבר את התוכן של הקפה והאירוח לשפה חזותית חמה ובוגרת, בלי להיראות כמו מצגת תאגידית.",
+  "alternatives": [
+    {
+      "name_he": "מוסף הבוקר השכונתי",
+      "concept_he": "עיתון שכונתי מודפס בדיו ירוק על נייר חם, עם טורים צפופים ותצלומים דוקומנטריים בשחור-לבן."
+    },
+    {
+      "name_he": "מונוגרפיה של חלל ואור",
+      "concept_he": "קטלוג אדריכלי מינימליסטי שבו הקפה מוצג כאובייקט גלריה בתוך גריד מרווח וקפדני."
+    }
+  ],
+  "mood": [
+    "tactile",
+    "unhurried",
+    "sunlit"
+  ],
+  "references": [
+    "Kinfolk editorial print layout",
+    "Japanese specialty roastery packaging and batch cards"
+  ],
+  "palette": {
+    "background": "#F5F0E6",
+    "surface": "#ECE4D6",
+    "text": "#1F3D2B",
+    "text_muted": "#4A5D50",
+    "accent": "#C67D5B",
+    "secondary": "#B88B58"
+  },
+  "type": {
+    "display_font": "Frank Ruhl Libre",
+    "text_font": "Assistant",
+    "scale": {
+      "display": "76px",
+      "title": "44px",
+      "body": "24px",
+      "caption": "16px"
+    },
+    "weights": {
+      "display": 700,
+      "title": 500,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.08,
+      "body": 1.4
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": "88px",
+    "gutter": "28px"
+  },
+  "motif": {
+    "description_he": "קו מפריד דק בגוון אלון או טרקוטה המלווה את השקף לצד סימון מספרי בסגנון אצוות קלייה (01 //). בשקפים שקטים הקו נשאר דק ומרוחק בשוליים; בשקפי הוכחה הוא מחלק את האזור בין התמונה לטקסט; בשקף השיא הוא נעלם לטובת נוכחות מלאה של הפריים.",
+    "usage": "Use a 1px hairline rule in --c-secondary or --c-accent paired with a small batch-number label in --s-caption. Keep it restrained on quiet slides, structural on evidence/proof slides, and omit it on peak full-bleed moments."
+  },
+  "imagery": {
+    "style_he": "צילום דוקומנטרי רך באור בוקר טבעי עם צללים ארוכים, פוקוס סלקטיבי ומרקם טבעי של קרמיקה, עץ אלון, טרוורטין ופולי קפה קלויים. גוונים חמים ומאוזנים ללא עיבוד יתר.",
+    "prompt_prefix_en": "Editorial lifestyle photography, natural Tel Aviv morning sunlight, warm cream and oak wood tones, matte ceramic and travertine textures, shallow depth of field, 35mm film grain, candid human gesture, unhurried atmosphere, ",
+    "avoid": [
+      "harsh studio flash",
+      "oversaturated neon or teal-orange grading",
+      "stock coffee shop clichés with fake smiles",
+      "floating coffee beans or splash effects",
+      "cluttered backgrounds with text overlays"
+    ]
+  },
+  "signature_move_he": "חיתוך קשתי עליון (Arch Frame) בתצלומי המפתח, בהשראת חלונות הקשת של בית הקפה, שממסגר את אור הבוקר מול כותרות סריף ירוקות על שמנת חמה ללא כרטיסיות או תיבות רקע.",
+  "composition_range": [
+    {
+      "idea": "Asymmetric split with a large right-aligned serif headline on warm cream and an arch-framed morning photograph on the left",
+      "use_for": "opening and turn slides that introduce the brand promise"
+    },
+    {
+      "idea": "Full-bleed warm morning photograph with minimal top-right headline anchored by subtle gradient scrim only if needed",
+      "use_for": "peak emotional slide where the guest sits down with coffee and pastry"
+    },
+    {
+      "idea": "Typographic comparative ledger separated by a vertical hairline rule, contrasting two tasting profiles without boxes",
+      "use_for": "image-free evidence slide comparing house blend and seasonal single origins"
+    },
+    {
+      "idea": "Offset editorial inset: small grounded photograph anchored to bottom-left with generous cream whitespace and batch-numbered caption on top-right",
+      "use_for": "quiet proof slides showing at-home ritual or single roasting detail"
+    },
+    {
+      "idea": "Horizontal diptych rhythm pairing a human gesture photo with a focused invitation statement and direct next step",
+      "use_for": "partnership proof and closing soft-launch invitation"
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F5F0E6",
+    "--c-surface": "#ECE4D6",
+    "--c-text": "#1F3D2B",
+    "--c-muted": "#4A5D50",
+    "--c-accent": "#C67D5B",
+    "--c-secondary": "#B88B58",
+    "--f-display": "'Frank Ruhl Libre', serif",
+    "--f-text": "'Assistant', sans-serif",
+    "--s-display": "76px",
+    "--s-title": "44px",
+    "--s-body": "24px",
+    "--s-caption": "16px",
+    "--lh-display": "1.08",
+    "--lh-body": "1.4",
+    "--grid-margin": "88px",
+    "--grid-gutter": "28px"
+  }
+}

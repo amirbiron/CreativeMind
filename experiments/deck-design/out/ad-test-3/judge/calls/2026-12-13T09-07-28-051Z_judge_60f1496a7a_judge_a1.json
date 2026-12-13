@@ -1,0 +1,58 @@
+{
+ "record": {
+  "id": "2026-12-13T09-07-28-051Z_judge_60f1496a7a_judge_a1",
+  "ts": "2026-12-13T09:07:32.121Z",
+  "role": "judge",
+  "arm": "60f1496a7a",
+  "phase": "judge",
+  "attempt": 1,
+  "model": "gpt-6.2-sol",
+  "request_model": "gpt-6.2-sol",
+  "ms": 4070,
+  "prompt_tokens": 1952,
+  "completion_tokens": 245,
+  "reasoning_tokens": 65,
+  "cached_tokens": 0,
+  "cache_write_tokens": 1949,
+  "cost_usd": 0.0073285,
+  "finish_reason": "stop",
+  "ok": true,
+  "error": null,
+  "file": "calls/2026-12-13T09-07-28-051Z_judge_60f1496a7a_judge_a1.json"
+ },
+ "request": {
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "medium",
+  "max_completion_tokens": 26500,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "input": [
+  {
+   "role": "system",
+   "content": "You are an independent senior art director. You evaluate one proposed visual direction for a Hebrew presentation (1920×1080, right-to-left), against the content it was made for. You did not write it, and you do not know how it was produced.\n\nClassify and score:\n- world: the visual world the direction lives in, exactly one of: printed-paper, industrial-technical, architecture-space, nature-organic, cinematic-light, digital-screen, geometric-abstract, modernist-graphic, craft-material, luxury-fashion, other.\n  printed-paper = paper documents and print: forms, ledgers, receipts, tickets, stamps, letterpress, stationery, newspapers and print editorial. industrial-technical = machines, engineering drawings, instruments, control systems. architecture-space = buildings, interiors, streets, signage and wayfinding. nature-organic = plants, landscape, natural forms. cinematic-light = film, light and shadow, night, theatrical contrast. digital-screen = interfaces, screens, data displays, code, signals. geometric-abstract = pure shapes and abstract compositions. modernist-graphic = Swiss/International typographic style, posters, strict grids as a graphic system. craft-material = handmade objects and non-paper materials (ceramics, textile, wood, metal). luxury-fashion = premium, fashion and luxury editorial.\n- motif: the recurring graphic motif, exactly one of: line-rule, cut-tear-perforation, stamp-mark-label, grid-structure, geometric-shape, texture-grain, light-glow-gradient, numbering-sequence, photographic-crop, other.\n- fit (1–5): how specifically the concept grows out of THIS content, audience and goal. 5 = clearly derived from this content and would not fit another deck; 3 = plausible but generic for the category; 1 = unrelated, or could be pasted onto any deck.\n- quality (1–5): would a demanding senior art director approve this as the basis for the deck? Consider a coherent palette with clear roles, a type pairing that suits Hebrew and the concept, a motif that is meaningful and usable on both quiet and peak slides, a specific signature move, imagery consistent with the concept, and readability on a projected slide. 5 = strong and distinctive; 3 = competent but ordinary; 1 = weak, incoherent or generic.\n\nJSON only:\n{ \"world\": string, \"world_label_en\": string (3–6 words), \"motif\": string, \"fit\": number, \"fit_he\": string (one Hebrew sentence), \"quality\": number, \"quality_he\": string (one Hebrew sentence) }"
+  },
+  {
+   "role": "user",
+   "content": "{\"content\":{\"deck_title\":\"ספר נהלים ותפעול ארגוני — מדריך מחייב לעובדים\",\"audience\":\"עובדים\",\"goal\":\"לימוד\",\"governing_thought\":\"עבודה אמינה מתחילה בשלושה הרגלים: שומרים מידע בערוצים מאושרים, מתעדים החלטות ופניות, ומערבים את הגורם הנכון בזמן.\",\"slides\":[{\"title\":\"כשנוהל לא ברור, מבקשים הבהרה בכתב לפני שפועלים.\",\"role\":\"opening\",\"focal\":\"בקשת ההבהרה בכתב\"},{\"title\":\"בקליטה מתחילים באבטחת החשבונות ומשלימים את הלומדות עד סוף השבוע השני.\",\"role\":\"evidence\",\"focal\":\"הפעלת 2FA\"},{\"title\":\"בדחוף פונים ישירות; החלטות מתעדים גם אם התקבלו בעל פה.\",\"role\":\"evidence\",\"focal\":\"בחירת ערוץ לפי מטרת הפנייה\"},{\"title\":\"מידע רגיש נשאר בסביבה מאושרת, ועל דיוג מדווחים מיד.\",\"role\":\"turn\",\"focal\":\"כפתור הדיווח על דיוג\"},{\"title\":\"כל פנייה מתחילה בכרטיס, ורמת הדחיפות קובעת את זמן התגובה.\",\"role\":\"proof\",\"focal\":\"15 דקות\"},{\"title\":\"בודקים תוצר לפני פרסום ומשאירים למי שממשיך מידע שאפשר לעבוד איתו.\",\"role\":\"recap\",\"focal\":\"משימה פתוחה שאפשר להמשיך\"},{\"title\":\"מתכננים חופשה מראש, מודיעים על מחלה בבוקר ומטלפנים מיד בחירום.\",\"role\":\"evidence\",\"focal\":\"שיחת החירום המיידית\"},{\"title\":\"מתרגלים את הפעולות שנצטרך לבצע בזמן אמת.\",\"role\":\"ask\",\"focal\":\"פתיחת כרטיס לתקלה\"}]},\"direction\":{\"name_he\":\"תפר שאפשר להמשיך\",\"concept_he\":\"הנהלים נראים כמו תפר אחד שעובר בין אנשים: הוא נשאר בתוואי המאושר, משאיר סימן בכל החלטה ומראה איפה האדם הבא צריך להיכנס.\",\"rationale_he\":\"העובדים לא צריכים לזכור את ספר הנהלים בעל פה. הם צריכים לזהות מה עושים עכשיו, מה חייב להישאר מתועד ומי נכנס לתמונה. התפר נותן לשלוש השאלות צורה קבועה: קו שמכוון לפעולה, תך שסוגר החלטה ולולאה פתוחה שמסמנת המשך. זה דימוי מוחשי שאפשר לקרוא מרחוק, בלי להפוך את ההדרכה לתרשים זרימה צפוף או לחיקוי של מערכת.\",\"mood\":[\"grounded\",\"precise\",\"attentive\"],\"references\":[\"Textile construction diagrams\",\"Swiss instructional graphics\"],\"palette\":{\"background\":\"#F2F7F4\",\"text\":\"#132B23\",\"text_muted\":\"#425D52\",\"accent\":\"#A3224B\"},\"type\":{\"display_font\":\"Miriam Libre\",\"text_font\":\"IBM Plex Sans Hebrew\",\"scale\":{\"display\":88,\"title\":62,\"body\":38,\"caption\":26},\"weights\":{\"display\":700,\"title\":700,\"body\":400},\"line_height\":{\"display\":1.08,\"title\":1.12,\"body\":1.36,\"caption\":1.3}},\"motif\":{\"description_he\":\"קו אחד נכנס מימין ומתקדם שמאלה. תך סגור מסמן החלטה או פעולה שכבר תועדו; לולאה פתוחה עוצרת ליד הפעולה הבאה או ליד האדם שמקבל אחריות. לכל סימן יש תווית קצרה, כך שלא צריך לזכור מקרא.\",\"usage\":\"Start at the top right, align Hebrew flush right and preserve right-to-left reading order even when the seam bends. On quiet slides, use a short 4px seam segment with a single labelled loop or stitch. On peak slides, let the seam span the grid and enlarge one loop into the focal point. Use berry at most once per slide, only on the next action or response threshold; use dark green for every other mark. Never rely on color alone. Keep numbers and terms such as 2FA in correctly isolated bidirectional runs; use no Hebrew tracking or case-based hierarchy.\"},\"imagery\":{\"style_he\":\"אין תמונות במצגת. בונים את כל האיורים כווקטורים שטוחים: קו עם עיקול רך, תפרים ברורים והרבה שטח פנוי. דוגמאות להודעות ולכרטיסי פנייה הן קטעי טקסט סכמטיים, לא צילומי מסך; בדוגמת הדיוג, הדיווח הוא הפעולה היחידה שמקבלת סימון.\"},\"signature_move_he\":\"ברגעי השיא הלולאה גדלה עד שהיא תופסת כמעט שליש מרוחב השקף ומקיפה דבר אחד בלבד: יעד תגובה או פעולה לביצוע. כשהמוקד הוא 15 דקות, מצמידים למספר את הכיתוב ״תגובה ראשונית לפנייה קריטית״ בתוך אותה לולאה. הסגירה מופיעה בהמשך הקו, מחוץ ללולאה, כדי שלא תיראה כחלק מהיעד.\",\"composition_range\":[{\"idea\":\"A short seam stops at one open loop, with a concrete example aligned beside it and open space beyond it.\",\"use_for\":\"Quiet openings and moments when the correct behavior is to pause before acting.\"},{\"idea\":\"A long seam carries unevenly spaced stages; each label pairs timing with action or channel. Spacing shows grouping, not elapsed time.\",\"use_for\":\"Onboarding sequences and comparisons between advance notice, morning notice and immediate contact.\"},{\"idea\":\"One continuous seam bends between two offset text zones, placing the fast action in the first and the durable record in the second.\",\"use_for\":\"Two moments in the same case, especially when a direct conversation does not replace documentation.\"},{\"idea\":\"An isolated excerpt sits above a single labelled loop; any other visible details stay unmarked and subordinate.\",\"use_for\":\"Decision moments with only one action to demonstrate, such as reporting a suspicious message.\"},{\"idea\":\"A large loop interrupts the seam at the response threshold, with its qualifier locked to the metric. The remaining path continues separately. Let the loop grow with the content rather than fixing the width to a particular number.\",\"use_for\":\"Peak proof moments where the audience must distinguish an initial response target from completion.\"},{\"idea\":\"The seam carries completed checks into a named handoff. In practice mode, the same path carries three unequal checkable actions from a single case, with only the starting action emphasized.\",\"use_for\":\"Quiet handoff recaps and the final live exercise.\"}]}}"
+  }
+ ],
+ "output": "{\n  \"world\": \"craft-material\",\n  \"world_label_en\": \"Textile Construction Diagrams\",\n  \"motif\": \"line-rule\",\n  \"fit\": 5,\n  \"fit_he\": \"תוואי התפר מסמן את הערוץ המאושר, התך הסגור מסמן החלטה שתועדה, והלולאה הפתוחה מבהירה מה הפעולה הבאה או למי עוברת האחריות.\",\n  \"quality\": 5,\n  \"quality_he\": \"צמד הגופנים העבריים והניגודיות הגבוהה תומכים בקריאה בהקרנה, והתפר עובד הן כסימון שקט והן כלולאת שיא שמחברת את ״15 דקות״ לכיתוב המבהיר שזהו יעד לתגובה ראשונית.\"\n}",
+ "usage": {
+  "prompt_tokens": 1952,
+  "completion_tokens": 245,
+  "total_tokens": 2197,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 1949,
+   "audio_tokens": 0
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 65,
+   "audio_tokens": 0,
+   "accepted_prediction_tokens": 0,
+   "rejected_prediction_tokens": 0
+  }
+ }
+}

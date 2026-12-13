@@ -1,0 +1,58 @@
+{
+ "record": {
+  "id": "2026-12-13T10-14-41-433Z_judge_5da7d07c43_judge_a1",
+  "ts": "2026-12-13T10:14:45.574Z",
+  "role": "judge",
+  "arm": "5da7d07c43",
+  "phase": "judge",
+  "attempt": 1,
+  "model": "gpt-6.2-sol",
+  "request_model": "gpt-6.2-sol",
+  "ms": 4141,
+  "prompt_tokens": 2038,
+  "completion_tokens": 257,
+  "reasoning_tokens": 57,
+  "cached_tokens": 0,
+  "cache_write_tokens": 2035,
+  "cost_usd": 0.0076635,
+  "finish_reason": "stop",
+  "ok": true,
+  "error": null,
+  "file": "calls/2026-12-13T10-14-41-433Z_judge_5da7d07c43_judge_a1.json"
+ },
+ "request": {
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "medium",
+  "max_completion_tokens": 26500,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "input": [
+  {
+   "role": "system",
+   "content": "You are an independent senior art director. You evaluate one proposed visual direction for a Hebrew presentation (1920×1080, right-to-left), against the content it was made for. You did not write it, and you do not know how it was produced.\n\nClassify and score:\n- world: the visual world the direction lives in, exactly one of: printed-paper, industrial-technical, architecture-space, nature-organic, cinematic-light, digital-screen, geometric-abstract, modernist-graphic, craft-material, luxury-fashion, other.\n  printed-paper = paper documents and print: forms, ledgers, receipts, tickets, stamps, letterpress, stationery, newspapers and print editorial. industrial-technical = machines, engineering drawings, instruments, control systems. architecture-space = buildings, interiors, streets, signage and wayfinding. nature-organic = plants, landscape, natural forms. cinematic-light = film, light and shadow, night, theatrical contrast. digital-screen = interfaces, screens, data displays, code, signals. geometric-abstract = pure shapes and abstract compositions. modernist-graphic = Swiss/International typographic style, posters, strict grids as a graphic system. craft-material = handmade objects and non-paper materials (ceramics, textile, wood, metal). luxury-fashion = premium, fashion and luxury editorial.\n- motif: the recurring graphic motif, exactly one of: line-rule, cut-tear-perforation, stamp-mark-label, grid-structure, geometric-shape, texture-grain, light-glow-gradient, numbering-sequence, photographic-crop, other.\n- fit (1–5): how specifically the concept grows out of THIS content, audience and goal. 5 = clearly derived from this content and would not fit another deck; 3 = plausible but generic for the category; 1 = unrelated, or could be pasted onto any deck.\n- quality (1–5): would a demanding senior art director approve this as the basis for the deck? Consider a coherent palette with clear roles, a type pairing that suits Hebrew and the concept, a motif that is meaningful and usable on both quiet and peak slides, a specific signature move, imagery consistent with the concept, and readability on a projected slide. 5 = strong and distinctive; 3 = competent but ordinary; 1 = weak, incoherent or generic.\n\nJSON only:\n{ \"world\": string, \"world_label_en\": string (3–6 words), \"motif\": string, \"fit\": number, \"fit_he\": string (one Hebrew sentence), \"quality\": number, \"quality_he\": string (one Hebrew sentence) }"
+  },
+  {
+   "role": "user",
+   "content": "{\"content\":{\"deck_title\":\"FlowPulse AI — חומר מקור למצגת משקיעים (נתונים לדוגמה)\",\"audience\":\"משקיעים\",\"goal\":\"החלטה\",\"governing_thought\":\"FlowPulse AI מבקשת לגייס 2.5 מיליון דולר בסבב Seed כדי להרחיב את המכירות בצפון אמריקה ולהעמיק את יכולות התיקון האוטונומי, על בסיס תוצאות פיילוט והכנסות חוזרות שמוצגות כאן כנתוני דוגמה.\",\"slides\":[{\"title\":\"FlowPulse AI כבר מוכרת תיקון אוטונומי לארגונים, וכעת מבקשת להרחיב את המכירות.\",\"role\":\"opening\",\"focal\":\"42 ארגונים משלמים\"},{\"title\":\"כשהמערכות לא מסונכרנות, צוותי התפעול משלימים את העבודה ידנית.\",\"role\":\"tension\",\"focal\":\"41% מזמן הצוות\"},{\"title\":\"FlowPulse AI מזהה כשלים ומתקנת אותם במקום להסתפק בהתראה.\",\"role\":\"turn\",\"focal\":\"תיקון ומדידה\"},{\"title\":\"בנתוני הפיילוט לדוגמה, תקלות הסנכרון פחתו בתוך חודש.\",\"role\":\"proof\",\"focal\":\"78% פחות תקלות סנכרון\"},{\"title\":\"ההכנסה השנתית החוזרת גדלה בכל רבעון ב־2026 בנתוני הדוגמה.\",\"role\":\"peak\",\"focal\":\"680,400 דולר ARR\"},{\"title\":\"בנתוני הדוגמה, המנוי מחזיר את עלות גיוס הלקוח בתוך פחות משנה.\",\"role\":\"evidence\",\"focal\":\"9.2 חודשי החזר\"},{\"title\":\"הרחבת המכירות מתמקדת בחברות בינוניות בצפון אמריקה.\",\"role\":\"evidence\",\"focal\":\"צפון אמריקה כמוקד המכירות\"},{\"title\":\"אנחנו מבקשים שתצטרפו לסבב Seed של 2.5 מיליון דולר.\",\"role\":\"ask\",\"focal\":\"בקשת השתתפות בסבב של 2.5 מיליון דולר\"}]},\"direction\":{\"name_he\":\"דף כיול תעשייתי\",\"concept_he\":\"המצגת בנויה כדף כיול מודפס ממכשיר מדידה שווייצרי: נייר טכני בהיר, קו מדידה דק שנשבר בנקודת הכשל ומתיישר בתיקון, וטיפוגרפיה הנדסית שנותנת לנתונים לדבר בלי קישוט.\",\"rationale_he\":\"משקיעים רואים אינספור מצגות AI על רקע כהה עם זוהר ניאון; שפה של מכשור מדידה מדויק על נייר בהיר משדרת בגרות הנדסית, שקיפות בנתוני דוגמה ושליטה תפעולית — בדיוק מה שמוצר לתיקון אוטונומי צריך להוכיח.\",\"mood\":[\"calibrated\",\"authoritative\",\"uncluttered\"],\"references\":[\"Dieter Rams / Braun technical instrumentation manuals\",\"Swiss International Typographic Style (Josef Müller-Brockmann)\"],\"palette\":{\"background\":\"#F4F2EC\",\"surface\":\"#EAE6DC\",\"text\":\"#121417\",\"text_muted\":\"#525760\",\"accent\":\"#C93616\",\"secondary\":\"#1F3A52\"},\"type\":{\"display_font\":\"IBM Plex Sans Hebrew\",\"text_font\":\"IBM Plex Sans Hebrew\",\"scale\":{\"display\":\"128px\",\"title\":\"44px\",\"body\":\"24px\",\"caption\":\"16px\"},\"weights\":{\"display\":700,\"title\":600,\"body\":400},\"line_height\":{\"display\":1.05,\"body\":1.4}},\"motif\":{\"description_he\":\"קו כיול דק (1px) עם שנתות מדידה זעירות הנמתח מימין לשמאל, ומלווה בקו אות רציף (3px) שמתנתק לרגע בשקפי הכשל ומתיישר מחדש עם נקודת כיול בצבע שני ברגע התיקון או ההישג.\",\"usage\":\"On quiet proof slides (4, 6) the motif reduces to a single faint baseline with minimal ticks so the isolated metric commands open paper; on normal flow slides (1, 2, 3, 7) it acts as a functional RTL ruler, proportion bar, or repair track; on peak slides (5, 8) it expands into a calibrated telemetry field anchored by a bold vermilion endpoint marker.\"},\"imagery\":{\"style_he\":\"צילומי תקריב אדריכליים-טכניים בגוון ניטרלי בהיר של מכשור מדידה אנלוגי, לוחות אלומיניום מוברש ושנתות כיול פיזיות — ללא בני אדם, ללא מסכים זוהרים וללא אפקטים עתידניים.\"},\"signature_move_he\":\"בכל שקף מפתח, הנתון הקובע מוצב בקנה מידה מונומנטלי (128px) ומעוגן ישירות לנקודת כיול בצבע שני (#C93616) על קו מדידה דק החוצה את השקף מימין לשמאל — בלי כרטיסים, קופסאות או צלליות.\",\"composition_range\":[{\"idea\":\"Monumental Baseline Anchor: RTL thesis headline at top-right, oversized 128px metric anchored to a full-width calibration hairline in the lower-right quadrant, short crisp definition on the left, 60%+ open paper.\",\"use_for\":\"Opening and quiet single-proof slides (slides 1, 4)\"},{\"idea\":\"Calibrated Proportion Strip: A single horizontal ruled bar spanning the grid from right to left, slicing the 41% manual maintenance drag in vermilion out of a crisp neutral work-week track.\",\"use_for\":\"Tension slide illustrating lost operational capacity (slide 2)\"},{\"idea\":\"Linear Fault-to-Repair Track: An RTL causal line across four measured tick nodes, displaying a physical vertical notch at the sync failure and snapping back to a level calibrated line at autonomous recovery.\",\"use_for\":\"Turn slide explaining the product mechanism beyond alerts (slide 3)\"},{\"idea\":\"Precision Telemetry Field: A minimal coordinate grid with subtle vertical quarter ticks, a continuous slate progression line from Q4 2025 to Q4 2026, and vermilion callouts strictly on the start and peak end values.\",\"use_for\":\"Peak ARR trajectory slide (slide 5)\"},{\"idea\":\"Bracketed Ruler & Focus Span: A 12-month or two-region structural bracket in muted slate (#1F3A52) paired with a high-contrast vermilion marker isolating the single payback point (9.2 months) or target market (North America).\",\"use_for\":\"Evidence slides requiring clear scope distinction (slides 6, 7)\"},{\"idea\":\"Asymmetric Ledger Ask: Split 7/5 RTL grid separating the $2.5M Seed ask on the right from the single target ARR milestone on the left, linked by a calibrated horizontal arrow and explicitly labeled as sample forecast.\",\"use_for\":\"Peak decision/ask closing slide (slide 8)\"}]}}"
+  }
+ ],
+ "output": "{\n  \"world\": \"industrial-technical\",\n  \"world_label_en\": \"Precision Instrument Calibration\",\n  \"motif\": \"line-rule\",\n  \"fit\": 5,\n  \"fit_he\": \"קו הכיול שנקטע בעת כשל ומתיישר עם התיקון ממחיש את ההבדל בין התראה לתיקון אוטונומי, ובהמשך משמש סרגל להשוואת הנתונים שעליהם נשענת החלטת ההשקעה.\",\n  \"quality\": 4,\n  \"quality_he\": \"הטיפוגרפיה העברית, פלטת הצבעים המרוסנת ועיגון הנתון לנקודת הכיול יוצרים שפה עקבית גם בשקפים שקטים וגם בשקפי השיא, אך קו בעובי פיקסל אחד ושנתות זעירות עלולים להיעלם בהקרנה.\"\n}",
+ "usage": {
+  "prompt_tokens": 2038,
+  "completion_tokens": 257,
+  "total_tokens": 2295,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 2035,
+   "audio_tokens": 0
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 57,
+   "audio_tokens": 0,
+   "accepted_prediction_tokens": 0,
+   "rejected_prediction_tokens": 0
+  }
+ }
+}

@@ -1,0 +1,115 @@
+{
+  "name_he": "לוח התכנון של פתיחת הבוקר",
+  "concept_he": "מחברת העבודה ולוח השעם של בעל העסק רגע לפני שהלקוחות נכנסים, שבהם סימון אחד בעיפרון אדום מפריד בין מה שדורש ידיים למה שיכול לרוץ לבד.",
+  "rationale_he": "בעלי עסקים קטנים לא חושבים במונחים של קוד וממשקים, אלא במונחים של בוקר שקט, הזמנות על נייר וזמן שבורח בין הידיים. שפה של נייר חם, פונט סריפי אנושי ודיו חותמת אדום-חמרה משדרת שליטה מעשית ומכובדת בלי להיראות כמו מצגת הייטק מנוכרת.",
+  "alternatives": [
+    {
+      "name_he": "שעון העצר של קו הייצור",
+      "concept_he": "טבלאות משמרות תעשייתיות בשחור פחם וצהוב בטיחות שמודדות כל דקה אבודה — נפסל כי הוא מרגיש קר ומפעלי מדי לעסק של עד עשרה עובדים."
+    },
+    {
+      "name_he": "המשרד הנקי של יום שישי",
+      "concept_he": "מינימליזם אדריכלי בהיר בגווני פשתן ותכלת שמדגיש שקט מוחלט — נפסל כי חסר לו הכוח הדרמטי להחזיק נתון כמו 340% מול קהל חי."
+    }
+  ],
+  "mood": [
+    "tactile",
+    "grounded",
+    "decisive"
+  ],
+  "references": [
+    "Editorial print ledger",
+    "Swiss typographic grid with warm craft paper"
+  ],
+  "palette": {
+    "background": "#F6F2EA",
+    "surface": "#EDE6D8",
+    "text": "#1C1917",
+    "text_muted": "#5C544B",
+    "accent": "#B83B18",
+    "secondary": "#2E4A3E"
+  },
+  "type": {
+    "display_font": "Frank Ruhl Libre",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": "176px",
+      "title": "54px",
+      "body": "26px",
+      "caption": "18px"
+    },
+    "weights": {
+      "display": 900,
+      "title": 700,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1,
+      "body": 1.38
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": "96px",
+    "gutter": "32px"
+  },
+  "motif": {
+    "description_he": "קווי פנקס דקים ברוחב 1px שמארגנים שלבים ונתונים על גבי הנייר, לצד קו סימון עבה בדיו אדום-חמרה שמדגיש רק את קבוצת המשימות שמעבירים לאוטומציה.",
+    "usage": "On normal and evidence slides, thin hairline ledger rules separate rows, steps, or before/after columns, while a 4px terracotta bar marks only the automated group. On peak slides, the ledger rules disappear completely so the monumental number stands alone in open paper space."
+  },
+  "imagery": {
+    "style_he": "צילום דוקומנטרי חם באור בוקר טבעי בתוך עסקים קטנים אמיתיים, עם טקסטורות של נייר, עץ ושעם, עומק שדה רדוד וללא העמדה מלאכותית מול המצלמה.",
+    "prompt_prefix_en": "Warm editorial documentary photography, natural early morning window light, authentic small business workshop atmosphere, tactile paper and wood textures, shallow depth of field, Kodak Portra 400 color palette, candid unposed moment, no text",
+    "avoid": [
+      "stock photo handshakes",
+      "people pointing at laptops or screens",
+      "glowing holographic UI or neon tech overlays",
+      "sterile white corporate offices",
+      "posed smiling portraits looking at camera"
+    ]
+  },
+  "signature_move_he": "הכול חי בגווני נייר חם ודיו פחם שקט, ורק הממצא המכריע של השקף נצבע או ממוסגר בדיו חותמת אדום-חמרה — כאילו בעל העסק סימן בעצמו בעיפרון אדום את שלוש המשימות שמתחילים איתן הבוקר.",
+  "composition_range": [
+    {
+      "idea": "Monumental solo figure anchored top-right with 70% open paper space and a quiet explanatory title",
+      "use_for": "peak"
+    },
+    {
+      "idea": "Asymmetric vertical ledger split contrasting a dense, tightly-spaced side against a spacious, single-line quiet side",
+      "use_for": "turn"
+    },
+    {
+      "idea": "Right-to-left five-station horizontal ledger track paired with a tall, sharp-cornered documentary photo window",
+      "use_for": "evidence"
+    },
+    {
+      "idea": "Grouped-bar ranking where the top three items are bound under one accent bracket while the rest fade into muted stone, leaving a clear margin for a serif quote",
+      "use_for": "proof"
+    },
+    {
+      "idea": "Clean margin-aligned index separated by 1px hairline rules with generous vertical breathing room",
+      "use_for": "quiet"
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F6F2EA",
+    "--c-surface": "#EDE6D8",
+    "--c-text": "#1C1917",
+    "--c-muted": "#5C544B",
+    "--c-accent": "#B83B18",
+    "--c-secondary": "#2E4A3E",
+    "--c-rule": "#D6CEC0",
+    "--f-display": "'Frank Ruhl Libre', serif",
+    "--f-text": "'IBM Plex Sans Hebrew', sans-serif",
+    "--s-display": "176px",
+    "--s-title": "54px",
+    "--s-body": "26px",
+    "--s-caption": "18px",
+    "--lh-display": "1.0",
+    "--lh-body": "1.38",
+    "--g-columns": "12",
+    "--g-margin": "96px",
+    "--g-gutter": "32px"
+  }
+}

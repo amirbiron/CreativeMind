@@ -1,0 +1,130 @@
+{
+  "name_he": "כרטיס הנוכחות של העסק",
+  "concept_he": "המצגת נראית כמו כרטיס נוכחות שבו המשימות הידניות מחתימות שעות, ושלוש מהן מסומנות כראשונות שיוצאות מהשעון.",
+  "rationale_he": "בעלי עסקים קטנים יודעים איך נראה יום שנבלע בין הזמנות, הודעות והקלדות. כרטיס הנוכחות הופך את הזמן הזה לדבר שאפשר לראות ולסמן. הוא מחבר בין ההחזר הכספי, ההבדל בשגרת העבודה ובחירת שלוש המשימות הראשונות, בלי להציג אוטומציה כמערכת שהקהל צריך ללמוד.",
+  "alternatives": [
+    {
+      "name_he": "גליל הקופה",
+      "concept_he": "סרט קופה רושם כל פעולה ידנית כהוצאה בזמן, עד שהסכום המצטבר חושף את המחיר."
+    },
+    {
+      "name_he": "מגש ההזמנות",
+      "concept_he": "פתקי עבודה נערמים על מסילה בדלפק, והמצגת מראה מה קורה לתור כששלוש משימות מפסיקות לעבור דרך הידיים של הצוות."
+    }
+  ],
+  "mood": [
+    "Workaday",
+    "Tactile",
+    "Decisive"
+  ],
+  "references": [
+    "Mechanical time-clock cards",
+    "Documentary small-business editorial photography"
+  ],
+  "palette": {
+    "background": "#F7F1E6",
+    "surface": "#FFFDF7",
+    "text": "#201D18",
+    "text_muted": "#61584D",
+    "accent": "#9E3328"
+  },
+  "type": {
+    "display_font": "Heebo",
+    "text_font": "Assistant",
+    "scale": {
+      "display": 240,
+      "title": 66,
+      "body": 38,
+      "caption": 27
+    },
+    "weights": {
+      "display": 900,
+      "title": 700,
+      "body": 600
+    },
+    "line_height": {
+      "display": 1.04,
+      "body": 1.36
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 96,
+    "gutter": 24
+  },
+  "motif": {
+    "description_he": "חריץ מלבני צר, כמו ניקוב בשולי כרטיס נוכחות. ניקוב אחד מסמן נקודת קריאה; שלושה ברצף מסמנים את המשימות שנבחרו.",
+    "usage": "On quiet slides, use a small notch at the right-hand entry edge or as a station marker. On peak slides, enlarge a single notch into a cut in the paper field. Reserve the three-notch cluster for the task group; notch count never encodes hours, percentages or returns."
+  },
+  "imagery": {
+    "style_he": "צילום תיעודי בגובה העיניים, באור טבעי, בזמן העבודה עצמה. הידיים והחומרים מספרים את הסיפור: בעלת מאפייה מצמידה פתק ללוח שעם, וניירות מקופלים מראים שזה לוח שעובדים איתו. התמונה מופיעה כשצריך לראות פעולה אנושית, לא כרקע למספרים.",
+    "prompt_prefix_en": "Documentary editorial photograph inside a real small business, eye-level candid framing, owner mid-task, hands and physical work materials in focus, warm available morning light, neutral paper-and-ink tones, subtle grain, no legible text, no visible brands.",
+    "avoid": [
+      "Posed owners looking at the camera",
+      "Software dashboards, robot imagery and glowing automation icons",
+      "Staged clutter that obscures the action",
+      "Legible order details or fabricated Hebrew lettering"
+    ]
+  },
+  "signature_move_he": "כשהדירוג חושף את שלוש המשימות המובילות, רצועת דיו אדומה אחת מחברת את הבסיס שלהן ונעצרת לפני המשימה הרביעית. הניקוב המשולש חותך את הרצועה בשוליים, מחוץ לשטח המדידה, כך שהקיבוץ בולט בלי לשנות את גובה העמודות.",
+  "composition_range": [
+    {
+      "idea": "Oversized ink impression: one value dominates an otherwise open paper field; a calm headline explains what it measures and the period sits nearby.",
+      "use_for": "Peak claims that need one clear focal point and a readable source."
+    },
+    {
+      "idea": "Matched timecards: start with the same task anchors on both sides. Read the manual version on the right first, then the automated version on the left; remove repeated entry marks without moving the task anchors.",
+      "use_for": "Before-and-after turns where the team and tasks stay the same."
+    },
+    {
+      "idea": "Punched route: a numbered sequence runs from right to left, with a documentary photo window beside the real-world action it illustrates.",
+      "use_for": "Process evidence, especially when a physical first step makes the method feel achievable."
+    },
+    {
+      "idea": "Shared baseline: pull the first three ranks together with a single ink band, keep the remaining ranks legible in muted ink, and set the quote apart as a separate voice.",
+      "use_for": "Proof that rests on the combined share of the leading tasks, not on three separate claims."
+    }
+  ],
+  "overrides": [
+    {
+      "rule": "Build a 12-column grid on the 1920 × 1080 canvas with 96 px margins and 24 px column gutters. Start the reading path at the top right, while preserving native numeral direction inside isolated metric runs.",
+      "reason": "The deck needs consistent RTL entry points without reversing percent signs or breaking numeric expressions."
+    },
+    {
+      "rule": "Use Assistant 700 at 1.12 line-height for titles, Assistant 600 for captions, and no tracking on Hebrew. Treat the long opening title as supporting copy at body size in the peak composition. Fit metric width to the final value rather than reserving space for a fixed digit count.",
+      "reason": "The metric should stop the room without forcing the explanation or source below a readable live-presentation size."
+    },
+    {
+      "rule": "Keep the six-month payback window distinct from the 340% metric. Publish the percentage only with a verified definition, period and source. Keep the eight-hour estimate separate from any savings attributed to the first three tasks.",
+      "reason": "The design must not imply that the two return measures are interchangeable or that all eight hours will be recovered."
+    },
+    {
+      "rule": "Check the rendered fonts at final size, including Heebo 900 numerals and the percent sign at display scale and Assistant Hebrew captions at 27 px. Use no text over photography.",
+      "reason": "Metric spacing and source readability matter at projection distance. Text, muted text and accent each exceed 4.5:1 against both paper colors."
+    }
+  ],
+  "tokens": {
+    "--c-bg": "#F7F1E6",
+    "--c-surface": "#FFFDF7",
+    "--c-text": "#201D18",
+    "--c-muted": "#61584D",
+    "--c-accent": "#9E3328",
+    "--f-display": "Heebo",
+    "--f-text": "Assistant",
+    "--s-display": "240px",
+    "--s-title": "66px",
+    "--s-body": "38px",
+    "--s-caption": "27px",
+    "--w-display": "900",
+    "--w-title": "700",
+    "--w-body": "600",
+    "--w-caption": "600",
+    "--lh-display": "1.04",
+    "--lh-title": "1.12",
+    "--lh-body": "1.36",
+    "--lh-caption": "1.36",
+    "--grid-columns": "12",
+    "--grid-margin": "96px",
+    "--grid-gutter": "24px"
+  }
+}

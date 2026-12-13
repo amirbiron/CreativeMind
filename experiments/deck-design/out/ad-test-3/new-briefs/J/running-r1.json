@@ -1,0 +1,126 @@
+{
+  "name_he": "מדפדפות קדימה",
+  "concept_he": "ההשקה נראית כמו ספר דפדוף שכונתי: בעמוד הראשון הולכות, בהמשך אפשר לרוץ יחד, ואחרי הפסקה פותחות בעמוד שבו עצרנו.",
+  "rationale_he": "ספר דפדוף יוצר תנועה משינויים קטנים בין עמודים. כך אפשר להראות איך הליכה הופכת לריצה בלי להעמיד את המהירות במרכז. לצופות זו הזמנה להתחיל בקצב שלהן; לשותפים זה מראה מה הם מאפשרים בפועל: מפגש שכונתי שאפשר להצטרף אליו גם בהליכה.",
+  "alternatives": [
+    {
+      "name_he": "לוח המודעות השכונתי",
+      "concept_he": "מודעות נייר מתחלפות הופכות זמן, מקום והזמנה אישית למפגש שאפשר פשוט להגיע אליו."
+    },
+    {
+      "name_he": "פרטיטורה לשתי רצות",
+      "concept_he": "תיבות קצב בגדלים שונים נותנות להליכה, לריצה ולמנוחה מקום שווה, ומחברות שני קצבים במפגש אחד."
+    }
+  ],
+  "mood": [
+    "unhurried",
+    "neighborly",
+    "welcoming"
+  ],
+  "references": [
+    "Hand-bound flipbook design",
+    "Observational stills from neighborhood short films"
+  ],
+  "palette": {
+    "background": "#EEF4FF",
+    "surface": "#DCE7FC",
+    "text": "#151D33",
+    "text_muted": "#465471",
+    "accent": "#203EAD"
+  },
+  "type": {
+    "display_font": "Frank Ruhl Libre",
+    "text_font": "Assistant",
+    "scale": {
+      "display": "112px",
+      "title": "68px",
+      "body": "42px",
+      "caption": "30px"
+    },
+    "weights": {
+      "display": 700,
+      "title": 700,
+      "body": 500,
+      "caption": 600
+    },
+    "line_height": {
+      "display": 1.05,
+      "title": 1.1,
+      "body": 1.36,
+      "caption": 1.3
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": "96px inline, 80px block",
+    "gutter": "24px",
+    "direction": "RTL",
+    "reading_origin": "top right"
+  },
+  "motif": {
+    "description_he": "פינות נייר מרובעות מציצות בשוליים השמאליים של הדף, כמו בספר דפדוף שנפתח מימין. ההיסט בין הפינות מסמן שינוי בין רגעים, לא מרחק או מהירות.",
+    "usage": "Use a single exposed corner on quiet beats and up to three on progression beats. Represent a break with an empty position; resume from the offset already reached. Reserve cobalt for the shared destination at the peak. Keep page edges flat, without shadows or curl effects."
+  },
+  "imagery": {
+    "style_he": "סטילס תיעודיים בגובה העיניים, בקומפוזיציה שאפשר לחזור אליה בצילום הבא. מצלמים בשבילים ובפארקים שכונתיים, בנעלי ריצה משומשות ובבגדים יומיומיים. במעבר לשביל החשוך שומרים על ההבדל בין האזורים המוארים והחשוכים בלי להפוך את הסצנה למותחן.",
+    "prompt_prefix_en": "Observational still from a neighborhood short film for a beginner women's running launch in Israel, eye-level camera, candid mid-gesture, everyday running clothes and worn shoes, available light, natural skin tones, cool restrained color grade, believable local paths and parks, wide framing with quiet space at upper right for separate RTL typography, no lettering, no logos.",
+    "avoid": [
+      "Performance advertising poses",
+      "Finish-line imagery",
+      "Identical athletic body types",
+      "Threatening night-film lighting",
+      "Motion streaks",
+      "Phone mockups over photographs"
+    ]
+  },
+  "signature_move_he": "בשיא, שתי ערימות דפים מתחברות לעמוד אחד בפינה כחולה אחת. ההזמנה לרצות והבקשה לשותפים נשארות נפרדות, אבל נקודת המפגש מופיעה פעם אחת בלבד.",
+  "composition_range": [
+    {
+      "idea": "Single held frame with open space at the upper right and one exposed page corner.",
+      "use_for": "Quiet openings and everyday moments that need room before the next beat."
+    },
+    {
+      "idea": "Wide still with a natural divide between lit and unlit pavement, keeping the copy on a solid field.",
+      "use_for": "Tension grounded in a recognizable decision rather than dramatic styling."
+    },
+    {
+      "idea": "Offset page edges with unequal spacing; the sequence can leave one position visibly empty and pick up beyond it.",
+      "use_for": "Gradual progression and returning after a missed week, without route maps or implied timing."
+    },
+    {
+      "idea": "One broad numeric field sized for variable-length values, with the measure definition and simulated-data label locked beside it at body scale.",
+      "use_for": "Evidence without implying a comparison or attributing the result to a product feature."
+    },
+    {
+      "idea": "Two asymmetric page stacks meeting at one cobalt corner.",
+      "use_for": "Peak invitations where runners and partners have different roles in the same first outing."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#EEF4FF",
+    "--c-surface": "#DCE7FC",
+    "--c-text": "#151D33",
+    "--c-muted": "#465471",
+    "--c-accent": "#203EAD",
+    "--f-display": "Frank Ruhl Libre",
+    "--f-text": "Assistant",
+    "--s-display": "112px",
+    "--s-title": "68px",
+    "--s-body": "42px",
+    "--s-caption": "30px",
+    "--w-display": "700",
+    "--w-title": "700",
+    "--w-body": "500",
+    "--w-caption": "600",
+    "--lh-display": "1.05",
+    "--lh-title": "1.10",
+    "--lh-body": "1.36",
+    "--lh-caption": "1.30",
+    "--tracking-he": "normal",
+    "--grid-columns": "12",
+    "--grid-margin-inline": "96px",
+    "--grid-margin-block": "80px",
+    "--grid-gutter": "24px"
+  }
+}

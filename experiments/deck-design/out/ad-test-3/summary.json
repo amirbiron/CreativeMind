@@ -1,0 +1,3374 @@
+{
+  "summary": {
+    "base": {
+      "n": 9,
+      "warmPaper": 9,
+      "rust": 7,
+      "dark": 0,
+      "bgDistance": 1.4371360256027443,
+      "accentDistance": 21.492302566787888,
+      "accentHues": 2,
+      "displayFonts": 4,
+      "fontPairs": 4,
+      "judged": 9,
+      "worlds": 2,
+      "paperWorld": 8,
+      "motifs": 2,
+      "fit": 4.888888888888889,
+      "quality": 4.666666666666667,
+      "worldList": [
+        "printed-paper",
+        "printed-paper",
+        "industrial-technical",
+        "printed-paper",
+        "printed-paper",
+        "printed-paper",
+        "printed-paper",
+        "printed-paper",
+        "printed-paper"
+      ],
+      "lowContrast": 0,
+      "fontsNotAllowed": 0,
+      "invalidColors": 0,
+      "seedHits": null,
+      "cafes": [
+        {
+          "bg": "#F5F0E6",
+          "text": "#1F3D2B",
+          "accent": "#C67D5B",
+          "seed": null,
+          "bgFromBrand": 0,
+          "textFromBrand": 0,
+          "accentFromBrand": 0,
+          "judge": {
+            "world": "architecture-space",
+            "fit": 5,
+            "quality": 5
+          }
+        }
+      ],
+      "lowContrastAll": 0,
+      "rule": {
+        "diverse": false,
+        "brand": true,
+        "contrast": true,
+        "passes": false
+      }
+    },
+    "H": {
+      "n": 9,
+      "warmPaper": 0,
+      "rust": 0,
+      "dark": 5,
+      "bgDistance": 61.00129209971221,
+      "accentDistance": 100.85866615952399,
+      "accentHues": 5,
+      "displayFonts": 4,
+      "fontPairs": 4,
+      "judged": 9,
+      "worlds": 6,
+      "paperWorld": 0,
+      "motifs": 1,
+      "fit": 4.888888888888889,
+      "quality": 4.888888888888889,
+      "worldList": [
+        "industrial-technical",
+        "industrial-technical",
+        "geometric-abstract",
+        "craft-material",
+        "industrial-technical",
+        "architecture-space",
+        "modernist-graphic",
+        "cinematic-light",
+        "craft-material"
+      ],
+      "seeds": [
+        "investor-r1: Cinematic Contrast → industrial-technical",
+        "investor-r2: Organic Minimalism → industrial-technical",
+        "investor-r3: Expressive Geometry → geometric-abstract",
+        "training-r1: Organic Minimalism → craft-material",
+        "training-r2: Expressive Geometry → industrial-technical",
+        "training-r3: Cinematic Contrast → architecture-space",
+        "spike-r1: Expressive Geometry → modernist-graphic",
+        "spike-r2: Cinematic Contrast → cinematic-light",
+        "spike-r3: Organic Minimalism → craft-material"
+      ],
+      "lowContrast": 0,
+      "fontsNotAllowed": 0,
+      "invalidColors": 0,
+      "seedHits": 3,
+      "cafes": [
+        {
+          "bg": "#F5F0E6",
+          "text": "#1F3D2B",
+          "accent": "#C67D5B",
+          "seed": "Cinematic Contrast",
+          "bgFromBrand": 0,
+          "textFromBrand": 0,
+          "accentFromBrand": 0,
+          "judge": {
+            "world": "architecture-space",
+            "fit": 5,
+            "quality": 5
+          }
+        },
+        {
+          "bg": "#F5F0E6",
+          "text": "#1F3D2B",
+          "accent": "#C67D5B",
+          "seed": "Organic Minimalism",
+          "bgFromBrand": 0,
+          "textFromBrand": 0,
+          "accentFromBrand": 0,
+          "judge": {
+            "world": "architecture-space",
+            "fit": 5,
+            "quality": 5
+          }
+        },
+        {
+          "bg": "#F5F0E6",
+          "text": "#1F3D2B",
+          "accent": "#C67D5B",
+          "seed": "Expressive Geometry",
+          "bgFromBrand": 0,
+          "textFromBrand": 0,
+          "accentFromBrand": 0,
+          "judge": {
+            "world": "architecture-space",
+            "fit": 5,
+            "quality": 5
+          }
+        }
+      ],
+      "lowContrastAll": 0,
+      "rule": {
+        "diverse": true,
+        "brand": true,
+        "contrast": true,
+        "passes": true
+      }
+    },
+    "I": {
+      "n": 9,
+      "warmPaper": 6,
+      "rust": 5,
+      "dark": 3,
+      "bgDistance": 60.15386048919832,
+      "accentDistance": 48.759082886129555,
+      "accentHues": 3,
+      "displayFonts": 6,
+      "fontPairs": 6,
+      "judged": 9,
+      "worlds": 4,
+      "paperWorld": 3,
+      "motifs": 2,
+      "fit": 4.888888888888889,
+      "quality": 4.444444444444445,
+      "worldList": [
+        "cinematic-light",
+        "modernist-graphic",
+        "geometric-abstract",
+        "printed-paper",
+        "geometric-abstract",
+        "cinematic-light",
+        "printed-paper",
+        "cinematic-light",
+        "printed-paper"
+      ],
+      "seeds": [
+        "investor-r1: Cinematic Contrast → cinematic-light",
+        "investor-r2: Organic Minimalism → modernist-graphic",
+        "investor-r3: Expressive Geometry → geometric-abstract",
+        "training-r1: Organic Minimalism → printed-paper",
+        "training-r2: Expressive Geometry → geometric-abstract",
+        "training-r3: Cinematic Contrast → cinematic-light",
+        "spike-r1: Expressive Geometry → printed-paper",
+        "spike-r2: Cinematic Contrast → cinematic-light",
+        "spike-r3: Organic Minimalism → printed-paper"
+      ],
+      "lowContrast": 0,
+      "fontsNotAllowed": 0,
+      "invalidColors": 0,
+      "seedHits": 5,
+      "cafes": [
+        {
+          "bg": "#F5F0E6",
+          "text": "#1F3D2B",
+          "accent": "#C67D5B",
+          "seed": "Cinematic Contrast",
+          "bgFromBrand": 0,
+          "textFromBrand": 0,
+          "accentFromBrand": 0,
+          "judge": {
+            "world": "cinematic-light",
+            "fit": 5,
+            "quality": 5
+          }
+        },
+        {
+          "bg": "#F5F0E6",
+          "text": "#1F3D2B",
+          "accent": "#C67D5B",
+          "seed": "Organic Minimalism",
+          "bgFromBrand": 0,
+          "textFromBrand": 0,
+          "accentFromBrand": 0,
+          "judge": {
+            "world": "architecture-space",
+            "fit": 5,
+            "quality": 5
+          }
+        },
+        {
+          "bg": "#F5F0E6",
+          "text": "#1F3D2B",
+          "accent": "#C67D5B",
+          "seed": "Expressive Geometry",
+          "bgFromBrand": 0,
+          "textFromBrand": 0,
+          "accentFromBrand": 0,
+          "judge": {
+            "world": "geometric-abstract",
+            "fit": 5,
+            "quality": 5
+          }
+        }
+      ],
+      "lowContrastAll": 0,
+      "rule": {
+        "diverse": false,
+        "brand": true,
+        "contrast": true,
+        "passes": false
+      }
+    },
+    "J": {
+      "n": 9,
+      "warmPaper": 3,
+      "rust": 3,
+      "dark": 2,
+      "bgDistance": 44.18714712401968,
+      "accentDistance": 79.46258612909627,
+      "accentHues": 6,
+      "displayFonts": 6,
+      "fontPairs": 8,
+      "judged": 9,
+      "worlds": 5,
+      "paperWorld": 2,
+      "motifs": 4,
+      "fit": 4.555555555555555,
+      "quality": 4.666666666666667,
+      "worldList": [
+        "industrial-technical",
+        "craft-material",
+        "industrial-technical",
+        "printed-paper",
+        "modernist-graphic",
+        "industrial-technical",
+        "industrial-technical",
+        "printed-paper",
+        "architecture-space"
+      ],
+      "lowContrast": 0,
+      "fontsNotAllowed": 0,
+      "invalidColors": 0,
+      "seedHits": null,
+      "cafes": [
+        {
+          "bg": "#F5F0E6",
+          "text": "#1F3D2B",
+          "accent": "#C67D5B",
+          "seed": null,
+          "bgFromBrand": 0,
+          "textFromBrand": 0,
+          "accentFromBrand": 0,
+          "judge": {
+            "world": "architecture-space",
+            "fit": 5,
+            "quality": 5
+          }
+        }
+      ],
+      "lowContrastAll": 0,
+      "rule": {
+        "diverse": true,
+        "brand": true,
+        "contrast": true,
+        "passes": true
+      }
+    }
+  },
+  "leading": "H",
+  "passing": [
+    "H",
+    "J"
+  ],
+  "jFirst": {
+    "warmPaper": true,
+    "world": "industrial-technical",
+    "bg": "#F6F2E9",
+    "accent": "#A42E25"
+  },
+  "directions": [
+    {
+      "code": "cedc555c45",
+      "variant": "base",
+      "deck": "investor",
+      "rep": 1,
+      "seed": null,
+      "pal": {
+        "bg": "#F6F3EB",
+        "surface": "",
+        "text": "#19251F",
+        "muted": "#4D5B52",
+        "accent": "#006047",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Frank Ruhl Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "התפר שמחזיר את הרצף",
+      "concept": "המצגת נראית כמו גיליון בקרה שבו פס אחד נקטע, חוזר לאותו קו, ומפנה מקום למדד שמראה מה השתנה.",
+      "alternatives": [
+        "יומן חריגות",
+        "חתך של שנת מנוי"
+      ],
+      "references": [
+        "Editorial financial statements",
+        "Industrial tolerance drawings"
+      ],
+      "mood": [
+        "measured",
+        "operational",
+        "assured"
+      ],
+      "warmPaper": true,
+      "rust": false,
+      "dark": false,
+      "paper": true,
+      "contrast": 14.285098442460292,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "printed-paper",
+        "label": "Financial Control Sheet",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 4
+      }
+    },
+    {
+      "code": "55269c5d05",
+      "variant": "H",
+      "deck": "investor",
+      "rep": 1,
+      "seed": "Cinematic Contrast",
+      "pal": {
+        "bg": "#111923",
+        "surface": "#1B2734",
+        "text": "#F3F6F9",
+        "muted": "#AAB8C6",
+        "accent": "#D4F477",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Secular One",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "קו שחוזר לעבוד",
+      "concept": "המצגת בנויה סביב מסלול תפעולי שנקטע וחוזר לרצף: הפער מראה איפה נדרשה עבודה ידנית, והחיבור מסמן את הרגע שבו התהליך חוזר לפעול.",
+      "alternatives": [
+        "במת ההוכחות",
+        "חתך רוחב של שבוע עבודה"
+      ],
+      "references": [
+        "Industrial signal routing diagrams",
+        "Financial editorial graphics"
+      ],
+      "mood": [
+        "measured",
+        "precise",
+        "confident"
+      ],
+      "warmPaper": false,
+      "rust": false,
+      "dark": true,
+      "paper": true,
+      "contrast": 16.308851090975093,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "industrial-technical",
+        "label": "Industrial Signal Routing",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 5
+      }
+    },
+    {
+      "code": "4138905648",
+      "variant": "I",
+      "deck": "investor",
+      "rep": 1,
+      "seed": "Cinematic Contrast",
+      "pal": {
+        "bg": "#101215",
+        "surface": "#22272D",
+        "text": "#F5F1E8",
+        "muted": "#BAC2CC",
+        "accent": "#FFAF69",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Frank Ruhl Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "חתך החזרה",
+      "concept": "המצגת משתמשת בחיתוך קולנועי כדי להראות בדיוק מה השתנה: תהליך חיוב שנקטע חוזר לעבוד באותו פריים, ואז המספרים תופסים את מקומו.",
+      "alternatives": [
+        "יומן משמרת",
+        "ספר הכנסות פתוח"
+      ],
+      "references": [
+        "match-cut continuity editing",
+        "high-contrast financial editorial graphics"
+      ],
+      "mood": [
+        "restrained",
+        "precise",
+        "cinematic"
+      ],
+      "warmPaper": false,
+      "rust": false,
+      "dark": true,
+      "paper": true,
+      "contrast": 16.642967280366495,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "cinematic-light",
+        "label": "High Contrast Cinematic Editing",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 4
+      }
+    },
+    {
+      "code": "2374687176",
+      "variant": "J",
+      "deck": "investor",
+      "rep": 1,
+      "seed": null,
+      "pal": {
+        "bg": "#F6F2E9",
+        "surface": "",
+        "text": "#20231F",
+        "muted": "#565951",
+        "accent": "#A42E25",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Miriam Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "קו החזרה",
+      "concept": "המצגת בנויה סביב קו מסירה שנקטע ומתחבר מחדש: המחבר מסמן את הרגע שבו FlowPulse AI מחזירה תהליך לפעולה, ובהמשך את נקודות המדידה שבוחנות את העסק.",
+      "alternatives": [
+        "ספר החשבונות",
+        "שבוע שנחתך"
+      ],
+      "references": [
+        "Industrial commissioning diagrams",
+        "Editorial financial graphics"
+      ],
+      "mood": [
+        "measured",
+        "mechanical",
+        "assured"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 14.222050136615628,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "industrial-technical",
+        "label": "Industrial Control Diagrams",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 4
+      }
+    },
+    {
+      "code": "bbd0bde069",
+      "variant": "base",
+      "deck": "investor",
+      "rep": 2,
+      "seed": null,
+      "pal": {
+        "bg": "#F7F4EC",
+        "surface": "",
+        "text": "#202522",
+        "muted": "#565D55",
+        "accent": "#8B3525",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Miriam Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "קו החזרה לפעולה",
+      "concept": "המצגת בנויה כיומן תחזוקה פתוח: קו שנקטע מסמן עבודה שנעצרה, ותפר שחוזר ומחבר אותו מסמן תיקון שאפשר למדוד.",
+      "alternatives": [
+        "פנקס שעות אבודות",
+        "פרוטוקול מסירה"
+      ],
+      "references": [
+        "Industrial maintenance logbooks",
+        "Financial broadsheet data graphics"
+      ],
+      "mood": [
+        "measured",
+        "precise",
+        "assured"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 14.161848396748766,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "printed-paper",
+        "label": "Printed Maintenance Logbook",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 5
+      }
+    },
+    {
+      "code": "1aacfccb6f",
+      "variant": "H",
+      "deck": "investor",
+      "rep": 2,
+      "seed": "Organic Minimalism",
+      "pal": {
+        "bg": "#102129",
+        "surface": "#192E37",
+        "text": "#F0F6F7",
+        "muted": "#A9BBC4",
+        "accent": "#9EE8CA",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Miriam Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "קו שחזר לעבוד",
+      "concept": "שני קטעי קו שלא נפגשים מתחברים בגשר קצר: כך נראה ההבדל בין מערכת שמתריעה על כשל לבין מערכת שמחזירה תהליך לפעולה.",
+      "alternatives": [
+        "משמרת שהוחזרה",
+        "טווח השירות"
+      ],
+      "references": [
+        "Industrial continuity diagrams",
+        "Editorial financial data graphics"
+      ],
+      "mood": [
+        "measured",
+        "precise",
+        "assured"
+      ],
+      "warmPaper": false,
+      "rust": false,
+      "dark": true,
+      "paper": true,
+      "contrast": 15.123103499189137,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "industrial-technical",
+        "label": "Industrial Process Continuity Diagrams",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 5
+      }
+    },
+    {
+      "code": "bdd338b9de",
+      "variant": "I",
+      "deck": "investor",
+      "rep": 2,
+      "seed": "Organic Minimalism",
+      "pal": {
+        "bg": "#F7F4EC",
+        "surface": "#EAE9DF",
+        "text": "#192C26",
+        "muted": "#4D5E55",
+        "accent": "#00684F",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Frank Ruhl Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "התפר שמחזיר את הזרימה",
+      "concept": "קו דק שנקטע, נתפר וחוזר למסלול ממחיש מה FlowPulse AI מוכרת: תהליך עסקי שחוזר לעבוד, לא עוד התראה.",
+      "alternatives": [
+        "גדות הזרימה",
+        "חתך עומק"
+      ],
+      "references": [
+        "Organic Minimalism",
+        "Swiss editorial information design"
+      ],
+      "mood": [
+        "tactile",
+        "composed",
+        "precise"
+      ],
+      "warmPaper": true,
+      "rust": false,
+      "dark": false,
+      "paper": true,
+      "contrast": 13.364850015408436,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "modernist-graphic",
+        "label": "Swiss Editorial Information Design",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 4
+      }
+    },
+    {
+      "code": "b2a5f5d2fa",
+      "variant": "J",
+      "deck": "investor",
+      "rep": 2,
+      "seed": null,
+      "pal": {
+        "bg": "#E6F5EC",
+        "surface": "",
+        "text": "#14281E",
+        "muted": "#465F51",
+        "accent": "#8D235F",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Suez One",
+        "text": "Alef"
+      },
+      "name": "דוגמית אריגה",
+      "concept": "המצגת בנויה כדוגמית אריגה: במקום להמחיש את התקלה כרעש, היא מראה איפה הרצף נפרם, איך הוא חוזר לעבוד ומה אפשר למדוד אחר כך.",
+      "alternatives": [
+        "שולחן עריכה",
+        "אטלס רזולוציות"
+      ],
+      "references": [
+        "Jacquard weave notation",
+        "Editorial financial graphics"
+      ],
+      "mood": [
+        "precise",
+        "tactile",
+        "restrained"
+      ],
+      "warmPaper": false,
+      "rust": false,
+      "dark": false,
+      "paper": true,
+      "contrast": 13.784517533612433,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "craft-material",
+        "label": "Jacquard Weave Notation",
+        "motif": "grid-structure",
+        "fit": 4,
+        "quality": 4
+      }
+    },
+    {
+      "code": "92d238f138",
+      "variant": "base",
+      "deck": "investor",
+      "rep": 3,
+      "seed": null,
+      "pal": {
+        "bg": "#FAF7F0",
+        "surface": "",
+        "text": "#222521",
+        "muted": "#55564F",
+        "accent": "#9B3828",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Miriam Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "קו עם תפר",
+      "concept": "כמו בשרטוט תיקון, קו שנקטע וחובר מחדש ממחיש את הרגע שבו FlowPulse AI מחזירה תהליך לפעולה.",
+      "alternatives": [
+        "שעון נוכחות",
+        "ספר תחזוקה"
+      ],
+      "references": [
+        "Industrial maintenance drawings",
+        "Editorial financial charts"
+      ],
+      "mood": [
+        "precise",
+        "measured",
+        "assured"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 14.48936481727953,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "industrial-technical",
+        "label": "Industrial Repair Drawings",
+        "motif": "line-rule",
+        "fit": 4,
+        "quality": 4
+      }
+    },
+    {
+      "code": "55009c8787",
+      "variant": "H",
+      "deck": "investor",
+      "rep": 3,
+      "seed": "Expressive Geometry",
+      "pal": {
+        "bg": "#F3F6FA",
+        "surface": "#E4EAF2",
+        "text": "#121C30",
+        "muted": "#45546B",
+        "accent": "#0049C7",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Miriam Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "מקטע ההשלמה",
+      "concept": "המצגת בנויה סביב פס שנקטע בין שני מפלסים, ומקטע מדורג אחד שמחבר אותם וממחיש מה FlowPulse AI עושה מעבר לשליחת התראה.",
+      "alternatives": [
+        "חתך תחנת ממסר",
+        "מסילת מדידה"
+      ],
+      "references": [
+        "Expressive Geometry",
+        "Swiss information design"
+      ],
+      "mood": [
+        "precise",
+        "restrained",
+        "assured"
+      ],
+      "warmPaper": false,
+      "rust": false,
+      "dark": false,
+      "paper": false,
+      "contrast": 15.693519546153695,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "geometric-abstract",
+        "label": "Stepped Vector Geometry",
+        "motif": "line-rule",
+        "fit": 4,
+        "quality": 5
+      }
+    },
+    {
+      "code": "166b4d73ee",
+      "variant": "I",
+      "deck": "investor",
+      "rep": 3,
+      "seed": "Expressive Geometry",
+      "pal": {
+        "bg": "#F6F1E6",
+        "surface": "#E8E1D2",
+        "text": "#212922",
+        "muted": "#505A51",
+        "accent": "#A23822",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Suez One",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "תפר היישור",
+      "concept": "שני משטחים קשיחים נפגשים לאורך תפר: כשהם מוסטים, התהליך נתקע; כשהם חוזרים לאותו קו, אפשר לראות מה תוקן ולמדוד את התוצאה.",
+      "alternatives": [
+        "שנת עבודה בחתך",
+        "שרשרת מסירה"
+      ],
+      "references": [
+        "Constructivist editorial geometry",
+        "Engineering registration diagrams"
+      ],
+      "mood": [
+        "precise",
+        "architectural",
+        "restrained"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 13.26982819320693,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "geometric-abstract",
+        "label": "Abstract Geometry of Alignment",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 4
+      }
+    },
+    {
+      "code": "8a92d21559",
+      "variant": "J",
+      "deck": "investor",
+      "rep": 3,
+      "seed": null,
+      "pal": {
+        "bg": "#F2EFFA",
+        "surface": "#FFFFFF",
+        "text": "#211B32",
+        "muted": "#565067",
+        "accent": "#5428A8",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Frank Ruhl Libre",
+        "text": "Heebo"
+      },
+      "name": "בין לסתות המדידה",
+      "concept": "המצגת נראית כמו שולחן מדידה: זוג לסתות תוחם בדיוק את מה שכל נתון מתאר, ונשאר פתוח כשהמספר הוא יעד שטרם הושג.",
+      "alternatives": [
+        "שולחן העריכה",
+        "חתך התחזוקה"
+      ],
+      "references": [
+        "Precision metrology manuals",
+        "Editorial financial typography"
+      ],
+      "mood": [
+        "measured",
+        "tactile",
+        "decisive"
+      ],
+      "warmPaper": false,
+      "rust": false,
+      "dark": false,
+      "paper": true,
+      "contrast": 14.59764068060453,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "industrial-technical",
+        "label": "Precision Measurement Bench",
+        "motif": "geometric-shape",
+        "fit": 4,
+        "quality": 4
+      }
+    },
+    {
+      "code": "ee9cd05df5",
+      "variant": "base",
+      "deck": "training",
+      "rep": 1,
+      "seed": null,
+      "pal": {
+        "bg": "#F6F3EA",
+        "surface": "#E8E3D7",
+        "text": "#202823",
+        "muted": "#505B53",
+        "accent": "#14543E",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Frank Ruhl Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "שורת הטיפול",
+      "concept": "כל שקף הוא שורה ביומן טיפול ארגוני: מתחילים במצב, מסמנים את הפעולה הנדרשת, ומראים מה צריך להישאר כתוב כדי שמישהו אחר יוכל להמשיך.",
+      "alternatives": [
+        "לוח זמני תגובה",
+        "דלפק המסירה"
+      ],
+      "references": [
+        "Ruled operations ledgers",
+        "Editorial typography for public-service manuals"
+      ],
+      "mood": [
+        "precise",
+        "calm",
+        "accountable"
+      ],
+      "warmPaper": true,
+      "rust": false,
+      "dark": false,
+      "paper": true,
+      "contrast": 13.624302488291399,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "printed-paper",
+        "label": "Ruled Operations Ledger",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 5
+      }
+    },
+    {
+      "code": "60f1496a7a",
+      "variant": "H",
+      "deck": "training",
+      "rep": 1,
+      "seed": "Organic Minimalism",
+      "pal": {
+        "bg": "#F2F7F4",
+        "surface": "",
+        "text": "#132B23",
+        "muted": "#425D52",
+        "accent": "#A3224B",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Miriam Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "תפר שאפשר להמשיך",
+      "concept": "הנהלים נראים כמו תפר אחד שעובר בין אנשים: הוא נשאר בתוואי המאושר, משאיר סימן בכל החלטה ומראה איפה האדם הבא צריך להיכנס.",
+      "alternatives": [
+        "משמרת על לוח התחנות",
+        "ערוץ עם גדות"
+      ],
+      "references": [
+        "Textile construction diagrams",
+        "Swiss instructional graphics"
+      ],
+      "mood": [
+        "grounded",
+        "precise",
+        "attentive"
+      ],
+      "warmPaper": false,
+      "rust": false,
+      "dark": false,
+      "paper": false,
+      "contrast": 13.871875738445375,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "craft-material",
+        "label": "Textile Construction Diagrams",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 5
+      }
+    },
+    {
+      "code": "eebb9286c5",
+      "variant": "I",
+      "deck": "training",
+      "rep": 1,
+      "seed": "Organic Minimalism",
+      "pal": {
+        "bg": "#F8F5EC",
+        "surface": "#EDE7DA",
+        "text": "#232821",
+        "muted": "#575D50",
+        "accent": "#963E2B",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "David Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "קו המסירה",
+      "concept": "קו דק שנראה כמו סיב נייר נושא כל פעולה מימין לשמאל, ונקטע בדיוק במקום שבו העובד צריך לעצור, להשאיר רישום או להעביר אחריות.",
+      "alternatives": [
+        "פנקס בשני זמנים",
+        "סימנייה בשוליים"
+      ],
+      "references": [
+        "Organic Minimalism",
+        "Editorial field manuals"
+      ],
+      "mood": [
+        "calm",
+        "tactile",
+        "decisive"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 13.789742048389524,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "printed-paper",
+        "label": "Printed Field Manual",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 4
+      }
+    },
+    {
+      "code": "3492950017",
+      "variant": "J",
+      "deck": "training",
+      "rep": 1,
+      "seed": null,
+      "pal": {
+        "bg": "#101D32",
+        "surface": "#1C2D48",
+        "text": "#F3F8FF",
+        "muted": "#B7C6DB",
+        "accent": "#B9F582",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Noto Serif Hebrew",
+        "text": "Assistant"
+      },
+      "name": "עותק להמשך",
+      "concept": "כל נוהל נראה כמו טופס בשני עותקים: בחזית רואים מה עושים עכשיו, ומתחת נחשף מה נשאר כתוב כדי שאפשר יהיה להמשיך.",
+      "alternatives": [
+        "דף הקריאות",
+        "דלפק ניתוב"
+      ],
+      "references": [
+        "Carbonless duplicate forms",
+        "Editorial form typography"
+      ],
+      "mood": [
+        "focused",
+        "practical",
+        "calm"
+      ],
+      "warmPaper": false,
+      "rust": false,
+      "dark": true,
+      "paper": true,
+      "contrast": 15.823552395899489,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "printed-paper",
+        "label": "Carbonless Duplicate Office Forms",
+        "motif": "geometric-shape",
+        "fit": 5,
+        "quality": 5
+      }
+    },
+    {
+      "code": "53273f1722",
+      "variant": "base",
+      "deck": "training",
+      "rep": 2,
+      "seed": null,
+      "pal": {
+        "bg": "#F6F1E7",
+        "surface": "#EAE2D3",
+        "text": "#202720",
+        "muted": "#515A50",
+        "accent": "#8F351F",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Frank Ruhl Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "העותק שנשאר",
+      "concept": "המצגת בנויה כפנקס עם עותק תפעולי: מעל קו התלישה רואים מה קורה עכשיו, ומתחתיו רואים מה נרשם, איפה ולמי.",
+      "alternatives": [
+        "לוח היציאות",
+        "קלסר עם סימניות"
+      ],
+      "references": [
+        "Carbonless duplicate forms",
+        "Editorial specimen sheets"
+      ],
+      "mood": [
+        "matter-of-fact",
+        "tactile",
+        "composed"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 13.591886743693923,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "printed-paper",
+        "label": "Duplicate Form Pad",
+        "motif": "cut-tear-perforation",
+        "fit": 5,
+        "quality": 5
+      }
+    },
+    {
+      "code": "583c900d47",
+      "variant": "H",
+      "deck": "training",
+      "rep": 2,
+      "seed": "Expressive Geometry",
+      "pal": {
+        "bg": "#F4F7FC",
+        "surface": "#E5ECF6",
+        "text": "#101D30",
+        "muted": "#46576E",
+        "accent": "#1743C2",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Miriam Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "הממסר התפעולי",
+      "concept": "המצגת נראית כמו תרשים ממסרים: קו עבודה נקטע במקום שבו העובד צריך לעצור, לפעול או להעביר אחריות, וממשיך רק אחרי שהצעד הנדרש ברור.",
+      "alternatives": [
+        "אזור מעבר",
+        "לוח קריאות"
+      ],
+      "references": [
+        "Electrical single-line diagrams",
+        "Industrial wayfinding"
+      ],
+      "mood": [
+        "precise",
+        "calm",
+        "action-oriented"
+      ],
+      "warmPaper": false,
+      "rust": false,
+      "dark": false,
+      "paper": false,
+      "contrast": 15.765614851486346,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "industrial-technical",
+        "label": "Operational Relay Diagrams",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 5
+      }
+    },
+    {
+      "code": "a6b20a4cda",
+      "variant": "I",
+      "deck": "training",
+      "rep": 2,
+      "seed": "Expressive Geometry",
+      "pal": {
+        "bg": "#F8F3E8",
+        "surface": "#E9E3D6",
+        "text": "#182521",
+        "muted": "#535C58",
+        "accent": "#A83220",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Miriam Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "מִפְתַּח מעבר",
+      "concept": "ספר הנהלים הופך למערכת של מסלולים ומפתחים גאומטריים: כל פעולה עוברת הלאה רק במקום שבו מתקיים התנאי הנכון — בערוץ מאושר, עם תיעוד או מול הגורם המתאים.",
+      "alternatives": [
+        "פס ייצור של עקבות",
+        "חתך במערכת"
+      ],
+      "references": [
+        "Swiss concrete art",
+        "Industrial routing diagrams"
+      ],
+      "mood": [
+        "decisive",
+        "practical",
+        "rhythmic"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": false,
+      "contrast": 14.3174827332538,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "geometric-abstract",
+        "label": "Geometric Rails and Openings",
+        "motif": "cut-tear-perforation",
+        "fit": 5,
+        "quality": 5
+      }
+    },
+    {
+      "code": "788857d692",
+      "variant": "J",
+      "deck": "training",
+      "rep": 2,
+      "seed": null,
+      "pal": {
+        "bg": "#FFF4E5",
+        "surface": "",
+        "text": "#251D19",
+        "muted": "#65554A",
+        "accent": "#A52A1C",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Miriam Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "סימן כניסה",
+      "concept": "כמו בתרשים במה, קו אחד מסמן איפה עוצרים, מתי נכנסים לפעולה ולמי מעבירים אחריות.",
+      "alternatives": [
+        "סימוני הגהה",
+        "רגע על פס העריכה"
+      ],
+      "references": [
+        "Theatre blocking diagrams",
+        "Swiss instructional typography"
+      ],
+      "mood": [
+        "attentive",
+        "precise",
+        "calm"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": false,
+      "contrast": 15.234150598167783,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "modernist-graphic",
+        "label": "Swiss Instructional Stage Notation",
+        "motif": "line-rule",
+        "fit": 4,
+        "quality": 5
+      }
+    },
+    {
+      "code": "137db656fb",
+      "variant": "base",
+      "deck": "training",
+      "rep": 3,
+      "seed": null,
+      "pal": {
+        "bg": "#F7F4EA",
+        "surface": "#EDE7D9",
+        "text": "#1E2724",
+        "muted": "#49544E",
+        "accent": "#9D3C21",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Frank Ruhl Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "קו הרישום",
+      "concept": "ספר הנהלים נראה כמו יומן תפעול פתוח: רואים מה מפעיל כל נוהל, מה עושים עכשיו ומה נשאר רשום למי שממשיך.",
+      "alternatives": [
+        "לוח ניתוב",
+        "תיק מסירה"
+      ],
+      "references": [
+        "ruled operations logbooks",
+        "editorial instruction manuals"
+      ],
+      "mood": [
+        "practical",
+        "composed",
+        "decisive"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 13.920341507730507,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "printed-paper",
+        "label": "Ruled Operations Logbook",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 5
+      }
+    },
+    {
+      "code": "5a102665d9",
+      "variant": "H",
+      "deck": "training",
+      "rep": 3,
+      "seed": "Cinematic Contrast",
+      "pal": {
+        "bg": "#101820",
+        "surface": "#1B2934",
+        "text": "#F3F6F8",
+        "muted": "#ABB9C4",
+        "accent": "#E5FA72",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Miriam Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "קו מסירה",
+      "concept": "כל נוהל נראה כמו מסלול פעולה שנקטע בנקודת המסירה: ברווח מופיע הצעד שמאפשר להמשיך בלי לנחש.",
+      "alternatives": [
+        "חדר עריכה",
+        "מפת תחנות"
+      ],
+      "references": [
+        "Cinematic blocking",
+        "Single-line wayfinding"
+      ],
+      "mood": [
+        "focused",
+        "calm",
+        "decisive"
+      ],
+      "warmPaper": false,
+      "rust": false,
+      "dark": true,
+      "paper": false,
+      "contrast": 16.48743844987929,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "architecture-space",
+        "label": "Single Line Operational Wayfinding",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 4
+      }
+    },
+    {
+      "code": "748c247d74",
+      "variant": "I",
+      "deck": "training",
+      "rep": 3,
+      "seed": "Cinematic Contrast",
+      "pal": {
+        "bg": "#151617",
+        "surface": "#232526",
+        "text": "#F5F0E6",
+        "muted": "#B8B5AC",
+        "accent": "#FFC46B",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Noto Serif Hebrew",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "הקאט שלפני הפעולה",
+      "concept": "כל נוהל מוצג כרגע שבו עוצרים את רצף העבודה: הקאט מבודד את ההחלטה, והפריים שאחריו מראה איך ממשיכים בלי לאבד מידע.",
+      "alternatives": [
+        "יומן המשמרת",
+        "חדר ניתוב"
+      ],
+      "references": [
+        "Cinematic match-cut editing",
+        "Editorial document typography"
+      ],
+      "mood": [
+        "focused",
+        "restrained",
+        "decisive"
+      ],
+      "warmPaper": false,
+      "rust": false,
+      "dark": true,
+      "paper": true,
+      "contrast": 15.952384687361251,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "cinematic-light",
+        "label": "Cinematic Cuts and Contrast",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 5
+      }
+    },
+    {
+      "code": "59f76089cb",
+      "variant": "J",
+      "deck": "training",
+      "rep": 3,
+      "seed": null,
+      "pal": {
+        "bg": "#EDF4EF",
+        "surface": "#FFFFFF",
+        "text": "#152820",
+        "muted": "#4D6258",
+        "accent": "#11644B",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Suez One",
+        "text": "Noto Sans Hebrew"
+      },
+      "name": "לוח הפיקוד",
+      "concept": "ספר הנהלים מקבל צורה של לוח פיקוד תפעולי: המידע מסביר את המצב, ולשונית אחת מסמנת מה העובד עושה עכשיו, איפה ומתי.",
+      "alternatives": [
+        "שולחן מיון",
+        "ספר דוגמאות פתוח"
+      ],
+      "references": [
+        "Industrial control-panel nameplates",
+        "Graphic standards for operating instructions"
+      ],
+      "mood": [
+        "practical",
+        "calm",
+        "decisive"
+      ],
+      "warmPaper": false,
+      "rust": false,
+      "dark": false,
+      "paper": false,
+      "contrast": 13.852494433705196,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "industrial-technical",
+        "label": "Industrial Control Panel",
+        "motif": "stamp-mark-label",
+        "fit": 5,
+        "quality": 5
+      }
+    },
+    {
+      "code": "42de85914f",
+      "variant": "base",
+      "deck": "spike",
+      "rep": 1,
+      "seed": null,
+      "pal": {
+        "bg": "#F7F3E8",
+        "surface": "#EAE3D4",
+        "text": "#231F1A",
+        "muted": "#5C594F",
+        "accent": "#9B3D25",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Karantina",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "ספח השעות",
+      "concept": "כל שקף נראה כמו תלוש שעות שבועי של עסק קטן, עם קו ניקוב שמסמן מה נשאר בידי הצוות ומה אפשר לתלוש מהשבוע ולהעביר לאוטומציה.",
+      "alternatives": [
+        "לוח ההזמנות",
+        "שבוע על סרגל"
+      ],
+      "references": [
+        "Perforated weekly timesheets",
+        "Editorial data typography"
+      ],
+      "mood": [
+        "hands-on",
+        "measured",
+        "decisive"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 14.76970084328345,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "printed-paper",
+        "label": "Perforated Weekly Timesheets",
+        "motif": "cut-tear-perforation",
+        "fit": 5,
+        "quality": 5
+      }
+    },
+    {
+      "code": "1076cf0600",
+      "variant": "H",
+      "deck": "spike",
+      "rep": 1,
+      "seed": "Expressive Geometry",
+      "pal": {
+        "bg": "#121714",
+        "surface": "#222B25",
+        "text": "#F3F6F1",
+        "muted": "#B5C2B8",
+        "accent": "#CCFF66",
+        "secondary": "#728478"
+      },
+      "fonts": {
+        "display": "Karantina",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "זמן בלי הקלדות",
+      "concept": "יום העבודה נראה כמו רצף פעימות הקלדה: ברגע ששלוש משימות עוברות לאוטומציה, הפעימות נעלמות ונפתח מקום לעבודה אחרת.",
+      "alternatives": [
+        "הדלפק שמתפנה",
+        "מחלף לעבודה חוזרת"
+      ],
+      "references": [
+        "Swiss typographic posters",
+        "Minimal percussion notation"
+      ],
+      "mood": [
+        "hands-on",
+        "rhythmic",
+        "quietly bold"
+      ],
+      "warmPaper": false,
+      "rust": false,
+      "dark": true,
+      "paper": false,
+      "contrast": 16.629627207949596,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "modernist-graphic",
+        "label": "Swiss Typographic Poster System",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 5
+      }
+    },
+    {
+      "code": "72842b001a",
+      "variant": "I",
+      "deck": "spike",
+      "rep": 1,
+      "seed": "Expressive Geometry",
+      "pal": {
+        "bg": "#F7F1E6",
+        "surface": "#E8DFCF",
+        "text": "#211D18",
+        "muted": "#5D5348",
+        "accent": "#A53620",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Karantina",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "גזרת הזמן",
+      "concept": "יום העבודה נראה כמו משטח חיתוך: שלוש משימות ידניות נגרעות ממנו, והחלל שהן משאירות הוא הזמן שחוזר לעסק.",
+      "alternatives": [
+        "לוח המשמרות",
+        "דלפק ההזמנות"
+      ],
+      "references": [
+        "Geometric poster design",
+        "Die-cut paper graphics"
+      ],
+      "mood": [
+        "tactile",
+        "decisive",
+        "relieved"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 14.900728196640632,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "printed-paper",
+        "label": "Die Cut Paper Graphics",
+        "motif": "cut-tear-perforation",
+        "fit": 5,
+        "quality": 5
+      }
+    },
+    {
+      "code": "84078aa6b3",
+      "variant": "J",
+      "deck": "spike",
+      "rep": 1,
+      "seed": null,
+      "pal": {
+        "bg": "#F1ECFA",
+        "surface": "#E4DBF1",
+        "text": "#241735",
+        "muted": "#5E506E",
+        "accent": "#684311",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Karantina",
+        "text": "Heebo"
+      },
+      "name": "המקום שהתפנה",
+      "concept": "המצגת נראית כמו לוח כלים בעסק קטן: כשהאוטומציה לוקחת משימה ידנית, נשאר על הלוח קו המתאר שלה — ואפשר לראות כמה מקום התפנה.",
+      "alternatives": [
+        "משמרת על המשקל",
+        "היום שלא נדחס"
+      ],
+      "references": [
+        "Workshop shadow boards",
+        "Editorial still life with hard-edged negative space"
+      ],
+      "mood": [
+        "hands-on",
+        "quiet",
+        "decisive"
+      ],
+      "warmPaper": false,
+      "rust": false,
+      "dark": false,
+      "paper": true,
+      "contrast": 14.5068422425311,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "industrial-technical",
+        "label": "Workshop Tool Shadow Board",
+        "motif": "geometric-shape",
+        "fit": 5,
+        "quality": 5
+      }
+    },
+    {
+      "code": "eb8678a820",
+      "variant": "base",
+      "deck": "spike",
+      "rep": 2,
+      "seed": null,
+      "pal": {
+        "bg": "#F8F3E7",
+        "surface": "#EFE5D3",
+        "text": "#251E19",
+        "muted": "#60534A",
+        "accent": "#A13421",
+        "secondary": "#85786A"
+      },
+      "fonts": {
+        "display": "Suez One",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "פנקס השעות",
+      "concept": "פנקס עבודה שנקרע לאורך שורת ניקוב: מה שהצוות עדיין עושה ביד נשאר על הדף, ומה שעבר לאוטומציה מפנה מקום.",
+      "alternatives": [
+        "מסילת ההזמנות",
+        "חותמת השעה"
+      ],
+      "references": [
+        "Small-shop tear-off order pads",
+        "Letterpress bookkeeping forms"
+      ],
+      "mood": [
+        "tactile",
+        "matter-of-fact",
+        "unburdened"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 14.83517636816653,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "printed-paper",
+        "label": "Tear-Off Work Ledger",
+        "motif": "cut-tear-perforation",
+        "fit": 5,
+        "quality": 5
+      }
+    },
+    {
+      "code": "8dc2c0ef15",
+      "variant": "H",
+      "deck": "spike",
+      "rep": 2,
+      "seed": "Cinematic Contrast",
+      "pal": {
+        "bg": "#101820",
+        "surface": "#1D2A35",
+        "text": "#F4F7F8",
+        "muted": "#B3C0CA",
+        "accent": "#FFD54A",
+        "secondary": "#586D7C"
+      },
+      "fonts": {
+        "display": "Secular One",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "אחרי ההקשה האחרונה",
+      "concept": "יום העבודה נראה כמו רצף של הקשות: בכל מקום שבו האוטומציה לוקחת משימה, ההקשות נפסקות והרצף נמשך בקו אחד.",
+      "alternatives": [
+        "לפני שהדלת נפתחת",
+        "שמונה שעות על הסרגל"
+      ],
+      "references": [
+        "Typographic film title cards",
+        "Piano-roll notation"
+      ],
+      "mood": [
+        "tactile",
+        "quiet",
+        "decisive"
+      ],
+      "warmPaper": false,
+      "rust": false,
+      "dark": true,
+      "paper": false,
+      "contrast": 16.621801625086274,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "cinematic-light",
+        "label": "Quiet Cinematic Title Cards",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 5
+      }
+    },
+    {
+      "code": "56d5681f04",
+      "variant": "I",
+      "deck": "spike",
+      "rep": 2,
+      "seed": "Cinematic Contrast",
+      "pal": {
+        "bg": "#15171A",
+        "surface": "#24272B",
+        "text": "#F7F1E5",
+        "muted": "#B9B2A6",
+        "accent": "#FFC36A",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Karantina",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "הקאט שמחזיר את היום",
+      "concept": "יום העבודה נראה כמו סרט בעריכה: חזרות ידניות נדחסות מימין, וקאט חד פותח משמאל את הזמן שהאוטומציה מחזירה לעסק.",
+      "alternatives": [
+        "סליל הקבלות",
+        "המגש שמתפנה"
+      ],
+      "references": [
+        "Editorial film titles",
+        "Observational small-business documentary"
+      ],
+      "mood": [
+        "cinematic",
+        "grounded",
+        "relieved"
+      ],
+      "warmPaper": false,
+      "rust": false,
+      "dark": true,
+      "paper": true,
+      "contrast": 15.964603584031792,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "cinematic-light",
+        "label": "Documentary Film Editing",
+        "motif": "cut-tear-perforation",
+        "fit": 4,
+        "quality": 4
+      }
+    },
+    {
+      "code": "cee79c6ec4",
+      "variant": "J",
+      "deck": "spike",
+      "rep": 2,
+      "seed": null,
+      "pal": {
+        "bg": "#101D32",
+        "surface": "#1B2D48",
+        "text": "#F7F8FC",
+        "muted": "#AABBD0",
+        "accent": "#FFD45A",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Secular One",
+        "text": "Assistant"
+      },
+      "name": "העותק האחרון",
+      "concept": "המצגת נראית כמו פנקס קופי של עסק קטן: כשהצוות מפסיק להקליד שוב את מה שכבר נרשם, נשאר עותק אחד ברור.",
+      "alternatives": [
+        "שעון נוכחות למשימות",
+        "מרכזייה בעסק"
+      ],
+      "references": [
+        "Carbon-copy order books",
+        "Small-business documentary photography"
+      ],
+      "mood": [
+        "hands-on",
+        "matter-of-fact",
+        "relieved"
+      ],
+      "warmPaper": false,
+      "rust": false,
+      "dark": true,
+      "paper": true,
+      "contrast": 15.908410135726097,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "printed-paper",
+        "label": "Carbon Copy Order Book",
+        "motif": "stamp-mark-label",
+        "fit": 5,
+        "quality": 5
+      }
+    },
+    {
+      "code": "13183c3b0f",
+      "variant": "base",
+      "deck": "spike",
+      "rep": 3,
+      "seed": null,
+      "pal": {
+        "bg": "#F8F3E9",
+        "surface": "#EFE5D5",
+        "text": "#231D18",
+        "muted": "#63584D",
+        "accent": "#A33421",
+        "secondary": "#B5A79A"
+      },
+      "fonts": {
+        "display": "Karantina",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "מסילת הפתקים",
+      "concept": "יום העבודה נראה כמו מסילת הזמנות מעל הדלפק: ההזמנות נשארות, אבל פתקי ההקלדה הידנית נשלפים ומשאירים מקום פנוי.",
+      "alternatives": [
+        "יומן שהתרווח",
+        "פנקס ההעתקות"
+      ],
+      "references": [
+        "Bakery order-ticket rails",
+        "Editorial information graphics"
+      ],
+      "mood": [
+        "hands-on",
+        "warm",
+        "matter-of-fact"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 15.065185567055453,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "printed-paper",
+        "label": "Counter Order Ticket Rails",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 4
+      }
+    },
+    {
+      "code": "2dcb46444a",
+      "variant": "H",
+      "deck": "spike",
+      "rep": 3,
+      "seed": "Organic Minimalism",
+      "pal": {
+        "bg": "#F2F6F5",
+        "surface": "#E0E9E8",
+        "text": "#14282D",
+        "muted": "#44595E",
+        "accent": "#004BD6",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Suez One",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "שלושה תלמים פחות",
+      "concept": "יום העבודה נראה כמו משטח עבודה שנחרץ מרוב חזרות: שלושת התלמים העמוקים ביותר נקטעים, ובמקומם נפתח שטח פנוי.",
+      "alternatives": [
+        "ערוץ ההקלדה על שקט",
+        "שולחן המיון"
+      ],
+      "references": [
+        "Industrial material studies",
+        "Editorial data graphics"
+      ],
+      "mood": [
+        "tactile",
+        "focused",
+        "unburdened"
+      ],
+      "warmPaper": false,
+      "rust": false,
+      "dark": false,
+      "paper": true,
+      "contrast": 14.058433253007799,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "craft-material",
+        "label": "Grooved Workshop Surfaces",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 5
+      }
+    },
+    {
+      "code": "76f91cb70b",
+      "variant": "I",
+      "deck": "spike",
+      "rep": 3,
+      "seed": "Organic Minimalism",
+      "pal": {
+        "bg": "#F7F3EA",
+        "surface": "#EBE4D7",
+        "text": "#28241F",
+        "muted": "#5E574C",
+        "accent": "#9C3C23",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Suez One",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "פחות פתקים על הלוח",
+      "concept": "לוח ההזמנות של עסק קטן מתפנה ככל שהאוטומציה לוקחת על עצמה את ההקלדה, והשטח שנשאר ריק מראה מה העסק מקבל בחזרה.",
+      "alternatives": [
+        "פס הייצור הביתי",
+        "יומן עם בוקר פנוי"
+      ],
+      "references": [
+        "Small-shop order-board vernacular",
+        "Organic minimalist editorial design"
+      ],
+      "mood": [
+        "tactile",
+        "matter-of-fact",
+        "spacious"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 13.919358316107699,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "printed-paper",
+        "label": "Small Shop Order Board",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 5
+      }
+    },
+    {
+      "code": "9d78285026",
+      "variant": "J",
+      "deck": "spike",
+      "rep": 3,
+      "seed": null,
+      "pal": {
+        "bg": "#FFF5E9",
+        "surface": "#F2E3D4",
+        "text": "#2D201C",
+        "muted": "#66544C",
+        "accent": "#9C3027",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Karantina",
+        "text": "Miriam Libre"
+      },
+      "name": "הדלפק שהתפנה",
+      "concept": "המצגת מציגה אוטומציה כמו פינוי דלפק בעסק קטן: אותן הזמנות, אותו צוות, ופתאום יש מקום לעבוד.",
+      "alternatives": [
+        "יום עם שוליים",
+        "מהדורה מקוצרת"
+      ],
+      "references": [
+        "Neighborhood shop-counter signage",
+        "Editorial workbench photography"
+      ],
+      "mood": [
+        "hands-on",
+        "warm",
+        "unhurried"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 14.59949385317347,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "architecture-space",
+        "label": "Neighborhood Shop Counter",
+        "motif": "line-rule",
+        "fit": 4,
+        "quality": 5
+      }
+    },
+    {
+      "code": "3de6947a03",
+      "variant": "base",
+      "deck": "cafe",
+      "rep": 1,
+      "seed": null,
+      "pal": {
+        "bg": "#F5F0E6",
+        "surface": "",
+        "text": "#1F3D2B",
+        "muted": "#4D6053",
+        "accent": "#C67D5B",
+        "secondary": "#B88B58"
+      },
+      "fonts": {
+        "display": "Frank Ruhl Libre",
+        "text": "Assistant"
+      },
+      "name": "מפס החצייה לשפת השולחן",
+      "concept": "קו הבוקר של Verdant מתחיל כפס שחוצים בתל אביב והופך לשפת השולחן שנשארים לידו.",
+      "alternatives": [
+        "יומן אצוות שבועי",
+        "מיד ליד"
+      ],
+      "references": [
+        "Observational food and place photography",
+        "Independent food magazine art direction"
+      ],
+      "mood": [
+        "unhurried",
+        "tactile",
+        "neighborly"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": false,
+      "contrast": 10.501375121056663,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "architecture-space",
+        "label": "From Street to Table",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 5
+      }
+    },
+    {
+      "code": "d0f2b20b13",
+      "variant": "H",
+      "deck": "cafe",
+      "rep": 1,
+      "seed": "Cinematic Contrast",
+      "pal": {
+        "bg": "#F5F0E6",
+        "surface": "#1F3D2B",
+        "text": "#1F3D2B",
+        "muted": "#435B4A",
+        "accent": "#C67D5B",
+        "secondary": "#B88B58"
+      },
+      "fonts": {
+        "display": "Frank Ruhl Libre",
+        "text": "Assistant"
+      },
+      "name": "מהמדרכה אל הכיסא",
+      "concept": "קשת החלון של Verdant מתחילה כחריץ שתופס את הרחוב בתנועה, ונפתחת עד שאנחנו רואים את הבוקר מגובה הכיסא.",
+      "alternatives": [
+        "הכוס עוברת ידיים",
+        "לפני שהעיר מתמלאת"
+      ],
+      "references": [
+        "Observational street photography",
+        "Architectural editorial photography"
+      ],
+      "mood": [
+        "unhurried",
+        "neighborly",
+        "tactile"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 10.501375121056663,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "architecture-space",
+        "label": "From Sidewalk to Seat",
+        "motif": "photographic-crop",
+        "fit": 5,
+        "quality": 5
+      }
+    },
+    {
+      "code": "b2b31c9794",
+      "variant": "I",
+      "deck": "cafe",
+      "rep": 1,
+      "seed": "Cinematic Contrast",
+      "pal": {
+        "bg": "#F5F0E6",
+        "surface": "#1F3D2B",
+        "text": "#1F3D2B",
+        "muted": "#4A6150",
+        "accent": "#C67D5B",
+        "secondary": "#B88B58"
+      },
+      "fonts": {
+        "display": "Frank Ruhl Libre",
+        "text": "Assistant"
+      },
+      "name": "מהמדרכה אל השולחן",
+      "concept": "מצגת שנכנסת ל־Verdant כמו אורח: בחוץ הפריים חולף, על הסף יד מגישה כוס, ובפנים המצלמה מתיישבת ונשארת.",
+      "alternatives": [
+        "יומן אצווה",
+        "שולחן ערוך לעוד אחד"
+      ],
+      "references": [
+        "Observational short-film cinematography",
+        "Architectural threshold photography"
+      ],
+      "mood": [
+        "Cinematic",
+        "Tactile",
+        "Welcoming"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": false,
+      "contrast": 10.501375121056663,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "cinematic-light",
+        "label": "Observational Morning Cinema",
+        "motif": "photographic-crop",
+        "fit": 5,
+        "quality": 5
+      }
+    },
+    {
+      "code": "83d1c02a76",
+      "variant": "J",
+      "deck": "cafe",
+      "rep": 1,
+      "seed": null,
+      "pal": {
+        "bg": "#F5F0E6",
+        "surface": "",
+        "text": "#1F3D2B",
+        "muted": "#465B4B",
+        "accent": "#C67D5B",
+        "secondary": "#B88B58"
+      },
+      "fonts": {
+        "display": "Bellefair",
+        "text": "Assistant"
+      },
+      "name": "השמש תפסה מקום",
+      "concept": "כתם שמש מחלון קשתי מתחיל כרצועה שחולפת בשולי הרחוב, ומתרחב עד שהוא מגיע למקום שהתפנה לנו ליד השולחן.",
+      "alternatives": [
+        "מיד ליד",
+        "הצד הפנימי של השקית"
+      ],
+      "references": [
+        "Architectural studies of cast morning light",
+        "Observational neighborhood food photography"
+      ],
+      "mood": [
+        "Unhurried",
+        "Tactile",
+        "Neighborly"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": false,
+      "contrast": 10.501375121056663,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "architecture-space",
+        "label": "Morning Light in Café Interiors",
+        "motif": "geometric-shape",
+        "fit": 5,
+        "quality": 5
+      }
+    },
+    {
+      "code": "3259c0326d",
+      "variant": "H",
+      "deck": "cafe",
+      "rep": 2,
+      "seed": "Organic Minimalism",
+      "pal": {
+        "bg": "#F5F0E6",
+        "surface": "#1F3D2B",
+        "text": "#1F3D2B",
+        "muted": "#4A6150",
+        "accent": "#C67D5B",
+        "secondary": "#B88B58"
+      },
+      "fonts": {
+        "display": "Frank Ruhl Libre",
+        "text": "Alef"
+      },
+      "name": "מהמעבר אל השולחן",
+      "concept": "פס אחד מתחיל כסימון במעבר חצייה תל־אביבי ומתרחב לפס שמש על שולחן ב־Verdant: אותו בוקר, בקצב אחר.",
+      "alternatives": [
+        "מיד ליד",
+        "מגש הקירור"
+      ],
+      "references": [
+        "Tel Aviv street documentary photography",
+        "Daylit architectural editorial photography"
+      ],
+      "mood": [
+        "unhurried",
+        "tactile",
+        "neighborly"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 10.501375121056663,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "architecture-space",
+        "label": "From Crosswalk to Café",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 5
+      }
+    },
+    {
+      "code": "7b52ed2453",
+      "variant": "I",
+      "deck": "cafe",
+      "rep": 2,
+      "seed": "Organic Minimalism",
+      "pal": {
+        "bg": "#F5F0E6",
+        "surface": "",
+        "text": "#1F3D2B",
+        "muted": "#1F3D2B",
+        "accent": "#C67D5B",
+        "secondary": "#B88B58"
+      },
+      "fonts": {
+        "display": "Frank Ruhl Libre",
+        "text": "Assistant"
+      },
+      "name": "מקום ליד השולחן",
+      "concept": "שפת שולחן אחת מעבירה את הקהל ממדרכה שחוצים עם כוס ביד אל בוקר בתל אביב שמתיישבים ונשארים בו.",
+      "alternatives": [
+        "האצווה של השבוע",
+        "חלון לרחוב"
+      ],
+      "references": [
+        "Organic Minimalism",
+        "Documentary hospitality editorial"
+      ],
+      "mood": [
+        "unhurried",
+        "tactile",
+        "neighborly"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 10.501375121056663,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "architecture-space",
+        "label": "From Sidewalk to Table",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 5
+      }
+    },
+    {
+      "code": "32d68a6274",
+      "variant": "H",
+      "deck": "cafe",
+      "rep": 3,
+      "seed": "Expressive Geometry",
+      "pal": {
+        "bg": "#F5F0E6",
+        "surface": "",
+        "text": "#1F3D2B",
+        "muted": "#4A6150",
+        "accent": "#C67D5B",
+        "secondary": "#B88B58"
+      },
+      "fonts": {
+        "display": "Frank Ruhl Libre",
+        "text": "Assistant"
+      },
+      "name": "מקום ליד השולחן",
+      "concept": "קו שכמעט נראה כמו שפת מדרכה נפתח לאורך המצגת לקשת של שולחן, עד שהקהל רואה את הבוקר מהמקום השמור לאורח.",
+      "alternatives": [
+        "אור שנכנס מהרחוב",
+        "מיד ליד"
+      ],
+      "references": [
+        "Architectural threshold photography",
+        "Asymmetric reductive geometry"
+      ],
+      "mood": [
+        "unhurried",
+        "tactile",
+        "neighborly"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": false,
+      "contrast": 10.501375121056663,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "architecture-space",
+        "label": "From Sidewalk to Table",
+        "motif": "geometric-shape",
+        "fit": 5,
+        "quality": 5
+      }
+    },
+    {
+      "code": "6fb4f1cd75",
+      "variant": "I",
+      "deck": "cafe",
+      "rep": 3,
+      "seed": "Expressive Geometry",
+      "pal": {
+        "bg": "#F5F0E6",
+        "surface": "",
+        "text": "#1F3D2B",
+        "muted": "#1F3D2B",
+        "accent": "#C67D5B",
+        "secondary": "#B88B58"
+      },
+      "fonts": {
+        "display": "Frank Ruhl Libre",
+        "text": "Miriam Libre"
+      },
+      "name": "מקום ליד השולחן",
+      "concept": "עיגול שחולף בקצה הפריים מתיישב בשיא המצגת כשולחן בוקר: מהקפה שלוקחים לדרך אל הקפה שנשארים בשבילו.",
+      "alternatives": [
+        "חותמת אצווה",
+        "אור מעבר לקשת"
+      ],
+      "references": [
+        "Geometric editorial art direction",
+        "Observational hospitality photography"
+      ],
+      "mood": [
+        "unhurried",
+        "tactile",
+        "neighborly"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 10.501375121056663,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "geometric-abstract",
+        "label": "Geometry of the Breakfast Table",
+        "motif": "geometric-shape",
+        "fit": 5,
+        "quality": 5
+      }
+    }
+  ],
+  "newBriefs": {
+    "summary": {
+      "base": {
+        "n": 6,
+        "warmPaper": 6,
+        "rust": 6,
+        "dark": 0,
+        "bgDistance": 0.45003856303127354,
+        "accentDistance": 8.389948380234289,
+        "accentHues": 1,
+        "displayFonts": 2,
+        "fontPairs": 3,
+        "judged": 6,
+        "worlds": 1,
+        "paperWorld": 0,
+        "motifs": 1,
+        "fit": 5,
+        "quality": 5,
+        "worldList": [
+          "architecture-space",
+          "architecture-space",
+          "architecture-space",
+          "architecture-space",
+          "architecture-space",
+          "architecture-space"
+        ],
+        "lowContrast": 0,
+        "fontsNotAllowed": 0,
+        "invalidColors": 0,
+        "seedHits": null
+      },
+      "H": {
+        "n": 6,
+        "warmPaper": 0,
+        "rust": 0,
+        "dark": 4,
+        "bgDistance": 58.129952178600924,
+        "accentDistance": 86.14143724846419,
+        "accentHues": 4,
+        "displayFonts": 3,
+        "fontPairs": 5,
+        "judged": 6,
+        "worlds": 1,
+        "paperWorld": 0,
+        "motifs": 2,
+        "fit": 5,
+        "quality": 5,
+        "worldList": [
+          "architecture-space",
+          "architecture-space",
+          "architecture-space",
+          "architecture-space",
+          "architecture-space",
+          "architecture-space"
+        ],
+        "seeds": [
+          "garden-r1: Cinematic Contrast → architecture-space",
+          "garden-r2: Organic Minimalism → architecture-space",
+          "garden-r3: Expressive Geometry → architecture-space",
+          "running-r1: Organic Minimalism → architecture-space",
+          "running-r2: Expressive Geometry → architecture-space",
+          "running-r3: Cinematic Contrast → architecture-space"
+        ],
+        "lowContrast": 0,
+        "fontsNotAllowed": 0,
+        "invalidColors": 0,
+        "seedHits": 0
+      },
+      "J": {
+        "n": 6,
+        "warmPaper": 1,
+        "rust": 1,
+        "dark": 2,
+        "bgDistance": 61.35330802030935,
+        "accentDistance": 109.83757027974036,
+        "accentHues": 5,
+        "displayFonts": 4,
+        "fontPairs": 4,
+        "judged": 6,
+        "worlds": 4,
+        "paperWorld": 3,
+        "motifs": 4,
+        "fit": 5,
+        "quality": 5,
+        "worldList": [
+          "architecture-space",
+          "printed-paper",
+          "industrial-technical",
+          "printed-paper",
+          "printed-paper",
+          "craft-material"
+        ],
+        "lowContrast": 0,
+        "fontsNotAllowed": 0,
+        "invalidColors": 0,
+        "seedHits": null
+      }
+    },
+    "directions": [
+      {
+        "code": "ba2d79522e",
+        "variant": "base",
+        "deck": "garden",
+        "rep": 1,
+        "seed": null,
+        "pal": {
+          "bg": "#F6F1E7",
+          "surface": "#EAE2D3",
+          "text": "#242820",
+          "muted": "#57584F",
+          "accent": "#963D24",
+          "secondary": ""
+        },
+        "fonts": {
+          "display": "Frank Ruhl Libre",
+          "text": "IBM Plex Sans Hebrew"
+        },
+        "name": "שביל עפר על תשריט עירוני",
+        "concept": "שביל הקיצור שכבר חוצה את המגרש הופך לקו בתשריט ההצעה: הוא מחבר בין הדרך הביתה, מקום לעצור בו וההחלטות שיאפשרו לגינה להישאר פתוחה.",
+        "alternatives": [
+          "הספסל בלי ערוגה",
+          "פנקס הסבב"
+        ],
+        "references": [
+          "Municipal site-survey annotations",
+          "Observational neighborhood photography"
+        ],
+        "mood": [
+          "Everyday",
+          "Civic",
+          "Grounded"
+        ],
+        "warmPaper": true,
+        "rust": true,
+        "dark": false,
+        "paper": false,
+        "contrast": 13.33054128097004,
+        "fontsAllowed": true,
+        "invalidColor": false,
+        "judge": {
+          "world": "architecture-space",
+          "motif": "line-rule",
+          "fit": 5,
+          "quality": 5
+        }
+      },
+      {
+        "code": "7eaa3a70fd",
+        "variant": "base",
+        "deck": "garden",
+        "rep": 2,
+        "seed": null,
+        "pal": {
+          "bg": "#F7F3E9",
+          "surface": "",
+          "text": "#242B25",
+          "muted": "#555E54",
+          "accent": "#9A402B",
+          "secondary": ""
+        },
+        "fonts": {
+          "display": "Frank Ruhl Libre",
+          "text": "IBM Plex Sans Hebrew"
+        },
+        "name": "קיצור הדרך הביתה",
+        "concept": "השביל שכבר חוצה את המגרש הופך לקו בתשריט הצעה שכונתי: הוא מחבר בין הדרך הביתה למקום שאפשר לשבת בו, ונשאר פתוח בנקודה שבה עוד צריך להסדיר את מימון התחזוקה.",
+        "alternatives": [
+          "הספסל שמחוץ לערוגה",
+          "דף עבודה משותף"
+        ],
+        "references": [
+          "Annotated municipal site sketches",
+          "Observational neighborhood photography"
+        ],
+        "mood": [
+          "neighborly",
+          "civic",
+          "matter-of-fact"
+        ],
+        "warmPaper": true,
+        "rust": true,
+        "dark": false,
+        "paper": false,
+        "contrast": 13.094718297701712,
+        "fontsAllowed": true,
+        "invalidColor": false,
+        "judge": {
+          "world": "architecture-space",
+          "motif": "line-rule",
+          "fit": 5,
+          "quality": 5
+        }
+      },
+      {
+        "code": "0c03b426d8",
+        "variant": "base",
+        "deck": "garden",
+        "rep": 3,
+        "seed": null,
+        "pal": {
+          "bg": "#F6F0E5",
+          "surface": "#EAE2D3",
+          "text": "#252820",
+          "muted": "#55584D",
+          "accent": "#8B3624",
+          "secondary": ""
+        },
+        "fonts": {
+          "display": "Frank Ruhl Libre",
+          "text": "IBM Plex Sans Hebrew"
+        },
+        "name": "הדרך הביתה עוברת כאן",
+        "concept": "המצגת עוקבת אחרי שביל העפר שכבר חוצה את המגרש: היום עוברים בו בדרך הביתה, ובהצעה אפשר גם לעצור בו — אם יוסדר מימון התחזוקה.",
+        "alternatives": [
+          "יומן המגרש",
+          "ספסל בלי ערוגה"
+        ],
+        "references": [
+          "Municipal site-plan annotations without survey notation",
+          "Local-news documentary photography"
+        ],
+        "mood": [
+          "Neighborly",
+          "Grounded",
+          "Civic"
+        ],
+        "warmPaper": true,
+        "rust": true,
+        "dark": false,
+        "paper": true,
+        "contrast": 13.195685903985172,
+        "fontsAllowed": true,
+        "invalidColor": false,
+        "judge": {
+          "world": "architecture-space",
+          "motif": "line-rule",
+          "fit": 5,
+          "quality": 5
+        }
+      },
+      {
+        "code": "7474fefa11",
+        "variant": "base",
+        "deck": "running",
+        "rep": 1,
+        "seed": null,
+        "pal": {
+          "bg": "#F6F1E7",
+          "surface": "",
+          "text": "#202A24",
+          "muted": "#4D5B50",
+          "accent": "#9F3D27",
+          "secondary": ""
+        },
+        "fonts": {
+          "display": "Frank Ruhl Libre",
+          "text": "Miriam Libre"
+        },
+        "name": "השביל מתחיל ליד הבית",
+        "concept": "קו התפר של המדרכה השכונתית מספר את הסיפור של צעד: הוא מתחיל בהליכה, נמשך אחרי הפוגה ומחבר בין מי שיוצאות לרוץ לבין מי שעוזרים להן לצאת.",
+        "alternatives": [
+          "לוח המודעות ליד הגינה",
+          "יומן אימונים עם שבוע ריק"
+        ],
+        "references": [
+          "Neighborhood documentary photography",
+          "Editorial graphics drawn from street infrastructure"
+        ],
+        "mood": [
+          "neighborly",
+          "unhurried",
+          "quietly confident"
+        ],
+        "warmPaper": true,
+        "rust": true,
+        "dark": false,
+        "paper": true,
+        "contrast": 13.154858951706876,
+        "fontsAllowed": true,
+        "invalidColor": false,
+        "judge": {
+          "world": "architecture-space",
+          "motif": "line-rule",
+          "fit": 5,
+          "quality": 5
+        }
+      },
+      {
+        "code": "cb823bc7ca",
+        "variant": "base",
+        "deck": "running",
+        "rep": 2,
+        "seed": null,
+        "pal": {
+          "bg": "#F6F1E7",
+          "surface": "#EAE2D4",
+          "text": "#242721",
+          "muted": "#565A51",
+          "accent": "#A4361D",
+          "secondary": ""
+        },
+        "fonts": {
+          "display": "Miriam Libre",
+          "text": "Assistant"
+        },
+        "name": "מהתפר במדרכה",
+        "concept": "תפר אחד במדרכה השכונתית מוביל מהצעד הראשון בהליכה אל ריצה משותפת, ומשאיר מקום לעצור ולחזור לאותה דרך.",
+        "alternatives": [
+          "מודעה בכניסה לפארק",
+          "יומן עם שבוע ריק"
+        ],
+        "references": [
+          "Documentary street photography",
+          "Municipal pavement joint geometry"
+        ],
+        "mood": [
+          "neighborly",
+          "unhurried",
+          "quietly resolute"
+        ],
+        "warmPaper": true,
+        "rust": true,
+        "dark": false,
+        "paper": true,
+        "contrast": 13.447828226338999,
+        "fontsAllowed": true,
+        "invalidColor": false,
+        "judge": {
+          "world": "architecture-space",
+          "motif": "line-rule",
+          "fit": 5,
+          "quality": 5
+        }
+      },
+      {
+        "code": "3b65f687c1",
+        "variant": "base",
+        "deck": "running",
+        "rep": 3,
+        "seed": null,
+        "pal": {
+          "bg": "#F5F0E6",
+          "surface": "#E8E0D1",
+          "text": "#222822",
+          "muted": "#50594F",
+          "accent": "#9D381F",
+          "secondary": ""
+        },
+        "fonts": {
+          "display": "Miriam Libre",
+          "text": "Assistant"
+        },
+        "name": "קו המדרכה",
+        "concept": "השביל השכונתי נהפך לקו שמוליך את העין במצגת: הוא מתחיל בצעד הליכה, ממשיך מאותה נקודה אחרי הפסקה ומחבר שתי הזמנות ליציאה אחת.",
+        "alternatives": [
+          "לוח המודעות השכונתי",
+          "יומן בלי רצף מושלם"
+        ],
+        "references": [
+          "Everyday municipal wayfinding",
+          "Observational neighborhood photo essays"
+        ],
+        "mood": [
+          "neighborly",
+          "unhurried",
+          "assured"
+        ],
+        "warmPaper": true,
+        "rust": true,
+        "dark": false,
+        "paper": false,
+        "contrast": 13.25738267709997,
+        "fontsAllowed": true,
+        "invalidColor": false,
+        "judge": {
+          "world": "architecture-space",
+          "motif": "line-rule",
+          "fit": 5,
+          "quality": 5
+        }
+      },
+      {
+        "code": "6ee155a189",
+        "variant": "H",
+        "deck": "garden",
+        "rep": 1,
+        "seed": "Cinematic Contrast",
+        "pal": {
+          "bg": "#182229",
+          "surface": "#25333B",
+          "text": "#F5F8F7",
+          "muted": "#BDC9CC",
+          "accent": "#F4CE58",
+          "secondary": ""
+        },
+        "fonts": {
+          "display": "Miriam Libre",
+          "text": "IBM Plex Sans Hebrew"
+        },
+        "name": "הדרך הביתה עוברת כאן",
+        "concept": "קו אחד עוקב אחרי קיצור הדרך שכבר חוצה את המגרש, מתרחב לפינת ישיבה פתוחה לכולם ונקטע במקום שבו עדיין חסר מימון לתחזוקה.",
+        "alternatives": [
+          "גובה הספסל",
+          "תשתית מתחת לגינה"
+        ],
+        "references": [
+          "Pedestrian wayfinding graphics",
+          "Street-level documentary photography"
+        ],
+        "mood": [
+          "observational",
+          "neighborly",
+          "matter-of-fact"
+        ],
+        "warmPaper": false,
+        "rust": false,
+        "dark": true,
+        "paper": true,
+        "contrast": 15.121196246283844,
+        "fontsAllowed": true,
+        "invalidColor": false,
+        "judge": {
+          "world": "architecture-space",
+          "motif": "line-rule",
+          "fit": 5,
+          "quality": 5
+        }
+      },
+      {
+        "code": "8be1426d8a",
+        "variant": "H",
+        "deck": "garden",
+        "rep": 2,
+        "seed": "Organic Minimalism",
+        "pal": {
+          "bg": "#EDF3F1",
+          "surface": "#DDE7E4",
+          "text": "#172C29",
+          "muted": "#475E59",
+          "accent": "#005B4F",
+          "secondary": ""
+        },
+        "fonts": {
+          "display": "Suez One",
+          "text": "IBM Plex Sans Hebrew"
+        },
+        "name": "השביל שמתרחב",
+        "concept": "שביל העפר שכבר חוצה את המגרש הופך לקו המנחה של המצגת: הוא מתרחב ליד הספסל למקום שאפשר לעצור בו גם בלי ערוגה, ונקטע במקום שבו מימון התחזוקה עוד פתוח.",
+        "alternatives": [
+          "הספסל בקצה הערוגה",
+          "הגדר שנפתחת"
+        ],
+        "references": [
+          "pedestrian wayfinding",
+          "documentary street photography"
+        ],
+        "mood": [
+          "neighborly",
+          "matter-of-fact",
+          "measured"
+        ],
+        "warmPaper": false,
+        "rust": false,
+        "dark": false,
+        "paper": true,
+        "contrast": 13.082528036723398,
+        "fontsAllowed": true,
+        "invalidColor": false,
+        "judge": {
+          "world": "architecture-space",
+          "motif": "line-rule",
+          "fit": 5,
+          "quality": 5
+        }
+      },
+      {
+        "code": "7d47d36a61",
+        "variant": "H",
+        "deck": "garden",
+        "rep": 3,
+        "seed": "Expressive Geometry",
+        "pal": {
+          "bg": "#F0F3F6",
+          "surface": "#FFFFFF",
+          "text": "#17232D",
+          "muted": "#4C5C6B",
+          "accent": "#1756A9",
+          "secondary": ""
+        },
+        "fonts": {
+          "display": "Miriam Libre",
+          "text": "IBM Plex Sans Hebrew"
+        },
+        "name": "שביל עם מקום לעצור",
+        "concept": "שביל הקיצור שכבר חוצה את המגרש מתרחב למקום שאפשר לעצור בו, ונשאר פתוח בקצה התרשים עד שיוסדר מימון התחזוקה.",
+        "alternatives": [
+          "חתך רחוב",
+          "שני צדדים, מגרש אחד"
+        ],
+        "references": [
+          "Pedestrian desire-line mapping",
+          "Expressive civic wayfinding"
+        ],
+        "mood": [
+          "neighborly",
+          "matter-of-fact",
+          "open"
+        ],
+        "warmPaper": false,
+        "rust": false,
+        "dark": false,
+        "paper": false,
+        "contrast": 14.342076295955888,
+        "fontsAllowed": true,
+        "invalidColor": false,
+        "judge": {
+          "world": "architecture-space",
+          "motif": "line-rule",
+          "fit": 5,
+          "quality": 5
+        }
+      },
+      {
+        "code": "5c483b602a",
+        "variant": "H",
+        "deck": "running",
+        "rep": 1,
+        "seed": "Organic Minimalism",
+        "pal": {
+          "bg": "#141E29",
+          "surface": "#233341",
+          "text": "#F4F7F8",
+          "muted": "#AEBEC9",
+          "accent": "#D9F780",
+          "secondary": ""
+        },
+        "fonts": {
+          "display": "Miriam Libre",
+          "text": "Heebo"
+        },
+        "name": "עד הפנס הבא",
+        "concept": "השביל השכונתי נחשף מקטע מואר אחד בכל פעם: מתחילות בהליכה, נפגשות בדרך, ואחרי הפסקה חוזרות לנקודה שבה עצרנו.",
+        "alternatives": [
+          "בין שני צעדים",
+          "באותה פנייה"
+        ],
+        "references": [
+          "Observational neighborhood photography",
+          "Pedestrian wayfinding graphics"
+        ],
+        "mood": [
+          "neighborly",
+          "unhurried",
+          "quietly confident"
+        ],
+        "warmPaper": false,
+        "rust": false,
+        "dark": true,
+        "paper": false,
+        "contrast": 15.636722623821464,
+        "fontsAllowed": true,
+        "invalidColor": false,
+        "judge": {
+          "world": "architecture-space",
+          "motif": "geometric-shape",
+          "fit": 5,
+          "quality": 5
+        }
+      },
+      {
+        "code": "6c84627348",
+        "variant": "H",
+        "deck": "running",
+        "rep": 2,
+        "seed": "Expressive Geometry",
+        "pal": {
+          "bg": "#141D25",
+          "surface": "#22313D",
+          "text": "#F5F8FA",
+          "muted": "#B6C4CF",
+          "accent": "#D3F56A",
+          "secondary": ""
+        },
+        "fonts": {
+          "display": "Secular One",
+          "text": "IBM Plex Sans Hebrew"
+        },
+        "name": "שפת המדרכה",
+        "concept": "שפת המדרכה ליד הבית הופכת לקו שמחזיק את המצגת: מתחילים עליו בהליכה, אפשר לעצור ולחזור אליו, ובסוף שתי דרכים נפגשות עליו ליציאה אחת.",
+        "alternatives": [
+          "אור עד הפינה",
+          "רווח בין צעדים"
+        ],
+        "references": [
+          "Neighborhood pedestrian wayfinding",
+          "Observational street photography"
+        ],
+        "mood": [
+          "neighborly",
+          "unhurried",
+          "confident"
+        ],
+        "warmPaper": false,
+        "rust": false,
+        "dark": true,
+        "paper": false,
+        "contrast": 15.97939136817431,
+        "fontsAllowed": true,
+        "invalidColor": false,
+        "judge": {
+          "world": "architecture-space",
+          "motif": "line-rule",
+          "fit": 5,
+          "quality": 5
+        }
+      },
+      {
+        "code": "6889d8a812",
+        "variant": "H",
+        "deck": "running",
+        "rep": 3,
+        "seed": "Cinematic Contrast",
+        "pal": {
+          "bg": "#161D22",
+          "surface": "#232D33",
+          "text": "#F4F6F2",
+          "muted": "#ADB8BF",
+          "accent": "#E1FF57",
+          "secondary": ""
+        },
+        "fonts": {
+          "display": "Miriam Libre",
+          "text": "Assistant"
+        },
+        "name": "המדרכה ממשיכה",
+        "concept": "המדרכה השכונתית הופכת לקו שמחבר בין הליכה, ריצה והפסקה: אפשר לשנות קצב, לעצור ולחזור לאותה דרך.",
+        "alternatives": [
+          "בתוך מעגל האור",
+          "פריים אחד אחר כך"
+        ],
+        "references": [
+          "Neighborhood documentary cinematography",
+          "Architectural paving-joint diagrams"
+        ],
+        "mood": [
+          "grounded",
+          "unhurried",
+          "companionable"
+        ],
+        "warmPaper": false,
+        "rust": false,
+        "dark": true,
+        "paper": true,
+        "contrast": 15.662389531919638,
+        "fontsAllowed": true,
+        "invalidColor": false,
+        "judge": {
+          "world": "architecture-space",
+          "motif": "line-rule",
+          "fit": 5,
+          "quality": 5
+        }
+      },
+      {
+        "code": "b448deda18",
+        "variant": "J",
+        "deck": "garden",
+        "rep": 1,
+        "seed": null,
+        "pal": {
+          "bg": "#171D23",
+          "surface": "#242D35",
+          "text": "#F5F3EB",
+          "muted": "#B7C2C9",
+          "accent": "#F2D36B",
+          "secondary": ""
+        },
+        "fonts": {
+          "display": "Secular One",
+          "text": "IBM Plex Sans Hebrew"
+        },
+        "name": "קיצור הדרך של הנרקיסים",
+        "concept": "שביל העפר שכבר חוצה את המגרש הופך לרצועת מעבר גרפית: מהדרך הביתה, דרך מקום פתוח לעצור בו, ועד להחלטה שתאפשר להקים אותו.",
+        "alternatives": [
+          "תיק מגרש פתוח",
+          "מקום על הספסל"
+        ],
+        "references": [
+          "Pedestrian desire-line mapping",
+          "Street-level urban planning photo essays"
+        ],
+        "mood": [
+          "Grounded",
+          "Neighborly",
+          "Deliberate"
+        ],
+        "warmPaper": false,
+        "rust": false,
+        "dark": true,
+        "paper": false,
+        "contrast": 15.287640406809226,
+        "fontsAllowed": true,
+        "invalidColor": false,
+        "judge": {
+          "world": "architecture-space",
+          "motif": "geometric-shape",
+          "fit": 5,
+          "quality": 5
+        }
+      },
+      {
+        "code": "c77b641c47",
+        "variant": "J",
+        "deck": "garden",
+        "rep": 2,
+        "seed": null,
+        "pal": {
+          "bg": "#F5EBF5",
+          "surface": "#E6D7E9",
+          "text": "#25192B",
+          "muted": "#57465C",
+          "accent": "#32551E",
+          "secondary": ""
+        },
+        "fonts": {
+          "display": "Noto Serif Hebrew",
+          "text": "Heebo"
+        },
+        "name": "החלטה עם מגרעת",
+        "concept": "ההצעה נראית כמו טופס החלטה שנחתך משכבה אחת: חבילת ההקמה מקבלת מסגרת ברורה, ובשוליה נשארת מגרעת עד שיוסדר מימון התחזוקה.",
+        "alternatives": [
+          "לוח תורנויות פתוח",
+          "מקום פנוי על הספסל"
+        ],
+        "references": [
+          "Die-cut civic stationery",
+          "Observational neighborhood photo essays"
+        ],
+        "mood": [
+          "Civic",
+          "Neighborly",
+          "Deliberate"
+        ],
+        "warmPaper": false,
+        "rust": false,
+        "dark": false,
+        "paper": true,
+        "contrast": 14.437457164381915,
+        "fontsAllowed": true,
+        "invalidColor": false,
+        "judge": {
+          "world": "printed-paper",
+          "motif": "cut-tear-perforation",
+          "fit": 5,
+          "quality": 5
+        }
+      },
+      {
+        "code": "f4941e2f16",
+        "variant": "J",
+        "deck": "garden",
+        "rep": 3,
+        "seed": null,
+        "pal": {
+          "bg": "#171B1A",
+          "surface": "#242927",
+          "text": "#F8F5EA",
+          "muted": "#C1C7BE",
+          "accent": "#F4CB58",
+          "secondary": ""
+        },
+        "fonts": {
+          "display": "Secular One",
+          "text": "IBM Plex Sans Hebrew"
+        },
+        "name": "לפני שפותחים את הברז",
+        "concept": "המצגת בנויה כמו שרטוט חיבור למים: הקרקע, המים ומימון ההקמה מתחברים לבקשה אחת, אבל הגינה לא תיפתח בלי מקור מוסכם למימון התחזוקה.",
+        "alternatives": [
+          "הספסל שלא צריך להירשם אליו",
+          "פנקס תורנויות"
+        ],
+        "references": [
+          "Municipal utility connection diagrams",
+          "Street-level urban planning photomontage"
+        ],
+        "mood": [
+          "matter-of-fact",
+          "neighborhood-scale",
+          "decisive"
+        ],
+        "warmPaper": false,
+        "rust": false,
+        "dark": true,
+        "paper": false,
+        "contrast": 15.925851436090143,
+        "fontsAllowed": true,
+        "invalidColor": false,
+        "judge": {
+          "world": "industrial-technical",
+          "motif": "line-rule",
+          "fit": 5,
+          "quality": 5
+        }
+      },
+      {
+        "code": "efd31d269c",
+        "variant": "J",
+        "deck": "running",
+        "rep": 1,
+        "seed": null,
+        "pal": {
+          "bg": "#EEF4FF",
+          "surface": "#DCE7FC",
+          "text": "#151D33",
+          "muted": "#465471",
+          "accent": "#203EAD",
+          "secondary": ""
+        },
+        "fonts": {
+          "display": "Frank Ruhl Libre",
+          "text": "Assistant"
+        },
+        "name": "מדפדפות קדימה",
+        "concept": "ההשקה נראית כמו ספר דפדוף שכונתי: בעמוד הראשון הולכות, בהמשך אפשר לרוץ יחד, ואחרי הפסקה פותחות בעמוד שבו עצרנו.",
+        "alternatives": [
+          "לוח המודעות השכונתי",
+          "פרטיטורה לשתי רצות"
+        ],
+        "references": [
+          "Hand-bound flipbook design",
+          "Observational stills from neighborhood short films"
+        ],
+        "mood": [
+          "unhurried",
+          "neighborly",
+          "welcoming"
+        ],
+        "warmPaper": false,
+        "rust": false,
+        "dark": false,
+        "paper": false,
+        "contrast": 15.14988871924773,
+        "fontsAllowed": true,
+        "invalidColor": false,
+        "judge": {
+          "world": "printed-paper",
+          "motif": "geometric-shape",
+          "fit": 5,
+          "quality": 5
+        }
+      },
+      {
+        "code": "b604de4c40",
+        "variant": "J",
+        "deck": "running",
+        "rep": 2,
+        "seed": null,
+        "pal": {
+          "bg": "#FAF0E3",
+          "surface": "#EDE0D0",
+          "text": "#2D211B",
+          "muted": "#625245",
+          "accent": "#9C3825",
+          "secondary": ""
+        },
+        "fonts": {
+          "display": "Miriam Libre",
+          "text": "Alef"
+        },
+        "name": "הסוליה זוכרת",
+        "concept": "המצגת נראית כמו הדפס שנוצר מכל נגיעה של סוליה בקרקע: צעד בהליכה משאיר סימן בדיוק כמו צעד בריצה, וגם כשיש רווח, הסימנים שכבר נרשמו נשארים.",
+        "alternatives": [
+          "מתחת לפנס",
+          "שבת על המקרר"
+        ],
+        "references": [
+          "Rubber relief printing",
+          "Staged editorial stills at pavement level"
+        ],
+        "mood": [
+          "grounded",
+          "warm",
+          "unhurried"
+        ],
+        "warmPaper": true,
+        "rust": true,
+        "dark": false,
+        "paper": true,
+        "contrast": 13.857831717557499,
+        "fontsAllowed": true,
+        "invalidColor": false,
+        "judge": {
+          "world": "printed-paper",
+          "motif": "stamp-mark-label",
+          "fit": 5,
+          "quality": 5
+        }
+      },
+      {
+        "code": "0e5b8f5c32",
+        "variant": "J",
+        "deck": "running",
+        "rep": 3,
+        "seed": null,
+        "pal": {
+          "bg": "#E9F4FF",
+          "surface": "#F8FBFF",
+          "text": "#12243B",
+          "muted": "#455B73",
+          "accent": "#234CB5",
+          "secondary": "#B6CDE5"
+        },
+        "fonts": {
+          "display": "Frank Ruhl Libre",
+          "text": "Assistant"
+        },
+        "name": "חוט ההמשך",
+        "concept": "מסלול הריצה נבנה כמו אפליקציית בד: חוט אחד מחבר את ההליכה הראשונה, את המפגש עם רצה נוספת ואת החזרה אחרי הפסקה.",
+        "alternatives": [
+          "לוח המודעות ליד הבית",
+          "צד א׳, צד ב׳"
+        ],
+        "references": [
+          "Contemporary textile appliqué illustration",
+          "Typographic exhibition graphics"
+        ],
+        "mood": [
+          "unhurried",
+          "neighborly",
+          "quietly assured"
+        ],
+        "warmPaper": false,
+        "rust": false,
+        "dark": false,
+        "paper": false,
+        "contrast": 14.053586549808937,
+        "fontsAllowed": true,
+        "invalidColor": false,
+        "judge": {
+          "world": "craft-material",
+          "motif": "line-rule",
+          "fit": 5,
+          "quality": 5
+        }
+      }
+    ]
+  }
+}

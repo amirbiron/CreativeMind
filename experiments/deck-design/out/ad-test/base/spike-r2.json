@@ -1,0 +1,115 @@
+{
+  "name_he": "פנקס השעות",
+  "concept_he": "פנקס עבודה שנקרע לאורך שורת ניקוב: מה שהצוות עדיין עושה ביד נשאר על הדף, ומה שעבר לאוטומציה מפנה מקום.",
+  "rationale_he": "בעלי עסקים קטנים מכירים את הדף שמתמלא בין פתיחת העסק לסגירה: הזמנות, תזכורות ואותה הקלדה בפעם השלישית. במקום להראות להם מסכי תוכנה, המצגת מראה מה יורד מהדף. כך לפני ואחרי הם אותו יום עבודה, והשטח שמתפנה ממחיש את הזמן שחוזר לצוות.",
+  "alternatives": [
+    {
+      "name_he": "מסילת ההזמנות",
+      "concept_he": "פתקי עבודה נעים על מסילת דלפק; אלה שכבר לא דורשים יד אנושית חולפים בלי לעצור."
+    },
+    {
+      "name_he": "חותמת השעה",
+      "concept_he": "שעון נוכחות מחתים משימות במקום עובדים, וחושף אילו פעולות גובות הכי הרבה זמן."
+    }
+  ],
+  "mood": [
+    "tactile",
+    "matter-of-fact",
+    "unburdened"
+  ],
+  "references": [
+    "Small-shop tear-off order pads",
+    "Letterpress bookkeeping forms"
+  ],
+  "palette": {
+    "background": "#F8F3E7",
+    "surface": "#EFE5D3",
+    "text": "#251E19",
+    "text_muted": "#60534A",
+    "accent": "#A13421",
+    "secondary": "#85786A"
+  },
+  "type": {
+    "display_font": "Suez One",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": 248,
+      "title": 62,
+      "body": 36,
+      "caption": 26
+    },
+    "weights": {
+      "display": 400,
+      "title": 600,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.04,
+      "body": 1.38
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 96,
+    "gutter": 24
+  },
+  "motif": {
+    "description_he": "קו ניקוב אופקי של פנקס תליש. קטע חסר בקו מסמן רק פעולה שעברה לאוטומציה או מקום שהתפנה בעקבותיה.",
+    "usage": "On quiet slides, keep the perforation thin and use it as a baseline. For the five-step sequence, keep it intact and mark five stops without implying that any time has already been saved. At a peak, interrupt the rule with a broad paper-colored gap. Keep the gap schematic, never proportional to hours or percentages."
+  },
+  "imagery": {
+    "style_he": "צילום תיעודי בגובה העיניים, מתוך העסק, בזמן פעולה אמיתית. במאפייה היד שמצמידה פתק ללוח השעם היא מוקד הפריים. אור בוקר חם, משטחי עבודה בשימוש וגוון טבעי; בלי תנוחת צילום ובלי מבט למצלמה. התצלום נכנס לחלון מלבני בפנקס, לא כרקע לטקסט.",
+    "prompt_prefix_en": "Eye-level editorial documentary photograph inside a real small business during an ordinary working morning, candid mid-action gesture, natural window light, warm paper and wood tones, visible signs of use, restrained contrast, unposed subject, landscape crop with room around the hands and work surface.",
+    "avoid": [
+      "Stock-photo smiles, handshakes, and people pointing at screens",
+      "Staged workshop sticky-note walls",
+      "Legible generated text, logos, or UI overlays",
+      "Sepia filters, faux paper grunge, torn-edge shadows, and heavy vignettes"
+    ]
+  },
+  "signature_move_he": "בשקף השיא, המספר הענק יושב בחלל שהתפנה במקום שבו שורת הפנקס נקטעת. לא קבלה שמציגה עוד שורה לתשלום, אלא דף שחזר להיות פנוי. הטריק נשען על השטח הריק, לא על אורך המספר.",
+  "composition_range": [
+    {
+      "idea": "Cleared ledger: anchor a large metric in a flexible right-aligned space where the perforation breaks. Keep the headline and the source outside the gap in dark ink. Reserve rust for the metric alone.",
+      "use_for": "Peak payoff. Verify the 340% figure and six-month payback claim before presenting. Keep the time horizon and metric definition distinct unless the source explicitly links them."
+    },
+    {
+      "idea": "One sheet, two states: place manual work on the right and automated work on the left. Align corresponding entries across both sides. Keep labels equally legible; show the reduction in noise by removing repeated keystroke marks and freeing space, not by fading the text.",
+      "use_for": "Before-and-after turns where the same tasks and team must remain recognizable."
+    },
+    {
+      "idea": "Five stops and a workbench window: run a thin perforated route from right to left with five compact stops. Give the photography its own rectangular area, close to the first stop but clear of the reading path.",
+      "use_for": "An approachable walkthrough that makes paper mapping feel like a credible first step."
+    },
+    {
+      "idea": "Ranked register: start the ranked bars at the right and set the first three in a continuous cream band with one shared group label. Keep bar lengths on one scale. Lower the visual weight of the remaining bars, not their labels, and set the quote as a plain margin note.",
+      "use_for": "Evidence where the combined share of the top three tasks is the claim. Show the aggregate once and keep its denominator explicit."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F8F3E7",
+    "--c-surface": "#EFE5D3",
+    "--c-text": "#251E19",
+    "--c-muted": "#60534A",
+    "--c-accent": "#A13421",
+    "--c-secondary": "#85786A",
+    "--f-display": "Suez One",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "248px",
+    "--s-title": "62px",
+    "--s-body": "36px",
+    "--s-caption": "26px",
+    "--w-display": "400",
+    "--w-title": "600",
+    "--w-body": "400",
+    "--lh-display": "1.04",
+    "--lh-body": "1.38",
+    "--grid-columns": "12",
+    "--grid-margin": "96px",
+    "--grid-gutter": "24px",
+    "--reading-direction": "rtl",
+    "--secondary-usage": "Non-text rules, markers, and bars only",
+    "--type-setting": "Keep default tracking. Set percentages as isolated LTR runs within RTL text. Proof the numerals and percent sign at display size; step down the size rather than condensing an updated figure."
+  }
+}

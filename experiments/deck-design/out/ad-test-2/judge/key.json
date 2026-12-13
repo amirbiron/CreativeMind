@@ -1,0 +1,242 @@
+{
+  "cedc555c45": {
+    "variant": "base",
+    "deck": "investor",
+    "rep": 1,
+    "seed": null
+  },
+  "cb1b4b396f": {
+    "variant": "E",
+    "deck": "investor",
+    "rep": 1,
+    "seed": null
+  },
+  "1a9b107e8a": {
+    "variant": "F",
+    "deck": "investor",
+    "rep": 1,
+    "seed": "Organic Minimalism"
+  },
+  "b5d00210fa": {
+    "variant": "G",
+    "deck": "investor",
+    "rep": 1,
+    "seed": null
+  },
+  "bbd0bde069": {
+    "variant": "base",
+    "deck": "investor",
+    "rep": 2,
+    "seed": null
+  },
+  "fac8948224": {
+    "variant": "E",
+    "deck": "investor",
+    "rep": 2,
+    "seed": null
+  },
+  "eca9c04744": {
+    "variant": "F",
+    "deck": "investor",
+    "rep": 2,
+    "seed": "Cinematic Contrast"
+  },
+  "b2bf4e2880": {
+    "variant": "G",
+    "deck": "investor",
+    "rep": 2,
+    "seed": null
+  },
+  "92d238f138": {
+    "variant": "base",
+    "deck": "investor",
+    "rep": 3,
+    "seed": null
+  },
+  "68355e67a5": {
+    "variant": "E",
+    "deck": "investor",
+    "rep": 3,
+    "seed": null
+  },
+  "2c18e8f912": {
+    "variant": "F",
+    "deck": "investor",
+    "rep": 3,
+    "seed": "Organic Minimalism"
+  },
+  "5bbfc19137": {
+    "variant": "G",
+    "deck": "investor",
+    "rep": 3,
+    "seed": null
+  },
+  "ee9cd05df5": {
+    "variant": "base",
+    "deck": "training",
+    "rep": 1,
+    "seed": null
+  },
+  "6aa05b5fa7": {
+    "variant": "E",
+    "deck": "training",
+    "rep": 1,
+    "seed": null
+  },
+  "108cf7578c": {
+    "variant": "F",
+    "deck": "training",
+    "rep": 1,
+    "seed": "Swiss Modernism"
+  },
+  "765a50f876": {
+    "variant": "G",
+    "deck": "training",
+    "rep": 1,
+    "seed": null
+  },
+  "53273f1722": {
+    "variant": "base",
+    "deck": "training",
+    "rep": 2,
+    "seed": null
+  },
+  "b3e30f464f": {
+    "variant": "E",
+    "deck": "training",
+    "rep": 2,
+    "seed": null
+  },
+  "0b50f3eed3": {
+    "variant": "F",
+    "deck": "training",
+    "rep": 2,
+    "seed": "Cinematic Contrast"
+  },
+  "322ac93cb1": {
+    "variant": "G",
+    "deck": "training",
+    "rep": 2,
+    "seed": null
+  },
+  "137db656fb": {
+    "variant": "base",
+    "deck": "training",
+    "rep": 3,
+    "seed": null
+  },
+  "5bee541d93": {
+    "variant": "E",
+    "deck": "training",
+    "rep": 3,
+    "seed": null
+  },
+  "42246bbc5a": {
+    "variant": "F",
+    "deck": "training",
+    "rep": 3,
+    "seed": "Digital Abstraction"
+  },
+  "ccd6f2eec5": {
+    "variant": "G",
+    "deck": "training",
+    "rep": 3,
+    "seed": null
+  },
+  "42de85914f": {
+    "variant": "base",
+    "deck": "spike",
+    "rep": 1,
+    "seed": null
+  },
+  "6ecb821291": {
+    "variant": "E",
+    "deck": "spike",
+    "rep": 1,
+    "seed": null
+  },
+  "82847e56f0": {
+    "variant": "F",
+    "deck": "spike",
+    "rep": 1,
+    "seed": "Cinematic Contrast"
+  },
+  "effa13040e": {
+    "variant": "G",
+    "deck": "spike",
+    "rep": 1,
+    "seed": null
+  },
+  "eb8678a820": {
+    "variant": "base",
+    "deck": "spike",
+    "rep": 2,
+    "seed": null
+  },
+  "0f58843bd7": {
+    "variant": "E",
+    "deck": "spike",
+    "rep": 2,
+    "seed": null
+  },
+  "e122d3bd54": {
+    "variant": "F",
+    "deck": "spike",
+    "rep": 2,
+    "seed": "Cinematic Contrast"
+  },
+  "f1615d4e51": {
+    "variant": "G",
+    "deck": "spike",
+    "rep": 2,
+    "seed": null
+  },
+  "13183c3b0f": {
+    "variant": "base",
+    "deck": "spike",
+    "rep": 3,
+    "seed": null
+  },
+  "4731d3e164": {
+    "variant": "E",
+    "deck": "spike",
+    "rep": 3,
+    "seed": null
+  },
+  "d30342c54e": {
+    "variant": "F",
+    "deck": "spike",
+    "rep": 3,
+    "seed": "Digital Abstraction"
+  },
+  "195544a760": {
+    "variant": "G",
+    "deck": "spike",
+    "rep": 3,
+    "seed": null
+  },
+  "3de6947a03": {
+    "variant": "base",
+    "deck": "cafe",
+    "rep": 1,
+    "seed": null
+  },
+  "e3f8776dc1": {
+    "variant": "E",
+    "deck": "cafe",
+    "rep": 1,
+    "seed": null
+  },
+  "385d174894": {
+    "variant": "F",
+    "deck": "cafe",
+    "rep": 1,
+    "seed": "Swiss Modernism"
+  },
+  "7ca1c8e7d1": {
+    "variant": "G",
+    "deck": "cafe",
+    "rep": 1,
+    "seed": null
+  }
+}

@@ -1,0 +1,58 @@
+{
+ "record": {
+  "id": "2026-12-13T09-07-00-923Z_judge_748c247d74_judge_a1",
+  "ts": "2026-12-13T09:07:04.967Z",
+  "role": "judge",
+  "arm": "748c247d74",
+  "phase": "judge",
+  "attempt": 1,
+  "model": "gpt-6.2-sol",
+  "request_model": "gpt-6.2-sol",
+  "ms": 4044,
+  "prompt_tokens": 1811,
+  "completion_tokens": 198,
+  "reasoning_tokens": 0,
+  "cached_tokens": 0,
+  "cache_write_tokens": 1808,
+  "cost_usd": 0.006506,
+  "finish_reason": "stop",
+  "ok": true,
+  "error": null,
+  "file": "calls/2026-12-13T09-07-00-923Z_judge_748c247d74_judge_a1.json"
+ },
+ "request": {
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "medium",
+  "max_completion_tokens": 26500,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "input": [
+  {
+   "role": "system",
+   "content": "You are an independent senior art director. You evaluate one proposed visual direction for a Hebrew presentation (1920×1080, right-to-left), against the content it was made for. You did not write it, and you do not know how it was produced.\n\nClassify and score:\n- world: the visual world the direction lives in, exactly one of: printed-paper, industrial-technical, architecture-space, nature-organic, cinematic-light, digital-screen, geometric-abstract, modernist-graphic, craft-material, luxury-fashion, other.\n  printed-paper = paper documents and print: forms, ledgers, receipts, tickets, stamps, letterpress, stationery, newspapers and print editorial. industrial-technical = machines, engineering drawings, instruments, control systems. architecture-space = buildings, interiors, streets, signage and wayfinding. nature-organic = plants, landscape, natural forms. cinematic-light = film, light and shadow, night, theatrical contrast. digital-screen = interfaces, screens, data displays, code, signals. geometric-abstract = pure shapes and abstract compositions. modernist-graphic = Swiss/International typographic style, posters, strict grids as a graphic system. craft-material = handmade objects and non-paper materials (ceramics, textile, wood, metal). luxury-fashion = premium, fashion and luxury editorial.\n- motif: the recurring graphic motif, exactly one of: line-rule, cut-tear-perforation, stamp-mark-label, grid-structure, geometric-shape, texture-grain, light-glow-gradient, numbering-sequence, photographic-crop, other.\n- fit (1–5): how specifically the concept grows out of THIS content, audience and goal. 5 = clearly derived from this content and would not fit another deck; 3 = plausible but generic for the category; 1 = unrelated, or could be pasted onto any deck.\n- quality (1–5): would a demanding senior art director approve this as the basis for the deck? Consider a coherent palette with clear roles, a type pairing that suits Hebrew and the concept, a motif that is meaningful and usable on both quiet and peak slides, a specific signature move, imagery consistent with the concept, and readability on a projected slide. 5 = strong and distinctive; 3 = competent but ordinary; 1 = weak, incoherent or generic.\n\nJSON only:\n{ \"world\": string, \"world_label_en\": string (3–6 words), \"motif\": string, \"fit\": number, \"fit_he\": string (one Hebrew sentence), \"quality\": number, \"quality_he\": string (one Hebrew sentence) }"
+  },
+  {
+   "role": "user",
+   "content": "{\"content\":{\"deck_title\":\"ספר נהלים ותפעול ארגוני — מדריך מחייב לעובדים\",\"audience\":\"עובדים\",\"goal\":\"לימוד\",\"governing_thought\":\"עבודה אמינה מתחילה בשלושה הרגלים: שומרים מידע בערוצים מאושרים, מתעדים החלטות ופניות, ומערבים את הגורם הנכון בזמן.\",\"slides\":[{\"title\":\"כשנוהל לא ברור, מבקשים הבהרה בכתב לפני שפועלים.\",\"role\":\"opening\",\"focal\":\"בקשת ההבהרה בכתב\"},{\"title\":\"בקליטה מתחילים באבטחת החשבונות ומשלימים את הלומדות עד סוף השבוע השני.\",\"role\":\"evidence\",\"focal\":\"הפעלת 2FA\"},{\"title\":\"בדחוף פונים ישירות; החלטות מתעדים גם אם התקבלו בעל פה.\",\"role\":\"evidence\",\"focal\":\"בחירת ערוץ לפי מטרת הפנייה\"},{\"title\":\"מידע רגיש נשאר בסביבה מאושרת, ועל דיוג מדווחים מיד.\",\"role\":\"turn\",\"focal\":\"כפתור הדיווח על דיוג\"},{\"title\":\"כל פנייה מתחילה בכרטיס, ורמת הדחיפות קובעת את זמן התגובה.\",\"role\":\"proof\",\"focal\":\"15 דקות\"},{\"title\":\"בודקים תוצר לפני פרסום ומשאירים למי שממשיך מידע שאפשר לעבוד איתו.\",\"role\":\"recap\",\"focal\":\"משימה פתוחה שאפשר להמשיך\"},{\"title\":\"מתכננים חופשה מראש, מודיעים על מחלה בבוקר ומטלפנים מיד בחירום.\",\"role\":\"evidence\",\"focal\":\"שיחת החירום המיידית\"},{\"title\":\"מתרגלים את הפעולות שנצטרך לבצע בזמן אמת.\",\"role\":\"ask\",\"focal\":\"פתיחת כרטיס לתקלה\"}]},\"direction\":{\"name_he\":\"הקאט שלפני הפעולה\",\"concept_he\":\"כל נוהל מוצג כרגע שבו עוצרים את רצף העבודה: הקאט מבודד את ההחלטה, והפריים שאחריו מראה איך ממשיכים בלי לאבד מידע.\",\"rationale_he\":\"בהדרכה חיה, העובדים צריכים לזהות את הרגע שבו מחליפים ערוץ, עוצרים לבירור או משאירים תיעוד. הניגוד הקולנועי נוצר בין שטח חשוך ושקט לבין פעולה אחת שנכנסת לאור, ובין מה שקורה לפניה למה שנשאר אחריה. זו שפה של עריכה, לא של תפאורה: בלי תמונות, פסי קולנוע או עומס של ממשקים.\",\"mood\":[\"focused\",\"restrained\",\"decisive\"],\"references\":[\"Cinematic match-cut editing\",\"Editorial document typography\"],\"palette\":{\"background\":\"#151617\",\"surface\":\"#232526\",\"text\":\"#F5F0E6\",\"text_muted\":\"#B8B5AC\",\"accent\":\"#FFC46B\"},\"type\":{\"display_font\":\"Noto Serif Hebrew\",\"text_font\":\"IBM Plex Sans Hebrew\",\"scale\":{\"display\":144,\"title\":68,\"body\":40,\"caption\":28},\"weights\":{\"display\":700,\"title\":700,\"body\":400},\"line_height\":{\"display\":1.08,\"body\":1.36}},\"motif\":{\"description_he\":\"קו פעולה דק מתקדם מימין לשמאל ונקטע במקום שבו צריך לקבל החלטה. מימין לקאט מופיע מה שהוביל אליו; משמאל מופיע הצעד המאושר או מה שנשאר מתועד.\",\"usage\":\"Start at top right on the 1920×1080 canvas. Set a 2px neutral line on a grid baseline and give the cut one full 24px gutter. On quiet slides, shorten the line and leave the gap uncolored. On standard slides, align the scenario and its continuation across the gap. On peak slides, widen that same gap and add one amber tick to mark the focal action or response threshold. Never rely on color alone; name what the tick marks.\"},\"imagery\":{\"style_he\":\"בלי צילום ובלי איור. כשצריך להראות הודעה, כרטיס או מסירה, משתמשים בקטע טקסט ערוך עם שדות שטוחים, כאילו חתכנו מתוך המסך רק את מה שצריך לקרוא ולזהות.\"},\"signature_move_he\":\"בשקופיות השיא, הרווח בקו גדל עד שהוא תופס שליש מהפריים. בתוכו מופיע דבר אחד בלבד: סף תגובה או הפעולה הראשונה לביצוע. כשהמוקד הוא ״15 דקות״, הכיתוב ״תגובה ראשונית לפנייה קריטית בלבד · לא זמן לפתרון״ צמוד למספר ונשאר בתוך הפריים, לא בהערת שוליים.\",\"composition_range\":[{\"idea\":\"Hold the frame: put one short excerpt at top right, cut the line immediately after the unresolved point, and leave the rest of the canvas dark.\",\"use_for\":\"Quiet openings where pausing is the correct action.\"},{\"idea\":\"Run a single baseline right to left with unequal spacing; anchor the earliest action at the right and give the deadline or immediate escalation its own labeled endpoint.\",\"use_for\":\"Evidence that distinguishes when to act, from planned tasks to urgent escalation.\"},{\"idea\":\"Match-cut one case across two unequal fields. Repeat one identifying phrase at the same height so the live contact and the written record read as two moments in the same case.\",\"use_for\":\"Communication and handoffs where the context must survive the transition.\"},{\"idea\":\"Crop the trigger to what the employee must recognize; reserve the open field across the cut for one approved response, named in text.\",\"use_for\":\"Turning points where one correct action must be unmistakable.\"},{\"idea\":\"Open the cut into a wide stage for one response threshold or first action. Keep qualifiers attached to the focal text; arrange any remaining actions below as a staggered sequence rather than equal tiles.\",\"use_for\":\"Peak proof and live practice; the focal block can wrap without depending on digit count or phrase length.\"}]}}"
+  }
+ ],
+ "output": "{\n  \"world\": \"cinematic-light\",\n  \"world_label_en\": \"Cinematic Cuts and Contrast\",\n  \"motif\": \"line-rule\",\n  \"fit\": 5,\n  \"fit_he\": \"הקטיעה בקו מימין לשמאל הופכת את הרגלי העבודה שהמדריך מלמד לרגעי החלטה שהעובדים יכולים לזהות ולתרגל: מתי לעצור לבירור, מתי להחליף ערוץ ומה להשאיר מתועד.\",\n  \"quality\": 5,\n  \"quality_he\": \"השילוב בין סריף לכותרות לסנס־סריף לטקסט בעברית, הניגוד הבהיר על הרקע הכהה והשימוש המדוד בענבר תומכים בקריאות בהקרנה, והתרחבות הקאט בשיא יוצרת מהלך מובחן ששומר את הסייג צמוד לנתון.\"\n}",
+ "usage": {
+  "prompt_tokens": 1811,
+  "completion_tokens": 198,
+  "total_tokens": 2009,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 1808,
+   "audio_tokens": 0
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 0,
+   "audio_tokens": 0,
+   "accepted_prediction_tokens": 0,
+   "rejected_prediction_tokens": 0
+  }
+ }
+}

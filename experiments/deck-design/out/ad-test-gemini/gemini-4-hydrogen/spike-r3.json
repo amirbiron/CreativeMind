@@ -1,0 +1,110 @@
+{
+  "name_he": "שולחן הבוקר שלפני הפתיחה",
+  "concept_he": "ספר החשבונות הפיזי של בעל העסק רגע לפני שהדלת נפתחת: נייר חם, דיו כהה וחותמת טרקוטה שמסמנת רק את מה שבאמת חשוב.",
+  "rationale_he": "בעלי עסקים קטנים נרתעים מאסתטיקה של הייטק כחול וקוד, אבל מזהים מיד נייר, פנקס וסדר של בוקר. השפה הזו מעניקה לנתונים סמכות שקטה וחמה שמכבדת את העבודה הידנית שלהם.",
+  "alternatives": [
+    {
+      "name_he": "כרטיס נוכחות תעשייתי",
+      "concept_he": "שפה של שעון נוכחות וטבלאות משמרת באפור בטון ודיו אדום שמודדת כל דקה שאבדה."
+    },
+    {
+      "name_he": "לוח השעם שבמטבח",
+      "concept_he": "פתקי נייר מוצמדים בסיכות וחיצים מצוירים ביד על רקע שעם טבעי וצפוף."
+    }
+  ],
+  "mood": [
+    "tactile",
+    "grounded",
+    "unhurried"
+  ],
+  "references": [
+    "Editorial ledger typography",
+    "Warm documentary print"
+  ],
+  "palette": {
+    "background": "#F6F3EC",
+    "surface": "#EDE8DD",
+    "text": "#1A1816",
+    "text_muted": "#5E5850",
+    "accent": "#BD3B18",
+    "secondary": "#D6CFC2"
+  },
+  "type": {
+    "display_font": "Frank Ruhl Libre",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": "120px",
+      "title": "56px",
+      "body": "28px",
+      "caption": "20px"
+    },
+    "weights": {
+      "display": 900,
+      "title": 700,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.05,
+      "body": 1.38
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": "96px",
+    "gutter": "32px"
+  },
+  "motif": {
+    "description_he": "קו פנקס דק בעובי 1px שמחלק את הדף לאזורים שקטים, וסימון חותמת חד בצבע טרקוטה שמאגד או מדגיש קבוצה אחת של מידע.",
+    "usage": "In quiet and normal slides, the thin 1px rule organizes flow from right to left and frames comparisons or steps. In peak slides, the rule disappears completely so the oversized terracotta stamp figure stands alone in open paper space."
+  },
+  "imagery": {
+    "style_he": "צילום תיעודי באור בוקר טבעי וחם, עם מרקם עדין של חומרים אמיתיים — נייר, עץ, קמח או שולחן עבודה — ללא מבטים מבוימים למצלמה.",
+    "prompt_prefix_en": "Editorial documentary photography, warm early morning window light, natural film grain, muted earthy tones matching warm cream paper and terracotta accents, authentic small business workspace, shallow depth of field, candid focus,",
+    "avoid": [
+      "blue tech glow",
+      "neon gradients",
+      "stock handshakes",
+      "smiling at camera",
+      "laptops showing code",
+      "clean sterile office"
+    ]
+  },
+  "signature_move_he": "קיבוץ והדגשה של הנתון המכריע בדיו טרקוטה וסוגר פנקס חד ישירות על הנייר החם, בלי כרטיסים, מסגרות או רקעים מרוככים סביבו.",
+  "composition_range": [
+    {
+      "idea": "Monumental numeral anchored right with silent explanatory title tucked at the bottom-left",
+      "use_for": "peak"
+    },
+    {
+      "idea": "Asymmetric RTL split separated by a single 1px vertical rule: dense overlapping marks on the right vs. wide open paper on the left",
+      "use_for": "turn"
+    },
+    {
+      "idea": "Horizontal 5-station ledger line flowing right-to-left above a tall documentary photo window",
+      "use_for": "evidence"
+    },
+    {
+      "idea": "Grouped bar cluster unified by a terracotta bracket on the right, with a pull-quote anchored in the quiet margin",
+      "use_for": "proof"
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F6F3EC",
+    "--c-surface": "#EDE8DD",
+    "--c-text": "#1A1816",
+    "--c-muted": "#5E5850",
+    "--c-accent": "#BD3B18",
+    "--c-secondary": "#D6CFC2",
+    "--f-display": "Frank Ruhl Libre",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "120px",
+    "--s-title": "56px",
+    "--s-body": "28px",
+    "--s-caption": "20px",
+    "--lh-display": "1.05",
+    "--lh-body": "1.38",
+    "--g-margin": "96px",
+    "--g-gutter": "32px"
+  }
+}

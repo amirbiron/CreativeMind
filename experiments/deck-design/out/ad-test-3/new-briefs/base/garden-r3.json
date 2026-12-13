@@ -1,0 +1,121 @@
+{
+  "name_he": "הדרך הביתה עוברת כאן",
+  "concept_he": "המצגת עוקבת אחרי שביל העפר שכבר חוצה את המגרש: היום עוברים בו בדרך הביתה, ובהצעה אפשר גם לעצור בו — אם יוסדר מימון התחזוקה.",
+  "rationale_he": "השביל נותן לעירייה ולתושבים נקודת מוצא משותפת: לא צריך ערוגה כדי להרוויח מהגינה. אותה דרך מחברת בין מצב המגרש היום, הספסל המוצע וההחלטה העירונית. השפה הגרפית שואבת מתשריט עירוני, אבל לא מציגה גבולות מדודים או תכנון מאושר.",
+  "alternatives": [
+    {
+      "name_he": "יומן המגרש",
+      "concept_he": "פנקס שכונתי שמפריד בין מה שרואים היום, מה שהוועד מציע ומי יישא באחריות לאורך השנה."
+    },
+    {
+      "name_he": "ספסל בלי ערוגה",
+      "concept_he": "מבט קבוע מגובה הספסל המוצע, שממנו בוחנים למי הגינה פתוחה ומה נדרש כדי שתישאר כזאת."
+    }
+  ],
+  "mood": [
+    "Neighborly",
+    "Grounded",
+    "Civic"
+  ],
+  "references": [
+    "Municipal site-plan annotations without survey notation",
+    "Local-news documentary photography"
+  ],
+  "palette": {
+    "background": "#F6F0E5",
+    "surface": "#EAE2D3",
+    "text": "#252820",
+    "text_muted": "#55584D",
+    "accent": "#8B3624"
+  },
+  "type": {
+    "display_font": "Frank Ruhl Libre",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": 112,
+      "title": 68,
+      "body": 40,
+      "caption": 30
+    },
+    "weights": {
+      "display": 700,
+      "title": 700,
+      "body": 500
+    },
+    "line_height": {
+      "display": 1.08,
+      "body": 1.38
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 96,
+    "gutter": 24
+  },
+  "motif": {
+    "description_he": "קו שביל עם פנייה אחת. הוא נכנס מימין, כמו מסלול הקריאה, ומחבר רק דברים שיש ביניהם קשר: מעבר ועצירה, חשש וכלל, התחייבות ותנאי.",
+    "usage": "Start text at the top right and number columns from right to left. Keep the same shallow bend whenever the route appears. On quiet slides, use a short, muted 3 px trace. On photographic peaks, align the bend to a visible ground edge without drawing a proposed footprint. In the decision sequence, put the only rust segment on the route immediately before the unresolved funding gap. Use no arrowheads, parcel boundaries or scale bars."
+  },
+  "imagery": {
+    "style_he": "תצלומי המחשה בגובה העיניים וברוחב של מבט מהרחוב. שומרים על זווית דומה בשביל העפר ובגינה המוצעת, כדי שהקהל יזהה את המעבר גם כשהשימוש משתנה. אור יום רגיל, צל טבעי ופרטים שכונתיים לא מבוימים. מצמידים לכל תצלום כיתוב שמבדיל בין המחשת המצב הקיים להמחשת ההצעה.",
+    "prompt_prefix_en": "Documentary-style illustrative photograph of an ordinary Israeli residential block, pedestrian eye level, natural 35 mm perspective, everyday daylight, subdued earth tones, unposed details, a visible walking route entering from the right, and a calm upper-right area for a separate caption; no embedded text,",
+    "avoid": [
+      "Glossy architectural renders and aerial masterplans",
+      "Golden-hour lifestyle staging",
+      "Stock-photo smiles and people posing for the camera",
+      "Invented street signs or identifying landmarks",
+      "Before-and-after framing that implies completed construction"
+    ]
+  },
+  "signature_move_he": "ברגע ההחלטה השביל לא נסגר: הקרקע, החיבור למים וההשתתפות בהקמה יושבים על אותו תוואי רציף. בקצהו הקו נקטע, וליד הקטיעה כתוב במפורש: מימון התחזוקה טרם הוסדר. גם בשיא המצגת, חבילת ההקמה לא נראית כמו אישור לפתוח.",
+  "composition_range": [
+    {
+      "idea": "A top-right statement with a short route trace separating two unequal text areas; let the division of responsibility set their widths.",
+      "use_for": "Quiet opening and concise responsibility statements"
+    },
+    {
+      "idea": "A wide eye-level crop with the route visible from the right; vary the balance between image and pale margin, giving the bench scene more room than the current-state scene.",
+      "use_for": "Current-state tension and the public-use peak"
+    },
+    {
+      "idea": "A proof area sized for the figure and its adjacent caveat, with a separate text area for the people committed to the work; never use a percentage or progress bar.",
+      "use_for": "Illustrative petition count and distinct maintenance participation"
+    },
+    {
+      "idea": "An asymmetric comparison: compact labels on the right and wider responses on the left, aligned at the bend rather than boxed into cards.",
+      "use_for": "Concern and response, or one-time setup and recurring expense"
+    },
+    {
+      "idea": "A right-to-left route with unequal stops spaced by label length, not implied duration; group requested commitments as one package and reserve the open end for the condition.",
+      "use_for": "Conditional timeline and final municipal decision"
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F6F0E5",
+    "--c-surface": "#EAE2D3",
+    "--c-text": "#252820",
+    "--c-muted": "#55584D",
+    "--c-accent": "#8B3624",
+    "--f-display": "Frank Ruhl Libre",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "112px",
+    "--s-title": "68px",
+    "--s-body": "40px",
+    "--s-caption": "30px",
+    "--w-display": "700",
+    "--w-title": "700",
+    "--w-body": "500",
+    "--w-caption": "500",
+    "--lh-display": "1.08",
+    "--lh-title": "1.12",
+    "--lh-body": "1.38",
+    "--lh-caption": "1.35",
+    "--grid-columns": "12",
+    "--grid-margin": "96px",
+    "--grid-gutter": "24px",
+    "--grid-column": "122px",
+    "--route-stroke": "3px",
+    "--dir": "rtl"
+  }
+}

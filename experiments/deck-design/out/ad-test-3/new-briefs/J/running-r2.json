@@ -1,0 +1,122 @@
+{
+  "name_he": "הסוליה זוכרת",
+  "concept_he": "המצגת נראית כמו הדפס שנוצר מכל נגיעה של סוליה בקרקע: צעד בהליכה משאיר סימן בדיוק כמו צעד בריצה, וגם כשיש רווח, הסימנים שכבר נרשמו נשארים.",
+  "rationale_he": "מצגות ריצה נוטות להראות מהירות ומרחק. כאן הסוליה מסמנת משהו אחר: יצאת, וזה נחשב. המקצב נותן צורה לתוכנית ההדרגתית, דגם נוסף מסמן את מי שמצטרפת, והרווח נותן מקום להפסקה בלי למחוק התקדמות. הפרטים השכונתיים שומרים על ההשקה קרובה לחיים של מי שמתחילה.",
+  "alternatives": [
+    {
+      "name_he": "מתחת לפנס",
+      "concept_he": "כתם האור של פנס שכונתי מתרחב ממקום לעצור בו למקום להיפגש בו; כיוון חזק למפגש, אבל פחות מתאים לסיפור על קצב וחזרה."
+    },
+    {
+      "name_he": "שבת על המקרר",
+      "concept_he": "לוח שבועי ביתי הופך יציאה לריצה מפעולה יוצאת דופן למשהו שאפשר לקבוע שוב; כיוון נגיש, אבל הוא שם את היומן לפני התנועה."
+    }
+  ],
+  "mood": [
+    "grounded",
+    "warm",
+    "unhurried"
+  ],
+  "references": [
+    "Rubber relief printing",
+    "Staged editorial stills at pavement level"
+  ],
+  "palette": {
+    "background": "#FAF0E3",
+    "surface": "#EDE0D0",
+    "text": "#2D211B",
+    "text_muted": "#625245",
+    "accent": "#9C3825"
+  },
+  "type": {
+    "display_font": "Miriam Libre",
+    "text_font": "Alef",
+    "scale": {
+      "display": "108px",
+      "title": "72px",
+      "body": "40px",
+      "caption": "32px"
+    },
+    "weights": {
+      "display": 700,
+      "title": 700,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.08,
+      "body": 1.38
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": "108px horizontal / 96px vertical",
+    "gutter": "24px"
+  },
+  "motif": {
+    "description_he": "טביעת סוליה מופשטת משלושה פסי גומי קצרים. חזרת הטביעה יוצרת מקצב מימין לשמאל, בלי לצייר מסלול ובלי לסמן מהירות או מרחק.",
+    "usage": "Start the reading path at the top right. On quiet slides, use one small charcoal impression or a sparse sequence. On a peak, enlarge the impressions to pavement scale and let two tread patterns share one baseline without merging. Reserve rust for a moment of return or a shared start. Never use impression counts or spacing as data."
+  },
+  "imagery": {
+    "style_he": "צילום מבוים בגובה שפת המדרכה. האספלט, שפת הבטון והמפגש בין הנעל לקרקע מובילים את הפריים; כשהמפגש בין הרצות הוא הסיפור, פותחים את הפריים כדי לראות גם מבטים ומחוות. גוונים חמים ומאופקים, צללים עם פרטים ואור שמגיע מהרחוב עצמו.",
+    "prompt_prefix_en": "Landscape editorial photograph for a beginner running launch, Israeli neighborhood at pavement level, tactile asphalt and worn concrete curb, ordinary running shoes and everyday activewear, warm restrained color grading, natural posture and unhurried movement, light motivated by the street or the sun, detail retained in shadows, widen for faces and gestures when people meet, no text or logos. Scene:",
+    "avoid": [
+      "Finish lines, stopwatches, sprint poses and victory gestures",
+      "Glossy sports campaign lighting and branded shoe close-ups",
+      "Threat-coded night scenes, silhouettes in black voids and heavy vignettes",
+      "Crops that hide faces in scenes about meeting or belonging"
+    ]
+  },
+  "signature_move_he": "ברגע החזרה, משאירים רווח ברוחב שתי טביעות וממשיכים משמאל באותו דגם, באותו גודל ועל אותו קו. הטביעות מימין נשארות גלויות. רק הטביעה הראשונה אחרי הרווח מקבלת צבע חלודה: רואים את החזרה לפני שקוראים עליה.",
+  "composition_range": [
+    {
+      "idea": "Pavement-level image with one point of ground contact and a short line of type in a clear upper-right field.",
+      "use_for": "Quiet opening and identification with a first walk."
+    },
+    {
+      "idea": "Wide photographic frame organized by the real edge of a streetlamp's light. Keep the words on an opaque field rather than on shadow detail.",
+      "use_for": "Everyday hesitation without turning it into a threat scene."
+    },
+    {
+      "idea": "A wide band of negative space punctuated by tread impressions, with short labels anchored to changes in rhythm rather than to a numbered axis.",
+      "use_for": "Gradual progression and resuming after a break."
+    },
+    {
+      "idea": "A wider frame at the same low camera height, with eye contact or a greeting above the pavement line.",
+      "use_for": "Meeting a running partner and showing a group that starts at mixed paces."
+    },
+    {
+      "idea": "One large figure in an expandable type field with its definition and an explicit simulated-data label immediately adjacent. No decorative data marks or benchmark.",
+      "use_for": "Evidence without implying a real beta result, improvement or causation."
+    },
+    {
+      "idea": "Two staggered invitations above distinct, oversized tread patterns that reach the same starting baseline.",
+      "use_for": "The peak ask: one action for runners, another for partners, both tied to the same first outing."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#FAF0E3",
+    "--c-surface": "#EDE0D0",
+    "--c-text": "#2D211B",
+    "--c-muted": "#625245",
+    "--c-accent": "#9C3825",
+    "--f-display": "Miriam Libre",
+    "--f-text": "Alef",
+    "--s-display": "108px",
+    "--s-title": "72px",
+    "--s-body": "40px",
+    "--s-caption": "32px",
+    "--w-display": "700",
+    "--w-title": "700",
+    "--w-body": "400",
+    "--lh-display": "1.08",
+    "--lh-title": "1.12",
+    "--lh-body": "1.38",
+    "--lh-caption": "1.35",
+    "--grid-columns": "12",
+    "--grid-margin-inline": "108px",
+    "--grid-margin-block": "96px",
+    "--grid-gutter": "24px",
+    "--direction": "rtl"
+  }
+}

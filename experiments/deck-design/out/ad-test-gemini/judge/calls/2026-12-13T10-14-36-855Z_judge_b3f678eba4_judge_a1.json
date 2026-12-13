@@ -1,0 +1,58 @@
+{
+ "record": {
+  "id": "2026-12-13T10-14-36-855Z_judge_b3f678eba4_judge_a1",
+  "ts": "2026-12-13T10:14:40.186Z",
+  "role": "judge",
+  "arm": "b3f678eba4",
+  "phase": "judge",
+  "attempt": 1,
+  "model": "gpt-6.2-sol",
+  "request_model": "gpt-6.2-sol",
+  "ms": 3331,
+  "prompt_tokens": 1786,
+  "completion_tokens": 196,
+  "reasoning_tokens": 0,
+  "cached_tokens": 0,
+  "cache_write_tokens": 1783,
+  "cost_usd": 0.0064235,
+  "finish_reason": "stop",
+  "ok": true,
+  "error": null,
+  "file": "calls/2026-12-13T10-14-36-855Z_judge_b3f678eba4_judge_a1.json"
+ },
+ "request": {
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "medium",
+  "max_completion_tokens": 26500,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "input": [
+  {
+   "role": "system",
+   "content": "You are an independent senior art director. You evaluate one proposed visual direction for a Hebrew presentation (1920×1080, right-to-left), against the content it was made for. You did not write it, and you do not know how it was produced.\n\nClassify and score:\n- world: the visual world the direction lives in, exactly one of: printed-paper, industrial-technical, architecture-space, nature-organic, cinematic-light, digital-screen, geometric-abstract, modernist-graphic, craft-material, luxury-fashion, other.\n  printed-paper = paper documents and print: forms, ledgers, receipts, tickets, stamps, letterpress, stationery, newspapers and print editorial. industrial-technical = machines, engineering drawings, instruments, control systems. architecture-space = buildings, interiors, streets, signage and wayfinding. nature-organic = plants, landscape, natural forms. cinematic-light = film, light and shadow, night, theatrical contrast. digital-screen = interfaces, screens, data displays, code, signals. geometric-abstract = pure shapes and abstract compositions. modernist-graphic = Swiss/International typographic style, posters, strict grids as a graphic system. craft-material = handmade objects and non-paper materials (ceramics, textile, wood, metal). luxury-fashion = premium, fashion and luxury editorial.\n- motif: the recurring graphic motif, exactly one of: line-rule, cut-tear-perforation, stamp-mark-label, grid-structure, geometric-shape, texture-grain, light-glow-gradient, numbering-sequence, photographic-crop, other.\n- fit (1–5): how specifically the concept grows out of THIS content, audience and goal. 5 = clearly derived from this content and would not fit another deck; 3 = plausible but generic for the category; 1 = unrelated, or could be pasted onto any deck.\n- quality (1–5): would a demanding senior art director approve this as the basis for the deck? Consider a coherent palette with clear roles, a type pairing that suits Hebrew and the concept, a motif that is meaningful and usable on both quiet and peak slides, a specific signature move, imagery consistent with the concept, and readability on a projected slide. 5 = strong and distinctive; 3 = competent but ordinary; 1 = weak, incoherent or generic.\n\nJSON only:\n{ \"world\": string, \"world_label_en\": string (3–6 words), \"motif\": string, \"fit\": number, \"fit_he\": string (one Hebrew sentence), \"quality\": number, \"quality_he\": string (one Hebrew sentence) }"
+  },
+  {
+   "role": "user",
+   "content": "{\"content\":{\"deck_title\":\"FlowPulse AI — חומר מקור למצגת משקיעים (נתונים לדוגמה)\",\"audience\":\"משקיעים\",\"goal\":\"החלטה\",\"governing_thought\":\"FlowPulse AI מבקשת לגייס 2.5 מיליון דולר בסבב Seed כדי להרחיב את המכירות בצפון אמריקה ולהעמיק את יכולות התיקון האוטונומי, על בסיס תוצאות פיילוט והכנסות חוזרות שמוצגות כאן כנתוני דוגמה.\",\"slides\":[{\"title\":\"FlowPulse AI כבר מוכרת תיקון אוטונומי לארגונים, וכעת מבקשת להרחיב את המכירות.\",\"role\":\"opening\",\"focal\":\"42 ארגונים משלמים\"},{\"title\":\"כשהמערכות לא מסונכרנות, צוותי התפעול משלימים את העבודה ידנית.\",\"role\":\"tension\",\"focal\":\"41% מזמן הצוות\"},{\"title\":\"FlowPulse AI מזהה כשלים ומתקנת אותם במקום להסתפק בהתראה.\",\"role\":\"turn\",\"focal\":\"תיקון ומדידה\"},{\"title\":\"בנתוני הפיילוט לדוגמה, תקלות הסנכרון פחתו בתוך חודש.\",\"role\":\"proof\",\"focal\":\"78% פחות תקלות סנכרון\"},{\"title\":\"ההכנסה השנתית החוזרת גדלה בכל רבעון ב־2026 בנתוני הדוגמה.\",\"role\":\"peak\",\"focal\":\"680,400 דולר ARR\"},{\"title\":\"בנתוני הדוגמה, המנוי מחזיר את עלות גיוס הלקוח בתוך פחות משנה.\",\"role\":\"evidence\",\"focal\":\"9.2 חודשי החזר\"},{\"title\":\"הרחבת המכירות מתמקדת בחברות בינוניות בצפון אמריקה.\",\"role\":\"evidence\",\"focal\":\"צפון אמריקה כמוקד המכירות\"},{\"title\":\"אנחנו מבקשים שתצטרפו לסבב Seed של 2.5 מיליון דולר.\",\"role\":\"ask\",\"focal\":\"בקשת השתתפות בסבב של 2.5 מיליון דולר\"}]},\"direction\":{\"name_he\":\"שרטוט מערכת של מהנדס ראשי\",\"concept_he\":\"לוח מפרט הנדסי על נייר טכני חם, שבו קווי תשתית דקים מתארכים, נקטעים ומתחברים מחדש בדיוק כמו מנוע התיקון האוטונומי של FlowPulse AI.\",\"rationale_he\":\"משקיעי Seed מחפשים אמינות תפעולית לפני הבטחות שיווקיות. במקום מצגת סטארט-אפ כהה ורוויה באפקטים, השפה של שרטוט הנדסי בהיר מציבה את הנתונים, המספרים ורצף התיקון בחזית, ומשדרת שליטה, דיוק ומוצר שכבר עובד בארגונים.\",\"mood\":[\"precise\",\"industrial\",\"composed\"],\"references\":[\"Braun / Dieter Rams technical instrument manuals\",\"Swiss typographic engineering grids\"],\"palette\":{\"background\":\"#F4F3EF\",\"surface\":\"#EAE8E1\",\"text\":\"#14171A\",\"text_muted\":\"#555C63\",\"accent\":\"#C93B1B\",\"secondary\":\"#1F4E5F\"},\"type\":{\"display_font\":\"IBM Plex Sans Hebrew\",\"text_font\":\"IBM Plex Sans Hebrew\",\"scale\":{\"display\":\"128px\",\"title\":\"44px\",\"body\":\"24px\",\"caption\":\"16px\"},\"weights\":{\"display\":600,\"title\":600,\"body\":400},\"line_height\":{\"display\":1.05,\"body\":1.38}},\"motif\":{\"description_he\":\"קו פולס רציף בעובי 1.5px עם צמתים מרובעים זעירים (6px) המחבר בין כותרת השקף לנתון המרכזי — נקטע במקטעים מקווקווים בשקפי בעיה, ומתייצב לקו שלם בצבע ההדגשה ברגעי תיקון ושיא.\",\"usage\":\"Quiet slides (proof, payback) use a single unbroken hairline anchored to the top-right coordinate; tension slides break the line into dashed segments; peak slides (ARR, Seed ask) thicken the active segment to 3px in the accent color to mark trajectory.\"},\"imagery\":{\"style_he\":\"המצגת מבוססת כולה על טיפוגרפיה, שרטוטי תהליך ונתונים ללא תמונות אווירה; במידת הצורך בשקפי הרחבה, יש להשתמש באיורי קו איזומטריים טכניים בלבד על רקע נייר חם.\"},\"signature_move_he\":\"עיגון כל נתון מרכזי לקו קואורדינטה אנכי דק שיורד מפינת האינדקס הימנית העליונה, ללא כרטיסיות או מסגרות רקע סביב המספרים.\",\"composition_range\":[{\"idea\":\"Asymmetric hero metric anchored to a top-right vertical hairline, leaving 60% of the canvas open\",\"use_for\":\"Opening traction and quiet proof slides (slides 1, 4)\"},{\"idea\":\"Proportional horizontal bar or segmented grid split by a dashed fracture line\",\"use_for\":\"Tension slide showing lost operational time (slide 2)\"},{\"idea\":\"Horizontal RTL causal node sequence connected by a self-healing pulse line\",\"use_for\":\"Turn slide demonstrating autonomous repair flow (slide 3)\"},{\"idea\":\"Full-width clean coordinate chart with emphasized start/end anchor nodes and muted interim ticks\",\"use_for\":\"Peak ARR trajectory and CAC payback timeline (slides 5, 6)\"},{\"idea\":\"Nested proportional framing comparing broader addressable market against one highlighted regional focus\",\"use_for\":\"North America go-to-market focus (slide 7)\"},{\"idea\":\"Two-stage capital-to-milestone bridge across a thick accent vector\",\"use_for\":\"Seed ask and ARR target closing slide (slide 8)\"}]}}"
+  }
+ ],
+ "output": "{\n  \"world\": \"industrial-technical\",\n  \"world_label_en\": \"Technical Engineering Drawings\",\n  \"motif\": \"line-rule\",\n  \"fit\": 5,\n  \"fit_he\": \"הקו שנקטע ומתחבר מחדש ממחיש את ההבדל בין זיהוי כשל לתיקון אוטונומי, ושפת השרטוט נותנת לתוצאות הפיילוט ולנתוני ההכנסות את הבמה הדרושה להחלטת השקעה.\",\n  \"quality\": 4,\n  \"quality_he\": \"הפלטה המאופקת, ההיררכיה של IBM Plex Sans Hebrew ועיגון נתוני המפתח לציר הימני יוצרים שפה עקבית משקפי ההוכחה ועד לשיא, אך קווי 1.5 פיקסלים וכיתובי 16 פיקסלים עלולים להיעלם בהקרנה.\"\n}",
+ "usage": {
+  "prompt_tokens": 1786,
+  "completion_tokens": 196,
+  "total_tokens": 1982,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 1783,
+   "audio_tokens": 0
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 0,
+   "audio_tokens": 0,
+   "accepted_prediction_tokens": 0,
+   "rejected_prediction_tokens": 0
+  }
+ }
+}

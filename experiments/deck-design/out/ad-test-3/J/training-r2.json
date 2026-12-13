@@ -1,0 +1,120 @@
+{
+  "name_he": "סימן כניסה",
+  "concept_he": "כמו בתרשים במה, קו אחד מסמן איפה עוצרים, מתי נכנסים לפעולה ולמי מעבירים אחריות.",
+  "rationale_he": "בהדרכה חיה, העובדים צריכים לזהות את הרגע שבו הנוהל משנה את מה שהם עושים. סימון במה הופך את הרגע הזה לנקודה שאפשר להצביע עליה: כאן עוצרים ומבקשים הבהרה, כאן פונים בערוץ המאושר, וכאן משאירים רישום שאפשר להמשיך ממנו. השפה שואבת מתרשים החזרות, לא מההצגה: קווים מדויקים, מעט סימנים, בלי תפאורה.",
+  "alternatives": [
+    {
+      "name_he": "סימוני הגהה",
+      "concept_he": "שוליים של גיליון הגהה מסמנים מה עוצרים לפני פרסום, מה מתקנים ומה חייב להישאר כתוב."
+    },
+    {
+      "name_he": "רגע על פס העריכה",
+      "concept_he": "פס עריכה מפריד בין רגע הפנייה, רגע ההחלטה והרגע שבו נשמר תיעוד."
+    }
+  ],
+  "mood": [
+    "attentive",
+    "precise",
+    "calm"
+  ],
+  "references": [
+    "Theatre blocking diagrams",
+    "Swiss instructional typography"
+  ],
+  "palette": {
+    "background": "#FFF4E5",
+    "text": "#251D19",
+    "text_muted": "#65554A",
+    "accent": "#A52A1C"
+  },
+  "type": {
+    "display_font": "Miriam Libre",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": 128,
+      "title": 64,
+      "body": 42,
+      "caption": 30
+    },
+    "weights": {
+      "display": 700,
+      "title": 700,
+      "body": 500
+    },
+    "line_height": {
+      "display": 1.06,
+      "title": 1.12,
+      "body": 1.36,
+      "caption": 1.32
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 96,
+    "gutter": 24
+  },
+  "motif": {
+    "description_he": "קו דק מתקדם מימין לשמאל. סימן קצר חוצה אותו בניצב בנקודה שבה צריך לעצור, לפעול או להעביר אחריות. מצמידים לסימן פועל מפורש כדי שהמשמעות תהיה ברורה גם בלי צבע.",
+    "usage": "Start the title and reading path at top right. On quiet slides, use one short ink line and a small crossmark. On normal slides, extend the line only when it connects real steps. On peak slides, enlarge the same crossmark and reserve oxide red for the decisive cue, not the whole route. The line shows order, not elapsed time, unless explicitly labeled as a time axis."
+  },
+  "imagery": {
+    "style_he": "בלי צילום או איור. בונים ביד תרשימי קו שטוחים וטקסט חי. דוגמאות להודעה, לכרטיס ולרישום מופיעות כקטעי טקסט קצרים, לא כחיקוי של מסך או ממשק.",
+    "prompt_prefix_en": "Minimal flat vector theatre blocking diagram for a Hebrew RTL training deck, warm paper ground, near-black hairlines, one oxide-red perpendicular cue mark, asymmetric negative space, no generated text, no photography, no mockup:",
+    "avoid": [
+      "Stage scenery and spotlights",
+      "Faux app windows",
+      "Paper grain and distressed tape",
+      "Decorative icons",
+      "Unlabeled arrows",
+      "Invented interface details"
+    ]
+  },
+  "signature_move_he": "בשקף זמן התגובה, סימן הכניסה חוצה את הקו ליד התגובה הראשונה, לא ליד הסגירה. מעליו מופיע בגדול ״15 דקות״; מתחתיו, באותו ציר ובגוף קריא, ״זמן תגובה ראשוני לפנייה קריטית בלבד, לא זמן לפתרון״. המספר וההגדרה נשארים צמודים בכל רוחב.",
+  "composition_range": [
+    {
+      "idea": "A short line stops at an ink crossmark; a single italic-free line of sample text sits directly beneath it, with open space beyond.",
+      "use_for": "Quiet opening and clarification before acting."
+    },
+    {
+      "idea": "Stretch an RTL route across unequal spans; align labels to their events and give the operative deadline more space than routine steps.",
+      "use_for": "Onboarding and notice timing; gaps do not imply measured duration."
+    },
+    {
+      "idea": "Place a brief excerpt above the route and a distinct action or durable record below it. Connect them at one labeled crossmark.",
+      "use_for": "Direct contact followed by documentation, phishing reporting, and handoff."
+    },
+    {
+      "idea": "Interrupt a sparse route with one oversized number-and-qualifier block. Keep closure visible but subordinate.",
+      "use_for": "Peak proof: first response for a critical ticket."
+    },
+    {
+      "idea": "Place the shared scenario at top right and stack observable actions below it without a connecting time axis. Give the first exercise task the cue mark.",
+      "use_for": "Peak practice: three checks from one case without implying a mandatory order."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#FFF4E5",
+    "--c-text": "#251D19",
+    "--c-muted": "#65554A",
+    "--c-accent": "#A52A1C",
+    "--f-display": "Miriam Libre",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "128px",
+    "--s-title": "64px",
+    "--s-body": "42px",
+    "--s-caption": "30px",
+    "--w-display": "700",
+    "--w-title": "700",
+    "--w-body": "500",
+    "--lh-display": "1.06",
+    "--lh-title": "1.12",
+    "--lh-body": "1.36",
+    "--lh-caption": "1.32",
+    "--grid-columns": "12",
+    "--grid-margin": "96px",
+    "--grid-gutter": "24px",
+    "--reading-direction": "rtl",
+    "--tracking-hebrew": "normal"
+  }
+}

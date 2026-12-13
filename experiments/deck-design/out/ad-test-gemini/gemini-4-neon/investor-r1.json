@@ -1,0 +1,124 @@
+{
+  "name_he": "לוח בקרת מסילות",
+  "concept_he": "מצגת שמעוצבת כמו לוח איתות הנדסי של רשת מסילות שווייצרית: שקט מוחלט, קו סנכרון אחד שמחבר מערכות, והדגשה אדומה־כתומה רק במקום שבו מתג נדרך או נסגר.",
+  "rationale_he": "משקיעי Seed רואים עשרות מצגות AI כהות עם גרדיאנטים זרחניים. בחירה בנייר שרטוט בהיר, טיפוגרפיה טכנית חדה ודיוק של מכשיר מדידה תעשייתי ממקמת את FlowPulse AI כתשתית ארגונית אמינה ולא כגימיק, ומשרתת מצגת חיה עתירת נתונים ללא תמונות.",
+  "alternatives": [
+    {
+      "name_he": "דוח שומה מוסדי",
+      "concept_he": "שפת דוח שנתי מוסדי בגופן סריפי, טורים צרים ודיו ירוק־יער על נייר קרם, שמדגישה משמעת פיננסית על חשבון האופי ההנדסי."
+    },
+    {
+      "name_he": "מסוף טלמטריה לילי",
+      "concept_he": "קנבס פחמי כהה לאורך כל המצגת עם קווי מדידה דקים וסימוני ענבר זרחניים, שמתחבר לעולמות ניטור אך צפוי מדי במצגות AI ונפגע בחדרי ישיבות מוארים."
+    }
+  ],
+  "mood": [
+    "calibrated",
+    "industrial",
+    "unflinching"
+  ],
+  "references": [
+    "Swiss International Typographic Style (Josef Müller-Brockmann)",
+    "Braun industrial instrument panels (Dieter Rams)"
+  ],
+  "palette": {
+    "background": "#F3F1EC",
+    "surface": "#E6E2D8",
+    "text": "#14171A",
+    "text_muted": "#555B61",
+    "accent": "#B83514",
+    "secondary": "#14171A"
+  },
+  "type": {
+    "display_font": "IBM Plex Sans Hebrew",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": "144px",
+      "title": "44px",
+      "body": "24px",
+      "caption": "16px"
+    },
+    "weights": {
+      "display": 600,
+      "title": 600,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1,
+      "body": 1.38
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": "88px",
+    "gutter": "28px"
+  },
+  "motif": {
+    "description_he": "קו סנכרון אופקי בעובי 2 פיקסלים שחוצה את השקף מימין לשמאל ומסתיים בצומת מרובע בגוון איתות. כשהמערכת לא מסונכרנת הקו נשבר ומוסט אנכית; כשהיא מתוקנת הוא ננעל חזרה לרצף חלק.",
+    "usage": "Runs across the primary datum of each slide. On tension slides, split and vertically offset the line to show desync. On quiet proof slides, reduce it to a single hairline rule framing the hero metric. On process slides, use it as the continuous causal track with square node stops. On peak slides, render it in vermilion across the inverted dark-carbon canvas."
+  },
+  "imagery": {
+    "style_he": "אם יתווספו בעתיד צילומים: צילומי מאקרו אדריכליים במבט־על של מנגנונים מדויקים מאלומיניום מוברש, קרמיקה מט וסימוני כיול אדומים־כתומים באור יום רך, ללא מסכים זוהרים או דמויות.",
+    "prompt_prefix_en": "Overhead architectural macro photography of precision industrial calibration hardware, brushed anodized aluminum and matte off-white ceramic surfaces, crisp geometric grid lines, a single muted vermilion mechanical indicator mark, soft natural daylight, ultra-sharp focus, Swiss industrial design aesthetic, minimalist composition",
+    "avoid": [
+      "glowing neon circuits or holographic AI brains",
+      "dark sci-fi gradients and floating glassmorphism",
+      "stock photos of office teams, handshakes, or people pointing at dashboards",
+      "3D abstract blobs or isometric cartoon illustrations"
+    ]
+  },
+  "signature_move_he": "בשקפי השיא בלבד (צמיחת ה־ARR ובקשת הגיוס) הקנבס מתהפך מנייר שרטוט בהיר ללוח בקרה פחמי כהה (#14171A), בעוד קו הסנכרון האדום־כתום נשאר באותו קו גובה ומייצר מעבר חד שמסמן למשקיעים את רגעי ההכרעה.",
+  "composition_range": [
+    {
+      "idea": "Monumental Right-Anchored KPI: Place a single oversized 144px figure flush right on the 12-column grid with a brief qualifier directly beneath, leaving over 60% of the canvas open paper with a single hairline datum.",
+      "use_for": "opening and quiet proof slides (single-number dominance)"
+    },
+    {
+      "idea": "Fractured Proportional Bar: Split a full-width horizontal band across the canvas where the manual-maintenance segment drops off-axis below the sync rail in vermilion, contrasting cleanly with the remaining muted stone bar.",
+      "use_for": "tension slide (visualizing lost team capacity)"
+    },
+    {
+      "idea": "Linear Switchboard Track: Run a continuous right-to-left horizontal rail across the middle third with minimal numbered tick-stops and a crisp vermilion bridge segment marking the autonomous fix.",
+      "use_for": "turn slide (causal workflow from fault to recovery)"
+    },
+    {
+      "idea": "Inverted Dark-Carbon Telemetry Chart: Flip the full slide to #14171A, plot a stark stepped or continuous quarterly trajectory in off-white with vermilion endpoints for start and finish values, anchored by crisp horizontal ticks.",
+      "use_for": "peak data slide (quarterly ARR growth)"
+    },
+    {
+      "idea": "Calibrated Scale & Threshold Marker: Use a single horizontal 12-unit ruler bar representing a subscription year, interrupted by one sharp vertical vermilion hairline and readout at the exact payback point.",
+      "use_for": "quiet evidence slide (payback period)"
+    },
+    {
+      "idea": "Asymmetric Nested Scope / Capital Bridge: Use a 4:8 asymmetric column split where the right column states the broader context or capital ask in high-contrast typography and the left column isolates the single focus market or target milestone inside a recessed surface block.",
+      "use_for": "evidence (market focus) and peak ask slide"
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F3F1EC",
+    "--c-surface": "#E6E2D8",
+    "--c-text": "#14171A",
+    "--c-muted": "#555B61",
+    "--c-accent": "#B83514",
+    "--c-secondary": "#14171A",
+    "--c-inverse-bg": "#14171A",
+    "--c-inverse-text": "#F3F1EC",
+    "--c-inverse-muted": "#A3A8AD",
+    "--f-display": "'IBM Plex Sans Hebrew', sans-serif",
+    "--f-text": "'IBM Plex Sans Hebrew', sans-serif",
+    "--s-display": "144px",
+    "--s-title": "44px",
+    "--s-body": "24px",
+    "--s-caption": "16px",
+    "--w-display": "600",
+    "--w-title": "600",
+    "--w-body": "400",
+    "--lh-display": "1.0",
+    "--lh-body": "1.38",
+    "--grid-columns": "12",
+    "--grid-margin": "88px",
+    "--grid-gutter": "28px",
+    "--rail-weight": "2px"
+  }
+}

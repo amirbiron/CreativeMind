@@ -1,0 +1,85 @@
+[
+  {
+    "deck": "investor",
+    "rep": 1,
+    "history": []
+  },
+  {
+    "deck": "training",
+    "rep": 1,
+    "history": [
+      "investor-r1"
+    ]
+  },
+  {
+    "deck": "spike",
+    "rep": 1,
+    "history": [
+      "training-r1",
+      "investor-r1"
+    ]
+  },
+  {
+    "deck": "investor",
+    "rep": 2,
+    "history": [
+      "spike-r1",
+      "training-r1",
+      "investor-r1"
+    ]
+  },
+  {
+    "deck": "training",
+    "rep": 2,
+    "history": [
+      "investor-r2",
+      "spike-r1",
+      "training-r1"
+    ]
+  },
+  {
+    "deck": "spike",
+    "rep": 2,
+    "history": [
+      "training-r2",
+      "investor-r2",
+      "spike-r1"
+    ]
+  },
+  {
+    "deck": "investor",
+    "rep": 3,
+    "history": [
+      "spike-r2",
+      "training-r2",
+      "investor-r2"
+    ]
+  },
+  {
+    "deck": "training",
+    "rep": 3,
+    "history": [
+      "investor-r3",
+      "spike-r2",
+      "training-r2"
+    ]
+  },
+  {
+    "deck": "spike",
+    "rep": 3,
+    "history": [
+      "training-r3",
+      "investor-r3",
+      "spike-r2"
+    ]
+  },
+  {
+    "deck": "cafe",
+    "rep": 1,
+    "history": [
+      "spike-r3",
+      "training-r3",
+      "investor-r3"
+    ]
+  }
+]

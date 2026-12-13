@@ -1,0 +1,120 @@
+{
+  "name_he": "המדרכה ממשיכה",
+  "concept_he": "המדרכה השכונתית הופכת לקו שמחבר בין הליכה, ריצה והפסקה: אפשר לשנות קצב, לעצור ולחזור לאותה דרך.",
+  "rationale_he": "במקום לצלם מתחילות כאילו הן כבר בקמפיין ספורט, המצגת מתבוננת בהחלטות הקטנות שקורות ליד הבית: לצאת בהליכה, לבחור שביל מואר, לפגוש מישהי ולחזור אחרי שבוע בחוץ. החיבורים בין מקטעי המדרכה נותנים להחלטות האלה צורה אחת. בשיא, ההזמנה לרצות וההזמנה לשותפים נפגשות בנקודת יציאה אחת, בלי לדרוש מכולן לנוע באותו קצב.",
+  "alternatives": [
+    {
+      "name_he": "בתוך מעגל האור",
+      "concept_he": "בריכות האור של פנסי השכונה מסמנות את המקומות שבהם קל יותר לבחור לצאת, להיפגש ולהמשיך."
+    },
+    {
+      "name_he": "פריים אחד אחר כך",
+      "concept_he": "זוגות פריימים מאותה נקודת מבט מראים מה השתנה בין ההחלטה לצאת לבין הרגע שבו הרגליים כבר בתנועה."
+    }
+  ],
+  "mood": [
+    "grounded",
+    "unhurried",
+    "companionable"
+  ],
+  "references": [
+    "Neighborhood documentary cinematography",
+    "Architectural paving-joint diagrams"
+  ],
+  "palette": {
+    "background": "#161D22",
+    "surface": "#232D33",
+    "text": "#F4F6F2",
+    "text_muted": "#ADB8BF",
+    "accent": "#E1FF57"
+  },
+  "type": {
+    "display_font": "Miriam Libre",
+    "text_font": "Assistant",
+    "scale": {
+      "display": "104px",
+      "title": "68px",
+      "body": "42px",
+      "caption": "28px"
+    },
+    "weights": {
+      "display": 700,
+      "title": 700,
+      "body": 600
+    },
+    "line_height": {
+      "display": 1.08,
+      "body": 1.38
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": "120px",
+    "gutter": "24px"
+  },
+  "motif": {
+    "description_he": "קו מדרכה ישר, מחולק למקטעים במרווחים צרים. קוראים אותו מימין לשמאל. שינוי באורך המקטעים מרמז על שינוי בקצב; רווח רחב יותר מסמן הפוגה, לא נסיגה.",
+    "usage": "On quiet slides, keep the line short, muted, and close to the lower edge; in photographs, align it with a real pavement joint where possible. On explanatory slides, extend it across the grid as a qualitative sequence, never a time or distance scale. At the peak, let two lines meet at a single accent joint. Read from the top right; keep text on solid dark ground, not over photographs. Reserve lime for a meaningful transition or meeting point, not for labels or decoration."
+  },
+  "imagery": {
+    "style_he": "צילום תיעודי בגובה העיניים בשכונה ישראלית. בוחרים רגע בין פעולות: צעד שיוצא מהבית, עצירה בקצה האור או מפגש לפני שמתחילים לזוז. השביל נשאר קריא בפריים. אור הרחוב יכול להיות קריר או רך לפי השעה, בלי להפוך את החושך לאיום קולנועי.",
+    "prompt_prefix_en": "Observational documentary still in an everyday Israeli neighborhood, eye-level 35mm framing, candid unposed movement, beginner women in ordinary running clothes, varied bodies and natural walking or jogging form, visible sidewalk joints, available light, natural skin tones, open shadows, believable residential details. Keep the upper-right area visually quiet for a separate RTL title field. Scene:",
+    "avoid": [
+      "Elite running form, finish-line poses, and sports-ad hero shots",
+      "Matching outfits and pristine sportswear campaigns",
+      "Threatening silhouettes, thriller lighting, and crushed blacks",
+      "Glossy neon grading, fake motion streaks, and decorative map pins",
+      "Text, logos, and app UI inside generated photographs"
+    ]
+  },
+  "signature_move_he": "כשהרצף נקטע, המקטע הבא מופיע בדיוק באותו גובה, מעבר לרווח גלוי. לא חוזרים לקצה הימני ולא מציירים עלייה: רואים שהייתה הפסקה ושהדרך ממשיכה ממקום העצירה.",
+  "composition_range": [
+    {
+      "idea": "Off-center documentary frame with one readable pavement joint and generous dark space at the top right.",
+      "use_for": "Quiet openings and everyday moments before movement."
+    },
+    {
+      "idea": "Frame a real threshold between lit and unlit pavement. Let the change in available light, not the runner's expression, carry the tension.",
+      "use_for": "Recognizable barriers without dramatization."
+    },
+    {
+      "idea": "Use the pavement line as the only diagram. Change segment length to suggest a shift in rhythm, or widen one gap while keeping the baseline fixed.",
+      "use_for": "Gradual progression and return after a break."
+    },
+    {
+      "idea": "Give the figure its own right-aligned field with flexible width. Keep the completion definition and a conspicuous simulated-data label immediately beside it; omit comparison marks and progress bars.",
+      "use_for": "The illustrative beta result, without implying causation or an actual outcome."
+    },
+    {
+      "idea": "Place two invitations at different heights and connect each to the same visible joint. Use the accent only where the lines meet.",
+      "use_for": "The launch ask: runners join the outing, and partners help make it happen."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#161D22",
+    "--c-surface": "#232D33",
+    "--c-text": "#F4F6F2",
+    "--c-muted": "#ADB8BF",
+    "--c-accent": "#E1FF57",
+    "--f-display": "Miriam Libre",
+    "--f-text": "Assistant",
+    "--s-display": "104px",
+    "--s-title": "68px",
+    "--s-body": "42px",
+    "--s-caption": "28px",
+    "--w-display": "700",
+    "--w-title": "700",
+    "--w-body": "600",
+    "--w-caption": "600",
+    "--lh-display": "1.08",
+    "--lh-title": "1.12",
+    "--lh-body": "1.38",
+    "--lh-caption": "1.38",
+    "--tracking-he": "0",
+    "--grid-columns": "12",
+    "--grid-margin": "120px",
+    "--grid-gutter": "24px",
+    "--direction": "rtl"
+  }
+}

@@ -1,0 +1,129 @@
+{
+  "name_he": "זמן בלי הקלדות",
+  "concept_he": "יום העבודה נראה כמו רצף פעימות הקלדה: ברגע ששלוש משימות עוברות לאוטומציה, הפעימות נעלמות ונפתח מקום לעבודה אחרת.",
+  "rationale_he": "לבעלי עסקים קטנים לא צריך להסביר מהי הקלדה חוזרת — הם כבר עושים אותה. רצף קווים צפוף הופך את החזרתיות לדבר שרואים, והחלל שנפתח לצדו ממחיש את הזמן שמתפנה. כך אפשר לדבר על אוטומציה בלי להראות ממשק תוכנה. התצלום מהמאפייה מחזיר את הסיפור לשטח: הצעד הראשון הוא לסמן מה חוזר על עצמו, לא לכתוב קוד.",
+  "alternatives": [
+    {
+      "name_he": "הדלפק שמתפנה",
+      "concept_he": "יום העבודה נראה כמו דלפק במאפייה: אותן הזמנות נכנסות, אבל הן כבר לא נערמות מול הצוות."
+    },
+    {
+      "name_he": "מחלף לעבודה חוזרת",
+      "concept_he": "המשימות הקבועות עוברות לנתיב עוקף, והצוות ממשיך לטפל במה שדורש החלטה אנושית."
+    }
+  ],
+  "mood": [
+    "hands-on",
+    "rhythmic",
+    "quietly bold"
+  ],
+  "references": [
+    "Swiss typographic posters",
+    "Minimal percussion notation"
+  ],
+  "palette": {
+    "background": "#121714",
+    "surface": "#222B25",
+    "text": "#F3F6F1",
+    "text_muted": "#B5C2B8",
+    "accent": "#CCFF66",
+    "secondary": "#728478"
+  },
+  "type": {
+    "display_font": "Karantina",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": "280px",
+      "title": "64px",
+      "body": "36px",
+      "caption": "26px"
+    },
+    "weights": {
+      "display": 700,
+      "title": 600,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.04,
+      "body": 1.38
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": "96px horizontal, 72px vertical",
+    "gutter": "24px"
+  },
+  "motif": {
+    "description_he": "פעימת הקלדה היא קו אנכי קצר ברוחב קבוע. כשהקווים מצטופפים, רואים את עומס העבודה הידנית; כשהרצף נפסק, רואים מה התפנה.",
+    "usage": "Read from the top right. On quiet slides, use a short muted run as a process track or comparison cue. At peak energy, stop the run abruptly and give the figure the cleared field. Reserve lime for the focal figure or the single top-three grouping in the proof. Ticks are qualitative unless explicitly tied to data; never imply that one tick equals an hour."
+  },
+  "imagery": {
+    "style_he": "צילום תיעודי בגובה העיניים, באור הקיים בבית העסק. במאפייה רואים את בעלת העסק באמצע הפעולה: יד מצמידה פתק ללוח שעם, וחיצים בין ההזמנות מראים שהיא ממפה את העבודה. אור הבוקר מחמם את התצלום בלבד; שאר המצגת נשארת על רקע כהה ואחיד.",
+    "prompt_prefix_en": "Observational documentary photography inside a working small business, eye-level candid framing, available light, honest wear on real surfaces, hands visibly engaged in the task, warm early-morning side light where appropriate, restrained color grading, horizontal crop with the action and its immediate context in frame",
+    "avoid": [
+      "Posed smiles or eye contact with the camera",
+      "Handshakes, light bulbs, puzzle pieces, or people pointing at screens",
+      "Floating software UI or AI overlays",
+      "Glossy ad lighting or theatrical grain",
+      "Legible generated text or real customer details on order slips"
+    ]
+  },
+  "signature_move_he": "לשמור נקודת עצירה קבועה על הגריד: הקווים מגיעים מימין ונקטעים בבת אחת. בשיא, 340% נכנס לשטח שהתפנה בגובה 280 פיקסלים, בלי מסגרת ובלי אייקון. הכותרת מסבירה בשקט את ההחזר בתוך חצי שנה; המקור נשאר קריא. תקופת המדידה של האחוז תופיע לפי המקור, בלי להניח שגם היא חצי שנה.",
+  "composition_range": [
+    {
+      "idea": "A cleared field with one oversized figure. Keep the number and percent sign in one LTR run inside the RTL page. Allow up to ten columns for wider verified figures without changing the concept.",
+      "use_for": "Peak claims with a calm explanatory headline and a visible source."
+    },
+    {
+      "idea": "Two matched task sequences with the same labels and baseline. Start with the dense manual state on the right; remove only the keystroke marks in the automated state on the left.",
+      "use_for": "Before-and-after turns where the work and team stay the same."
+    },
+    {
+      "idea": "One right-to-left track with numbered stops, paired with a documentary photo in an unequal split. Give the first stop and the mapping action in the photo a shared alignment.",
+      "use_for": "Practical sequences, especially a five-step process that starts by hand."
+    },
+    {
+      "idea": "A ranked chart on a common baseline with one lime bracket spanning the first three bars. Keep all bars on the same scale and all labels readable. Set the quote outside the plot.",
+      "use_for": "Concentration evidence where the top three matter as a group and the quote adds a human voice."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#121714",
+    "--c-surface": "#222B25",
+    "--c-text": "#F3F6F1",
+    "--c-muted": "#B5C2B8",
+    "--c-accent": "#CCFF66",
+    "--c-secondary": "#728478",
+    "--f-display": "Karantina",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "280px",
+    "--s-title": "64px",
+    "--s-body": "36px",
+    "--s-caption": "26px",
+    "--w-display": "700",
+    "--w-title": "600",
+    "--w-body": "400",
+    "--w-caption": "400",
+    "--lh-display": "1.04",
+    "--lh-title": "1.12",
+    "--lh-body": "1.38",
+    "--lh-caption": "1.35",
+    "--canvas-w": "1920px",
+    "--canvas-h": "1080px",
+    "--grid-columns": "12",
+    "--grid-margin-inline": "96px",
+    "--grid-margin-block": "72px",
+    "--grid-gutter": "24px",
+    "--direction": "rtl",
+    "--numeric-direction": "ltr",
+    "--he-letter-spacing": "normal",
+    "--tick-width": "4px",
+    "--tick-height": "32px",
+    "--tick-gap": "8px",
+    "--contrast-text-on-bg": "16.7:1",
+    "--contrast-muted-on-bg": "9.8:1",
+    "--contrast-accent-on-bg": "15.6:1",
+    "--secondary-usage": "Graphics only; do not use for labels or running text."
+  }
+}

@@ -1,0 +1,142 @@
+{
+  "name_he": "הספח שנשאר",
+  "concept_he": "כל דוגמה בנויה כמו טופס עם ספח נתיק: מעל קו הניקוב רואים מה עושים עכשיו, ומתחתיו מה חייב להישאר בכתב כדי שאפשר יהיה להמשיך.",
+  "rationale_he": "בהדרכה חיה העובדים צריכים לזהות את הצעד הבא, לא לקרוא ספר נהלים על המסך. הטופס מפריד בין הפעולה, הערוץ והתיעוד: שיחה דחופה לא מחליפה רישום החלטה, דיווח על דיוג לא דורש לפתוח קובץ, וזמן תגובה אינו זמן פתרון. הספח נותן לתיעוד מקום קבוע בלי להמציא חובת רישום במקום שאין כזו.",
+  "alternatives": [
+    {
+      "name_he": "שעון משמרת",
+      "concept_he": "לוח משמרת שמסדר את ההחלטות לפי מועד הפעולה: מראש, עד מועד מוגדר או מיד."
+    },
+    {
+      "name_he": "מרכזיית ניתוב",
+      "concept_he": "מפת חיבורים שבה כל מצב מגיע לערוץ, למערכת או לאדם הנכון."
+    }
+  ],
+  "mood": [
+    "practical",
+    "calm",
+    "decisive"
+  ],
+  "references": [
+    "detachable paper forms",
+    "operational logbook typography"
+  ],
+  "palette": {
+    "background": "#F7F4EB",
+    "surface": "#EEE9DB",
+    "text": "#182821",
+    "text_muted": "#4F5C53",
+    "accent": "#A13220"
+  },
+  "type": {
+    "display_font": "Heebo",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": 100,
+      "title": 64,
+      "body": 38,
+      "caption": 26
+    },
+    "weights": {
+      "display": 800,
+      "title": 700,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.08,
+      "body": 1.38
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 96,
+    "gutter": 24
+  },
+  "motif": {
+    "description_he": "קו ניקוב אחד, עם מגרעת חצי־עגולה בקצה הימני, מפריד בין הפעולה לבין הספח. בשקפים שקטים הוא קצר ומלווה שדה יחיד; בשיא הוא נמתח לרוחב אזור ההדגמה.",
+    "usage": "Read from the upper right. Give the perforation a single contrast accent at the active decision. Use the stub for a written clarification, decision record, ticket or handoff note only when the example calls for one. Otherwise omit the stub and use a short perforation to mark the action boundary."
+  },
+  "imagery": {
+    "style_he": "בלי תמונות. מראים רק את הפריט שעובדים איתו: שדה בטופס, שורת הודעה, כפתור דיווח או רשומה קצרה. בונים אותם ב־Vector שטוח, בלי לשחזר מסך שלם.",
+    "prompt_prefix_en": "Flat vector training artifact on warm ivory paper, dark green-black type guides, a single rust-red action mark, detachable-stub geometry, front-on orthographic view, blank labels for manually typeset Hebrew, no realistic software chrome.",
+    "avoid": [
+      "stock photography",
+      "full-screen UI replicas",
+      "fake Hebrew lettering",
+      "live links or attachment previews",
+      "decorative stamps",
+      "paper grain behind text"
+    ]
+  },
+  "signature_move_he": "כשפעולה בעל פה מחייבת תיעוד, מיישרים את שורת ההחלטה עם שורת הפעולה משני צדי הניקוב, כמו עותק פחם. למעלה רואים מה נעשה; למטה נשאר משפט שעובד אחר יכול להמשיך ממנו.",
+  "composition_range": [
+    {
+      "idea": "A mostly empty form with one active field and generous space around it.",
+      "use_for": "Quiet openings and moments when the correct action is to pause and ask."
+    },
+    {
+      "idea": "An RTL sequence with explicit time labels and one visual stop at the deadline or immediate action.",
+      "use_for": "Onboarding and reporting windows; treat the sequence as ordered steps, not a time-proportional chart."
+    },
+    {
+      "idea": "Two aligned rows across a perforation: the immediate action above, its durable record below.",
+      "use_for": "Direct communication, decision logging and handoffs."
+    },
+    {
+      "idea": "A cropped work artifact with one dominant action label and no competing control.",
+      "use_for": "Decision turns such as reporting a suspicious message."
+    },
+    {
+      "idea": "An oversized value with its qualifying phrase attached; keep the rest of the process at body scale.",
+      "use_for": "Peak proof. Keep 15 minutes visually attached to initial response for critical tickets only, never to resolution or closure."
+    },
+    {
+      "idea": "One case above the perforation and three clearly separated response fields below.",
+      "use_for": "Peak practice: make each requested action independently checkable."
+    }
+  ],
+  "overrides": [
+    {
+      "rule": "Use a 12-column, 1920×1080 grid with 96 px outer margins and 24 px gutters. Start at the top right, set Hebrew tracking to zero, and isolate mixed-direction terms such as 2FA.",
+      "reason": "Keep the live reading path stable and avoid bidirectional reordering."
+    },
+    {
+      "rule": "Keep all text, including muted and rust-red labels, on the ivory background or paper surface. Use labels and position as well as color to signal status.",
+      "reason": "All specified foreground and surface pairs exceed WCAG 4.5:1; meaning remains clear without color."
+    },
+    {
+      "rule": "Set titles at 64 px with 1.12 line height and captions at 26 px with 1.30 line height. Use display type for short actions or values only. Let value fields grow and qualifiers wrap rather than reducing label size.",
+      "reason": "Long Hebrew titles and variable data values must stay readable in live projection."
+    },
+    {
+      "rule": "Use native vector shapes and live text for all examples. Treat the English prompt as a reference for vector asset production only.",
+      "reason": "The brief calls for no imagery on any slide, and all instructional text must remain editable."
+    }
+  ],
+  "tokens": {
+    "--c-bg": "#F7F4EB",
+    "--c-surface": "#EEE9DB",
+    "--c-text": "#182821",
+    "--c-muted": "#4F5C53",
+    "--c-accent": "#A13220",
+    "--f-display": "Heebo",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "100px",
+    "--s-title": "64px",
+    "--s-body": "38px",
+    "--s-caption": "26px",
+    "--w-display": "800",
+    "--w-title": "700",
+    "--w-body": "400",
+    "--w-caption": "400",
+    "--lh-display": "1.08",
+    "--lh-title": "1.12",
+    "--lh-body": "1.38",
+    "--lh-caption": "1.30",
+    "--tracking-he": "0",
+    "--grid-columns": "12",
+    "--grid-margin": "96px",
+    "--grid-gutter": "24px",
+    "--reading-direction": "rtl"
+  }
+}

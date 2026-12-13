@@ -1,0 +1,122 @@
+{
+  "name_he": "סף הבוקר",
+  "concept_he": "המצגת בנויה כמו הכניסה ל־Verdant: קו שמתחיל כשפת מדרכה בתל אביב נעשה לשפת שולחן שאפשר להתיישב לידו.",
+  "rationale_he": "במקום להציג את Verdant כקטלוג של קפה ומאפים, הכיוון נותן לקהל לחוות את ההבדל בין קפה ששותים בדרך לקפה שמתיישבים בשבילו. הצילום עובר מגובה היד ברחוב לגובה העיניים ליד השולחן. משם, הקלייה השבועית, הטעמים והמפגש עם השותפים מקבלים ביטוי בפעולות שאפשר לראות: מקררים אצווה, מוזגים פילטר, מושיטים כפית.",
+  "alternatives": [
+    {
+      "name_he": "יומן אצוות",
+      "concept_he": "פנקס בית קלייה על רקע ירוק יער, עם סימוני אלון וטיפוגרפיה טכנית, היה נותן לקלייה השבועית את מרכז הבמה — אבל היה מספר פחות על ההחלטה להישאר."
+    },
+    {
+      "name_he": "שולחן של שכנים",
+      "concept_he": "הדפס קהילתי על רקע אלון, עם חותמות בירוק יער וכותרות רחבות במשקל כבד, היה שם את השותפים והמפגשים במרכז — אבל היה מתחיל אחרי שהקהל כבר נכנס."
+    }
+  ],
+  "mood": [
+    "Unhurried",
+    "Tactile",
+    "Observant"
+  ],
+  "references": [
+    "Architectural threshold photography",
+    "Documentary food editorial"
+  ],
+  "palette": {
+    "background": "#F5F0E6",
+    "text": "#1F3D2B",
+    "text_muted": "#4A6150",
+    "accent": "#C67D5B",
+    "secondary": "#B88B58"
+  },
+  "type": {
+    "display_font": "Frank Ruhl Libre",
+    "text_font": "Assistant",
+    "scale": {
+      "display": "104px",
+      "title": "68px",
+      "body": "38px",
+      "caption": "26px"
+    },
+    "weights": {
+      "display": 600,
+      "title": 600,
+      "body": 500
+    },
+    "line_height": {
+      "display": 1.08,
+      "body": 1.36
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": "108px horizontal, 84px vertical",
+    "gutter": "24px"
+  },
+  "motif": {
+    "description_he": "קו אחד מייצג קצה שאפשר לזהות בחלל: שפת מדרכה, שפת דלפק או שפת שולחן. לפעמים הוא מודפס ולפעמים החומר המצולם יוצר אותו.",
+    "usage": "Start the RTL reading path at the upper right. In quiet moments, use a short 2px forest line or a small photographed edge. In proof moments, use the edge to align copy with the detail being shown. Use terracotta sparingly, as a short mark at a change of pace, never for text. At the peak, let a photographed table edge replace the drawn line entirely. Keep oak in photography or non-text material fields."
+  },
+  "imagery": {
+    "style_he": "צילום תיעודי בגובה היד או העיניים, באור בוקר טבעי מהצד. ברחוב, התנועה נשארת ברקע והכוס קריאה. בפנים, הידיים עסוקות בפעולה והחומרים נשארים כפי שהם: זיגוג לא אחיד, טרוורטין נקבובי, אלון ונייר מט. צילומי המותג הם העוגן לצבע ולחומר; לא מביימים מחדש אריזה או חלל אם יש צילום קיים שמתאים.",
+    "prompt_prefix_en": "Observational editorial photography for Verdant, a neighborhood specialty coffee roastery in Tel Aviv, natural side-lit morning, human eye-level or hand-level framing, candid gestures mid-action, restrained warm color, tactile matte materials, credible local details, one clear subject, no generated lettering; when relevant, match supplied Verdant asset references for architecture, packaging and materials.",
+    "avoid": [
+      "Orange café filters and exaggerated steam",
+      "Overhead flat lays styled as product catalogues",
+      "Posed smiles, staged handshakes and people looking at camera",
+      "Glossy retouching and decorative plant clutter",
+      "Invented Verdant labels or recognizable landmarks used as shortcuts"
+    ]
+  },
+  "signature_move_he": "בפתיחה, שפת המדרכה חוצה את הפריים בגובה של כשני שלישים. בשיא, שפת השולחן תופסת בדיוק את אותו קו, הפעם מנקודת המבט של מי שהתיישב. זה אותו חיתוך, אבל עכשיו הכוס מונחת ולא נישאת. את הכותרת משאירים בשדה שמנת מחוץ לתצלום.",
+  "composition_range": [
+    {
+      "idea": "Passing frame: crop into the action, then let a narrow cream field at the upper right hold the headline.",
+      "use_for": "Quiet recognition and everyday motion"
+    },
+    {
+      "idea": "Across the counter: let the gesture reach toward a generous cream field without putting type over hands or objects.",
+      "use_for": "Warm turns, shared actions and invitations"
+    },
+    {
+      "idea": "Working detail: give one tactile close-up most of the width and align a compact block of copy with its physical edge.",
+      "use_for": "Roasting proof and at-home use"
+    },
+    {
+      "idea": "Two pours on one counter: use an extended baseline for the returning house blend and a shorter offset line for the seasonal discovery; rely on type and spacing rather than symbols.",
+      "use_for": "Image-free tasting comparison"
+    },
+    {
+      "idea": "Seated frame: widen the photograph until the real table edge carries the composition, with an uninterrupted cream field reserved for the headline.",
+      "use_for": "The emotional peak"
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F5F0E6",
+    "--c-text": "#1F3D2B",
+    "--c-muted": "#4A6150",
+    "--c-accent": "#C67D5B",
+    "--c-secondary": "#B88B58",
+    "--f-display": "Frank Ruhl Libre",
+    "--f-text": "Assistant",
+    "--s-display": "104px",
+    "--s-title": "68px",
+    "--s-body": "38px",
+    "--s-caption": "26px",
+    "--w-display": "600",
+    "--w-title": "600",
+    "--w-body": "500",
+    "--w-caption": "600",
+    "--lh-display": "1.08",
+    "--lh-title": "1.12",
+    "--lh-body": "1.36",
+    "--lh-caption": "1.3",
+    "--tracking-he": "normal",
+    "--grid-columns": "12",
+    "--grid-margin-x": "108px",
+    "--grid-margin-y": "84px",
+    "--grid-gutter": "24px",
+    "--motif-stroke": "2px",
+    "--threshold-anchor-y": "720px"
+  }
+}

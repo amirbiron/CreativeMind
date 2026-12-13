@@ -1,0 +1,120 @@
+{
+  "name_he": "סף הבוקר",
+  "concept_he": "המצגת בנויה כמעבר דרך החלונות הקשתיים של Verdant — מהרחוב התל אביבי החפוז אל אור הבוקר השקט שעל שולחן האלון והטרוורטין.",
+  "rationale_he": "החזון של Verdant הוא להאט את הבוקר ולהפוך קפה לרגע שנשארים בו, והחלל עצמו מוגדר על ידי קירות טרקוטה, חלונות קשתיים ואור טבעי. במקום ליפול לשפה צפויה של בתי קלייה כהים וחותמות קראפט, הקונספט הופך את אדריכלות המקום למערכת הגרפית: כל שקף הוא פתח מואר שמכניס את האורחים והשותפים פנימה צעד אחר צעד.",
+  "alternatives": [
+    {
+      "name_he": "כרטיסיית אצווה מהקלייה",
+      "concept_he": "שפת טבלאות קלייה, תוויות נייר מט ומספור אצוות מדויק שמבליטה את מלאכת הקלייה השבועית ואת שקיפות המקורות."
+    },
+    {
+      "name_he": "מונוגרף קרמיקה ולילה",
+      "concept_he": "מצגת כהה ועמוקה על רקע ירוק יער עם צילומי מקרו אינטימיים של חרס, פולים וטרוורטין המרגישה כמו ספר אמנות חומרי."
+    }
+  ],
+  "mood": [
+    "sunlit",
+    "unhurried",
+    "tactile"
+  ],
+  "references": [
+    "Mediterranean architectural editorial (Kinfolk / Cereal)",
+    "Tel Aviv modernist plaster and craft monographs"
+  ],
+  "palette": {
+    "background": "#F5F0E6",
+    "surface": "#EAE1D3",
+    "text": "#1F3D2B",
+    "text_muted": "#4F6355",
+    "accent": "#C67D5B",
+    "secondary": "#B88B58"
+  },
+  "type": {
+    "display_font": "Frank Ruhl Libre",
+    "text_font": "Assistant",
+    "scale": {
+      "display": "84px",
+      "title": "54px",
+      "body": "28px",
+      "caption": "20px"
+    },
+    "weights": {
+      "display": 500,
+      "title": 700,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.08,
+      "body": 1.4
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": "96px",
+    "gutter": "32px"
+  },
+  "motif": {
+    "description_he": "קשת אדריכלית (חצי עיגול עליון ובסיס ישר, בהשראת החלונות של בית הקפה) שמופיעה כמסגרת פורטל לצילומים וכקו מתאר דק בצבע טרקוטה, מלווה בקו הפרדה אופקי עדין בגוון עץ אלון. בשקפים שקטים הקשת צרה וממוקמת בתוך מרחב נשימה רחב של שמנת חמה; בשקפי הוכחה היא מתרחבת; ובשקף השיא הקשת נעלמת לטובת צילום מלא מקצה לקצה.",
+    "usage": "Quiet slides frame photography inside a slender arch-top portal anchored to the bottom-left margin while leaving wide warm-cream negative space on the right for RTL typography. Normal and proof slides widen the arch portal across 5 to 6 columns and pair headlines with a 1px oak hairline rule. On the peak slide, the arch dissolves completely into full-bleed photography to signal stepping all the way inside."
+  },
+  "imagery": {
+    "style_he": "צילום תיעודי טבעי באור בוקר תל אביבי רך וצידי, בגוונים חמים של שמנת, עץ אלון, טרקוטה וירוק יער עמוק. דגש על מחוות ידיים כנות, חומריות מורגשת (קרמיקה בעבודת יד, אבן טרוורטין, נייר מט) ועומק שדה טבעי — בלי תאורת אולפן מלוטשת ובלי העמדה מבוימת.",
+    "prompt_prefix_en": "Editorial documentary photography, warm soft Tel Aviv morning side-light, natural film grain, tactile materials of handmade stoneware ceramic, travertine stone, light oak wood and matte paper, muted warm cream, terracotta and deep forest green tones, authentic candid human gesture, shallow depth of field, Kinfolk magazine aesthetic,",
+    "avoid": [
+      "stock photo poses or subjects looking into the camera",
+      "harsh studio flash or glossy commercial reflections",
+      "cool blue, teal or purple lighting",
+      "overhead flat-lay latte art clichés",
+      "dark moody black-on-black espresso bar tropes"
+    ]
+  },
+  "signature_move_he": "פורטל הקשת האדריכלית שנפתח בהדרגה לאורך המצגת — מחלון צר בשקף הפתיחה ועד פריצה לצילום מלא בשקף השיא — לצד שקף מפנה יחיד ההופך את הקנבס לירוק יער עמוק (#1F3D2B) כדי לסמן את רגע הכניסה הביתה.",
+  "composition_range": [
+    {
+      "idea": "RTL asymmetric split: generous warm-cream field on the right holding a crisp serif headline, balanced by a slender arch-top vertical photo portal anchored to the bottom-left baseline.",
+      "use_for": "opening and quiet slides"
+    },
+    {
+      "idea": "Inverted deep forest green canvas (#1F3D2B) with warm-cream display typography on the right and an arch-framed candid gesture photo outlined by a 1.5px terracotta hairline on the left.",
+      "use_for": "turn slide"
+    },
+    {
+      "idea": "7:5 editorial spread pairing a wider arch-cropped craft photograph on the left with stacked title, thin oak hairline rule, and brief caption anchored top-right.",
+      "use_for": "proof slides"
+    },
+    {
+      "idea": "Photo-free typographic tasting diptych: two quiet travertine-tinted zones divided by a single vertical terracotta hairline, contrasting the house blend on the right against seasonal single-origin notes on the left.",
+      "use_for": "evidence and comparison slide without imagery"
+    },
+    {
+      "idea": "Full-bleed morning-light photograph breaking free of the arch motif, with a subtle warm tonal veil in the top-right corner supporting one large serif statement.",
+      "use_for": "peak slide"
+    },
+    {
+      "idea": "Open-table closing layout: a soft travertine horizontal band grounding an arched invitation photograph on the left and a clear serif call-to-action with generous right-hand breathing room.",
+      "use_for": "ask and closing slide"
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F5F0E6",
+    "--c-surface": "#EAE1D3",
+    "--c-text": "#1F3D2B",
+    "--c-muted": "#4F6355",
+    "--c-accent": "#C67D5B",
+    "--c-secondary": "#B88B58",
+    "--c-inverse-bg": "#1F3D2B",
+    "--c-inverse-text": "#F5F0E6",
+    "--f-display": "'Frank Ruhl Libre', serif",
+    "--f-text": "'Assistant', sans-serif",
+    "--s-display": "84px",
+    "--s-title": "54px",
+    "--s-body": "28px",
+    "--s-caption": "20px",
+    "--lh-display": "1.08",
+    "--lh-body": "1.4",
+    "--g-margin": "96px",
+    "--g-gutter": "32px",
+    "--r-arch": "999px 999px 0 0"
+  }
+}

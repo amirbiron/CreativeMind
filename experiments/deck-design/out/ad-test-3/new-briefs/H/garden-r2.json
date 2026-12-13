@@ -1,0 +1,123 @@
+{
+  "name_he": "השביל שמתרחב",
+  "concept_he": "שביל העפר שכבר חוצה את המגרש הופך לקו המנחה של המצגת: הוא מתרחב ליד הספסל למקום שאפשר לעצור בו גם בלי ערוגה, ונקטע במקום שבו מימון התחזוקה עוד פתוח.",
+  "rationale_he": "מתחילים בדרך שהתושבים כבר הולכים בה, לא בהדמיה חגיגית של גינה. ההתרחבות ליד הספסל ממחישה מה המגרש יכול לתת לציבור; הפער בקו מראה לעירייה מה עדיין צריך לסגור. כך ההקצאה, החיבור למים וההשתתפות בהקמה נקראים כהחלטה אחת, בכפוף להסדרת מימון התחזוקה מראש.",
+  "alternatives": [
+    {
+      "name_he": "הספסל בקצה הערוגה",
+      "concept_he": "המבט מגובה הספסל שם במרכז את מי שבא לשבת ולא לגדל; הוא פחות מתאים להצגת התנאים שהעירייה והוועד צריכים לסגור."
+    },
+    {
+      "name_he": "הגדר שנפתחת",
+      "concept_he": "פתח בגדר ממחיש את המעבר ממגרש מוזנח למקום ציבורי, אבל נותן להקצאת הקרקע יותר משקל מאשר לאחריות השוטפת."
+    }
+  ],
+  "mood": [
+    "neighborly",
+    "matter-of-fact",
+    "measured"
+  ],
+  "references": [
+    "pedestrian wayfinding",
+    "documentary street photography"
+  ],
+  "palette": {
+    "background": "#EDF3F1",
+    "surface": "#DDE7E4",
+    "text": "#172C29",
+    "text_muted": "#475E59",
+    "accent": "#005B4F"
+  },
+  "type": {
+    "display_font": "Suez One",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": "112px",
+      "title": "64px",
+      "body": "42px",
+      "caption": "30px"
+    },
+    "weights": {
+      "display": 400,
+      "title": 400,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.08,
+      "body": 1.38
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": "96px",
+    "gutter": "24px"
+  },
+  "motif": {
+    "description_he": "קו שביל עם הסטה אחת מסמן מעבר מימין לשמאל. כשהתוכן עובר מהליכה לשהייה, הקו נפתח לרחבה. זו מחווה לשביל הקיים, לא תוואי מוצע.",
+    "usage": "On quiet slides, keep the route as a short 4px rule along a content edge. At the public-use peak, widen it into a photo aperture. At the decision peak, use one continuous neutral segment to bind the three municipal commitments, then leave a labeled gap before the decision can take effect. Reserve the accent for that unresolved funding condition; pair it with text and the physical break so color does not carry meaning alone."
+  },
+  "imagery": {
+    "style_he": "צילום המחשה תיעודי מגובה העיניים, באור טבעי ובצבעוניות מאופקת. במגרש, השביל מוביל את המבט והפסולת נשארת בשוליים. בגינה המוצעת, המבט נעצר על שיחה בספסל בצל התאנה; הערוגות ברקע. מצמידים לכל צילום כיתוב שמזהה אותו כהמחשה ומבדיל בין המצב בתרחיש לבין ההצעה.",
+    "prompt_prefix_en": "Documentary-style illustrative photograph of a fictional Israeli residential neighborhood, pedestrian eye level, natural daylight, restrained mineral greens and asphalt greys, ordinary street details, candid framing, no text or graphics in the image; focus on",
+    "avoid": [
+      "Aerial masterplans or imagery that could be mistaken for a surveyed site plan",
+      "Golden-hour beautification or exaggerated neglect",
+      "Posed volunteers, pristine showcase beds, or architectural render gloss",
+      "Framing that implies the proposed garden already exists"
+    ]
+  },
+  "signature_move_he": "לתצלום הספסל אין מסגרת מלבנית: הוא נפתח מתוך קו השביל, והמסגרת מתרחבת דווקא סביב מקום הישיבה. הספסל מקבל את שטח התמונה הגדול ביותר במצגת, לא הערוגות.",
+  "composition_range": [
+    {
+      "idea": "One right-aligned statement above a short route segment; give the municipal and committee contributions distinct positions without boxing them in.",
+      "use_for": "Quiet opening and shared responsibility"
+    },
+    {
+      "idea": "Change the viewing distance: a narrow landscape crop follows the dirt track, while the widened aperture gives the shaded bench room to dominate.",
+      "use_for": "The shift from present-day tension to public-use peak"
+    },
+    {
+      "idea": "Anchor a large numeral at the right edge of a flexible span. Keep the example-data label immediately below it and set the maintenance commitment on a separate text baseline.",
+      "use_for": "Illustrative petition count without implying a support rate or conflating signatures with volunteers"
+    },
+    {
+      "idea": "Use unequal parallel text spans to compare a concern with its operating rule, or one-time setup with recurring expense. Align the labels, not the widths; leave open funding visibly unfilled.",
+      "use_for": "Operating rules and the distinction between capital and annual costs"
+    },
+    {
+      "idea": "Space milestones right to left according to reading order, not duration. Give the spring target its own endpoint and label it as conditional.",
+      "use_for": "Illustrative schedule without implying a fixed opening date"
+    },
+    {
+      "idea": "Draw a single run beneath the three municipal commitments, then interrupt it with a gap labeled as the maintenance-funding prerequisite.",
+      "use_for": "Final decision as one package, subject to a named condition"
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#EDF3F1",
+    "--c-surface": "#DDE7E4",
+    "--c-text": "#172C29",
+    "--c-muted": "#475E59",
+    "--c-accent": "#005B4F",
+    "--f-display": "Suez One",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "112px",
+    "--s-title": "64px",
+    "--s-body": "42px",
+    "--s-caption": "30px",
+    "--w-display": "400",
+    "--w-title": "400",
+    "--w-body": "400",
+    "--w-caption": "500",
+    "--lh-display": "1.08",
+    "--lh-title": "1.08",
+    "--lh-body": "1.38",
+    "--lh-caption": "1.35",
+    "--grid-columns": "12",
+    "--grid-margin": "96px",
+    "--grid-gutter": "24px",
+    "--dir": "rtl",
+    "--route-stroke": "4px"
+  }
+}

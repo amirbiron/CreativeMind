@@ -1,0 +1,125 @@
+{
+  "name_he": "קו שחזר לעבוד",
+  "concept_he": "שני קטעי קו שלא נפגשים מתחברים בגשר קצר: כך נראה ההבדל בין מערכת שמתריעה על כשל לבין מערכת שמחזירה תהליך לפעולה.",
+  "rationale_he": "החיבור הוא הדימוי היחיד שהמצגת צריכה. הוא מסביר מה FlowPulse AI מוכרת, בלי להעמיס ממשקי מוצר על מצגת משקיעים. משם המספרים מקבלים את הבמה: לקוחות משלמים, תוצאות פיילוט והכנסה חוזרת. על כל שקף עם נתון לדוגמה מופיעה תווית גלויה ליד הנתון, עם ההקשר הנכון: אומדן, תוצאת פיילוט, נתון מסחרי או תחזית. בשקף הסיום סכום הגיוס מובחן בבירור מיעד ההכנסות.",
+  "alternatives": [
+    {
+      "name_he": "משמרת שהוחזרה",
+      "concept_he": "יומן משמרת מופשט מראה אילו שעות נבלעות בתחזוקה ידנית וכמה זמן אפשר להחזיר לעבודה המתוכננת."
+    },
+    {
+      "name_he": "טווח השירות",
+      "concept_he": "מפת תחנות מופשטת מציבה על אותו מסלול את הלקוחות הפעילים, את מוקד המכירות בצפון אמריקה ואת אבן הדרך שהסבב אמור לממן."
+    }
+  ],
+  "mood": [
+    "measured",
+    "precise",
+    "assured"
+  ],
+  "references": [
+    "Industrial continuity diagrams",
+    "Editorial financial data graphics"
+  ],
+  "palette": {
+    "background": "#102129",
+    "surface": "#192E37",
+    "text": "#F0F6F7",
+    "text_muted": "#A9BBC4",
+    "accent": "#9EE8CA"
+  },
+  "type": {
+    "display_font": "Miriam Libre",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": 148,
+      "title": 58,
+      "body": 34,
+      "caption": 24
+    },
+    "weights": {
+      "display": 700,
+      "title": 700,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.06,
+      "body": 1.38
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 120,
+    "gutter": 24
+  },
+  "motif": {
+    "description_he": "שני קווים אופקיים מסתיימים משני צדי פער ובהיסט אנכי קטן. כשמוצג תיקון, מקטע אחד בקימור מתון מחבר ביניהם. בשקף הבעיה הפער נשאר פתוח.",
+    "usage": "Keep the upper-right title anchor consistent on the 1920×1080 grid. On quiet evidence slides, use one muted line segment as the metric's baseline, outside any plotting area. On the product turn, show the full offset and bridge. At peaks, widen the span and allow one mint mark: the final observed ARR point or the funding ask. Never graft the repair motif onto a data series. Keep Hebrew reading order RTL and chronological axes LTR with explicit endpoint labels."
+  },
+  "imagery": {
+    "style_he": "בלי תצלומים ובלי איורי אווירה. הקו שנקטע ומתחבר, התרשימים והטיפוגרפיה הם כל השפה החזותית. בונים אותם כווקטורים עריכים, בלי לייצר נתונים או תוויות בתמונה.",
+    "prompt_prefix_en": "Flat vector exploration for an investor deck about automated workflow repair; deep ink-blue field, two thin horizontal segments at slightly different heights, a narrow break, at most one softly curved mint connector, generous negative space, no text, no numbers, no chart axes;",
+    "avoid": [
+      "Photographs and stock imagery",
+      "Product-dashboard mockups",
+      "Heartbeat traces and waveform decoration",
+      "Glow, gradients and glass effects",
+      "Circuit-board textures",
+      "Generated charts or labels"
+    ]
+  },
+  "signature_move_he": "שומרים את גשר המנטה המלא לרגע שבו תהליך החיוב חוזר לפעול. החיבור עצמו הוא ההדגמה: עד אז רואים פער; אחריו רואים מסלול שאפשר להמשיך לעקוב אחריו.",
+  "composition_range": [
+    {
+      "idea": "Anchor one large metric at the right edge, with its population, status and measurement window directly beneath it where applicable. Leave enough width for digits, separators and units without relying on a fixed character count.",
+      "use_for": "Opening traction and quiet pilot proof"
+    },
+    {
+      "idea": "Draw a measurable span: divide time into work preserved versus maintenance, or place a single payback marker against the full subscription year. Keep the denominator visible.",
+      "use_for": "Operational tension and unit-economics evidence"
+    },
+    {
+      "idea": "Trace a single billing workflow from right to left. Leave the break visible until the repair step; put the verification label after the bridge, where the workflow is running again.",
+      "use_for": "Product turn and causal explanation"
+    },
+    {
+      "idea": "Use one wide, unsmoothed ARR plot. Label Q4 2025 and Q4 2026 explicitly, retain every intervening quarter, and reserve mint for the last point. Bind the illustrative-data label to the plot, not to a distant footer.",
+      "use_for": "Revenue peak"
+    },
+    {
+      "idea": "Use one shared estimate label for North America and Europe, then move only North America onto a separate sales-expansion line. Do not encode relative market size without data.",
+      "use_for": "Market scope versus go-to-market focus"
+    },
+    {
+      "idea": "Set the Seed ask in large solid type at the right reading entry. Carry the workstreams along a neutral line toward a smaller ARR milestone. Label the milestone as an illustrative forecast and keep it off the historical ARR axis.",
+      "use_for": "Closing decision and use of funds"
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#102129",
+    "--c-surface": "#192E37",
+    "--c-text": "#F0F6F7",
+    "--c-muted": "#A9BBC4",
+    "--c-accent": "#9EE8CA",
+    "--f-display": "Miriam Libre",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "148px",
+    "--s-title": "58px",
+    "--s-body": "34px",
+    "--s-caption": "24px",
+    "--w-display": "700",
+    "--w-title": "700",
+    "--w-body": "400",
+    "--lh-display": "1.06",
+    "--lh-title": "1.12",
+    "--lh-body": "1.38",
+    "--lh-caption": "1.3",
+    "--grid-columns": "12",
+    "--grid-margin": "120px",
+    "--grid-gutter": "24px",
+    "--grid-column": "118px",
+    "--stroke-base": "3px",
+    "--stroke-bridge": "5px"
+  }
+}

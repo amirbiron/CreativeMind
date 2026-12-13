@@ -1,0 +1,115 @@
+{
+  "name_he": "מקום ליד השולחן",
+  "concept_he": "עיגול שחולף בקצה הפריים מתיישב בשיא המצגת כשולחן בוקר: מהקפה שלוקחים לדרך אל הקפה שנשארים בשבילו.",
+  "rationale_he": "המעבר מחיפזון לאירוח קורה בקומפוזיציה עוד לפני שקוראים את הכותרת. בשקפים השקטים רואים רק חלק מהעיגול; ברגע השיא הוא נכנס בשלמותו לפריים, והקהל מקבל את נקודת המבט של מי שהתיישב עכשיו. זו הגרסה של Verdant ל־Expressive Geometry: הצורה מבטאת את שינוי הקצב דרך חפצים שממילא שייכים למקום — כוס קרמיקה, מגש קלייה ושולחן קפה — ולא דרך גרפיקה שמתווספת מעליהם.",
+  "alternatives": [
+    {
+      "name_he": "חותמת אצווה",
+      "concept_he": "טביעות עגולות על נייר מט מספרות את סיפור הקלייה השבועית; כיוון חד למוצר, אבל פחות מזמין לרגע הישיבה."
+    },
+    {
+      "name_he": "אור מעבר לקשת",
+      "concept_he": "קשתות החלון ממסגרות את המעבר מהרחוב אל בית הקפה; הכיוון נאמן לחלל, אבל נותן לאדריכלות יותר משקל מאשר למחוות האירוח."
+    }
+  ],
+  "mood": [
+    "unhurried",
+    "tactile",
+    "neighborly"
+  ],
+  "references": [
+    "Geometric editorial art direction",
+    "Observational hospitality photography"
+  ],
+  "palette": {
+    "background": "#F5F0E6",
+    "text": "#1F3D2B",
+    "text_muted": "#1F3D2B",
+    "accent": "#C67D5B",
+    "secondary": "#B88B58"
+  },
+  "type": {
+    "display_font": "Frank Ruhl Libre",
+    "text_font": "Miriam Libre",
+    "scale": {
+      "display": 104,
+      "title": 68,
+      "body": 40,
+      "caption": 28
+    },
+    "weights": {
+      "display": 600,
+      "title": 600,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.06,
+      "body": 1.36
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 120,
+    "gutter": 24
+  },
+  "motif": {
+    "description_he": "חתך מעגלי אחד. בפעם אחת הוא יושב על שפת כוס או מגש, ובפעם אחרת הוא קובע את גבול הצילום. בשני המקרים העיגול נובע מהאובייקט, לא מקישוט שמונח עליו.",
+    "usage": "On quiet slides, show only an arc at one edge and keep the surrounding cream space open. At normal energy, let the curve frame a hand or an object without cutting through the gesture. Reserve the complete circle for the hospitality peak. Use one small terracotta registration mark to signal the final invitation. Start the RTL reading path at the top right and keep type on a solid field clear of the curve."
+  },
+  "imagery": {
+    "style_he": "צילום תיעודי בגובה העיניים, באור בוקר צדי. ברחוב מותר להשאיר מעט תנועה ברקע; בפנים נותנים לחומר ולמחווה להוביל: זיגוג לא אחיד, טרוורטין, אלון, נייר מט ויד שמגישה כוס. כשצילומי המותג זמינים, צילום הכוס והלחמנייה על הטרוורטין הוא העוגן לשיא. צילום האריזות מכייל את מראה המוצר בבית, וצילום החלל מכייל את האור והחומרים.",
+    "prompt_prefix_en": "Observational editorial photography for Verdant Roastery & Cafe in Tel Aviv, side-lit by natural morning light, warm cream and deep forest green with terracotta and natural oak where present, honest material texture, candid gestures, restrained color grading, eye-level or seated guest perspective, composition with room for a single off-axis circular crop. Subject and action:",
+    "avoid": [
+      "Posed smiles, handshakes or barista hero portraits",
+      "Glossy product CGI, artificial steam or amber filters",
+      "Overhead flat lays that erase the guest's point of view",
+      "Invented logos or altered typography on branded packaging",
+      "Layered masks, extra circles or decorative botanical illustrations"
+    ]
+  },
+  "signature_move_he": "רק בשיא סוגרים את המעגל: צילום הכוס ולחמניית ההל נכנס לעיגול שלם בקוטר כ־840px. הכוס והלחמנייה יושבות בצד הרחוק של החיתוך; השטח הקרוב נשאר פנוי, כאילו המקום ליד השולחן נשמר לקהל.",
+  "composition_range": [
+    {
+      "idea": "Edge-clipped photograph on the left, with a quiet cream field and an uninterrupted headline at the top right.",
+      "use_for": "Quiet opening and takeaway moments; the off-frame arc reads as motion at the opening and as breathing room at home."
+    },
+    {
+      "idea": "A broad photographic crop shaped by one arc, with framing that keeps the hands or the cooling tray fully readable.",
+      "use_for": "The hospitality turn, weekly roasting proof and shared brewing."
+    },
+    {
+      "idea": "Two text blocks on a shared baseline, one anchored and one offset; derive the separation from one arc rather than two boxes.",
+      "use_for": "The text-only comparison between the house blend and seasonal origins."
+    },
+    {
+      "idea": "One complete photographic circle across the left side, balanced by a short block of display type at the top right.",
+      "use_for": "The seated guest's point of view at peak energy."
+    },
+    {
+      "idea": "A low crop of the tasting gesture, with an open cream field above and a single terracotta mark beside the invitation.",
+      "use_for": "The soft launch and its next step."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F5F0E6",
+    "--c-text": "#1F3D2B",
+    "--c-muted": "#1F3D2B",
+    "--c-accent": "#C67D5B",
+    "--c-secondary": "#B88B58",
+    "--f-display": "Frank Ruhl Libre",
+    "--f-text": "Miriam Libre",
+    "--s-display": "104px",
+    "--s-title": "68px",
+    "--s-body": "40px",
+    "--s-caption": "28px",
+    "--w-display": "600",
+    "--w-title": "600",
+    "--w-body": "400",
+    "--lh-display": "1.06",
+    "--lh-body": "1.36",
+    "--grid-margin": "120px",
+    "--grid-gutter": "24px",
+    "contrast": "Forest green on warm cream is approximately 10.5:1. Muted text uses the same green; establish hierarchy through size, weight and spacing, without reducing opacity. Reserve terracotta for the invitation mark and oak for material detail, not text."
+  }
+}

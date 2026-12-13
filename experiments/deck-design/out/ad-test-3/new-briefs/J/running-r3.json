@@ -1,0 +1,125 @@
+{
+  "name_he": "חוט ההמשך",
+  "concept_he": "מסלול הריצה נבנה כמו אפליקציית בד: חוט אחד מחבר את ההליכה הראשונה, את המפגש עם רצה נוספת ואת החזרה אחרי הפסקה.",
+  "rationale_he": "במקום להראות גוף בשיא המאמץ, המצגת מראה איך נוצר רצף. החוט יכול להתקדם לאט, להיעצר ולהמשיך מאותה נקודה. כך הרצה המתחילה רואה איפה היא יכולה להצטרף, והשותפים רואים מה הם יכולים לחבר כדי שהיציאה תקרה. גזרות הבד נותנות לשכונה אופי מוכר בלי להפוך את ההשקה לקמפיין ספורט תחרותי.",
+  "alternatives": [
+    {
+      "name_he": "לוח המודעות ליד הבית",
+      "concept_he": "ההשקה נראית כמו לוח שכונתי שבו הזמנה קטנה הופכת למפגש; הכיוון מתאים לגיוס הקבוצה, אבל פחות מבטא התקדמות אישית."
+    },
+    {
+      "name_he": "צד א׳, צד ב׳",
+      "concept_he": "עטיפת תקליט עם רצועות הליכה וריצה נותנת לכל אחת קצב משלה, אבל מעבירה את מרכז הכובד מהריצה המשותפת להאזנה אישית."
+    }
+  ],
+  "mood": [
+    "unhurried",
+    "neighborly",
+    "quietly assured"
+  ],
+  "references": [
+    "Contemporary textile appliqué illustration",
+    "Typographic exhibition graphics"
+  ],
+  "palette": {
+    "background": "#E9F4FF",
+    "surface": "#F8FBFF",
+    "text": "#12243B",
+    "text_muted": "#455B73",
+    "accent": "#234CB5",
+    "secondary": "#B6CDE5"
+  },
+  "type": {
+    "display_font": "Frank Ruhl Libre",
+    "text_font": "Assistant",
+    "scale": {
+      "display": 112,
+      "title": 68,
+      "body": 38,
+      "caption": 28
+    },
+    "weights": {
+      "display": 800,
+      "title": 700,
+      "body": 500
+    },
+    "line_height": {
+      "display": 1.06,
+      "body": 1.36
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 96,
+    "gutter": 24
+  },
+  "motif": {
+    "description_he": "חוט דק ורציף עם לולאה פתוחה אחת. החוט נע מימין לשמאל ומראה איפה מתחילים, איפה נפגשים או מאיפה ממשיכים. הוא לא מודד זמן, מרחק או קצב.",
+    "usage": "Start the reading path at the top right. On quiet slides, use a short strand with one small open loop and leave most of the canvas untouched. For the return after a break, leave a gap between two ends on the same baseline; the left segment continues rather than restarting. At the peak, enlarge the loop and let two strands meet there. Use cobalt only at the active join or restart; keep the rest of the strand muted. Omit the thread from the evidence composition so it cannot read as a trend line or causal link. Set text on background or surface only, not on fabric scenes."
+  },
+  "imagery": {
+    "style_he": "איורי אפליקציית בד שטוחים במבט מגובה העיניים: גזרות מט, אריגה עדינה וצל קצר בשולי הבד. המדרכה, התאורה והלבוש היומיומי מעגנים את הסצנות בשכונה. הרצות נבדלות בגיל ובמבנה הגוף; ההליכה והריצה מקבלות אותו משקל חזותי. בסצנת ההיסוס רואים בבירור איפה נגמר האור, בלי להמחיז סכנה.",
+    "prompt_prefix_en": "Editorial textile appliqué illustration, eye-level view of an everyday Israeli neighborhood, matte cut fabric with subtle weave and restrained edge shadows, cool pale-blue ground and deep ink-blue forms, adult women of varied builds in ordinary running clothes, natural walking and easy jogging posture, clear silhouettes, off-center framing with clear space at the upper right, no lettering; scene:",
+    "avoid": [
+      "Sports-campaign hero poses and finish-line imagery",
+      "Stock photography and glossy 3D fabric",
+      "Craft-store florals, embroidery borders and decorative stitches",
+      "Uniform athletic body types",
+      "Menacing dusk lighting",
+      "Generated lettering or app UI"
+    ]
+  },
+  "signature_move_he": "בשיא ההשקה שני קצות חוט יוצאים משתי התחייבויות שונות — הרצות מגיעות, השותפים מאפשרים את היציאה — ונקשרים בלולאה אחת גדולה. שם האירוע יושב ליד הקשר, כדי שיהיה ברור ששתי ההזמנות מובילות לאותה יציאה.",
+  "composition_range": [
+    {
+      "idea": "A small threshold scene against a wide field of untouched blue, with one short line of type anchored at the upper right.",
+      "use_for": "Quiet openings and moments that make the first step feel manageable."
+    },
+    {
+      "idea": "One continuous fabric scene with a sharp edge between lit pavement and the dim path, cropped off-center.",
+      "use_for": "Tension grounded in an everyday decision, without dramatizing the setting."
+    },
+    {
+      "idea": "A sparse right-to-left thread with directly attached labels; show progression through changes in the marks, or a pause through a clean gap with aligned ends.",
+      "use_for": "Gradual training and return after a break, without implying measured intervals."
+    },
+    {
+      "idea": "A wide fabric tableau in which the meeting or departure is legible through ordinary gestures, with type in a separate clear field.",
+      "use_for": "Product proof and launch scenes where the audience needs to recognize what participation looks like."
+    },
+    {
+      "idea": "An oversized value in dark ink with a flexible text measure. Put the simulated-data label beside the value in body-size type and the metric definition directly underneath; omit decorative graphics.",
+      "use_for": "Read-aloud evidence: clearly simulated completion among beta participants, with no comparison or attribution."
+    },
+    {
+      "idea": "An asymmetric convergence with one commitment high on the right and the other lower down; both strands meet at a single enlarged loop beside the event name.",
+      "use_for": "The peak ask: two distinct audience roles, one shared departure."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#E9F4FF",
+    "--c-surface": "#F8FBFF",
+    "--c-text": "#12243B",
+    "--c-muted": "#455B73",
+    "--c-accent": "#234CB5",
+    "--c-secondary": "#B6CDE5",
+    "--f-display": "Frank Ruhl Libre",
+    "--f-text": "Assistant",
+    "--s-display": "112px",
+    "--s-title": "68px",
+    "--s-body": "38px",
+    "--s-caption": "28px",
+    "--w-display": "800",
+    "--w-title": "700",
+    "--w-body": "500",
+    "--lh-display": "1.06",
+    "--lh-title": "1.10",
+    "--lh-body": "1.36",
+    "--lh-caption": "1.36",
+    "--grid-columns": "12",
+    "--grid-margin": "96px",
+    "--grid-gutter": "24px",
+    "--direction": "rtl"
+  }
+}

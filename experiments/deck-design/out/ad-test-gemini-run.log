@@ -1,0 +1,52 @@
+art director jobs: 20
+[gemini] gemini-4-hydrogen art-director/training/gemini-4-hydrogen-r1 a1: 22365ms, in 3556 out 4695 (thinking 3068), $0.0405 ok
+[gemini] gemini-4-hydrogen art-director/investor/gemini-4-hydrogen-r2 a1: 23051ms, in 3840 out 4813 (thinking 3122), $0.0419 ok
+[gemini] gemini-4-hydrogen art-director/investor/gemini-4-hydrogen-r1 a1: 24201ms, in 3840 out 4376 (thinking 2653), $0.0386 ok
+[gemini] gemini-4-hydrogen art-director/investor/gemini-4-hydrogen-r3 a1: 24399ms, in 3840 out 4768 (thinking 3081), $0.0415 ok
+[gemini] gemini-4-hydrogen art-director/training/gemini-4-hydrogen-r3 a1: 17023ms, in 3556 out 3722 (thinking 2235), $0.0311 ok
+[gemini] gemini-4-hydrogen art-director/training/gemini-4-hydrogen-r2 a1: 25045ms, in 3556 out 5365 (thinking 3943), $0.0434 ok
+[gemini] gemini-4-hydrogen art-director/spike/gemini-4-hydrogen-r2 a1: 23435ms, in 3167 out 5130 (thinking 3480), $0.0432 ok
+[gemini] gemini-4-hydrogen art-director/spike/gemini-4-hydrogen-r1 a1: 24909ms, in 3167 out 5344 (thinking 3736), $0.0448 ok
+[gemini] gemini-4-hydrogen art-director/spike/gemini-4-hydrogen-r3 a1: 17304ms, in 3167 out 5095 (thinking 3699), $0.0430 ok
+[gemini] gemini-4-hydrogen art-director/cafe/gemini-4-hydrogen-r1 a1: 22517ms, in 4976 out 4770 (thinking 3108), $0.0432 ok
+[gemini] gemini-4-neon art-director/investor/gemini-4-neon-r1 a1: 44332ms, in 3840 out 6730 (thinking 4696), $0.1125 ok
+[gemini] gemini-4-neon art-director/investor/gemini-4-neon-r2 a1: 50782ms, in 3840 out 6899 (thinking 4893), $0.1150 ok
+[gemini] gemini-4-neon art-director/investor/gemini-4-neon-r3 a1: 46104ms, in 3840 out 6162 (thinking 4219), $0.1040 ok
+[gemini] gemini-4-neon art-director/training/gemini-4-neon-r1 a1: 41110ms, in 3556 out 5286 (thinking 3418), $0.0900 ok
+[gemini] gemini-4-neon art-director/training/gemini-4-neon-r2 a1: 44658ms, in 3556 out 5867 (thinking 3988), $0.0944 ok
+[gemini] gemini-4-neon art-director/training/gemini-4-neon-r3 a1: 43777ms, in 3556 out 5974 (thinking 4262), $0.1003 ok
+[gemini] gemini-4-neon art-director/spike/gemini-4-neon-r2 a1: 55272ms, in 3167 out 6560 (thinking 4761), $0.1079 ok
+[gemini] gemini-4-neon art-director/spike/gemini-4-neon-r3 a1: 50000ms, in 3167 out 6801 (thinking 5045), $0.1115 ok
+[gemini] gemini-4-neon art-director/cafe/gemini-4-neon-r1 a1: 54367ms, in 4976 out 7156 (thinking 5150), $0.1223 ok
+[gemini] gemini-4-neon art-director/spike/gemini-4-neon-r1 a1: 126269ms, in 3167 out 5956 (thinking 4196), $0.0988 ok
+art director done, failed: 0
+directions: 30, to judge: 20
+[llm] judge/4d5811ed2d/judge a1: 4683ms, in 1747 out 189 (reasoning 0), $0.0063 ok
+[llm] judge/7bb301f622/judge a1: 4759ms, in 1882 out 208 (reasoning 0), $0.0068 ok
+[llm] judge/c36dedee30/judge a1: 5424ms, in 1882 out 213 (reasoning 0), $0.0068 ok
+[llm] judge/072c6658a5/judge a1: 5616ms, in 1614 out 271 (reasoning 73), $0.0067 ok
+[llm] judge/96ea271fe4/judge a1: 4134ms, in 1685 out 191 (reasoning 0), $0.0061 ok
+[llm] judge/d346308899/judge a1: 4228ms, in 1544 out 211 (reasoning 0), $0.0060 ok
+[llm] judge/0ce903b40d/judge a1: 3827ms, in 1623 out 197 (reasoning 0), $0.0060 ok
+[llm] judge/b59d54dd61/judge a1: 4248ms, in 1635 out 206 (reasoning 0), $0.0061 ok
+[llm] judge/b3f678eba4/judge a1: 3331ms, in 1786 out 196 (reasoning 0), $0.0064 ok
+[llm] judge/8c3ee8a5b8/judge a1: 3373ms, in 1774 out 197 (reasoning 0), $0.0064 ok
+[llm] judge/daa96f7c89/judge a1: 3298ms, in 1984 out 171 (reasoning 0), $0.0067 ok
+[llm] judge/54a882e5b1/judge a1: 3722ms, in 1594 out 195 (reasoning 0), $0.0059 ok
+[llm] judge/97ecbbf399/judge a1: 4052ms, in 2017 out 219 (reasoning 0), $0.0072 ok
+[llm] judge/8a976616eb/judge a1: 3642ms, in 1758 out 199 (reasoning 0), $0.0064 ok
+[llm] judge/bc915ddaa0/judge a1: 4633ms, in 1421 out 244 (reasoning 65), $0.0060 ok
+[llm] judge/5da7d07c43/judge a1: 4141ms, in 2038 out 257 (reasoning 57), $0.0077 ok
+[llm] judge/e0e67fa3e1/judge a1: 2828ms, in 1638 out 170 (reasoning 0), $0.0058 ok
+[llm] judge/1b8600c004/judge a1: 3675ms, in 1953 out 207 (reasoning 0), $0.0070 ok
+[llm] judge/b6bb4bfc5c/judge a1: 3897ms, in 1529 out 201 (reasoning 0), $0.0058 ok
+[llm] judge/041b592d61/judge a1: 5500ms, in 1883 out 295 (reasoning 98), $0.0077 ok
+done, failed: 0
+[gemini] gemini-4-hydrogen slide-designer/spike/visual-gemini-4-hydrogen a1: 18680ms, in 4126 out 5316 (thinking 3090), $0.0461 ok
+[gemini] gemini-4-hydrogen slide-designer/investor/visual-gemini-4-hydrogen a1: 27515ms, in 4419 out 7801 (thinking 5184), $0.0651 ok
+[gemini] gemini-4-hydrogen slide-designer/training/visual-gemini-4-hydrogen a1: 29314ms, in 4256 out 8567 (thinking 6058), $0.0706 ok
+visual gemini-4-hydrogen: 6 slides
+[gemini] gemini-4-neon slide-designer/investor/visual-gemini-4-neon a1: 59124ms, in 4702 out 9560 (thinking 6783), $0.1575 ok
+[gemini] gemini-4-neon slide-designer/training/visual-gemini-4-neon a1: 63305ms, in 4493 out 10177 (thinking 4822), $0.1661 ok
+[gemini] gemini-4-neon slide-designer/spike/visual-gemini-4-neon a1: 66178ms, in 4280 out 10434 (thinking 7016), $0.1694 ok
+visual gemini-4-neon: 6 slides

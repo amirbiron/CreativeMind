@@ -1,0 +1,126 @@
+{
+  "name_he": "בין לסתות המדידה",
+  "concept_he": "המצגת נראית כמו שולחן מדידה: זוג לסתות תוחם בדיוק את מה שכל נתון מתאר, ונשאר פתוח כשהמספר הוא יעד שטרם הושג.",
+  "rationale_he": "אותה שאלה מלווה את המשקיעים לאורך המצגת: מה המספר הזה באמת אומר? הלסתות מצמידות לכל נתון את גבולותיו — 42 ארגונים משלמים פעילים בנקודת זמן אחת, 30 יום בפיילוט או צפון אמריקה ואירופה יחד באומדן השוק. תווית צמודה מבדילה בין נתון לדוגמה, אומדן, בקשת השקעה ותחזית. כך אפשר לקרוא כל מספר במהירות בהצגה חיה, בלי לתת לו תוקף רחב מזה שהוגדר.",
+  "alternatives": [
+    {
+      "name_he": "שולחן העריכה",
+      "concept_he": "רצף פריימים מבודד את רגע החזרה לפעילות בתהליך החיוב, ומתרחב לרצף רבעוני כשעוברים מתיקון לצמיחה."
+    },
+    {
+      "name_he": "חתך התחזוקה",
+      "concept_he": "שרטוט חתך חושף את העבודה הידנית שמחזיקה את התהליך מבחוץ, ואז מראה מה המוצר לוקח על עצמו."
+    }
+  ],
+  "mood": [
+    "measured",
+    "tactile",
+    "decisive"
+  ],
+  "references": [
+    "Precision metrology manuals",
+    "Editorial financial typography"
+  ],
+  "palette": {
+    "background": "#F2EFFA",
+    "surface": "#FFFFFF",
+    "text": "#211B32",
+    "text_muted": "#565067",
+    "accent": "#5428A8"
+  },
+  "type": {
+    "display_font": "Frank Ruhl Libre",
+    "text_font": "Heebo",
+    "scale": {
+      "display": 152,
+      "title": 56,
+      "body": 32,
+      "caption": 24
+    },
+    "weights": {
+      "display": 700,
+      "title": 700,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.06,
+      "body": 1.36
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 96,
+    "gutter": 24
+  },
+  "motif": {
+    "description_he": "זוג לסתות זוויתיות פונה פנימה משני צדי המוקד. בלי קו מחבר ובלי מסגרת מלאה. תווית קצרה ליד אחת הלסתות מגדירה את גבולות הנתון; המרחק ביניהן אינו מדד, אלא אם הן נצמדות לשנתות בגרף עם קנה מידה.",
+    "usage": "Use one pair at most per slide. On quiet slides, keep the jaws small and muted, with the scope label directly beside them. On the ARR peak, widen the span to hold the complete quarterly series and use violet only at the endpoint. For the ask, reserve violet for the requested amount and keep the forecast jaw open and muted. Use explicit status labels so neither shape nor color carries the distinction alone."
+  },
+  "imagery": {
+    "style_he": "בלי צילום ובלי הדמיות. כל הדימויים הם שרטוטים וקטוריים שטוחים: לסתות מדידה, שנתות ורצפי מצב. מוסיפים קו רק אם הוא מייצג טווח, סדר או ערך.",
+    "prompt_prefix_en": "Flat vector diagram from a precision metrology manual, pale lavender field, near-black squared geometry, open measuring jaws, one restrained violet focal mark, no depth, no texture; leave all labels to typesetting.",
+    "avoid": [
+      "Photography and stock imagery",
+      "Literal caliper illustrations",
+      "Glowing dashboards",
+      "Decorative gauges and tick marks",
+      "Invented chart points",
+      "Generated lettering"
+    ]
+  },
+  "signature_move_he": "בשקף הגיוס הלסתות נסגרות סביב 2.5 מיליון דולר, המסומנים במפורש כבקשת השקעה. בצד השני של אותו ציר, הלסת החיצונית מול יעד ה־ARR נשארת פתוחה. מתחת ליעד מופיעה התווית ״תחזית לדוגמה״, כך שגם ממרחק ברור מה מבקשים היום ומה עוד צריך להשיג.",
+  "composition_range": [
+    {
+      "idea": "Isolate one hero figure in an asymmetric field of whitespace. Keep its unit, population and observation window within the same visual cluster; allow the unit to wrap without shrinking the figure.",
+      "use_for": "Opening traction or quiet pilot proof"
+    },
+    {
+      "idea": "Use a proportional span with one emphasized segment or one return point. Keep denominators visible; use a weekly share for workload and a full subscription year for payback.",
+      "use_for": "Operational tension and unit economics"
+    },
+    {
+      "idea": "Arrange process states from right to left, ending with a clearly labeled restored state. Use the space between states for cause and effect rather than framing every step.",
+      "use_for": "Product turn and billing recovery"
+    },
+    {
+      "idea": "Give the quarterly trajectory the widest field in the deck. Label both endpoints and retain every intervening quarter. Plot only supplied values; leave missing values unplotted. Keep chronological labels explicit rather than relying on axis direction.",
+      "use_for": "ARR growth peak"
+    },
+    {
+      "idea": "Place adjacent region labels inside one estimate span and mark only North America as the expansion focus. Do not use relative area to imply an estimate split.",
+      "use_for": "Market scope and commercial focus"
+    },
+    {
+      "idea": "Build a right-to-left funding-to-milestone reading path, with the two workstreams between the requested amount and the forecast. Give the request typographic dominance; do not draw a common numeric axis for the two amounts.",
+      "use_for": "Seed decision"
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F2EFFA",
+    "--c-surface": "#FFFFFF",
+    "--c-text": "#211B32",
+    "--c-muted": "#565067",
+    "--c-accent": "#5428A8",
+    "--f-display": "Frank Ruhl Libre",
+    "--f-text": "Heebo",
+    "--s-display": "152px",
+    "--s-title": "56px",
+    "--s-body": "32px",
+    "--s-caption": "24px",
+    "--w-display": "700",
+    "--w-title": "700",
+    "--w-body": "400",
+    "--w-caption": "500",
+    "--lh-display": "1.06",
+    "--lh-title": "1.12",
+    "--lh-body": "1.36",
+    "--lh-caption": "1.30",
+    "--grid-columns": "12",
+    "--grid-column-width": "122px",
+    "--grid-margin": "96px",
+    "--grid-gutter": "24px",
+    "--text-direction": "rtl",
+    "--letter-spacing-he": "normal"
+  }
+}

@@ -1,0 +1,1617 @@
+{
+  "summary": {
+    "gpt": {
+      "n": 9,
+      "warmPaper": 9,
+      "rust": 7,
+      "dark": 0,
+      "bgDistance": 1.4371360256027443,
+      "accentDistance": 21.492302566787888,
+      "accentHues": 2,
+      "displayFonts": 4,
+      "fontPairs": 4,
+      "judged": 9,
+      "worlds": 2,
+      "paperWorld": 8,
+      "motifs": 2,
+      "fit": 4.888888888888889,
+      "quality": 4.666666666666667,
+      "worldList": [
+        "printed-paper",
+        "printed-paper",
+        "industrial-technical",
+        "printed-paper",
+        "printed-paper",
+        "printed-paper",
+        "printed-paper",
+        "printed-paper",
+        "printed-paper"
+      ],
+      "lowContrast": 0,
+      "fontsNotAllowed": 0,
+      "invalidColors": 0,
+      "cafes": [
+        {
+          "bg": "#F5F0E6",
+          "text": "#1F3D2B",
+          "accent": "#C67D5B",
+          "seed": null,
+          "bgFromBrand": 0,
+          "textFromBrand": 0,
+          "accentFromBrand": 0,
+          "judge": {
+            "world": "architecture-space",
+            "fit": 5,
+            "quality": 5
+          }
+        }
+      ],
+      "rule": {
+        "diverse": false,
+        "brand": true
+      },
+      "calls": null,
+      "visual": {
+        "decks": 0,
+        "slides": 0,
+        "defects": [],
+        "calls": 0,
+        "ok": 0,
+        "usd": 0
+      }
+    },
+    "gemini-4-hydrogen": {
+      "n": 9,
+      "warmPaper": 3,
+      "rust": 9,
+      "dark": 0,
+      "bgDistance": 1.3043058414341433,
+      "accentDistance": 6.802372559988503,
+      "accentHues": 1,
+      "displayFonts": 3,
+      "fontPairs": 3,
+      "judged": 9,
+      "worlds": 2,
+      "paperWorld": 6,
+      "motifs": 2,
+      "fit": 4.333333333333333,
+      "quality": 4,
+      "worldList": [
+        "industrial-technical",
+        "industrial-technical",
+        "industrial-technical",
+        "printed-paper",
+        "printed-paper",
+        "printed-paper",
+        "printed-paper",
+        "printed-paper",
+        "printed-paper"
+      ],
+      "lowContrast": 0,
+      "fontsNotAllowed": 0,
+      "invalidColors": 0,
+      "cafes": [
+        {
+          "bg": "#F5F0E6",
+          "text": "#1F3D2B",
+          "accent": "#C67D5B",
+          "seed": null,
+          "bgFromBrand": 0,
+          "textFromBrand": 0,
+          "accentFromBrand": 0,
+          "judge": {
+            "world": "printed-paper",
+            "fit": 5,
+            "quality": 4
+          }
+        }
+      ],
+      "rule": {
+        "diverse": false,
+        "brand": true
+      },
+      "calls": {
+        "n": 10,
+        "ok": 10,
+        "usd": 0.41128755000000006,
+        "avgThinking": 3212.5,
+        "avgMs": 22424.9
+      },
+      "visual": {
+        "decks": 3,
+        "slides": 6,
+        "defects": [
+          "investor/s2: contrast(p#13)"
+        ],
+        "calls": 3,
+        "ok": 3,
+        "usd": 0.1818315
+      }
+    },
+    "gemini-4-neon": {
+      "n": 9,
+      "warmPaper": 8,
+      "rust": 9,
+      "dark": 0,
+      "bgDistance": 1.5151090724368212,
+      "accentDistance": 5.426538491127545,
+      "accentHues": 1,
+      "displayFonts": 3,
+      "fontPairs": 3,
+      "judged": 9,
+      "worlds": 2,
+      "paperWorld": 6,
+      "motifs": 2,
+      "fit": 4.777777777777778,
+      "quality": 4,
+      "worldList": [
+        "industrial-technical",
+        "industrial-technical",
+        "industrial-technical",
+        "printed-paper",
+        "printed-paper",
+        "printed-paper",
+        "printed-paper",
+        "printed-paper",
+        "printed-paper"
+      ],
+      "lowContrast": 0,
+      "fontsNotAllowed": 0,
+      "invalidColors": 0,
+      "cafes": [
+        {
+          "bg": "#F5F0E6",
+          "text": "#1F3D2B",
+          "accent": "#C67D5B",
+          "seed": null,
+          "bgFromBrand": 0,
+          "textFromBrand": 0,
+          "accentFromBrand": 0,
+          "judge": {
+            "world": "architecture-space",
+            "fit": 5,
+            "quality": 5
+          }
+        }
+      ],
+      "rule": {
+        "diverse": false,
+        "brand": true
+      },
+      "calls": {
+        "n": 10,
+        "ok": 10,
+        "usd": 1.05656505,
+        "avgThinking": 4462.8,
+        "avgMs": 55667.1
+      },
+      "visual": {
+        "decks": 3,
+        "slides": 6,
+        "defects": [
+          "investor/s2: contrast(span#7)",
+          "investor/s2: contrast(span#11)",
+          "investor/s2: contrast(p#14)",
+          "investor/s2: contrast(p#19)",
+          "spike/s1: contrast(div#1)",
+          "spike/s2: contrast(div#1)"
+        ],
+        "calls": 3,
+        "ok": 3,
+        "usd": 0.49299000000000004
+      }
+    }
+  },
+  "directions": [
+    {
+      "code": "cedc555c45",
+      "variant": "gpt",
+      "deck": "investor",
+      "rep": 1,
+      "seed": null,
+      "pal": {
+        "bg": "#F6F3EB",
+        "surface": "",
+        "text": "#19251F",
+        "muted": "#4D5B52",
+        "accent": "#006047",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Frank Ruhl Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "התפר שמחזיר את הרצף",
+      "concept": "המצגת נראית כמו גיליון בקרה שבו פס אחד נקטע, חוזר לאותו קו, ומפנה מקום למדד שמראה מה השתנה.",
+      "alternatives": [
+        "יומן חריגות",
+        "חתך של שנת מנוי"
+      ],
+      "references": [
+        "Editorial financial statements",
+        "Industrial tolerance drawings"
+      ],
+      "mood": [
+        "measured",
+        "operational",
+        "assured"
+      ],
+      "warmPaper": true,
+      "rust": false,
+      "dark": false,
+      "paper": true,
+      "contrast": 14.285098442460292,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "printed-paper",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 4
+      }
+    },
+    {
+      "code": "7bb301f622",
+      "variant": "gemini-4-hydrogen",
+      "deck": "investor",
+      "rep": 1,
+      "seed": null,
+      "pal": {
+        "bg": "#F5F3EE",
+        "surface": "#EAE6DD",
+        "text": "#14171A",
+        "muted": "#595E66",
+        "accent": "#D9461A",
+        "secondary": "#1F4E5F"
+      },
+      "fonts": {
+        "display": "IBM Plex Sans Hebrew",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "תרשים זרימה סגור",
+      "concept": "שפה חזותית של שרטוט הנדסי על נייר בקרה חם, שבה קו זרימה רציף נקטע בנקודת הכשל ומתאחה מחדש בנקודת התיקון.",
+      "alternatives": [
+        "מוניטור טלמטריה כהה",
+        "דו״ח ביקורת פיננסי"
+      ],
+      "references": [
+        "Braun / Dieter Rams technical manuals",
+        "Swiss architectural drafting & control schematics"
+      ],
+      "mood": [
+        "engineered",
+        "decisive",
+        "transparent"
+      ],
+      "warmPaper": false,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 16.22432302495219,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "industrial-technical",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 4
+      }
+    },
+    {
+      "code": "97ecbbf399",
+      "variant": "gemini-4-neon",
+      "deck": "investor",
+      "rep": 1,
+      "seed": null,
+      "pal": {
+        "bg": "#F3F1EC",
+        "surface": "#E6E2D8",
+        "text": "#14171A",
+        "muted": "#555B61",
+        "accent": "#B83514",
+        "secondary": "#14171A"
+      },
+      "fonts": {
+        "display": "IBM Plex Sans Hebrew",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "לוח בקרת מסילות",
+      "concept": "מצגת שמעוצבת כמו לוח איתות הנדסי של רשת מסילות שווייצרית: שקט מוחלט, קו סנכרון אחד שמחבר מערכות, והדגשה אדומה־כתומה רק במקום שבו מתג נדרך או נסגר.",
+      "alternatives": [
+        "דוח שומה מוסדי",
+        "מסוף טלמטריה לילי"
+      ],
+      "references": [
+        "Swiss International Typographic Style (Josef Müller-Brockmann)",
+        "Braun industrial instrument panels (Dieter Rams)"
+      ],
+      "mood": [
+        "calibrated",
+        "industrial",
+        "unflinching"
+      ],
+      "warmPaper": false,
+      "rust": true,
+      "dark": false,
+      "paper": false,
+      "contrast": 15.938978343619349,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "industrial-technical",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 4
+      }
+    },
+    {
+      "code": "bbd0bde069",
+      "variant": "gpt",
+      "deck": "investor",
+      "rep": 2,
+      "seed": null,
+      "pal": {
+        "bg": "#F7F4EC",
+        "surface": "",
+        "text": "#202522",
+        "muted": "#565D55",
+        "accent": "#8B3525",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Miriam Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "קו החזרה לפעולה",
+      "concept": "המצגת בנויה כיומן תחזוקה פתוח: קו שנקטע מסמן עבודה שנעצרה, ותפר שחוזר ומחבר אותו מסמן תיקון שאפשר למדוד.",
+      "alternatives": [
+        "פנקס שעות אבודות",
+        "פרוטוקול מסירה"
+      ],
+      "references": [
+        "Industrial maintenance logbooks",
+        "Financial broadsheet data graphics"
+      ],
+      "mood": [
+        "measured",
+        "precise",
+        "assured"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 14.161848396748766,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "printed-paper",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 5
+      }
+    },
+    {
+      "code": "b3f678eba4",
+      "variant": "gemini-4-hydrogen",
+      "deck": "investor",
+      "rep": 2,
+      "seed": null,
+      "pal": {
+        "bg": "#F4F3EF",
+        "surface": "#EAE8E1",
+        "text": "#14171A",
+        "muted": "#555C63",
+        "accent": "#C93B1B",
+        "secondary": "#1F4E5F"
+      },
+      "fonts": {
+        "display": "IBM Plex Sans Hebrew",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "שרטוט מערכת של מהנדס ראשי",
+      "concept": "לוח מפרט הנדסי על נייר טכני חם, שבו קווי תשתית דקים מתארכים, נקטעים ומתחברים מחדש בדיוק כמו מנוע התיקון האוטונומי של FlowPulse AI.",
+      "alternatives": [
+        "מסוף טלמטריה לילי",
+        "ספר קופה של בנק השקעות"
+      ],
+      "references": [
+        "Braun / Dieter Rams technical instrument manuals",
+        "Swiss typographic engineering grids"
+      ],
+      "mood": [
+        "precise",
+        "industrial",
+        "composed"
+      ],
+      "warmPaper": false,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 16.20368725794389,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "industrial-technical",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 4
+      }
+    },
+    {
+      "code": "5da7d07c43",
+      "variant": "gemini-4-neon",
+      "deck": "investor",
+      "rep": 2,
+      "seed": null,
+      "pal": {
+        "bg": "#F4F2EC",
+        "surface": "#EAE6DC",
+        "text": "#121417",
+        "muted": "#525760",
+        "accent": "#C93616",
+        "secondary": "#1F3A52"
+      },
+      "fonts": {
+        "display": "IBM Plex Sans Hebrew",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "דף כיול תעשייתי",
+      "concept": "המצגת בנויה כדף כיול מודפס ממכשיר מדידה שווייצרי: נייר טכני בהיר, קו מדידה דק שנשבר בנקודת הכשל ומתיישר בתיקון, וטיפוגרפיה הנדסית שנותנת לנתונים לדבר בלי קישוט.",
+      "alternatives": [
+        "מוניטור חדר בקרה חשוך",
+        "דוח ביקורת פיננסית מודפס"
+      ],
+      "references": [
+        "Dieter Rams / Braun technical instrumentation manuals",
+        "Swiss International Typographic Style (Josef Müller-Brockmann)"
+      ],
+      "mood": [
+        "calibrated",
+        "authoritative",
+        "uncluttered"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 16.481681259538224,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "industrial-technical",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 4
+      }
+    },
+    {
+      "code": "92d238f138",
+      "variant": "gpt",
+      "deck": "investor",
+      "rep": 3,
+      "seed": null,
+      "pal": {
+        "bg": "#FAF7F0",
+        "surface": "",
+        "text": "#222521",
+        "muted": "#55564F",
+        "accent": "#9B3828",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Miriam Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "קו עם תפר",
+      "concept": "כמו בשרטוט תיקון, קו שנקטע וחובר מחדש ממחיש את הרגע שבו FlowPulse AI מחזירה תהליך לפעולה.",
+      "alternatives": [
+        "שעון נוכחות",
+        "ספר תחזוקה"
+      ],
+      "references": [
+        "Industrial maintenance drawings",
+        "Editorial financial charts"
+      ],
+      "mood": [
+        "precise",
+        "measured",
+        "assured"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 14.48936481727953,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "industrial-technical",
+        "motif": "line-rule",
+        "fit": 4,
+        "quality": 4
+      }
+    },
+    {
+      "code": "8c3ee8a5b8",
+      "variant": "gemini-4-hydrogen",
+      "deck": "investor",
+      "rep": 3,
+      "seed": null,
+      "pal": {
+        "bg": "#F4F3EF",
+        "surface": "#EAE8E1",
+        "text": "#121417",
+        "muted": "#525760",
+        "accent": "#C83E1B",
+        "secondary": "#1F4E5F"
+      },
+      "fonts": {
+        "display": "IBM Plex Sans Hebrew",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "גיליון כיול הנדסי",
+      "concept": "המצגת בנויה כגיליון מדידה וכיול של מהנדס מערכות, שבו הנתונים מונחים על רשת מדויקת וקו זרימה רציף מתקן את עצמו משקף לשקף.",
+      "alternatives": [
+        "חדר בקרה לילי",
+        "ספר חשבונות תפעולי"
+      ],
+      "references": [
+        "Swiss technical instrumentation (Braun / Dieter Rams)",
+        "Architectural engineering specification sheets"
+      ],
+      "mood": [
+        "precise",
+        "authoritative",
+        "unhurried"
+      ],
+      "warmPaper": false,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 16.61747812625601,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "industrial-technical",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 4
+      }
+    },
+    {
+      "code": "1b8600c004",
+      "variant": "gemini-4-neon",
+      "deck": "investor",
+      "rep": 3,
+      "seed": null,
+      "pal": {
+        "bg": "#F3F1EB",
+        "surface": "#E8E5DC",
+        "text": "#14171A",
+        "muted": "#525860",
+        "accent": "#C93616",
+        "secondary": "#1F4E5F"
+      },
+      "fonts": {
+        "display": "Miriam Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "מפת מעגל הנדסית",
+      "concept": "המצגת בנויה כשרטוט תפעולי של מערכת בקרה תעשייתית — קו תהליך רציף שנשבר בנקודת הכשל ומתאחה באמצעות תיקון אוטונומי, על נייר טכני בהיר עם סימון אות יחיד בכתום־ורמיליון.",
+      "alternatives": [
+        "פנקס ביקורת פיננסי",
+        "אוסצילוסקופ חדר בקרה"
+      ],
+      "references": [
+        "Dieter Rams / Braun industrial instrumentation",
+        "Swiss technical schematic manuals"
+      ],
+      "mood": [
+        "Engineered",
+        "Decisive",
+        "Tactile"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 15.929045273020378,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "industrial-technical",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 4
+      }
+    },
+    {
+      "code": "ee9cd05df5",
+      "variant": "gpt",
+      "deck": "training",
+      "rep": 1,
+      "seed": null,
+      "pal": {
+        "bg": "#F6F3EA",
+        "surface": "#E8E3D7",
+        "text": "#202823",
+        "muted": "#505B53",
+        "accent": "#14543E",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Frank Ruhl Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "שורת הטיפול",
+      "concept": "כל שקף הוא שורה ביומן טיפול ארגוני: מתחילים במצב, מסמנים את הפעולה הנדרשת, ומראים מה צריך להישאר כתוב כדי שמישהו אחר יוכל להמשיך.",
+      "alternatives": [
+        "לוח זמני תגובה",
+        "דלפק המסירה"
+      ],
+      "references": [
+        "Ruled operations ledgers",
+        "Editorial typography for public-service manuals"
+      ],
+      "mood": [
+        "precise",
+        "calm",
+        "accountable"
+      ],
+      "warmPaper": true,
+      "rust": false,
+      "dark": false,
+      "paper": true,
+      "contrast": 13.624302488291399,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "printed-paper",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 5
+      }
+    },
+    {
+      "code": "96ea271fe4",
+      "variant": "gemini-4-hydrogen",
+      "deck": "training",
+      "rep": 1,
+      "seed": null,
+      "pal": {
+        "bg": "#F5F3EE",
+        "surface": "#EAE6DC",
+        "text": "#14181F",
+        "muted": "#4E5866",
+        "accent": "#C93B1B",
+        "secondary": "#1D426A"
+      },
+      "fonts": {
+        "display": "Miriam Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "כרטיס הבטיחות של תא הטייס",
+      "concept": "המצגת בנויה כמו כרטיס תפעול ובטיחות קשיח מתא הטייס: כל נוהל מופיע כסעיף ממוספר עם תג דחיפות ברור, בלי קישוטים ובלי ניחושים.",
+      "alternatives": [
+        "שילוט מסוף תחבורה",
+        "יומן חדר בקרה"
+      ],
+      "references": [
+        "Aviation Quick Reference Handbook (QRH) & Safety Cards",
+        "Massimo Vignelli NYC Transit Graphics Standards Manual"
+      ],
+      "mood": [
+        "authoritative",
+        "tactile",
+        "urgent-when-needed"
+      ],
+      "warmPaper": false,
+      "rust": true,
+      "dark": false,
+      "paper": false,
+      "contrast": 16.04609429284799,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "printed-paper",
+        "motif": "stamp-mark-label",
+        "fit": 4,
+        "quality": 4
+      }
+    },
+    {
+      "code": "041b592d61",
+      "variant": "gemini-4-neon",
+      "deck": "training",
+      "rep": 1,
+      "seed": null,
+      "pal": {
+        "bg": "#F4F2EC",
+        "surface": "#E7E3D9",
+        "text": "#16191D",
+        "muted": "#525863",
+        "accent": "#C93218",
+        "secondary": "#1E3A5F"
+      },
+      "fonts": {
+        "display": "Miriam Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "ספר תפעול לתא טייס",
+      "concept": "מדריך תפעול מהיר (QRH) בסגנון תא טייס: נייר עבודה מאט, אינדקס לשוניות ממוספר וסימון כתום-איתות אחד שמבודד את פעולת החובה ברגע האמת.",
+      "alternatives": [
+        "יומן משמרת וחותמות ארכיון",
+        "שילוט הכוונה בתחבורה ציבורית"
+      ],
+      "references": [
+        "Aviation Quick Reference Handbook (QRH) checklists",
+        "Dieter Rams / Braun technical instruction manuals"
+      ],
+      "mood": [
+        "authoritative",
+        "tactile",
+        "unhurried-precision"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 15.751584455154484,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "printed-paper",
+        "motif": "numbering-sequence",
+        "fit": 5,
+        "quality": 4
+      }
+    },
+    {
+      "code": "53273f1722",
+      "variant": "gpt",
+      "deck": "training",
+      "rep": 2,
+      "seed": null,
+      "pal": {
+        "bg": "#F6F1E7",
+        "surface": "#EAE2D3",
+        "text": "#202720",
+        "muted": "#515A50",
+        "accent": "#8F351F",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Frank Ruhl Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "העותק שנשאר",
+      "concept": "המצגת בנויה כפנקס עם עותק תפעולי: מעל קו התלישה רואים מה קורה עכשיו, ומתחתיו רואים מה נרשם, איפה ולמי.",
+      "alternatives": [
+        "לוח היציאות",
+        "קלסר עם סימניות"
+      ],
+      "references": [
+        "Carbonless duplicate forms",
+        "Editorial specimen sheets"
+      ],
+      "mood": [
+        "matter-of-fact",
+        "tactile",
+        "composed"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 13.591886743693923,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "printed-paper",
+        "motif": "cut-tear-perforation",
+        "fit": 5,
+        "quality": 5
+      }
+    },
+    {
+      "code": "54a882e5b1",
+      "variant": "gemini-4-hydrogen",
+      "deck": "training",
+      "rep": 2,
+      "seed": null,
+      "pal": {
+        "bg": "#F6F4EF",
+        "surface": "#EAE6DD",
+        "text": "#14181D",
+        "muted": "#525B66",
+        "accent": "#BF3612",
+        "secondary": "#234B6E"
+      },
+      "fonts": {
+        "display": "IBM Plex Sans Hebrew",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "מדריך תפעול מהיר",
+      "concept": "ספרון הוראות תפעול ממוספר בסגנון מדריכי בטיחות וטיסה, שבו כל כלל הוא פרוטוקול פעולה חד.",
+      "alternatives": [
+        "לוח שיגור של מוקד תפעול",
+        "תיק מדורג עם חותמות תקינה"
+      ],
+      "references": [
+        "Swiss Technical Manuals (Braun / Rams)",
+        "Aviation Quick Reference Handbook (QRH)"
+      ],
+      "mood": [
+        "authoritative",
+        "precise",
+        "tactile"
+      ],
+      "warmPaper": false,
+      "rust": true,
+      "dark": false,
+      "paper": false,
+      "contrast": 16.21644505598528,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "printed-paper",
+        "motif": "line-rule",
+        "fit": 4,
+        "quality": 4
+      }
+    },
+    {
+      "code": "c36dedee30",
+      "variant": "gemini-4-neon",
+      "deck": "training",
+      "rep": 2,
+      "seed": null,
+      "pal": {
+        "bg": "#F5F2EB",
+        "surface": "#EAE5D9",
+        "text": "#16181A",
+        "muted": "#52585E",
+        "accent": "#BA3616",
+        "secondary": "#1F3A4B"
+      },
+      "fonts": {
+        "display": "Miriam Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "כרטסת תא טייס (QRH)",
+      "concept": "מדריך פעולה מהירה של תא טייס: נייר עבודה חם ונטול סנוור, קווי חלוקה חדים וצבע התרעה שמופיע רק ברגע שחייבים לפעול מיד.",
+      "alternatives": [
+        "שילוט הכוונה של תחנת רכבת",
+        "תיקיית תיוק עם לשוניות אינדקס"
+      ],
+      "references": [
+        "Aviation Quick Reference Handbook (QRH)",
+        "Swiss-Israeli technical wayfinding and industrial manuals"
+      ],
+      "mood": [
+        "operational",
+        "alert",
+        "grounded"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 15.922036898012305,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "printed-paper",
+        "motif": "line-rule",
+        "fit": 4,
+        "quality": 4
+      }
+    },
+    {
+      "code": "137db656fb",
+      "variant": "gpt",
+      "deck": "training",
+      "rep": 3,
+      "seed": null,
+      "pal": {
+        "bg": "#F7F4EA",
+        "surface": "#EDE7D9",
+        "text": "#1E2724",
+        "muted": "#49544E",
+        "accent": "#9D3C21",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Frank Ruhl Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "קו הרישום",
+      "concept": "ספר הנהלים נראה כמו יומן תפעול פתוח: רואים מה מפעיל כל נוהל, מה עושים עכשיו ומה נשאר רשום למי שממשיך.",
+      "alternatives": [
+        "לוח ניתוב",
+        "תיק מסירה"
+      ],
+      "references": [
+        "ruled operations logbooks",
+        "editorial instruction manuals"
+      ],
+      "mood": [
+        "practical",
+        "composed",
+        "decisive"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 13.920341507730507,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "printed-paper",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 5
+      }
+    },
+    {
+      "code": "0ce903b40d",
+      "variant": "gemini-4-hydrogen",
+      "deck": "training",
+      "rep": 3,
+      "seed": null,
+      "pal": {
+        "bg": "#F4F3EE",
+        "surface": "#EAE8E0",
+        "text": "#12161B",
+        "muted": "#4E5661",
+        "accent": "#C93617",
+        "secondary": "#1F4E79"
+      },
+      "fonts": {
+        "display": "Miriam Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "אוגדן תקנים הנדסי",
+      "concept": "מדריך תפעול בנוי כמו אוגדן תקנים מחייב: גריד מספרי קשיח, קווי הפרדה דקים וסימון אדום שמור רק לרגעי אמת.",
+      "alternatives": [
+        "חדר בקרה כהה",
+        "ארכיון כרטיסיות פיזי"
+      ],
+      "references": [
+        "Massimo Vignelli NYC Transit Graphics Standards Manual",
+        "Braun / Dieter Rams technical operating instructions"
+      ],
+      "mood": [
+        "authoritative",
+        "precise",
+        "uncluttered"
+      ],
+      "warmPaper": false,
+      "rust": true,
+      "dark": false,
+      "paper": false,
+      "contrast": 16.346368440761985,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "printed-paper",
+        "motif": "line-rule",
+        "fit": 4,
+        "quality": 4
+      }
+    },
+    {
+      "code": "4d5811ed2d",
+      "variant": "gemini-4-neon",
+      "deck": "training",
+      "rep": 3,
+      "seed": null,
+      "pal": {
+        "bg": "#F3F0E8",
+        "surface": "#E7E2D6",
+        "text": "#16181A",
+        "muted": "#52575C",
+        "accent": "#C83714",
+        "secondary": "#2B4C59"
+      },
+      "fonts": {
+        "display": "Miriam Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "ספר בד״ח ארגוני",
+      "concept": "מדריך תפעול חיוני בהשראת ספר בד״ח תעופתי — כל שקף הוא עמוד הוראות מדויק שאפשר לסמוך עליו ברגע האמת.",
+      "alternatives": [
+        "לוח בקרה תעשייתי",
+        "יומן משמרת כרוך"
+      ],
+      "references": [
+        "Aviation Quick Reference Handbooks (QRH)",
+        "Swiss technical manuals & Israeli modernist signage"
+      ],
+      "mood": [
+        "authoritative",
+        "operational",
+        "calm-under-pressure"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": false,
+      "contrast": 15.631477992974409,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "printed-paper",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 4
+      }
+    },
+    {
+      "code": "42de85914f",
+      "variant": "gpt",
+      "deck": "spike",
+      "rep": 1,
+      "seed": null,
+      "pal": {
+        "bg": "#F7F3E8",
+        "surface": "#EAE3D4",
+        "text": "#231F1A",
+        "muted": "#5C594F",
+        "accent": "#9B3D25",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Karantina",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "ספח השעות",
+      "concept": "כל שקף נראה כמו תלוש שעות שבועי של עסק קטן, עם קו ניקוב שמסמן מה נשאר בידי הצוות ומה אפשר לתלוש מהשבוע ולהעביר לאוטומציה.",
+      "alternatives": [
+        "לוח ההזמנות",
+        "שבוע על סרגל"
+      ],
+      "references": [
+        "Perforated weekly timesheets",
+        "Editorial data typography"
+      ],
+      "mood": [
+        "hands-on",
+        "measured",
+        "decisive"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 14.76970084328345,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "printed-paper",
+        "motif": "cut-tear-perforation",
+        "fit": 5,
+        "quality": 5
+      }
+    },
+    {
+      "code": "b6bb4bfc5c",
+      "variant": "gemini-4-hydrogen",
+      "deck": "spike",
+      "rep": 1,
+      "seed": null,
+      "pal": {
+        "bg": "#F6F2EA",
+        "surface": "#EDE6D8",
+        "text": "#1B1815",
+        "muted": "#5E574E",
+        "accent": "#B8421E",
+        "secondary": "#2B4C48"
+      },
+      "fonts": {
+        "display": "Frank Ruhl Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "שולחן העבודה שלפני הפתיחה",
+      "concept": "הרגע השקט שלפני פתיחת העסק בבוקר — נייר עבודה חם, סדר ידני מדויק וחותמת אחת שמסמנת מה כבר עובד לבד.",
+      "alternatives": [
+        "סרט הקופה והפנקס",
+        "לוח המשמרות המגנטי"
+      ],
+      "references": [
+        "Kinfolk editorial warmth",
+        "Swiss tabular docket clarity"
+      ],
+      "mood": [
+        "tactile",
+        "unhurried",
+        "authoritative"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 15.830120666858873,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "printed-paper",
+        "motif": "line-rule",
+        "fit": 4,
+        "quality": 4
+      }
+    },
+    {
+      "code": "b59d54dd61",
+      "variant": "gemini-4-neon",
+      "deck": "spike",
+      "rep": 1,
+      "seed": null,
+      "pal": {
+        "bg": "#F5F0E6",
+        "surface": "#EAE2D3",
+        "text": "#1A1917",
+        "muted": "#59544C",
+        "accent": "#B8321A",
+        "secondary": "#234B45"
+      },
+      "fonts": {
+        "display": "Frank Ruhl Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "פנקס ההזמנות של הבוקר",
+      "concept": "פנקס עבודה פיזי של בית עסק קטן שמתנקה מרעש הניירת ונשאר רק עם השורות החשובות וחותמת דיו אחת.",
+      "alternatives": [
+        "מפת קווים שכונתית",
+        "שולחן נגרייה באור ראשון"
+      ],
+      "references": [
+        "Mid-century commercial ledger and receipt typography",
+        "Swiss editorial minimalism on warm uncoated paper"
+      ],
+      "mood": [
+        "grounded",
+        "uncluttered",
+        "decisive"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 15.467612191259985,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "printed-paper",
+        "motif": "line-rule",
+        "fit": 4,
+        "quality": 4
+      }
+    },
+    {
+      "code": "eb8678a820",
+      "variant": "gpt",
+      "deck": "spike",
+      "rep": 2,
+      "seed": null,
+      "pal": {
+        "bg": "#F8F3E7",
+        "surface": "#EFE5D3",
+        "text": "#251E19",
+        "muted": "#60534A",
+        "accent": "#A13421",
+        "secondary": "#85786A"
+      },
+      "fonts": {
+        "display": "Suez One",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "פנקס השעות",
+      "concept": "פנקס עבודה שנקרע לאורך שורת ניקוב: מה שהצוות עדיין עושה ביד נשאר על הדף, ומה שעבר לאוטומציה מפנה מקום.",
+      "alternatives": [
+        "מסילת ההזמנות",
+        "חותמת השעה"
+      ],
+      "references": [
+        "Small-shop tear-off order pads",
+        "Letterpress bookkeeping forms"
+      ],
+      "mood": [
+        "tactile",
+        "matter-of-fact",
+        "unburdened"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 14.83517636816653,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "printed-paper",
+        "motif": "cut-tear-perforation",
+        "fit": 5,
+        "quality": 5
+      }
+    },
+    {
+      "code": "d346308899",
+      "variant": "gemini-4-hydrogen",
+      "deck": "spike",
+      "rep": 2,
+      "seed": null,
+      "pal": {
+        "bg": "#F6F2EA",
+        "surface": "#EDE6D8",
+        "text": "#1C1917",
+        "muted": "#5C544B",
+        "accent": "#B83B18",
+        "secondary": "#2E4A3E"
+      },
+      "fonts": {
+        "display": "Frank Ruhl Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "לוח התכנון של פתיחת הבוקר",
+      "concept": "מחברת העבודה ולוח השעם של בעל העסק רגע לפני שהלקוחות נכנסים, שבהם סימון אחד בעיפרון אדום מפריד בין מה שדורש ידיים למה שיכול לרוץ לבד.",
+      "alternatives": [
+        "שעון העצר של קו הייצור",
+        "המשרד הנקי של יום שישי"
+      ],
+      "references": [
+        "Editorial print ledger",
+        "Swiss typographic grid with warm craft paper"
+      ],
+      "mood": [
+        "tactile",
+        "grounded",
+        "decisive"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 15.66249335317763,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "printed-paper",
+        "motif": "line-rule",
+        "fit": 4,
+        "quality": 4
+      }
+    },
+    {
+      "code": "e0e67fa3e1",
+      "variant": "gemini-4-neon",
+      "deck": "spike",
+      "rep": 2,
+      "seed": null,
+      "pal": {
+        "bg": "#F4EFE6",
+        "surface": "#E9E1D2",
+        "text": "#191816",
+        "muted": "#59544C",
+        "accent": "#BC2E18",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Frank Ruhl Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "כרטיס העבודה המוחתם",
+      "concept": "עולם של טפסי עבודה ויומני שעות מבית מלאכה אמיתי, שבהם הרעש הידני מתפנה ומשאיר נייר נקי עם חותמת אדומה אחת של 'בוצע'.",
+      "alternatives": [
+        "צג ההזמנות של המטבח",
+        "לוח השעם של המשרד"
+      ],
+      "references": [
+        "Mid-century workshop job tickets and accounting ledgers",
+        "Swiss editorial print typography on uncoated warm paper"
+      ],
+      "mood": [
+        "tactile",
+        "grounded",
+        "unhurried"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 15.491941560854068,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "printed-paper",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 4
+      }
+    },
+    {
+      "code": "13183c3b0f",
+      "variant": "gpt",
+      "deck": "spike",
+      "rep": 3,
+      "seed": null,
+      "pal": {
+        "bg": "#F8F3E9",
+        "surface": "#EFE5D5",
+        "text": "#231D18",
+        "muted": "#63584D",
+        "accent": "#A33421",
+        "secondary": "#B5A79A"
+      },
+      "fonts": {
+        "display": "Karantina",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "מסילת הפתקים",
+      "concept": "יום העבודה נראה כמו מסילת הזמנות מעל הדלפק: ההזמנות נשארות, אבל פתקי ההקלדה הידנית נשלפים ומשאירים מקום פנוי.",
+      "alternatives": [
+        "יומן שהתרווח",
+        "פנקס ההעתקות"
+      ],
+      "references": [
+        "Bakery order-ticket rails",
+        "Editorial information graphics"
+      ],
+      "mood": [
+        "hands-on",
+        "warm",
+        "matter-of-fact"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 15.065185567055453,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "printed-paper",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 4
+      }
+    },
+    {
+      "code": "bc915ddaa0",
+      "variant": "gemini-4-hydrogen",
+      "deck": "spike",
+      "rep": 3,
+      "seed": null,
+      "pal": {
+        "bg": "#F6F3EC",
+        "surface": "#EDE8DD",
+        "text": "#1A1816",
+        "muted": "#5E5850",
+        "accent": "#BD3B18",
+        "secondary": "#D6CFC2"
+      },
+      "fonts": {
+        "display": "Frank Ruhl Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "שולחן הבוקר שלפני הפתיחה",
+      "concept": "ספר החשבונות הפיזי של בעל העסק רגע לפני שהדלת נפתחת: נייר חם, דיו כהה וחותמת טרקוטה שמסמנת רק את מה שבאמת חשוב.",
+      "alternatives": [
+        "כרטיס נוכחות תעשייתי",
+        "לוח השעם שבמטבח"
+      ],
+      "references": [
+        "Editorial ledger typography",
+        "Warm documentary print"
+      ],
+      "mood": [
+        "tactile",
+        "grounded",
+        "unhurried"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 15.975926611991845,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "printed-paper",
+        "motif": "stamp-mark-label",
+        "fit": 4,
+        "quality": 4
+      }
+    },
+    {
+      "code": "072c6658a5",
+      "variant": "gemini-4-neon",
+      "deck": "spike",
+      "rep": 3,
+      "seed": null,
+      "pal": {
+        "bg": "#F5F1E8",
+        "surface": "#ECE6D9",
+        "text": "#1B1A17",
+        "muted": "#5C574E",
+        "accent": "#B83214",
+        "secondary": "#D6CEBE"
+      },
+      "fonts": {
+        "display": "Frank Ruhl Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "פנקס העבודה המוחתם",
+      "concept": "פנקס הזמנות מודפס של עסק קטן: נייר קרם חם, קווי הפרדה דקים של ספר חשבונות וחותמת דיו אדומה שמסמנת רק את מה שכבר עובד לבד.",
+      "alternatives": [
+        "לוח השעם במשרד האחורי",
+        "כרטיס הנוכחות השוויצרי"
+      ],
+      "references": [
+        "Japanese stationery and printed shop ledgers",
+        "Independent print editorial design (Monocle / Kinfolk utility)"
+      ],
+      "mood": [
+        "grounded",
+        "unhurried",
+        "decisive"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 15.438262891515189,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "printed-paper",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 4
+      }
+    },
+    {
+      "code": "3de6947a03",
+      "variant": "gpt",
+      "deck": "cafe",
+      "rep": 1,
+      "seed": null,
+      "pal": {
+        "bg": "#F5F0E6",
+        "surface": "",
+        "text": "#1F3D2B",
+        "muted": "#4D6053",
+        "accent": "#C67D5B",
+        "secondary": "#B88B58"
+      },
+      "fonts": {
+        "display": "Frank Ruhl Libre",
+        "text": "Assistant"
+      },
+      "name": "מפס החצייה לשפת השולחן",
+      "concept": "קו הבוקר של Verdant מתחיל כפס שחוצים בתל אביב והופך לשפת השולחן שנשארים לידו.",
+      "alternatives": [
+        "יומן אצוות שבועי",
+        "מיד ליד"
+      ],
+      "references": [
+        "Observational food and place photography",
+        "Independent food magazine art direction"
+      ],
+      "mood": [
+        "unhurried",
+        "tactile",
+        "neighborly"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": false,
+      "contrast": 10.501375121056663,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "architecture-space",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 5
+      }
+    },
+    {
+      "code": "8a976616eb",
+      "variant": "gemini-4-hydrogen",
+      "deck": "cafe",
+      "rep": 1,
+      "seed": null,
+      "pal": {
+        "bg": "#F5F0E6",
+        "surface": "#ECE4D6",
+        "text": "#1F3D2B",
+        "muted": "#4A5D50",
+        "accent": "#C67D5B",
+        "secondary": "#B88B58"
+      },
+      "fonts": {
+        "display": "Frank Ruhl Libre",
+        "text": "Assistant"
+      },
+      "name": "כרטיסיית הקלייה שעל שולחן הטרוורטין",
+      "concept": "שפה של כרטיסיות קלייה שבועיות ותפריט בוקר מודפס על נייר שמנת עבה, המונחות על אבן טרוורטין באור תל אביבי טבעי.",
+      "alternatives": [
+        "מוסף הבוקר השכונתי",
+        "מונוגרפיה של חלל ואור"
+      ],
+      "references": [
+        "Kinfolk editorial print layout",
+        "Japanese specialty roastery packaging and batch cards"
+      ],
+      "mood": [
+        "tactile",
+        "unhurried",
+        "sunlit"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 10.501375121056663,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "printed-paper",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 4
+      }
+    },
+    {
+      "code": "daa96f7c89",
+      "variant": "gemini-4-neon",
+      "deck": "cafe",
+      "rep": 1,
+      "seed": null,
+      "pal": {
+        "bg": "#F5F0E6",
+        "surface": "#EAE1D3",
+        "text": "#1F3D2B",
+        "muted": "#4F6355",
+        "accent": "#C67D5B",
+        "secondary": "#B88B58"
+      },
+      "fonts": {
+        "display": "Frank Ruhl Libre",
+        "text": "Assistant"
+      },
+      "name": "סף הבוקר",
+      "concept": "המצגת בנויה כמעבר דרך החלונות הקשתיים של Verdant — מהרחוב התל אביבי החפוז אל אור הבוקר השקט שעל שולחן האלון והטרוורטין.",
+      "alternatives": [
+        "כרטיסיית אצווה מהקלייה",
+        "מונוגרף קרמיקה ולילה"
+      ],
+      "references": [
+        "Mediterranean architectural editorial (Kinfolk / Cereal)",
+        "Tel Aviv modernist plaster and craft monographs"
+      ],
+      "mood": [
+        "sunlit",
+        "unhurried",
+        "tactile"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 10.501375121056663,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "architecture-space",
+        "motif": "geometric-shape",
+        "fit": 5,
+        "quality": 5
+      }
+    }
+  ]
+}

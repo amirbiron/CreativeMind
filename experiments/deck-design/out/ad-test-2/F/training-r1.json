@@ -1,0 +1,122 @@
+{
+  "name_he": "פס הפעולה",
+  "concept_he": "כל נוהל נראה כמו רישום ביומן תפעול: פס אחד מוביל מרגע ההחלטה אל הפעולה, הערוץ או הרישום שמאפשרים להמשיך.",
+  "rationale_he": "העובדים צריכים לזהות מה לעשות בזמן אמת, לא לשנן את ספר הנהלים. פס הפעולה מחבר בין דברים שקל להפריד בטעות: שיחה דחופה והרישום שבא אחריה, כרטיס קריטי וזמן התגובה הראשונית, בדיקת תוצר ומסירת משימה פתוחה. הגריד השווייצרי שומר על קריאה מהירה; קטעי התיעוד הקצרים גורמים למצגת להיראות כמו העבודה עצמה.",
+  "alternatives": [
+    {
+      "name_he": "מרכזיית החלטות",
+      "concept_he": "מפת ניתוב שבה כל מצב מוביל לערוץ הנכון; היא מחדדת למי פונים, אבל נותנת פחות מקום למה שנשאר מתועד אחרי הפנייה."
+    },
+    {
+      "name_he": "לוח משמרת",
+      "concept_he": "לוח עבודה שמציב זו לצד זו פעולות מתוכננות, דחופות ופתוחות; הוא מבליט את שאלת התזמון, אבל פחות מתאים להבהרה בכתב ולשמירה על מידע בערוץ מאושר."
+    }
+  ],
+  "mood": [
+    "procedural",
+    "calm",
+    "decisive"
+  ],
+  "references": [
+    "Swiss editorial modernism",
+    "Shift-log typography"
+  ],
+  "palette": {
+    "background": "#F8F5ED",
+    "surface": "#EBE6DA",
+    "text": "#202622",
+    "text_muted": "#4F5A53",
+    "accent": "#8D370C"
+  },
+  "type": {
+    "display_font": "Suez One",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": 104,
+      "title": 64,
+      "body": 36,
+      "caption": 24
+    },
+    "weights": {
+      "display": 400,
+      "title": 400,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.08,
+      "title": 1.12,
+      "body": 1.36,
+      "caption": 1.3
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 96,
+    "gutter": 24
+  },
+  "motif": {
+    "description_he": "פס אופקי דק שנקרא מימין לשמאל ונקטע בנקודה שבה הנוהל מחייב פעולה. מתחילים בפינה הימנית העליונה ויורדים אל הפס; כשיש רצף, הצעד הבא מופיע משמאל.",
+    "usage": "On quiet slides, use one short break and a single text fragment. For sequences, label only meaningful changes in time, channel, or ownership. At peaks, widen the break and enlarge the required action or threshold. Reserve the accent for one active point per slide; reinforce it with an explicit label and the physical break, not color alone."
+  },
+  "imagery": {
+    "style_he": "בלי תצלומים ובלי איורים. מציגים קטעים מבוימים מתוך העבודה — בקשת הבהרה, כרטיס, רישום החלטה או שורת מסירה — כטקסט חי וקווים דקים על הגריד. בהודעה החשודה מדגימים רק את פעולת הדיווח, בלי קישור או קובץ פעיל.",
+    "prompt_prefix_en": "For schematic reference only: flat two-dimensional editorial study of a cropped workplace record, warm paper ground, dark ink, right-to-left reading direction, thin interrupted horizontal rule, one restrained burnt-orange action marker, generous whitespace; leave all typesetting to the designer.",
+    "avoid": [
+      "Photography and stock illustrations",
+      "Full application screenshots or invented product chrome",
+      "Generated Hebrew lettering",
+      "Decorative icons and realistic active links or attachments"
+    ]
+  },
+  "signature_move_he": "קוטעים את הפס ומכניסים לרווח שנוצר את מה שהעובד צריך לזהות או לבצע: בקשת הבהרה, ״דיווח״ או ״תגובה ראשונית״. בפנייה קריטית, ״תגובה ראשונית לפנייה קריטית״ ו־״15 דקות״ יושבים באותו רווח ונקראים כיחידה אחת. פתרון הפנייה נשאר תחנה נפרדת בהמשך הפס.",
+  "composition_range": [
+    {
+      "idea": "A short right-aligned rule interrupted by a single realistic line of text, with open space beyond it.",
+      "use_for": "Quiet openings and explicit pauses before action."
+    },
+    {
+      "idea": "A right-to-left timeline with unequal intervals and plain-language time labels; show no proportional scale unless the data supports it.",
+      "use_for": "Onboarding deadlines and comparisons between advance notice, same-day notice, and immediate contact."
+    },
+    {
+      "idea": "Two offset record fragments joined by the same rule: one captures the contact, the other captures what remains on record.",
+      "use_for": "Distinguishing urgent conversations from documentation, or showing what makes a handoff usable."
+    },
+    {
+      "idea": "An enlarged break for a single action or metric, with its qualifier attached. Size the area for the full label, not for the current number of digits.",
+      "use_for": "Decision turns and high-energy evidence, including reporting a suspicious message and the initial-response threshold."
+    },
+    {
+      "idea": "One scenario on the right feeding a staggered stack of three observable outcomes, without implying a required sequence.",
+      "use_for": "Live practice: the facilitator can check that a ticket was opened, a suspicious message was reported, and a follow-up task was documented."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F8F5ED",
+    "--c-surface": "#EBE6DA",
+    "--c-text": "#202622",
+    "--c-muted": "#4F5A53",
+    "--c-accent": "#8D370C",
+    "--f-display": "Suez One",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "104px",
+    "--s-title": "64px",
+    "--s-body": "36px",
+    "--s-caption": "24px",
+    "--w-display": "400",
+    "--w-title": "400",
+    "--w-body": "400",
+    "--w-emphasis": "600",
+    "--w-caption": "400",
+    "--lh-display": "1.08",
+    "--lh-title": "1.12",
+    "--lh-body": "1.36",
+    "--lh-caption": "1.3",
+    "--grid-columns": "12",
+    "--grid-margin": "96px",
+    "--grid-gutter": "24px",
+    "--grid-column-width": "122px",
+    "--motif-rule-width": "2px"
+  }
+}

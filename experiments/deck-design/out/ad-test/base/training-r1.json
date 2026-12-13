@@ -1,0 +1,122 @@
+{
+  "name_he": "שורת הטיפול",
+  "concept_he": "כל שקף הוא שורה ביומן טיפול ארגוני: מתחילים במצב, מסמנים את הפעולה הנדרשת, ומראים מה צריך להישאר כתוב כדי שמישהו אחר יוכל להמשיך.",
+  "rationale_he": "ספר נהלים מחייב צריך לעזור לעובדים להחליט מה לעשות, לא רק לזכור סעיפים. יומן הטיפול נותן לערוץ, למועד ולתיעוד מקומות קבועים בלי להציג אותם כרשימת בדיקה בכל שקף. כך קל לראות, למשל, ששיחה דחופה מתחילה טיפול אבל לא מחליפה את רישום ההחלטה.",
+  "alternatives": [
+    {
+      "name_he": "לוח זמני תגובה",
+      "concept_he": "ציר זמן שמבדיל בין מה שמתכננים מראש, מה שמשלימים עד מועד נתון ומה שעושים מיד; הוא חד בהוראת דחיפות, אבל נותן פחות מקום לבחירת הערוץ ולתיעוד."
+    },
+    {
+      "name_he": "דלפק המסירה",
+      "concept_he": "כל נוהל מוצג כמסירה מאדם לאדם, עם אחריות ברורה להמשך; הוא מתאים לחפיפה ולתרגול, אבל פחות טבעי לפעולות אישיות כמו הפעלת 2FA."
+    }
+  ],
+  "mood": [
+    "precise",
+    "calm",
+    "accountable"
+  ],
+  "references": [
+    "Ruled operations ledgers",
+    "Editorial typography for public-service manuals"
+  ],
+  "palette": {
+    "background": "#F6F3EA",
+    "surface": "#E8E3D7",
+    "text": "#202823",
+    "text_muted": "#505B53",
+    "accent": "#14543E"
+  },
+  "type": {
+    "display_font": "Frank Ruhl Libre",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": 112,
+      "title": 64,
+      "body": 38,
+      "caption": 26
+    },
+    "weights": {
+      "display": 700,
+      "title": 700,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.06,
+      "body": 1.36
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 108,
+    "gutter": 24
+  },
+  "motif": {
+    "description_he": "קו רישום אופקי נפתח מימין, ומתחתיו מופיע שקע יחיד שמסמן את הפעולה או המועד שצריך לזכור. השקע תמיד מעוגן לתווית, לא לנקודה שרירותית בקו.",
+    "usage": "Start at the top right; read the title and then the ledger rule from right to left. Use a single short notch on quiet slides, a longer ruled sequence when order matters, and one enlarged notch at peaks. A notch marks the required action or deadline, never a completed state. Reserve the accent for that notch or its label, not both. Set Hebrew right-aligned with no tracking; isolate mixed-direction strings such as 2FA."
+  },
+  "imagery": {
+    "style_he": "ללא צילומים או איורים. הודעה, כרטיס פנייה ופתק מסירה נבנים מטקסט חי וקווי רישום. בדוגמת הדיוג ההודעה מסומנת כהדמיה, והדיווח הוא הפעולה היחידה שנראית זמינה.",
+    "prompt_prefix_en": "Flat editorial specimen of an internal operations ledger on warm off-white paper, with right-to-left alignment, fine horizontal rules, and a single deep-green action notch; no generated lettering. Use only for visual exploration; build final examples with live typography and vector rules.",
+    "avoid": [
+      "Stock photography",
+      "Vendor UI lookalikes",
+      "Generated Hebrew text",
+      "Plausable sender identities or clickable attachment controls in phishing examples",
+      "Decorative paper textures"
+    ]
+  },
+  "signature_move_he": "בשיא, הפעולה או המועד תופסים שורת רישום בגובה שלוש שורות רגילות. את ״15 דקות״, למשל, מצמידים ל״תגובה ראשונית לפנייה קריטית בלבד״ באותו תא; הפתרון והסגירה נשארים בהמשך המסלול. רוחב התא גמיש כדי שהערך והסייג יישארו יחד גם כשהנתון משתנה.",
+  "composition_range": [
+    {
+      "idea": "A short ledger entry with one notch and open space beyond it, making the pause before action visible.",
+      "use_for": "Quiet openings and written clarification."
+    },
+    {
+      "idea": "An uneven right-to-left ruled sequence. Space separates milestones; labels state the timing so spacing never implies a measured interval.",
+      "use_for": "Onboarding, absence reporting, and other timing comparisons."
+    },
+    {
+      "idea": "Two unequal entries on one shared rule, one for immediate contact and one for the written record that follows.",
+      "use_for": "Channel choice, verbal decisions, and handoffs."
+    },
+    {
+      "idea": "A neutral specimen beside one clearly marked action. All other interface elements stay inert and visually quiet.",
+      "use_for": "Recognition and choice, especially reporting a suspicious message."
+    },
+    {
+      "idea": "An expanded ledger row holds a large value with its qualifying label; the surrounding stages stay compact.",
+      "use_for": "Peak proof points where a response target must not be confused with resolution."
+    },
+    {
+      "idea": "One scenario leads into a vertical stack of checkable work outputs rather than three equal panels.",
+      "use_for": "Live practice with several observable actions."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F6F3EA",
+    "--c-surface": "#E8E3D7",
+    "--c-text": "#202823",
+    "--c-muted": "#505B53",
+    "--c-accent": "#14543E",
+    "--f-display": "Frank Ruhl Libre",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "112px",
+    "--s-title": "64px",
+    "--s-body": "38px",
+    "--s-caption": "26px",
+    "--w-display": "700",
+    "--w-title": "700",
+    "--w-body": "400",
+    "--w-caption": "500",
+    "--lh-display": "1.06",
+    "--lh-title": "1.12",
+    "--lh-body": "1.36",
+    "--lh-caption": "1.32",
+    "--grid-columns": "12",
+    "--grid-margin": "108px",
+    "--grid-gutter": "24px"
+  }
+}

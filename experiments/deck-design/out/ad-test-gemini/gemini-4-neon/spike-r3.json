@@ -1,0 +1,118 @@
+{
+  "name_he": "פנקס העבודה המוחתם",
+  "concept_he": "פנקס הזמנות מודפס של עסק קטן: נייר קרם חם, קווי הפרדה דקים של ספר חשבונות וחותמת דיו אדומה שמסמנת רק את מה שכבר עובד לבד.",
+  "rationale_he": "בעלי עסקים קטנים נרתעים מאסתטיקה של הייטק וקוד. עולם של נייר, דיו וחותמת מדבר בשפה היומיומית שלהם — מאפייה, קליניקה או סטודיו — והופך את האוטומציה ממשהו טכנולוגי ומאיים להקלה מוחשית על השולחן.",
+  "alternatives": [
+    {
+      "name_he": "לוח השעם במשרד האחורי",
+      "concept_he": "קולאז׳ חומרי של פתקים מוצמדים, נייר קראפט ומרקרים בכתב יד — נפסל כי העומס הוויזואלי סותר את הבטחת השקט והסדר שבמצגת."
+    },
+    {
+      "name_he": "כרטיס הנוכחות השוויצרי",
+      "concept_he": "רשת טבלאית חדה בשחור, לבן וצהוב תעשייתי בהשראת שעוני נוכחות — נפסל כי הוא קר ומפעלתי מדי לקהל של עסקים קטנים ואישיים."
+    }
+  ],
+  "mood": [
+    "grounded",
+    "unhurried",
+    "decisive"
+  ],
+  "references": [
+    "Japanese stationery and printed shop ledgers",
+    "Independent print editorial design (Monocle / Kinfolk utility)"
+  ],
+  "palette": {
+    "background": "#F5F1E8",
+    "surface": "#ECE6D9",
+    "text": "#1B1A17",
+    "text_muted": "#5C574E",
+    "accent": "#B83214",
+    "secondary": "#D6CEBE"
+  },
+  "type": {
+    "display_font": "Frank Ruhl Libre",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": "144px",
+      "title": "52px",
+      "body": "28px",
+      "caption": "20px"
+    },
+    "weights": {
+      "display": 700,
+      "title": 700,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.05,
+      "body": 1.38
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": "96px",
+    "gutter": "32px"
+  },
+  "motif": {
+    "description_he": "קו פנקס דק (1.5px) שמארגן כותרות, נתונים וצירים מימין לשמאל, לצד חותמת דיו אדומה ומספור טבולרי שמסמנים רק את נקודת השינוי.",
+    "usage": "On evidence and proof slides, fine 1.5px horizontal rules (#D6CEBE) structure rows, timelines, and rankings while the red stamp mark (#B83214) highlights only the automated group or milestone. On peak slides, rules strip back to a single bold anchor line so the giant figure and bare cream paper command the room."
+  },
+  "imagery": {
+    "style_he": "צילום דוקומנטרי-אדיטוריאלי באור בוקר טבעי וחם, בעדשת 50 מ״מ ובעומק שדה רדוד. מרקמים אמיתיים של עסק קטן — נייר, עץ, שעם, קמח וכוס קפה — בצבעוניות חמה ומאופקת שמתמזגת עם נייר הקרם של השקפים.",
+    "prompt_prefix_en": "Editorial documentary photography, warm natural early morning window light, 50mm lens, shallow depth of field, authentic small business workspace, muted warm cream and earth tones, tactile paper and wood textures, candid unposed moment, subtle 35mm film grain, ",
+    "avoid": [
+      "stock photo smiles or posed handshakes",
+      "blue tech overlays, holograms, or glowing circuits",
+      "neon or studio ring lighting",
+      "people pointing at laptops or dashboards",
+      "sterile corporate glass offices",
+      "gears, robots, or generic automation icons"
+    ]
+  },
+  "signature_move_he": "הצבע היחיד במצגת הוא דיו של חותמת אדומה (#B83214), והוא מופיע אך ורק במקום שבו העבודה הידנית נעלמת — ה-340%, צד ה׳אחרי׳ או שלוש המשימות המרכזיות — בעוד כל הרעש הידני נשאר בדיו שחור וגרפיט.",
+  "composition_range": [
+    {
+      "idea": "Monumental figure anchored on open cream paper with a single ledger hairline and a quiet explanatory title tucked along the right margin",
+      "use_for": "peak"
+    },
+    {
+      "idea": "Asymmetric RTL split: tight ruled ledger rows in dense ink on the right (before) contrasting with generous blank paper and a single red-stamped flow on the left (after)",
+      "use_for": "turn"
+    },
+    {
+      "idea": "Continuous RTL numbered ledger track across five stops paired with a sharp-cornered documentary photograph framed like a window on the left",
+      "use_for": "evidence"
+    },
+    {
+      "idea": "Grouped bar ranking where the top three items lock together in stamp red under one bracket, remaining items recede in faint rule gray, and a large serif pull-quote balances the opposite columns",
+      "use_for": "proof"
+    },
+    {
+      "idea": "Breathing statement page with 65% open paper, a right-aligned serif headline, and a small stamped section index above",
+      "use_for": "opening or transition"
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F5F1E8",
+    "--c-surface": "#ECE6D9",
+    "--c-text": "#1B1A17",
+    "--c-muted": "#5C574E",
+    "--c-accent": "#B83214",
+    "--c-secondary": "#D6CEBE",
+    "--f-display": "'Frank Ruhl Libre', serif",
+    "--f-text": "'IBM Plex Sans Hebrew', sans-serif",
+    "--s-display": "144px",
+    "--s-title": "52px",
+    "--s-body": "28px",
+    "--s-caption": "20px",
+    "--w-display": "700",
+    "--w-title": "700",
+    "--w-body": "400",
+    "--lh-display": "1.05",
+    "--lh-body": "1.38",
+    "--grid-columns": "12",
+    "--grid-margin": "96px",
+    "--grid-gutter": "32px"
+  }
+}

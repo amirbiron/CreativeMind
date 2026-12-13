@@ -1,0 +1,121 @@
+{
+  "name_he": "כרטסת תא טייס (QRH)",
+  "concept_he": "מדריך פעולה מהירה של תא טייס: נייר עבודה חם ונטול סנוור, קווי חלוקה חדים וצבע התרעה שמופיע רק ברגע שחייבים לפעול מיד.",
+  "rationale_he": "ספרי נהלים נופלים כמעט תמיד לאחד משני קצוות: מצגת ארגונית משעממת או כרטיסיות מעוגלות עם אייקונים שלא משדרות אחריות. השפה של מדריך תא טייס מתאימה בדיוק להדרכת עובדים חיה: היא שקטה, ברורה ומחייבת, ומעבירה מסר חד — בזמן אמת לא מנחשים אלא פועלים לפי סימון ברור.",
+  "alternatives": [
+    {
+      "name_he": "שילוט הכוונה של תחנת רכבת",
+      "concept_he": "רקע שחור עמוק עם טיפוגרפיה לבנה חדה ופסי צהוב-אזהרה שמסמנים מסלולי פעולה וצמתים."
+    },
+    {
+      "name_he": "תיקיית תיוק עם לשוניות אינדקס",
+      "concept_he": "קלסר עבודה פיזי עם לשוניות ממוספרות בצד ימין, כותרות עיתונאיות וחותמות אישור."
+    }
+  ],
+  "mood": [
+    "operational",
+    "alert",
+    "grounded"
+  ],
+  "references": [
+    "Aviation Quick Reference Handbook (QRH)",
+    "Swiss-Israeli technical wayfinding and industrial manuals"
+  ],
+  "palette": {
+    "background": "#F5F2EB",
+    "surface": "#EAE5D9",
+    "text": "#16181A",
+    "text_muted": "#52585E",
+    "accent": "#BA3616",
+    "secondary": "#1F3A4B"
+  },
+  "type": {
+    "display_font": "Miriam Libre",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": "88px",
+      "title": "48px",
+      "body": "28px",
+      "caption": "18px"
+    },
+    "weights": {
+      "display": 700,
+      "title": 700,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.08,
+      "body": 1.38
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": "88px",
+    "gutter": "28px"
+  },
+  "motif": {
+    "description_he": "מסילת אינדקס ונוהל בראש השקף: קו אופקי חד שמתחיל מימין בקוד נוהל מלבני ממוספר (01 עד 08) ותגית תפעול קצרה, ומייצר רצף התמצאות קבוע לאורך ההדרכה.",
+    "usage": "On quiet slides, render the rail as a 1px muted hairline with a calm carbon index block and generous breathing room. On normal slides, use a 2px solid rule with vertical hairline ticks to mark sequence gates or decision splits. On peak slides, thicken the rail into a 6px signal-vermilion bar or invert the top band to deep carbon ink with vermilion markers to signal urgency and live action."
+  },
+  "imagery": {
+    "style_he": "אם משלבים דימויים בעתיד, הם יהיו תרשימים טכניים חדים בקו אחיד או צילומי תקריב עיליים על משטח עבודה מט בגווני נייר ופחם, בלי פנים ובלי העמדות משרדיות.",
+    "prompt_prefix_en": "Overhead editorial still life on matte warm off-white paper surface, stark natural daylight, sharp architectural shadows, restrained palette of warm parchment, carbon black, and a single muted vermilion accent, technical manual aesthetic, clean minimal composition, high clarity --no people, no text, no icons",
+    "avoid": [
+      "smiling office workers or stock handshakes",
+      "glowing cyber security shields, padlocks, or blue matrix graphics",
+      "3D isometric illustrations or flat vector cartoons",
+      "glossy UI mockups with drop shadows or rounded glass panels"
+    ]
+  },
+  "signature_move_he": "פס פעולה מחייב בפינות חדות (0px): בכל שקף הפעולה האחת שהעובד נדרש לבצע ברגע האמת מבודדת בתוך רצועת נייר שקועה עם פס אנכי עבה של 6px בצדה הימני — בכחול תפעולי להרגל שגרתי מאושר, או באדום-כתום התרעה למקרי חירום, דיוג או תקלה קריטית.",
+  "composition_range": [
+    {
+      "idea": "Asymmetric Stop-Point: title anchored top-right across 7–8 columns, expansive open canvas, and a single sharp-edged operational slip anchored bottom-left.",
+      "use_for": "opening and quiet slides that introduce one clear pause or rule"
+    },
+    {
+      "idea": "Stepped Sequence Rail: an RTL horizontal progression line with hairline vertical ticks separating distinct time gates or escalating states.",
+      "use_for": "evidence slides showing onboarding order or urgency tiers from planned to immediate"
+    },
+    {
+      "idea": "Split-Moment Ledger: an asymmetric 5:7 vertical hairline split contrasting the live trigger on the right with the mandatory documented action on the left.",
+      "use_for": "evidence and turn slides where a real-time moment demands one specific operational response"
+    },
+    {
+      "idea": "Monumental Metric & Proof Rail: oversized display numeral in signal vermilion anchored right, paired with a crisp horizontal ticket path and a strict footnote strip beneath.",
+      "use_for": "peak proof slides centered on a single critical SLA or threshold"
+    },
+    {
+      "idea": "Structured Handoff Ledger: horizontal hairline rows (no enclosed boxes) laying out checked status, open action, and owner in scannable RTL order.",
+      "use_for": "quiet recap slides demonstrating clean operational handoffs"
+    },
+    {
+      "idea": "Operational Drill Board: a high-contrast header band framing one concrete scenario on the right, branching via crisp horizontal rules into numbered live actions on the left.",
+      "use_for": "peak ask slides that transition the room into active practice"
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F5F2EB",
+    "--c-surface": "#EAE5D9",
+    "--c-text": "#16181A",
+    "--c-muted": "#52585E",
+    "--c-accent": "#BA3616",
+    "--c-secondary": "#1F3A4B",
+    "--f-display": "'Miriam Libre', sans-serif",
+    "--f-text": "'IBM Plex Sans Hebrew', sans-serif",
+    "--s-display": "88px",
+    "--s-title": "48px",
+    "--s-body": "28px",
+    "--s-caption": "18px",
+    "--w-display": "700",
+    "--w-title": "700",
+    "--w-body": "400",
+    "--lh-display": "1.08",
+    "--lh-body": "1.38",
+    "--g-columns": "12",
+    "--g-margin": "88px",
+    "--g-gutter": "28px",
+    "--r-sharp": "0px"
+  }
+}

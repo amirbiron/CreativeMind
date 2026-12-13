@@ -1,0 +1,116 @@
+{
+  "name_he": "כרטיס העבודה המוחתם",
+  "concept_he": "עולם של טפסי עבודה ויומני שעות מבית מלאכה אמיתי, שבהם הרעש הידני מתפנה ומשאיר נייר נקי עם חותמת אדומה אחת של 'בוצע'.",
+  "rationale_he": "בעלי עסקים קטנים לא חיים בתוך מצגות הייטק אלא בין הזמנות, טפסים ומחברות עבודה. שפה שמדברת בשפת הנייר והדיו שלהם, ומראה איך קווי הרישום הצפופים נעלמים כשהאוטומציה נכנסת, הופכת את ההבטחה למוחשית ומיידית בלי להפחיד אותם בטכנולוגיה.",
+  "alternatives": [
+    {
+      "name_he": "צג ההזמנות של המטבח",
+      "concept_he": "עולם תעשייתי כהה של מסכי תפעול מנירוסטה וטיפוגרפיה טכנית בצהוב סימון, שמדגיש לחץ וקצב אבל עלול להרגיש קר ורחוק לבעלי עסקים."
+    },
+    {
+      "name_he": "לוח השעם של המשרד",
+      "concept_he": "אסתטיקה חמה של שעם, פתקים מודבקים וכתב יד, שמתחברת לאלתור היומיומי אבל מחמיצה את תחושת השקט והסדר שמביאה האוטומציה."
+    }
+  ],
+  "mood": [
+    "tactile",
+    "grounded",
+    "unhurried"
+  ],
+  "references": [
+    "Mid-century workshop job tickets and accounting ledgers",
+    "Swiss editorial print typography on uncoated warm paper"
+  ],
+  "palette": {
+    "background": "#F4EFE6",
+    "surface": "#E9E1D2",
+    "text": "#191816",
+    "text_muted": "#59544C",
+    "accent": "#BC2E18"
+  },
+  "type": {
+    "display_font": "Frank Ruhl Libre",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": 144,
+      "title": 56,
+      "body": 28,
+      "caption": 18
+    },
+    "weights": {
+      "display": 900,
+      "title": 700,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.02,
+      "body": 1.38
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 96,
+    "gutter": 32
+  },
+  "motif": {
+    "description_he": "קווי רישום דקים של כרטיס עבודה עם שנתות מדידה זעירות וסימון אינדקס מוחתם בפינה הימנית העליונה. הקווים מסמנים עומס ותהליך ידני, ונעלמים כשמגיעים לתוצאה השקטה.",
+    "usage": "On analytical and before-state slides, thin 1px ledger rules (#CFC6B6) structure zones and create subtle rhythmic density like a filled timecard. On peak slides and after-state zones, the rules drop away completely to leave open paper anchored by a single vermilion stamp mark or accent rule."
+  },
+  "imagery": {
+    "style_he": "צילום דוקומנטרי חם בפילם 35 מ\"מ באור בוקר טבעי מהחלון, שמתעד בעלי עסקים אמיתיים באמצע עבודה עם נייר, עץ וחומרים מוחשיים — בלי חיוכים מבוימים ובלי מסכים זוהרים.",
+    "prompt_prefix_en": "Editorial documentary photograph shot on 35mm Kodak Portra 400 film, warm natural early-morning window light, candid unposed moment in a real small business workspace, tactile materials like kraft paper, wood, and handwritten notes, muted warm cream and charcoal palette with subtle terracotta accents, shallow depth of field, authentic human concentration, ",
+    "avoid": [
+      "Stock photo smiles or posed eye contact",
+      "People pointing at laptops, tablets, or screens",
+      "Glowing digital interfaces, holograms, or neon blue-purple lighting",
+      "Sterile corporate glass offices",
+      "Robots, gears, light bulbs, or puzzle pieces"
+    ]
+  },
+  "signature_move_he": "מעבר הנייר המתנקה: האזורים שמייצגים עבודה ידנית מרושתים בקווי טופס דקים וצפופים כמו יומן עמוס, ואילו האזורים שמייצגים אוטומציה ותוצאה מוחקים את הקווים לגמרי ונפתחים למשטח נייר חם ורגוע עם נגיעה אדומה אחת שמסמנת 'טופל'.",
+  "composition_range": [
+    {
+      "idea": "Monumental right-weighted focal number in ultra-bold serif surrounded by vast unruled paper, grounded by a calm single-line title beneath a thin hairline rule.",
+      "use_for": "Peak slides and headline ROI statements"
+    },
+    {
+      "idea": "Asymmetric RTL split canvas: a tightly ruled, surface-tinted manual zone on the right contrasting sharply with an open, unruled calm zone on the left.",
+      "use_for": "Turn slides and before-and-after operational contrasts"
+    },
+    {
+      "idea": "Horizontal RTL progression line with numbered ticket-notches spanning the lower half, paired with an unframed documentary photograph anchored cleanly along the left columns.",
+      "use_for": "Evidence slides showing step-by-step processes"
+    },
+    {
+      "idea": "Grouped ranking chart where the dominant cluster is bound together in solid vermilion accent while remaining items recede into faint graphite ledger lines, balanced by an editorial serif pull-quote in the open space.",
+      "use_for": "Proof slides combining data dominance with a human voice"
+    },
+    {
+      "idea": "Editorial margin layout: large serif statement aligned right across 8 columns with 4 columns of pure empty paper on the left and a small stamped section index at top-right.",
+      "use_for": "Quiet transitions and closing takeaways"
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F4EFE6",
+    "--c-surface": "#E9E1D2",
+    "--c-text": "#191816",
+    "--c-muted": "#59544C",
+    "--c-accent": "#BC2E18",
+    "--c-rule": "#CFC6B6",
+    "--f-display": "'Frank Ruhl Libre', serif",
+    "--f-text": "'IBM Plex Sans Hebrew', sans-serif",
+    "--s-display": "144px",
+    "--s-title": "56px",
+    "--s-body": "28px",
+    "--s-caption": "18px",
+    "--w-display": "900",
+    "--w-title": "700",
+    "--w-body": "400",
+    "--lh-display": "1.02",
+    "--lh-body": "1.38",
+    "--grid-columns": "12",
+    "--grid-margin": "96px",
+    "--grid-gutter": "32px"
+  }
+}

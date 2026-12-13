@@ -1,0 +1,122 @@
+{
+  "name_he": "המִפְרק בקו",
+  "concept_he": "המצגת בנויה כמו חתך במסילת תפעול: רואים איפה הרצף נקטע, איך התיקון מחבר אותו מחדש ומה מתחיל לעבוד כשהקו נסגר.",
+  "rationale_he": "FlowPulse AI לא מוכרת עוד התראה. היא מוכרת את החזרה לעבודה שאחרי ההתראה. מִפְרק מכני קטן נותן להבדל הזה צורה שאפשר לזהות גם בלי לקרוא את השקף. כשהמצגת עוברת מהמוצר לנתונים, המחווה נסוגה: המשקיעים קוראים קודם את המדד, את תקופת המדידה ואת ההבחנה בין נתון דוגמה, אומדן ותחזית.",
+  "alternatives": [
+    {
+      "name_he": "חדר הבקרה אחרי הכשל",
+      "concept_he": "תצוגת בקרה שמסירה שכבה אחר שכבה עד שנשאר רק מה שחזר לעבוד; ישירה, אבל קרובה מדי לשפה של דשבורד מוצר."
+    },
+    {
+      "name_he": "המשמרת שנפתחה מחדש",
+      "concept_he": "פסי זמן מראים איפה העבודה הידנית תופסת מקום ואיפה הרצף חוזר; חזקה בסיפור התפעולי, פחות מתאימה להכנסות ולבקשת הגיוס."
+    }
+  ],
+  "mood": [
+    "precise",
+    "composed",
+    "decisive"
+  ],
+  "references": [
+    "Industrial sectional drawings",
+    "Financial editorial graphics"
+  ],
+  "palette": {
+    "background": "#101820",
+    "surface": "#1B2933",
+    "text": "#F5F8FA",
+    "text_muted": "#AEBFCB",
+    "accent": "#D4F75A"
+  },
+  "type": {
+    "display_font": "Miriam Libre",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": 144,
+      "title": 62,
+      "body": 38,
+      "caption": 28
+    },
+    "weights": {
+      "display": 700,
+      "title": 700,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.08,
+      "body": 1.38
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 108,
+    "gutter": 24
+  },
+  "motif": {
+    "description_he": "שני קטעי מסילה נגמרים בקצוות מדורגים שמשתלבים זה בזה. כשהקצוות נפרדים, החסר נראה לעין; כשהם משתלבים, הקו חוזר לרצף.",
+    "usage": "Start the reading path at top right. On quiet slides, use the stepped joint as a short monochrome rule beside the evidence, never as a chart marker. On peak slides, enlarge the joint into a structural seam and reserve lime for a single focal point. Keep the motif off axes, series and timelines. Set currency, ARR and quarter labels as isolated bidirectional runs; keep quantitative time axes left to right with explicit endpoints."
+  },
+  "imagery": {
+    "style_he": "בלי תצלומים ובלי מסכי מוצר מדומים. כל הדימויים הם שרטוטי חתך וקטוריים שטוחים: קצוות מדורגים, קווים ישרים ומרווחים מדודים. הגאומטריה מופיעה רק כשהיא מסבירה נתק, חיבור או תחום.",
+    "prompt_prefix_en": "Flat orthographic vector sectional drawing for a Hebrew investor deck, deep graphite background, cool-white strokes, stepped interlocking rail ends, exact negative space, at most one acid-lime focal mark, no generated text or data:",
+    "avoid": [
+      "Photography",
+      "Simulated product dashboards",
+      "Circuit-board textures",
+      "Decorative pulse waves",
+      "3D metal renders",
+      "Gradients and glow",
+      "Generated charts or labels"
+    ]
+  },
+  "signature_move_he": "ברגע שבו תהליך החיוב חוזר לפעול, שני קצוות המסילה משתלבים פעם אחת לרוחב השקף. רק התפר נדלק בירוק. אחריו מופיע מצב העבודה שחזר לפעול, לא סימון וי ולא עוד התראה. גם בגרסה סטטית רואים את החיבור.",
+  "composition_range": [
+    {
+      "idea": "Anchor one large value at the top-right reading line. Keep its definition and scope directly attached. Reserve enough width for the value to change without resizing the hierarchy.",
+      "use_for": "Opening traction and quiet pilot proof; distinguish active paying organizations from cumulative activity and keep the 30-day pilot window next to the result."
+    },
+    {
+      "idea": "Use a calibrated span with one interruption or threshold. Give the endpoints names and distinguish the marked segment by position and shape, not color alone.",
+      "use_for": "Operational time lost and subscription payback; show the example estimate on its own denominator and compare payback with a 12-month term."
+    },
+    {
+      "idea": "Run one causal sequence from right to left. Let a physical gap carry the failure and the closed joint carry the return to verified operation.",
+      "use_for": "The product turn, following one billing process from mapping through repair and verification."
+    },
+    {
+      "idea": "Give a single time series the full width. Label both endpoints, retain every supplied intermediate quarter and use lime only at the endpoint. Hold missing values as production placeholders rather than drawing estimated points.",
+      "use_for": "The ARR peak from Q4 2025 to Q4 2026; label the series as illustrative and plot only supplied values."
+    },
+    {
+      "idea": "Place the two regions inside one labeled market boundary. Give the expansion region a distinct outline and direct label, without a map or implied proportional areas.",
+      "use_for": "Commercial focus; attach the estimate to North America and Europe together, and mark North America alone as the expansion focus."
+    },
+    {
+      "idea": "Set the funding request at the start of the RTL path and the revenue milestone at the far end. Use the work between them as the bridge, with distinct labels and unequal visual weight for the two amounts.",
+      "use_for": "The closing decision; give the Seed ask priority and mark the ARR milestone as an illustrative forecast."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#101820",
+    "--c-surface": "#1B2933",
+    "--c-text": "#F5F8FA",
+    "--c-muted": "#AEBFCB",
+    "--c-accent": "#D4F75A",
+    "--f-display": "Miriam Libre",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "144px",
+    "--s-title": "62px",
+    "--s-body": "38px",
+    "--s-caption": "28px",
+    "--w-display": "700",
+    "--w-title": "700",
+    "--w-body": "400",
+    "--lh-display": "1.08",
+    "--lh-body": "1.38",
+    "--grid-columns": "12",
+    "--grid-margin": "108px",
+    "--grid-gutter": "24px",
+    "--grid-column": "120px"
+  }
+}

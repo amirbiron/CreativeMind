@@ -1,0 +1,32 @@
+jobs: 30
+[llm] art-director/investor/E-r1 a1: 22465ms, in 3398 out 1734 (reasoning 123), $0.0177 ok
+[llm] art-director/training/E-r1 a1: 23250ms, in 3139 out 1739 (reasoning 182), $0.0252 ok
+[llm] art-director/investor/E-r3 a1: 24649ms, in 3398 out 1861 (reasoning 244), $0.0190 ok
+[llm] art-director/investor/E-r2 a1: 24683ms, in 3398 out 1839 (reasoning 144), $0.0230 ok
+[llm] art-director/training/E-r3 a1: 18792ms, in 3139 out 1563 (reasoning 63), $0.0159 ok
+[llm] art-director/training/E-r2 a1: 22015ms, in 3139 out 1816 (reasoning 186), $0.0185 ok
+[llm] art-director/spike/E-r2 a1: 21631ms, in 2777 out 1633 (reasoning 145), $0.0194 ok
+[llm] art-director/spike/E-r1 a1: 25405ms, in 2777 out 1958 (reasoning 322), $0.0199 ok
+[llm] art-director/spike/E-r3 a1: 25229ms, in 2777 out 1938 (reasoning 357), $0.0197 ok
+[llm] art-director/investor/F-r1 a1: 21945ms, in 3402 out 1704 (reasoning 117), $0.0218 ok
+[llm] art-director/cafe/E-r1 a1: 24694ms, in 4381 out 1963 (reasoning 97), $0.0267 ok
+[llm] art-director/investor/F-r2 a1: 21489ms, in 3402 out 1649 (reasoning 108), $0.0213 ok
+[llm] art-director/training/F-r2 a1: 19130ms, in 3143 out 1603 (reasoning 82), $0.0202 ok
+[llm] art-director/training/F-r1 a1: 20455ms, in 3143 out 1697 (reasoning 123), $0.0211 ok
+[llm] art-director/investor/F-r3 a1: 23253ms, in 3402 out 1780 (reasoning 187), $0.0181 ok
+[llm] art-director/training/F-r3 a1: 20125ms, in 3143 out 1654 (reasoning 55), $0.0207 ok
+[llm] art-director/spike/F-r1 a1: 22856ms, in 2781 out 1686 (reasoning 118), $0.0201 ok
+[llm] art-director/spike/F-r3 a1: 21356ms, in 2781 out 1677 (reasoning 132), $0.0200 ok
+[llm] art-director/spike/F-r2 a1: 23171ms, in 2781 out 1752 (reasoning 208), $0.0178 ok
+[llm] art-director/cafe/F-r1 a1: 25334ms, in 4385 out 1914 (reasoning 254), $0.0264 ok
+[llm] art-director/investor/G-r2 a1: 24109ms, in 3156 out 1998 (reasoning 137), $0.0203 ok
+[llm] art-director/investor/G-r3 a1: 25321ms, in 3156 out 1929 (reasoning 132), $0.0196 ok
+[llm] art-director/investor/G-r1 a1: 26526ms, in 3156 out 2129 (reasoning 178), $0.0292 ok
+[llm] art-director/training/G-r1 a1: 22475ms, in 2897 out 1820 (reasoning 122), $0.0222 ok
+[llm] art-director/training/G-r2 a1: 21523ms, in 2897 out 1777 (reasoning 125), $0.0181 ok
+[llm] art-director/spike/G-r2 a1: 20812ms, in 2535 out 1648 (reasoning 70), $0.0167 ok
+[llm] art-director/training/G-r3 a1: 23742ms, in 2897 out 1837 (reasoning 121), $0.0187 ok
+[llm] art-director/spike/G-r1 a1: 24239ms, in 2535 out 1940 (reasoning 199), $0.0225 ok
+[llm] art-director/spike/G-r3 a1: 23008ms, in 2535 out 1795 (reasoning 55), $0.0182 ok
+[llm] art-director/cafe/G-r1 a1: 26358ms, in 4139 out 2121 (reasoning 240), $0.0283 ok
+done, failed: 0

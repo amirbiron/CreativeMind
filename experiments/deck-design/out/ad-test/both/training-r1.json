@@ -1,0 +1,116 @@
+{
+  "name_he": "ספח הפעולה",
+  "concept_he": "המצגת בנויה כמו טופס עם ספח: בצד אחד רואים מה עושים עכשיו, ובצד השני מה צריך להישאר כתוב, להגיע ליעד או לקרות בזמן.",
+  "rationale_he": "העובדים צריכים לזכור מה לעשות ברגע האמת, לא את סדר הפרקים בספר הנהלים. קו התלישה מפריד בין הפעולה לבין מה שהופך אותה לתקינה: ערוץ מאושר, תיעוד שימושי או פנייה בזמן. הספח משתנה לפי המקרה, ולא ממציא חובת תיעוד במקום שבו הנוהל לא קובע אחת.",
+  "alternatives": [
+    {
+      "name_he": "לוח איתות",
+      "concept_he": "לוח בקרה לילי בכחול עמוק ותכלת, עם IBM Plex Sans Hebrew: כל מקרה מדליק אות אחד שמכוון לערוץ הנכון, אבל השפה החזותית נותנת משקל רב מדי למצבי חירום."
+    },
+    {
+      "name_he": "מפתח הספרייה",
+      "concept_he": "מגירות מיון בירוק מרווה ובסגול שזיף, עם Miriam Libre: לשוניות מסווגות מקרים לפי ערוץ, מועד ותיעוד, אבל קל יותר לאתר בהן נוהל מאשר לתרגל אותו."
+    }
+  ],
+  "mood": [
+    "procedural",
+    "tactile",
+    "composed"
+  ],
+  "references": [
+    "Perforated duplicate receipt books",
+    "Letterpress administrative forms"
+  ],
+  "palette": {
+    "background": "#F6EBD7",
+    "surface": "#FFF8EB",
+    "text": "#241F1A",
+    "text_muted": "#605348",
+    "accent": "#A12E21"
+  },
+  "type": {
+    "display_font": "David Libre",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": 120,
+      "title": 60,
+      "body": 36,
+      "caption": 26
+    },
+    "weights": {
+      "display": 700,
+      "title": 700,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.1,
+      "body": 1.38
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 96,
+    "gutter": 24
+  },
+  "motif": {
+    "description_he": "קו תלישה אנכי מפריד בין הפעולה מימין לבין הספח משמאל. מיישרים פרט אחד משני עברי הקו כדי להראות מה הקשר ביניהם: למשל, החלטה שנאמרה מול אותה החלטה בכתב.",
+    "usage": "Start at the top right. Align the perforation to a grid gutter, with an asymmetric action field and stub. On quiet slides, use a short muted perforation beside one entry; on peak slides, extend it through the working area. Reserve rust red for one decisive action or deadline, never for the perforation itself. Use the display font at 700 for titles and large callouts, with no tracking on Hebrew. Proof multiline titles and mixed-direction labels such as 2FA on the actual projector."
+  },
+  "imagery": {
+    "style_he": "בלי תמונות. בונים דוגמאות וקטוריות שטוחות כמו פריטים מתוך פנקס תפעול: הודעה מדומה, כרטיס פנייה או שורת מסירה. שומרים רק את השדות שצריך לקרוא כדי לדעת מה לעשות.",
+    "prompt_prefix_en": "Flat vector specimen of a printed operational form, warm untextured ivory paper, near-black type, one vertical perforation, asymmetric right-to-left field structure, blank labels for typesetting in post, no perspective, no shadows:",
+    "avoid": [
+      "photography and scanned paper textures",
+      "real app chrome, logos or live links",
+      "plausible sender identities or clickable attachments in the mock phishing message",
+      "decorative stamps, icons and colored status badges",
+      "distressed type or faux-aged paper"
+    ]
+  },
+  "signature_move_he": "בשקפי השיא הספח תופס יותר מקום מגוף הטופס: לא ההסבר מקבל את השטח, אלא מה שהעובד צריך לזהות או לבצע. כשמגדילים את ״15 דקות״, מצמידים למספר את הכיתוב ״זמן תגובה ראשוני לפנייה קריטית בלבד״ ומשאירים את זמן הפתרון מחוץ ליחידה הזאת.",
+  "composition_range": [
+    {
+      "idea": "A single written entry beside a short perforation, with surrounding space left blank rather than filled with instructions.",
+      "use_for": "Quiet openings and moments where the right move is to pause and ask in writing."
+    },
+    {
+      "idea": "An uneven right-to-left run of time marks and short entries. Let the distance between marks suggest sequence, not a proportional time scale.",
+      "use_for": "Normal-energy teaching about onboarding deadlines and reporting windows."
+    },
+    {
+      "idea": "One case printed in two states across the seam; retain a shared detail to make clear that the spoken decision and the written record refer to the same case.",
+      "use_for": "Communication evidence and quiet handoff examples."
+    },
+    {
+      "idea": "A pared-down simulated message on the right and one report control on the stub. Render the attachment request as plain text, with no competing control.",
+      "use_for": "A decision point where the learner must recognize the only action being demonstrated."
+    },
+    {
+      "idea": "An oversize stub anchored to the same seam. Use either one wrapped value-and-qualifier block or a vertical stack of verifiable actions with the first action dominant.",
+      "use_for": "Peak proof and live practice; keep value and qualifier together when real data replaces a placeholder, and keep the practice actions tied to one case."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F6EBD7",
+    "--c-surface": "#FFF8EB",
+    "--c-text": "#241F1A",
+    "--c-muted": "#605348",
+    "--c-accent": "#A12E21",
+    "--f-display": "David Libre",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "120px",
+    "--s-title": "60px",
+    "--s-body": "36px",
+    "--s-caption": "26px",
+    "--w-display": "700",
+    "--w-title": "700",
+    "--w-body": "400",
+    "--lh-display": "1.10",
+    "--lh-body": "1.38",
+    "--grid-columns": "12",
+    "--grid-margin": "96px",
+    "--grid-gutter": "24px",
+    "--direction": "rtl"
+  }
+}

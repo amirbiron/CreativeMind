@@ -1,0 +1,116 @@
+{
+  "name_he": "תלוש השעות",
+  "concept_he": "שבוע העבודה נראה כמו סרט נייר מחורר: בכל פעם שמטלה עוברת לאוטומציה, תולשים ממנה את ההקלדה הידנית ומשאירים מקום לעבודה עצמה.",
+  "rationale_he": "בעלי עסקים מזהים מיד את עולם הפתקים, ההזמנות והסימונים שעל הדלפק. קו התלישה הופך את החיסכון למשהו שאפשר לראות: עומס בצד אחד, מקום שהתפנה בצד השני. כך המצגת מדברת על יום העבודה, לא על תוכנה.",
+  "alternatives": [
+    {
+      "name_he": "לוח משמרות כבוי",
+      "concept_he": "לוח משמרות לילי בכחול־שחור ובאות דחוסה, שבו סימוני ענבר כבים כשההקלדה יורדת מסדר היום."
+    },
+    {
+      "name_he": "מגש עבודה",
+      "concept_he": "משטח אמייל תכלכל עם אות גאומטרית וירוק יער: פתקי ההזמנה מחליקים הצדה וחושפים משטח פנוי לעבודה."
+    }
+  ],
+  "mood": [
+    "tactile",
+    "plainspoken",
+    "quietly decisive"
+  ],
+  "references": [
+    "Perforated order books from small-shop counters",
+    "Letterpress bookkeeping forms"
+  ],
+  "palette": {
+    "background": "#F5EFE2",
+    "surface": "#FFFBF3",
+    "text": "#251D17",
+    "text_muted": "#5E554B",
+    "accent": "#813A25"
+  },
+  "type": {
+    "display_font": "Suez One",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": 268,
+      "title": 64,
+      "body": 36,
+      "caption": 26
+    },
+    "weights": {
+      "display": 400,
+      "title": 400,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.05,
+      "body": 1.38
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 108,
+    "gutter": 24
+  },
+  "motif": {
+    "description_he": "קו נקבים קטן מסמן תמיד גבול שאפשר לפעול עליו: מה נשאר ידני, מה עובר הלאה ואיפה שלוש המשימות נבדלות מהשאר.",
+    "usage": "Start the reading path at the top right. On quiet slides, show short runs of perforation only at real boundaries or checkpoints. On a peak slide, enlarge the same perforation into one unmistakable tear edge. Never repeat it as a decorative border. Use the rust accent only for the focal claim or the group the audience should act on."
+  },
+  "imagery": {
+    "style_he": "צילום תיעודי בגובה העיניים. במאפייה רואים את בעלת העסק באמצע העבודה: היד מצמידה פתק ללוח השעם, ואור הבוקר נופל על הנייר ועל הדלפק. החומרים אמיתיים והפריים לא מבוים; התמונה נחוצה רק כשפעולה אנושית מסבירה את הרעיון.",
+    "prompt_prefix_en": "Observational editorial photograph inside a real small business, eye-level framing, warm early-morning side light, tactile paper and cork, restrained cream and earth palette, unposed person mid-task, visual focus on hands mapping work with paper notes, natural imperfections, no readable text, no logos.",
+    "avoid": [
+      "Stock business gestures",
+      "Posed smiles at camera",
+      "Laptop hero shots",
+      "Floating UI overlays",
+      "Artificial film grain",
+      "Legible generated signage"
+    ]
+  },
+  "signature_move_he": "בשיא, המספר הגדול מופיע על שובר נייר אחד שקו הנקבים שלו נקטע בקצה הקנבס. ההסבר והמקור נשארים על הרקע הקבוע: השובר תופס את העין, והטקסט מבהיר מה המספר מודד.",
+  "composition_range": [
+    {
+      "idea": "Let a single oversized voucher carry the figure. Set the long explanation as a quieter, right-aligned block and keep the source visible at caption size. Treat the return percentage and the six-month payback as distinct measures; do not imply a shared measurement period unless sourced. Keep the numeral field flexible so it can take wider values without moving the explanation.",
+      "use_for": "Peak claim"
+    },
+    {
+      "idea": "Compare matched task rows across one tear line, with the manual state on the right and the automated state on the left. Hold the task labels and row positions constant; remove only the marks representing manual typing. Let the resulting empty space make the comparison.",
+      "use_for": "Before-and-after turn"
+    },
+    {
+      "idea": "Read five numbered stops from right to left from a shared baseline. Give the paper-mapping photograph its own window near the start of the route, so the first step feels concrete without interrupting the sequence.",
+      "use_for": "Evidence and process"
+    },
+    {
+      "idea": "Keep all ranked bars on one zero baseline and one scale. Apply the same rust ink to the first three as a single block; leave the remaining bars muted but legible. Place the attributed quote beside the plot in a narrow margin, clear of the labels and the quantitative claim.",
+      "use_for": "Proof and prioritization"
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F5EFE2",
+    "--c-surface": "#FFFBF3",
+    "--c-text": "#251D17",
+    "--c-muted": "#5E554B",
+    "--c-accent": "#813A25",
+    "--f-display": "Suez One",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "268px",
+    "--s-title": "64px",
+    "--s-body": "36px",
+    "--s-caption": "26px",
+    "--w-display": "400",
+    "--w-title": "400",
+    "--w-body": "400",
+    "--w-caption": "400",
+    "--lh-display": "1.05",
+    "--lh-title": "1.12",
+    "--lh-body": "1.38",
+    "--lh-caption": "1.35",
+    "--grid-columns": "12",
+    "--grid-margin": "108px",
+    "--grid-gutter": "24px",
+    "--direction": "rtl"
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "name_he": "קו שחוזר לעבוד",
+  "concept_he": "המצגת נראית כמו גיליון בקרת תהליך: שני קצוות של קו נקטעים, ומקטע קצר מחבר ביניהם במקום שבו FlowPulse AI מחזירה את העבודה למסלולה.",
+  "rationale_he": "המשקיעים צריכים לראות את ההבדל בין התראה לתיקון, ואז לשפוט את הראיות ואת בקשת הגיוס. הקו הקטוע נותן להבדל הזה צורה בלי להישען על צילומי מסך או על דימויי AI. המספרים נשארים בחזית, ולכל אחד מהם מוצמד הקשר קריא: נקודת זמן, אומדן או חלון מדידה. הכיתוב הקבוע ״נתוני דוגמה״ מלווה את השקפים הכמותיים; בשקף הגיוס הכיתוב ״תחזית לדוגמה״ צמוד ליעד ה־ARR, לא לסכום המבוקש.",
+  "alternatives": [
+    {
+      "name_he": "לוח מסילות",
+      "concept_he": "לוח איתות לילי בכחול עמוק וצהוב איתות, עם כותרות Karantina דחוסות: מסלול החיוב מתקדם מתחנה לתחנה רק אחרי שהנתיב נפתח מחדש."
+    },
+    {
+      "name_he": "ספר החשבונות הפתוח",
+      "concept_he": "מִפתח של ספר חשבונות בנייר לילך בהיר, סימוני דיו בירוק יער וכותרות Frank Ruhl Libre: כל טענה מקבלת שורת ראיה, ורק הסבב והיעד נותרים רשומים לעתיד."
+    }
+  ],
+  "mood": [
+    "precise",
+    "tactile",
+    "composed"
+  ],
+  "references": [
+    "Industrial process-control drawings",
+    "Modernist technical publishing"
+  ],
+  "palette": {
+    "background": "#F7F3E9",
+    "surface": "#ECE5D7",
+    "text": "#211F1B",
+    "text_muted": "#57534B",
+    "accent": "#963A22"
+  },
+  "type": {
+    "display_font": "Miriam Libre",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": 152,
+      "title": 56,
+      "body": 32,
+      "caption": 24
+    },
+    "weights": {
+      "display": 700,
+      "title": 700,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.06,
+      "body": 1.38
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 96,
+    "gutter": 24
+  },
+  "motif": {
+    "description_he": "קו בקרה אופקי עם מרווח מרובע אחד. במצב תקין הקו רציף; במצב תקלה המרווח נשאר פתוח; כשהתיקון עצמו מוצג, מקטע קצר בצבע חלודה סוגר אותו.",
+    "usage": "Start the reading path at the top right. Keep the rail short and in graphite on quiet proof slides; let it span the process field at the product turn. At peaks, widen the composition rather than repeating the mark: use at most one rust emphasis per slide. Never insert the motif into a measured series or use the notch as a chart break."
+  },
+  "imagery": {
+    "style_he": "בלי צילום או איור חיצוני. כל הדימויים בנויים כשרטוטי וקטור שטוחים: קווים חדים, מרווחים מרובעים ותוויות צמודות לנקודה שהן מסבירות. הנייר הוא צבע רקע, לא מרקם.",
+    "prompt_prefix_en": "Flat vector industrial process-control drawing on warm ivory, crisp graphite strokes, square-ended segments, restrained use of one oxide-red mark, generous negative space, no generated text or values;",
+    "avoid": [
+      "Photography and stock scenes",
+      "Glowing dashboards, AI circuitry, and decorative waveforms",
+      "3D rendering, paper grain, shadows, and gradients",
+      "Generated charts, labels, or numerical values"
+    ]
+  },
+  "signature_move_he": "ברגע שבו החיוב חוזר לפעול, המקטע בצבע חלודה נכנס בדיוק למרווח שהתקלה פתחה, באותו עובי ובאותו גובה כמו הקו המקורי. הצופה רואה פעולה שהושלמה, לא עוד סימן אזהרה.",
+  "composition_range": [
+    {
+      "idea": "Anchor one large value to the right-hand grid, with a short adjacent definition and a separate readable scope line. Leave open horizontal space for values of different lengths. Keep mixed numerals and Latin abbreviations in isolated LTR runs within the RTL layout.",
+      "use_for": "Opening traction and quiet pilot proof: active paying organizations at a point in time; pilot-only incident reduction over 30 days."
+    },
+    {
+      "idea": "Use a horizontal reference span with explicit endpoints. Fill a proportion for time consumed; place a single tick for a point in time. Label the full span and the highlighted measure directly.",
+      "use_for": "Estimated team time spent on maintenance and illustrative customer acquisition payback against one subscription year."
+    },
+    {
+      "idea": "Draw a sparse, right-to-left causal rail with a visible stop and return to service. Align brief action labels to the relevant segment rather than enclosing them in boxes.",
+      "use_for": "The billing workflow at the product turn, from mapping through repair and verification."
+    },
+    {
+      "idea": "Give the measured ARR series a wide field with an independently labeled LTR time axis inside the RTL frame. Keep every quarterly point from Q4 2025 to Q4 2026, label the opening and closing values directly, and keep the line uninterrupted.",
+      "use_for": "Revenue peak."
+    },
+    {
+      "idea": "Nest a narrow focus band inside a broader labeled scope. Put the combined estimate on the outer extent and mark the inner focus with a single emphasized label, not a second estimate.",
+      "use_for": "North American sales expansion within the combined North America and Europe addressable-market estimate."
+    },
+    {
+      "idea": "Set the requested capital as the largest element at the right. Let a short connecting line carry the work to be funded toward a smaller, separately labeled ARR target; distinguish the forecast in words, not color alone.",
+      "use_for": "Seed ask: sales expansion and deeper autonomous remediation as the work funded, with one illustrative revenue milestone."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F7F3E9",
+    "--c-surface": "#ECE5D7",
+    "--c-text": "#211F1B",
+    "--c-muted": "#57534B",
+    "--c-accent": "#963A22",
+    "--f-display": "Miriam Libre",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "152px",
+    "--s-title": "56px",
+    "--s-body": "32px",
+    "--s-caption": "24px",
+    "--w-display": "700",
+    "--w-title": "700",
+    "--w-body": "400",
+    "--w-caption": "500",
+    "--lh-display": "1.06",
+    "--lh-title": "1.12",
+    "--lh-body": "1.38",
+    "--lh-caption": "1.35",
+    "--grid-columns": "12",
+    "--grid-margin": "96px",
+    "--grid-gutter": "24px",
+    "--rail-stroke": "4px"
+  }
+}

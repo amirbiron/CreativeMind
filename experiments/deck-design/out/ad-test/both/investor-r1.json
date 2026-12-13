@@ -1,0 +1,129 @@
+{
+  "name_he": "שולחן החיבור",
+  "concept_he": "כמו בשולחן עריכת פילם, פס אחד חושף את המקום שבו תהליך החיוב נקטע ואת החיבור המדויק שמחזיר אותו לפעולה.",
+  "rationale_he": "נקודת החיבור מראה למשקיעים מה מבדיל את FlowPulse AI ממערכת התראות: היא לא רק מסמנת את השבר, אלא מחזירה את התהליך לפעולה. בשקפי הראיות הפס מפנה מקום למספר ולבסיס ההשוואה שלו. תגית קבועה מבהירה שמדובר בנתוני דוגמה, ובצמוד לכל מוקד מציינים אם הוא אומדן, תוצאת פיילוט לדוגמה או יעד עתידי.",
+  "alternatives": [
+    {
+      "name_he": "לוח איתות לילי",
+      "concept_he": "לוח ממסרים כהה בכחול עמוק, עם אותות בירוק זרחני וכותרות דחוסות ב־Karantina, היה ממחיש שינוי מצב היטב אבל נראה קרוב מדי למסך ניטור."
+    },
+    {
+      "name_he": "אטלס המסחר",
+      "concept_he": "גיליונות תכלת עם סימוני שזיף וכותרות ב־Frank Ruhl Libre היו מחדדים את ההבדל בין השוק הכולל למוקד המכירות, אבל נותנים לגאוגרפיה יותר משקל מאשר לתיקון עצמו."
+    }
+  ],
+  "mood": [
+    "precise",
+    "tactile",
+    "restrained"
+  ],
+  "references": [
+    "Analog film splicing benches",
+    "Editorial financial typography"
+  ],
+  "palette": {
+    "background": "#F5F0E6",
+    "surface": "#E9E0D0",
+    "text": "#241E1A",
+    "text_muted": "#64594F",
+    "accent": "#9A381E"
+  },
+  "type": {
+    "display_font": "Miriam Libre",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": "152px",
+      "title": "54px",
+      "body": "32px",
+      "caption": "24px"
+    },
+    "weights": {
+      "display": 700,
+      "title": 700,
+      "body": 400,
+      "caption": 500
+    },
+    "line_height": {
+      "display": 1.06,
+      "title": 1.12,
+      "body": 1.36,
+      "caption": 1.32
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": "96px horizontal, 72px vertical",
+    "gutter": "24px",
+    "reading_order": "Start at the top right. Keep Hebrew labels RTL and isolate currency, decimals and ARR as LTR runs. For time graphics, use one explicitly labeled direction throughout: earliest at right, latest at left."
+  },
+  "motif": {
+    "description_he": "פס אופקי דק עם תפר אלכסוני יחיד, כמו חיבור בין שני קטעי פילם. את אותו שיפוע משחזרים בכל הופעה, בלי להוסיף מסגרת או נקבי פילם.",
+    "usage": "On quiet slides, crop the strip to a short, muted registration mark beside the focal metric. In the product turn, enlarge the splice so it shows the actual handoff from interruption to restored flow. On peak slides, extend the strip across multiple columns as a separate alignment rule. Never splice, tint or distort plotted data to match the motif."
+  },
+  "imagery": {
+    "style_he": "ללא תצלומים. את עולם הפילם בונים מגאומטריה וקטורית שטוחה וחדה. תרשימים, סרגלים ותוויות נבנים בכלי העיצוב, כדי לשמור על דיוק הנתונים ועל RTL תקין.",
+    "prompt_prefix_en": "Minimal flat vector study of an analog film splice: warm ivory ground, near-black horizontal strip, one clean diagonal join, optional single burnt-oxide mark, crisp square edges, generous negative space, no lettering or numbers.",
+    "avoid": [
+      "Photography",
+      "Film perforations",
+      "Grain overlays",
+      "AI or robotics imagery",
+      "Decorative maps",
+      "Generated charts or labels"
+    ]
+  },
+  "signature_move_he": "ברגע התיקון, הפס נכנס מימין בשני קטעים שאינם מיושרים. מחבר אלכסוני יחיד בגוון חלודה סוגר את ההיסט, ומשמאל יוצא פס שחזר למסלול. זה הרגע היחיד שבו התפר נושא צבע.",
+  "composition_range": [
+    {
+      "idea": "Set a large right-aligned number on an open field. Keep its definition, time basis and sample status close enough to read as one unit. Let the number block widen without changing the grid.",
+      "use_for": "Opening traction and quiet single-metric proof"
+    },
+    {
+      "idea": "Use a measured strip: a shaded share for time consumed, or one precise labeled marker against a full annual term. Show the denominator or endpoint directly, without a legend or decorative ticks.",
+      "use_for": "Problem tension and payback evidence"
+    },
+    {
+      "idea": "Follow one billing process along an interrupted rail. Put the single colored splice where the system intervenes and end with a clearly labeled restored state.",
+      "use_for": "Product turn"
+    },
+    {
+      "idea": "Give the ARR line room to rise across the grid. Label both endpoints directly and retain every intervening quarter once values are supplied. If those values are missing, keep the chart in draft rather than interpolating them.",
+      "use_for": "Growth peak"
+    },
+    {
+      "idea": "Use a shared bracket to bind North America and Europe to the combined estimate. Add a plain focus label to North America only, without giving it a visual share of the estimate.",
+      "use_for": "Commercial focus within the broader reachable market"
+    },
+    {
+      "idea": "Give the raise amount first reading priority. Use two text anchors with the funded work between them; separate and label the ARR target as an illustrative forecast. Avoid a chart or numerical bridge that implies a guaranteed outcome.",
+      "use_for": "Closing investment ask"
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F5F0E6",
+    "--c-surface": "#E9E0D0",
+    "--c-text": "#241E1A",
+    "--c-muted": "#64594F",
+    "--c-accent": "#9A381E",
+    "--f-display": "Miriam Libre",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "152px",
+    "--s-title": "54px",
+    "--s-body": "32px",
+    "--s-caption": "24px",
+    "--w-display": "700",
+    "--w-title": "700",
+    "--w-body": "400",
+    "--w-caption": "500",
+    "--lh-display": "1.06",
+    "--lh-title": "1.12",
+    "--lh-body": "1.36",
+    "--lh-caption": "1.32",
+    "--grid-columns": "12",
+    "--grid-margin-inline": "96px",
+    "--grid-margin-block": "72px",
+    "--grid-gutter": "24px",
+    "--reading-direction": "rtl"
+  }
+}

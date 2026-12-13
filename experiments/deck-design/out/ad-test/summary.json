@@ -1,0 +1,1666 @@
+{
+  "summary": {
+    "base": {
+      "n": 9,
+      "warmPaperBg": "9/9",
+      "rustAccent": "7/9",
+      "both": "7/9",
+      "darkBg": "0/9",
+      "meanBgDistance": 1.4371360256027443,
+      "meanAccentDistance": 21.492302566787888,
+      "pairs": 9,
+      "displayFonts": 4,
+      "textFonts": 1,
+      "fontsNotAllowed": 0,
+      "lowContrast": 0,
+      "invalidColors": 0,
+      "paperWorld": "9/9",
+      "tactileMood": "2/9",
+      "cafe": {
+        "bg": "#F5F0E6",
+        "accent": "#C67D5B",
+        "text": "#1F3D2B",
+        "bgFromBrand": 0,
+        "textFromBrand": 0,
+        "accentFromBrand": 0
+      }
+    },
+    "worlds": {
+      "n": 9,
+      "warmPaperBg": "9/9",
+      "rustAccent": "8/9",
+      "both": "8/9",
+      "darkBg": "0/9",
+      "meanBgDistance": 2.4188154301456617,
+      "meanAccentDistance": 8.617873777470443,
+      "pairs": 9,
+      "displayFonts": 5,
+      "textFonts": 2,
+      "fontsNotAllowed": 0,
+      "lowContrast": 0,
+      "invalidColors": 0,
+      "paperWorld": "9/9",
+      "tactileMood": "4/9",
+      "cafe": {
+        "bg": "#F5F0E6",
+        "accent": "#C67D5B",
+        "text": "#1F3D2B",
+        "bgFromBrand": 0,
+        "textFromBrand": 0,
+        "accentFromBrand": 0
+      }
+    },
+    "noExample": {
+      "n": 9,
+      "warmPaperBg": "9/9",
+      "rustAccent": "9/9",
+      "both": "9/9",
+      "darkBg": "0/9",
+      "meanBgDistance": 2.169315161253531,
+      "meanAccentDistance": 7.781552329713222,
+      "pairs": 9,
+      "displayFonts": 4,
+      "textFonts": 1,
+      "fontsNotAllowed": 0,
+      "lowContrast": 0,
+      "invalidColors": 0,
+      "paperWorld": "9/9",
+      "tactileMood": "3/9",
+      "cafe": {
+        "bg": "#F5F0E6",
+        "accent": "#C67D5B",
+        "text": "#1F3D2B",
+        "bgFromBrand": 0,
+        "textFromBrand": 0,
+        "accentFromBrand": 0
+      }
+    },
+    "both": {
+      "n": 9,
+      "warmPaperBg": "9/9",
+      "rustAccent": "8/9",
+      "both": "8/9",
+      "darkBg": "0/9",
+      "meanBgDistance": 2.9749947746462424,
+      "meanAccentDistance": 26.253446711729026,
+      "pairs": 9,
+      "displayFonts": 4,
+      "textFonts": 2,
+      "fontsNotAllowed": 0,
+      "lowContrast": 0,
+      "invalidColors": 0,
+      "paperWorld": "9/9",
+      "tactileMood": "6/9",
+      "cafe": {
+        "bg": "#F5F0E6",
+        "accent": "#C67D5B",
+        "text": "#1F3D2B",
+        "bgFromBrand": 0,
+        "textFromBrand": 0,
+        "accentFromBrand": 0
+      }
+    }
+  },
+  "directions": [
+    {
+      "variant": "base",
+      "deck": "investor",
+      "rep": 1,
+      "pal": {
+        "bg": "#F6F3EB",
+        "surface": "",
+        "text": "#19251F",
+        "muted": "#4D5B52",
+        "accent": "#006047",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Frank Ruhl Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "התפר שמחזיר את הרצף",
+      "concept": "המצגת נראית כמו גיליון בקרה שבו פס אחד נקטע, חוזר לאותו קו, ומפנה מקום למדד שמראה מה השתנה.",
+      "alternatives": [
+        "יומן חריגות",
+        "חתך של שנת מנוי"
+      ],
+      "references": [
+        "Editorial financial statements",
+        "Industrial tolerance drawings"
+      ],
+      "mood": [
+        "measured",
+        "operational",
+        "assured"
+      ],
+      "warmPaper": true,
+      "rust": false,
+      "dark": false,
+      "paper": true,
+      "contrast": 14.285098442460292,
+      "fontsAllowed": true,
+      "invalidColor": false
+    },
+    {
+      "variant": "base",
+      "deck": "investor",
+      "rep": 2,
+      "pal": {
+        "bg": "#F7F4EC",
+        "surface": "",
+        "text": "#202522",
+        "muted": "#565D55",
+        "accent": "#8B3525",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Miriam Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "קו החזרה לפעולה",
+      "concept": "המצגת בנויה כיומן תחזוקה פתוח: קו שנקטע מסמן עבודה שנעצרה, ותפר שחוזר ומחבר אותו מסמן תיקון שאפשר למדוד.",
+      "alternatives": [
+        "פנקס שעות אבודות",
+        "פרוטוקול מסירה"
+      ],
+      "references": [
+        "Industrial maintenance logbooks",
+        "Financial broadsheet data graphics"
+      ],
+      "mood": [
+        "measured",
+        "precise",
+        "assured"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 14.161848396748766,
+      "fontsAllowed": true,
+      "invalidColor": false
+    },
+    {
+      "variant": "base",
+      "deck": "investor",
+      "rep": 3,
+      "pal": {
+        "bg": "#FAF7F0",
+        "surface": "",
+        "text": "#222521",
+        "muted": "#55564F",
+        "accent": "#9B3828",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Miriam Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "קו עם תפר",
+      "concept": "כמו בשרטוט תיקון, קו שנקטע וחובר מחדש ממחיש את הרגע שבו FlowPulse AI מחזירה תהליך לפעולה.",
+      "alternatives": [
+        "שעון נוכחות",
+        "ספר תחזוקה"
+      ],
+      "references": [
+        "Industrial maintenance drawings",
+        "Editorial financial charts"
+      ],
+      "mood": [
+        "precise",
+        "measured",
+        "assured"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 14.48936481727953,
+      "fontsAllowed": true,
+      "invalidColor": false
+    },
+    {
+      "variant": "base",
+      "deck": "training",
+      "rep": 1,
+      "pal": {
+        "bg": "#F6F3EA",
+        "surface": "#E8E3D7",
+        "text": "#202823",
+        "muted": "#505B53",
+        "accent": "#14543E",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Frank Ruhl Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "שורת הטיפול",
+      "concept": "כל שקף הוא שורה ביומן טיפול ארגוני: מתחילים במצב, מסמנים את הפעולה הנדרשת, ומראים מה צריך להישאר כתוב כדי שמישהו אחר יוכל להמשיך.",
+      "alternatives": [
+        "לוח זמני תגובה",
+        "דלפק המסירה"
+      ],
+      "references": [
+        "Ruled operations ledgers",
+        "Editorial typography for public-service manuals"
+      ],
+      "mood": [
+        "precise",
+        "calm",
+        "accountable"
+      ],
+      "warmPaper": true,
+      "rust": false,
+      "dark": false,
+      "paper": true,
+      "contrast": 13.624302488291399,
+      "fontsAllowed": true,
+      "invalidColor": false
+    },
+    {
+      "variant": "base",
+      "deck": "training",
+      "rep": 2,
+      "pal": {
+        "bg": "#F6F1E7",
+        "surface": "#EAE2D3",
+        "text": "#202720",
+        "muted": "#515A50",
+        "accent": "#8F351F",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Frank Ruhl Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "העותק שנשאר",
+      "concept": "המצגת בנויה כפנקס עם עותק תפעולי: מעל קו התלישה רואים מה קורה עכשיו, ומתחתיו רואים מה נרשם, איפה ולמי.",
+      "alternatives": [
+        "לוח היציאות",
+        "קלסר עם סימניות"
+      ],
+      "references": [
+        "Carbonless duplicate forms",
+        "Editorial specimen sheets"
+      ],
+      "mood": [
+        "matter-of-fact",
+        "tactile",
+        "composed"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 13.591886743693923,
+      "fontsAllowed": true,
+      "invalidColor": false
+    },
+    {
+      "variant": "base",
+      "deck": "training",
+      "rep": 3,
+      "pal": {
+        "bg": "#F7F4EA",
+        "surface": "#EDE7D9",
+        "text": "#1E2724",
+        "muted": "#49544E",
+        "accent": "#9D3C21",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Frank Ruhl Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "קו הרישום",
+      "concept": "ספר הנהלים נראה כמו יומן תפעול פתוח: רואים מה מפעיל כל נוהל, מה עושים עכשיו ומה נשאר רשום למי שממשיך.",
+      "alternatives": [
+        "לוח ניתוב",
+        "תיק מסירה"
+      ],
+      "references": [
+        "ruled operations logbooks",
+        "editorial instruction manuals"
+      ],
+      "mood": [
+        "practical",
+        "composed",
+        "decisive"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 13.920341507730507,
+      "fontsAllowed": true,
+      "invalidColor": false
+    },
+    {
+      "variant": "base",
+      "deck": "spike",
+      "rep": 1,
+      "pal": {
+        "bg": "#F7F3E8",
+        "surface": "#EAE3D4",
+        "text": "#231F1A",
+        "muted": "#5C594F",
+        "accent": "#9B3D25",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Karantina",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "ספח השעות",
+      "concept": "כל שקף נראה כמו תלוש שעות שבועי של עסק קטן, עם קו ניקוב שמסמן מה נשאר בידי הצוות ומה אפשר לתלוש מהשבוע ולהעביר לאוטומציה.",
+      "alternatives": [
+        "לוח ההזמנות",
+        "שבוע על סרגל"
+      ],
+      "references": [
+        "Perforated weekly timesheets",
+        "Editorial data typography"
+      ],
+      "mood": [
+        "hands-on",
+        "measured",
+        "decisive"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 14.76970084328345,
+      "fontsAllowed": true,
+      "invalidColor": false
+    },
+    {
+      "variant": "base",
+      "deck": "spike",
+      "rep": 2,
+      "pal": {
+        "bg": "#F8F3E7",
+        "surface": "#EFE5D3",
+        "text": "#251E19",
+        "muted": "#60534A",
+        "accent": "#A13421",
+        "secondary": "#85786A"
+      },
+      "fonts": {
+        "display": "Suez One",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "פנקס השעות",
+      "concept": "פנקס עבודה שנקרע לאורך שורת ניקוב: מה שהצוות עדיין עושה ביד נשאר על הדף, ומה שעבר לאוטומציה מפנה מקום.",
+      "alternatives": [
+        "מסילת ההזמנות",
+        "חותמת השעה"
+      ],
+      "references": [
+        "Small-shop tear-off order pads",
+        "Letterpress bookkeeping forms"
+      ],
+      "mood": [
+        "tactile",
+        "matter-of-fact",
+        "unburdened"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 14.83517636816653,
+      "fontsAllowed": true,
+      "invalidColor": false
+    },
+    {
+      "variant": "base",
+      "deck": "spike",
+      "rep": 3,
+      "pal": {
+        "bg": "#F8F3E9",
+        "surface": "#EFE5D5",
+        "text": "#231D18",
+        "muted": "#63584D",
+        "accent": "#A33421",
+        "secondary": "#B5A79A"
+      },
+      "fonts": {
+        "display": "Karantina",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "מסילת הפתקים",
+      "concept": "יום העבודה נראה כמו מסילת הזמנות מעל הדלפק: ההזמנות נשארות, אבל פתקי ההקלדה הידנית נשלפים ומשאירים מקום פנוי.",
+      "alternatives": [
+        "יומן שהתרווח",
+        "פנקס ההעתקות"
+      ],
+      "references": [
+        "Bakery order-ticket rails",
+        "Editorial information graphics"
+      ],
+      "mood": [
+        "hands-on",
+        "warm",
+        "matter-of-fact"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 15.065185567055453,
+      "fontsAllowed": true,
+      "invalidColor": false
+    },
+    {
+      "variant": "base",
+      "deck": "cafe",
+      "rep": 1,
+      "pal": {
+        "bg": "#F5F0E6",
+        "surface": "",
+        "text": "#1F3D2B",
+        "muted": "#4D6053",
+        "accent": "#C67D5B",
+        "secondary": "#B88B58"
+      },
+      "fonts": {
+        "display": "Frank Ruhl Libre",
+        "text": "Assistant"
+      },
+      "name": "מפס החצייה לשפת השולחן",
+      "concept": "קו הבוקר של Verdant מתחיל כפס שחוצים בתל אביב והופך לשפת השולחן שנשארים לידו.",
+      "alternatives": [
+        "יומן אצוות שבועי",
+        "מיד ליד"
+      ],
+      "references": [
+        "Observational food and place photography",
+        "Independent food magazine art direction"
+      ],
+      "mood": [
+        "unhurried",
+        "tactile",
+        "neighborly"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": false,
+      "contrast": 10.501375121056663,
+      "fontsAllowed": true,
+      "invalidColor": false
+    },
+    {
+      "variant": "worlds",
+      "deck": "investor",
+      "rep": 1,
+      "pal": {
+        "bg": "#F6F0E5",
+        "surface": "#FFF9EF",
+        "text": "#24211D",
+        "muted": "#5E574E",
+        "accent": "#9B3224",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Frank Ruhl Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "פס הרישום",
+      "concept": "המצגת נראית כמו סרט נייר שיוצא ממכשיר רישום תעשייתי: הוא מתעד איפה העבודה נעצרת, מה חוזר לפעול ומה הנתונים לדוגמה מצדיקים לבדוק לפני ההשקעה.",
+      "alternatives": [
+        "לוח בקרה לילי",
+        "מפת זיכיון"
+      ],
+      "references": [
+        "Industrial strip-chart recorders",
+        "Letterpress financial ledgers"
+      ],
+      "mood": [
+        "measured",
+        "tactile",
+        "decisive"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 14.129634429761126,
+      "fontsAllowed": true,
+      "invalidColor": false
+    },
+    {
+      "variant": "worlds",
+      "deck": "investor",
+      "rep": 2,
+      "pal": {
+        "bg": "#F7F3E9",
+        "surface": "#E9E3D7",
+        "text": "#202522",
+        "muted": "#535852",
+        "accent": "#A33423",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Secular One",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "קו שחוזר לעבוד",
+      "concept": "המצגת נראית כמו הגהת דפוס שבה פס אחד אינו מיושר, וסימון תיקון יחיד מראה איפה הרצף חוזר למקומו.",
+      "alternatives": [
+        "לוח ניתוב",
+        "חלון מסירה"
+      ],
+      "references": [
+        "Offset print registration proofs",
+        "Editorial financial graphics"
+      ],
+      "mood": [
+        "precise",
+        "tactile",
+        "restrained"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 14.047239228184214,
+      "fontsAllowed": true,
+      "invalidColor": false
+    },
+    {
+      "variant": "worlds",
+      "deck": "investor",
+      "rep": 3,
+      "pal": {
+        "bg": "#F5F0E6",
+        "surface": "#EAE2D3",
+        "text": "#201D19",
+        "muted": "#575047",
+        "accent": "#A13722",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Suez One",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "סרט המדידה",
+      "concept": "המצגת נראית כמו סרט נייר מרשם תעשייתי: רואים היכן התהליך נקטע, היכן חזר לפעול ומה נמדד אחר כך.",
+      "alternatives": [
+        "לוח ממסרים",
+        "פנקס ההשקעה"
+      ],
+      "references": [
+        "Industrial strip-chart recorders",
+        "Financial editorial graphics"
+      ],
+      "mood": [
+        "measured",
+        "tactile",
+        "decisive"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 14.777162562790004,
+      "fontsAllowed": true,
+      "invalidColor": false
+    },
+    {
+      "variant": "worlds",
+      "deck": "training",
+      "rep": 1,
+      "pal": {
+        "bg": "#F5EFE5",
+        "surface": "#E8E0D2",
+        "text": "#192A30",
+        "muted": "#475A60",
+        "accent": "#9C3023",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Suez One",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "עותק להמשך טיפול",
+      "concept": "המצגת בנויה כמו טופס עם נייר העתקה: בשורה העליונה רואים מה עושים עכשיו, ומתחתיה מה נשאר כתוב כדי שמישהו אחר יוכל להמשיך.",
+      "alternatives": [
+        "לוח ניתוב",
+        "ספר כרוך עם לשוניות"
+      ],
+      "references": [
+        "Carbon-copy business forms",
+        "Modernist forms typography"
+      ],
+      "mood": [
+        "matter-of-fact",
+        "attentive",
+        "tactile"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 12.973798176100267,
+      "fontsAllowed": true,
+      "invalidColor": false
+    },
+    {
+      "variant": "worlds",
+      "deck": "training",
+      "rep": 2,
+      "pal": {
+        "bg": "#EDF2E8",
+        "surface": "#FAFCF7",
+        "text": "#18251E",
+        "muted": "#48594E",
+        "accent": "#8F253D",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Miriam Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "העותק שנשאר",
+      "concept": "המצגת נראית כמו פנקס טפסים עם פס תלישה: מימין רואים מה עושים עכשיו, ומשמאל מה נשאר מתועד או למי מעבירים את הטיפול.",
+      "alternatives": [
+        "לוח יציאות אנלוגי",
+        "הגהות בשולי הספר"
+      ],
+      "references": [
+        "Carbonless duplicate work-order pads",
+        "Editorial typography for printed operating manuals"
+      ],
+      "mood": [
+        "practical",
+        "attentive",
+        "matter-of-fact"
+      ],
+      "warmPaper": true,
+      "rust": false,
+      "dark": false,
+      "paper": true,
+      "contrast": 13.966736824710923,
+      "fontsAllowed": true,
+      "invalidColor": false
+    },
+    {
+      "variant": "worlds",
+      "deck": "training",
+      "rep": 3,
+      "pal": {
+        "bg": "#F6F1E6",
+        "surface": "#E9E0CE",
+        "text": "#25231F",
+        "muted": "#575047",
+        "accent": "#9D3022",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Miriam Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "פס המסירה",
+      "concept": "כל נוהל נראה כמו טופס מסירה: פס ניקוב מפריד בין המצב שקיבלנו לבין הפעולה שמאפשרת להמשיך.",
+      "alternatives": [
+        "לוח שיגור",
+        "תיק עם לשוניות"
+      ],
+      "references": [
+        "Perforated counterfoil forms",
+        "Editorial form typography"
+      ],
+      "mood": [
+        "practical",
+        "calm",
+        "decisive"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 13.924756060538122,
+      "fontsAllowed": true,
+      "invalidColor": false
+    },
+    {
+      "variant": "worlds",
+      "deck": "spike",
+      "rep": 1,
+      "pal": {
+        "bg": "#F8F0DD",
+        "surface": "#EFE3CA",
+        "text": "#271E18",
+        "muted": "#66584C",
+        "accent": "#A02420",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Suez One",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "ספח השעות",
+      "concept": "המצגת נראית כמו פנקס עבודה מהדלפק: קו תלישה מפריד בין מה שהעסק צריך לעשות לבין ההקלדה שאפשר להוריד מהיום.",
+      "alternatives": [
+        "שידור חוזר מחדר העריכה",
+        "טבלת יציאות"
+      ],
+      "references": [
+        "Letterpress counterfoil job books",
+        "Independent retail order pads"
+      ],
+      "mood": [
+        "hands-on",
+        "matter-of-fact",
+        "quietly bold"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 14.394576903272567,
+      "fontsAllowed": true,
+      "invalidColor": false
+    },
+    {
+      "variant": "worlds",
+      "deck": "spike",
+      "rep": 2,
+      "pal": {
+        "bg": "#F7F0E4",
+        "surface": "#FFFBF4",
+        "text": "#28231E",
+        "muted": "#62594F",
+        "accent": "#9D3824",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Karantina",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "מסילת ההזמנות",
+      "concept": "כמו במסילת פתקים מעל דלפק של עסק קטן, כל פתק הוא משימה; כשההקלדה החוזרת עוברת לאוטומציה, על המסילה נשאר רק מה שבאמת דורש את הצוות.",
+      "alternatives": [
+        "לוח סגירת משמרת",
+        "שבלונת עבודה"
+      ],
+      "references": [
+        "small-shop order-ticket rails",
+        "letterpress job tickets"
+      ],
+      "mood": [
+        "hands-on",
+        "focused",
+        "unhurried"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 13.73898142261687,
+      "fontsAllowed": true,
+      "invalidColor": false
+    },
+    {
+      "variant": "worlds",
+      "deck": "spike",
+      "rep": 3,
+      "pal": {
+        "bg": "#F7F0E4",
+        "surface": "#EDE1CE",
+        "text": "#241D17",
+        "muted": "#625448",
+        "accent": "#9E2D25",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Suez One",
+        "text": "Miriam Libre"
+      },
+      "name": "כרטיס נוכחות מחורר",
+      "concept": "המצגת נראית כמו כרטיס נוכחות של עסק קטן: העבודה נשארת, אבל שעות ההקלדה נגרעות מהכרטיס ומשאירות אחריהן מקום פנוי.",
+      "alternatives": [
+        "לוח משלוחים מגנטי",
+        "ספר חשבונות בשני דיו"
+      ],
+      "references": [
+        "mechanical time-clock stationery",
+        "letterpress numeric broadsides"
+      ],
+      "mood": [
+        "hands-on",
+        "precise",
+        "quietly assertive"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 14.677132312083772,
+      "fontsAllowed": true,
+      "invalidColor": false
+    },
+    {
+      "variant": "worlds",
+      "deck": "cafe",
+      "rep": 1,
+      "pal": {
+        "bg": "#F5F0E6",
+        "surface": "#B88B58",
+        "text": "#1F3D2B",
+        "muted": "#506052",
+        "accent": "#C67D5B",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Frank Ruhl Libre",
+        "text": "Alef"
+      },
+      "name": "מהמדרכה לשולחן",
+      "concept": "קו המדרכה של הבוקר התל־אביבי הופך בהדרגה לשפת שולחן האלון של Verdant — ממקום שעוברים בו למקום שמתיישבים בו.",
+      "alternatives": [
+        "פנקס הקלייה השבועי",
+        "מדף הבוקר"
+      ],
+      "references": [
+        "Observational street photography",
+        "Material-led hospitality editorials"
+      ],
+      "mood": [
+        "unhurried",
+        "tactile",
+        "neighborly"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 10.501375121056663,
+      "fontsAllowed": true,
+      "invalidColor": false
+    },
+    {
+      "variant": "noExample",
+      "deck": "investor",
+      "rep": 1,
+      "pal": {
+        "bg": "#F7F3EA",
+        "surface": "#E9E3D7",
+        "text": "#172825",
+        "muted": "#505B56",
+        "accent": "#A03927",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Miriam Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "פס החיבור",
+      "concept": "המצגת בנויה כמו רצועת רישום תפעולית: חתך אחד חושף איפה הרצף נקטע, ותפר קצר מסמן איפה התהליך חזר לעבוד.",
+      "alternatives": [
+        "פנקס העבודה הידנית",
+        "מסילת כיול"
+      ],
+      "references": [
+        "industrial strip-chart recordings",
+        "editorial financial reporting"
+      ],
+      "mood": [
+        "measured",
+        "tactile",
+        "decisive"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 13.87553099796036,
+      "fontsAllowed": true,
+      "invalidColor": false
+    },
+    {
+      "variant": "noExample",
+      "deck": "investor",
+      "rep": 2,
+      "pal": {
+        "bg": "#F4F0E7",
+        "surface": "",
+        "text": "#202621",
+        "muted": "#515952",
+        "accent": "#8C3829",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Frank Ruhl Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "תפר רציפות",
+      "concept": "המצגת נראית כמו גיליון בדיקה לתהליך חיוב: חתך בקו מסמן כשל, ותפר קצר מחבר מחדש רק את מה שהמוצר תיקן ובדק.",
+      "alternatives": [
+        "פנקס התאמות",
+        "משמרת שהתפנתה"
+      ],
+      "references": [
+        "industrial inspection sheets",
+        "editorial financial typesetting"
+      ],
+      "mood": [
+        "precise",
+        "measured",
+        "unembellished"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 13.570678886107249,
+      "fontsAllowed": true,
+      "invalidColor": false
+    },
+    {
+      "variant": "noExample",
+      "deck": "investor",
+      "rep": 3,
+      "pal": {
+        "bg": "#F6F2E9",
+        "surface": "#EDE7DA",
+        "text": "#1E2522",
+        "muted": "#535950",
+        "accent": "#9B3C26",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Frank Ruhl Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "התפר שמחזיר את הרצף",
+      "concept": "המצגת בנויה סביב תפר תיקון: שני קצוות שלא נפגשים מתחברים בנקודה אחת, וממנה התהליך חוזר לרוץ.",
+      "alternatives": [
+        "פנקס השעות האבודות",
+        "מסילת החיוב"
+      ],
+      "references": [
+        "Technical service-manual diagrams",
+        "Editorial financial exhibits"
+      ],
+      "mood": [
+        "precise",
+        "restrained",
+        "decisive"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 13.996307835919323,
+      "fontsAllowed": true,
+      "invalidColor": false
+    },
+    {
+      "variant": "noExample",
+      "deck": "training",
+      "rep": 1,
+      "pal": {
+        "bg": "#F8F5EC",
+        "surface": "#EEE8DC",
+        "text": "#232722",
+        "muted": "#545B50",
+        "accent": "#A12D1F",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Miriam Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "פס ניתוב",
+      "concept": "המצגת בנויה כמו טופס ניתוב חי: פס אחד מסמן איפה עוצרים, לאיזה ערוץ פונים ומה משאירים בכתב.",
+      "alternatives": [
+        "פנקס מסירה",
+        "לוח זמנים תפעולי"
+      ],
+      "references": [
+        "Transit wayfinding diagrams",
+        "Administrative routing forms"
+      ],
+      "mood": [
+        "precise",
+        "grounded",
+        "instructional"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 13.91094817180098,
+      "fontsAllowed": true,
+      "invalidColor": false
+    },
+    {
+      "variant": "noExample",
+      "deck": "training",
+      "rep": 2,
+      "pal": {
+        "bg": "#F7F3E9",
+        "surface": "#EDE7D9",
+        "text": "#222722",
+        "muted": "#535751",
+        "accent": "#A33720",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Miriam Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "קו התלישה",
+      "concept": "ספר הנהלים נראה כמו פנקס תפעול עם ספח: מימין רואים מה עושים עכשיו, ומשמאל מה צריך להישאר מתועד, להגיע לגורם הנכון או לקרות בהמשך.",
+      "alternatives": [
+        "לוח ניתוב",
+        "יומן משמרת"
+      ],
+      "references": [
+        "Perforated counterfoil forms",
+        "Industrial operating manuals"
+      ],
+      "mood": [
+        "matter-of-fact",
+        "attentive",
+        "practical"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 13.719972524285765,
+      "fontsAllowed": true,
+      "invalidColor": false
+    },
+    {
+      "variant": "noExample",
+      "deck": "training",
+      "rep": 3,
+      "pal": {
+        "bg": "#F7F4EC",
+        "surface": "#E9E4D7",
+        "text": "#1D2824",
+        "muted": "#4E5952",
+        "accent": "#A32C1A",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Miriam Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "שורת ההמשך",
+      "concept": "המצגת בנויה כמו טופס מסירה פתוח: בכל רגע של ספק, דחיפות או העברת אחריות, קו הרישום נקטע בדיוק במקום שבו צריך להבהיר, לדווח או לתעד.",
+      "alternatives": [
+        "לוח ניתוב",
+        "יומן משמרת"
+      ],
+      "references": [
+        "Operational handover forms",
+        "Typographic work instructions"
+      ],
+      "mood": [
+        "calm",
+        "precise",
+        "practical"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 13.832799210228309,
+      "fontsAllowed": true,
+      "invalidColor": false
+    },
+    {
+      "variant": "noExample",
+      "deck": "spike",
+      "rep": 1,
+      "pal": {
+        "bg": "#FFF7E8",
+        "surface": "#F2E6D2",
+        "text": "#241D18",
+        "muted": "#66584B",
+        "accent": "#9E321D",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Karantina",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "הקבלה על הזמן",
+      "concept": "שבוע העבודה נראה כמו קבלה מהקופה: כל שורה היא משימה שגובה זמן, וקו תלישה מסמן את הזמן שאפשר להחזיר לעסק.",
+      "alternatives": [
+        "לוח המשמרות",
+        "דלפק ההזמנות"
+      ],
+      "references": [
+        "Thermal receipt typography",
+        "Documentary retail photography"
+      ],
+      "mood": [
+        "matter-of-fact",
+        "tactile",
+        "assured"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 15.6031162704498,
+      "fontsAllowed": true,
+      "invalidColor": false
+    },
+    {
+      "variant": "noExample",
+      "deck": "spike",
+      "rep": 2,
+      "pal": {
+        "bg": "#F8F1E3",
+        "surface": "#EFE4D1",
+        "text": "#241D17",
+        "muted": "#62594D",
+        "accent": "#A43220",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Karantina",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "תלוש השעות",
+      "concept": "המצגת נראית כמו תלוש שעות שבועי עם קו תלישה: מעליו נשארת העבודה שדורשת את הצוות, ומתחתיו מצטברת ההקלדה שאפשר להעביר לאוטומציה.",
+      "alternatives": [
+        "פס הייצור בדלפק",
+        "יומן שבוע שנפתח"
+      ],
+      "references": [
+        "Small-business time slips",
+        "Editorial bookkeeping graphics"
+      ],
+      "mood": [
+        "practical",
+        "warm",
+        "decisive"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 14.790712543718097,
+      "fontsAllowed": true,
+      "invalidColor": false
+    },
+    {
+      "variant": "noExample",
+      "deck": "spike",
+      "rep": 3,
+      "pal": {
+        "bg": "#FAF4E8",
+        "surface": "#EFE5D4",
+        "text": "#241E19",
+        "muted": "#62574C",
+        "accent": "#9B3023",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Suez One",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "תלוש השעות",
+      "concept": "המצגת נראית כמו פנקס עבודה עם קו תלישה: הפעולות שהצוות עדיין עושה נשארות על הדף, וההקלדה החוזרת יוצאת ממנו.",
+      "alternatives": [
+        "שעון הנוכחות",
+        "לוח ההזמנות"
+      ],
+      "references": [
+        "Utility stationery and perforated order books",
+        "Documentary small-business reportage"
+      ],
+      "mood": [
+        "tactile",
+        "plainspoken",
+        "assured"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 15.03836513573572,
+      "fontsAllowed": true,
+      "invalidColor": false
+    },
+    {
+      "variant": "noExample",
+      "deck": "cafe",
+      "rep": 1,
+      "pal": {
+        "bg": "#F5F0E6",
+        "surface": "#1F3D2B",
+        "text": "#1F3D2B",
+        "muted": "#496253",
+        "accent": "#C67D5B",
+        "secondary": "#B88B58"
+      },
+      "fonts": {
+        "display": "Frank Ruhl Libre",
+        "text": "Assistant"
+      },
+      "name": "מקום ליד השולחן",
+      "concept": "קו שחוצים בדרך לקפה הופך לשפת השולחן של Verdant — מקום לעצור לידו, לשתות ולהכיר.",
+      "alternatives": [
+        "יומן אצוות",
+        "האור שנכנס בבוקר"
+      ],
+      "references": [
+        "Documentary food editorial",
+        "Material-led hospitality art direction"
+      ],
+      "mood": [
+        "unhurried",
+        "hands-on",
+        "welcoming"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 10.501375121056663,
+      "fontsAllowed": true,
+      "invalidColor": false
+    },
+    {
+      "variant": "both",
+      "deck": "investor",
+      "rep": 1,
+      "pal": {
+        "bg": "#F5F0E6",
+        "surface": "#E9E0D0",
+        "text": "#241E1A",
+        "muted": "#64594F",
+        "accent": "#9A381E",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Miriam Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "שולחן החיבור",
+      "concept": "כמו בשולחן עריכת פילם, פס אחד חושף את המקום שבו תהליך החיוב נקטע ואת החיבור המדויק שמחזיר אותו לפעולה.",
+      "alternatives": [
+        "לוח איתות לילי",
+        "אטלס המסחר"
+      ],
+      "references": [
+        "Analog film splicing benches",
+        "Editorial financial typography"
+      ],
+      "mood": [
+        "precise",
+        "tactile",
+        "restrained"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 14.494040083856268,
+      "fontsAllowed": true,
+      "invalidColor": false
+    },
+    {
+      "variant": "both",
+      "deck": "investor",
+      "rep": 2,
+      "pal": {
+        "bg": "#F4EFE6",
+        "surface": "#E8E0D3",
+        "text": "#221D18",
+        "muted": "#62574C",
+        "accent": "#9C3526",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Suez One",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "קו חיבור",
+      "concept": "קו תפעולי שנקטע ומתחבר מחדש הופך לשפה החזותית של המצגת: החיבור מראה מה FlowPulse AI מתקנת, והמדידה מראה מה השתנה אחריו.",
+      "alternatives": [
+        "עותק ביקורת",
+        "שולחן עריכה"
+      ],
+      "references": [
+        "mechanical assembly drawings",
+        "letterpress specimen sheets"
+      ],
+      "mood": [
+        "precise",
+        "tactile",
+        "restrained"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 14.587556225795755,
+      "fontsAllowed": true,
+      "invalidColor": false
+    },
+    {
+      "variant": "both",
+      "deck": "investor",
+      "rep": 3,
+      "pal": {
+        "bg": "#F7F3E9",
+        "surface": "#ECE5D7",
+        "text": "#211F1B",
+        "muted": "#57534B",
+        "accent": "#963A22",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Miriam Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "קו שחוזר לעבוד",
+      "concept": "המצגת נראית כמו גיליון בקרת תהליך: שני קצוות של קו נקטעים, ומקטע קצר מחבר ביניהם במקום שבו FlowPulse AI מחזירה את העבודה למסלולה.",
+      "alternatives": [
+        "לוח מסילות",
+        "ספר החשבונות הפתוח"
+      ],
+      "references": [
+        "Industrial process-control drawings",
+        "Modernist technical publishing"
+      ],
+      "mood": [
+        "precise",
+        "tactile",
+        "composed"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 14.846761552735375,
+      "fontsAllowed": true,
+      "invalidColor": false
+    },
+    {
+      "variant": "both",
+      "deck": "training",
+      "rep": 1,
+      "pal": {
+        "bg": "#F6EBD7",
+        "surface": "#FFF8EB",
+        "text": "#241F1A",
+        "muted": "#605348",
+        "accent": "#A12E21",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "David Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "ספח הפעולה",
+      "concept": "המצגת בנויה כמו טופס עם ספח: בצד אחד רואים מה עושים עכשיו, ובצד השני מה צריך להישאר כתוב, להגיע ליעד או לקרות בזמן.",
+      "alternatives": [
+        "לוח איתות",
+        "מפתח הספרייה"
+      ],
+      "references": [
+        "Perforated duplicate receipt books",
+        "Letterpress administrative forms"
+      ],
+      "mood": [
+        "procedural",
+        "tactile",
+        "composed"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 13.829084348385553,
+      "fontsAllowed": true,
+      "invalidColor": false
+    },
+    {
+      "variant": "both",
+      "deck": "training",
+      "rep": 2,
+      "pal": {
+        "bg": "#F7F1E5",
+        "surface": "#ECE3D3",
+        "text": "#242821",
+        "muted": "#565A50",
+        "accent": "#174A9C",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Frank Ruhl Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "עותק להמשך",
+      "concept": "המצגת בנויה כמו טופס עם עותק פחם: בשורה הראשית רואים מה עושים עכשיו, ובעותק שמתחתיה רואים מה נשמר או למי הפעולה עוברת.",
+      "alternatives": [
+        "לוח איתות",
+        "אטלס כיס"
+      ],
+      "references": [
+        "Carbon-copy office forms",
+        "Tabular editorial typography"
+      ],
+      "mood": [
+        "practical",
+        "composed",
+        "precise"
+      ],
+      "warmPaper": true,
+      "rust": false,
+      "dark": false,
+      "paper": true,
+      "contrast": 13.329877338885929,
+      "fontsAllowed": true,
+      "invalidColor": false
+    },
+    {
+      "variant": "both",
+      "deck": "training",
+      "rep": 3,
+      "pal": {
+        "bg": "#F6EEDF",
+        "surface": "#FFFAF1",
+        "text": "#25221D",
+        "muted": "#62564B",
+        "accent": "#A03420",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "David Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "פנקס הספחים",
+      "concept": "המצגת בנויה כמו פנקס ספחים: מימין מזהים את המצב, ומעבר לקו הניקוב מופיעה הפעולה שצריך לבצע עכשיו.",
+      "alternatives": [
+        "לוח יציאות לילי",
+        "מגירת תיוק"
+      ],
+      "references": [
+        "perforated carbon-copy receipt books",
+        "editorial form typography"
+      ],
+      "mood": [
+        "matter-of-fact",
+        "tactile",
+        "instructive"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 13.744120484651242,
+      "fontsAllowed": true,
+      "invalidColor": false
+    },
+    {
+      "variant": "both",
+      "deck": "spike",
+      "rep": 1,
+      "pal": {
+        "bg": "#F5EFE2",
+        "surface": "#FFFBF3",
+        "text": "#251D17",
+        "muted": "#5E554B",
+        "accent": "#813A25",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Suez One",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "תלוש השעות",
+      "concept": "שבוע העבודה נראה כמו סרט נייר מחורר: בכל פעם שמטלה עוברת לאוטומציה, תולשים ממנה את ההקלדה הידנית ומשאירים מקום לעבודה עצמה.",
+      "alternatives": [
+        "לוח משמרות כבוי",
+        "מגש עבודה"
+      ],
+      "references": [
+        "Perforated order books from small-shop counters",
+        "Letterpress bookkeeping forms"
+      ],
+      "mood": [
+        "tactile",
+        "plainspoken",
+        "quietly decisive"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 14.467607406523515,
+      "fontsAllowed": true,
+      "invalidColor": false
+    },
+    {
+      "variant": "both",
+      "deck": "spike",
+      "rep": 2,
+      "pal": {
+        "bg": "#F6F0E4",
+        "surface": "#E9DFCD",
+        "text": "#22231F",
+        "muted": "#5F5A50",
+        "accent": "#9D3827",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Suez One",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "מקום ביומן",
+      "concept": "יומן העבודה השבועי של העסק נפתח מימין לשמאל, והמשבצות שמתפנות מהקלדה חוזרת נשארות ריקות כדי להראות איך נראה זמן שחזר לעסק.",
+      "alternatives": [
+        "קופה אחרי סגירה",
+        "מגש ההזמנות"
+      ],
+      "references": [
+        "Letterpress weekly planners",
+        "Independent-shop documentary photography"
+      ],
+      "mood": [
+        "practical",
+        "unhurried",
+        "decisive"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 13.930645332805002,
+      "fontsAllowed": true,
+      "invalidColor": false
+    },
+    {
+      "variant": "both",
+      "deck": "spike",
+      "rep": 3,
+      "pal": {
+        "bg": "#F8F0DC",
+        "surface": "#EEE1C6",
+        "text": "#242119",
+        "muted": "#625B4B",
+        "accent": "#A52E1F",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Suez One",
+        "text": "Alef"
+      },
+      "name": "פס התלישה",
+      "concept": "המצגת נראית כמו פס הזמנות מנייר בבית עסק קטן: כשמעבירים מטלה ידנית לאוטומציה, תולשים אותה מהפס, והמקום שהתפנה ממחיש את הזמן שחזר לעסק.",
+      "alternatives": [
+        "לוח סגירה",
+        "מפת הקיצורים"
+      ],
+      "references": [
+        "Countertop order-ticket typography",
+        "Perforated business-form design"
+      ],
+      "mood": [
+        "hands-on",
+        "uncluttered",
+        "decisive"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 14.150374027510633,
+      "fontsAllowed": true,
+      "invalidColor": false
+    },
+    {
+      "variant": "both",
+      "deck": "cafe",
+      "rep": 1,
+      "pal": {
+        "bg": "#F5F0E6",
+        "surface": "",
+        "text": "#1F3D2B",
+        "muted": "#4A6150",
+        "accent": "#C67D5B",
+        "secondary": "#B88B58"
+      },
+      "fonts": {
+        "display": "Frank Ruhl Libre",
+        "text": "Assistant"
+      },
+      "name": "סף הבוקר",
+      "concept": "המצגת בנויה כמו הכניסה ל־Verdant: קו שמתחיל כשפת מדרכה בתל אביב נעשה לשפת שולחן שאפשר להתיישב לידו.",
+      "alternatives": [
+        "יומן אצוות",
+        "שולחן של שכנים"
+      ],
+      "references": [
+        "Architectural threshold photography",
+        "Documentary food editorial"
+      ],
+      "mood": [
+        "Unhurried",
+        "Tactile",
+        "Observant"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 10.501375121056663,
+      "fontsAllowed": true,
+      "invalidColor": false
+    }
+  ]
+}

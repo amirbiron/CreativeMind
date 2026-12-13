@@ -1,0 +1,127 @@
+{
+  "name_he": "קיצור הדרך של הנרקיסים",
+  "concept_he": "שביל העפר שכבר חוצה את המגרש הופך לרצועת מעבר גרפית: מהדרך הביתה, דרך מקום פתוח לעצור בו, ועד להחלטה שתאפשר להקים אותו.",
+  "rationale_he": "הדיון מתחיל בשימוש שהתושבים כבר מכירים: חוצים את המגרש בדרך הביתה. לעירייה, אותה רצועת מעבר מארגנת את ההצעה לפי מה שצריך להחליט ומה שעוד לא סגור. הרקע הכהה לקוח מהרחוב, לא מהערוגות; הצהוב שמור לתנאי אחד — צריך להסדיר מראש את מימון התחזוקה.",
+  "alternatives": [
+    {
+      "name_he": "תיק מגרש פתוח",
+      "concept_he": "גיליונות מתוך תיק הנכס העירוני מציגים זה לצד זה את המצב הקיים, את השימוש המוצע ואת האחריות שכל צד לוקח."
+    },
+    {
+      "name_he": "מקום על הספסל",
+      "concept_he": "מבט מגובה הספסל הופך את המקום הפנוי ליד היושבים למדד פשוט: האם הגינה משרתת גם את מי שאין לו ערוגה?"
+    }
+  ],
+  "mood": [
+    "Grounded",
+    "Neighborly",
+    "Deliberate"
+  ],
+  "references": [
+    "Pedestrian desire-line mapping",
+    "Street-level urban planning photo essays"
+  ],
+  "palette": {
+    "background": "#171D23",
+    "surface": "#242D35",
+    "text": "#F5F3EB",
+    "text_muted": "#B7C2C9",
+    "accent": "#F2D36B"
+  },
+  "type": {
+    "display_font": "Secular One",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": 104,
+      "title": 64,
+      "body": 38,
+      "caption": 28
+    },
+    "weights": {
+      "display": 400,
+      "title": 400,
+      "body": 500,
+      "caption": 500
+    },
+    "line_height": {
+      "display": 1.06,
+      "title": 1.1,
+      "body": 1.38,
+      "caption": 1.32
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 96,
+    "gutter": 24
+  },
+  "motif": {
+    "description_he": "רצועה רחבה עם פנייה אחת, כמו שביל שנוצר מהליכה חוזרת. בשקפים בלי צילום היא מופיעה כשטח אפור על רקע כהה, בלי קו מתאר, בלי חץ ובלי קנה מידה.",
+    "usage": "Anchor reading at the top right, with text aligned to the 122 px columns; the diagonal never determines reading order. On quiet slides, show only a cropped edge of the band outside the text block. At peaks, let the bend open into a wide clearing. Use yellow only where the band breaks to flag unresolved maintenance funding. Keep all type on solid background or surface, with no Hebrew tracking."
+  },
+  "imagery": {
+    "style_he": "שני תצלומי המחשה בלבד, באותו גובה עיניים ובאור יום רך: אחד לאורך שביל העפר במגרש, והשני ליד הספסל בצל התאנה, כשהערוגות משניות לאנשים. בשניהם מצמידים לתמונה את הכיתוב ״תצלום המחשה״ מחוץ לפריים, כדי שלא ייקראו כתיעוד של האתר או של גינה שכבר הוקמה.",
+    "prompt_prefix_en": "Illustrative documentary-style photograph of an ordinary Israeli residential street, pedestrian eye level, natural 35mm perspective, soft daylight, restrained neutral color, believable local materials, unposed everyday activity if people are present, landscape 16:9 composition, no embedded text or graphics.",
+    "avoid": [
+      "Before-and-after composites implying a verified site or completed project",
+      "Aerial views and architectural renders",
+      "Saturated garden-advertising greens",
+      "Dramatized litter or decay",
+      "Posed stock photography",
+      "Text over photographs"
+    ]
+  },
+  "signature_move_he": "השביל נקטע פעם אחת בלבד בסיפור: ברווח צהוב שמסומן ״מימון תחזוקה טרם הוסדר״. גם כשהקצאת הקרקע, החיבור למים וההשתתפות בהקמה מוצגים כחבילת החלטה אחת, הרווח נשאר פתוח. כך הבקשה ברורה בלי להציג את תנאי התחזוקה כאילו כבר נסגר.",
+  "composition_range": [
+    {
+      "idea": "Asymmetric threshold: keep the main statement high on the right and let a cropped bend leave breathing room between the two parties' contributions.",
+      "use_for": "Quiet opening and division of responsibility"
+    },
+    {
+      "idea": "Pedestrian view: give the photograph a broad field and keep text on a solid right-hand strip. Let the real path lead the eye in the tension image; let the occupied bench hold the eye at the public-benefit peak.",
+      "use_for": "Current-use tension and public-access peak"
+    },
+    {
+      "idea": "One dominant figure with a flexible-width text zone. Attach the example-data label directly to the figure and give the maintenance commitment its own line. No percentage, gauge, or proportional fill.",
+      "use_for": "Support evidence without implying a share of all residents"
+    },
+    {
+      "idea": "Staggered pairs: align concerns with their operating rules. For funding, use the same pairing logic but reserve a visible gap for the unresolved recurring cost.",
+      "use_for": "Operating safeguards and the distinction between setup and annual maintenance"
+    },
+    {
+      "idea": "Right-to-left sequence of offset stops, with approval visibly preceding work and opening framed as a conditional destination rather than a date promise.",
+      "use_for": "Illustrative timetable"
+    },
+    {
+      "idea": "One large decision statement with three stacked commitments under it, not three equal panels. Carry the funding gap through as a separate condition.",
+      "use_for": "Final municipal decision peak"
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#171D23",
+    "--c-surface": "#242D35",
+    "--c-text": "#F5F3EB",
+    "--c-muted": "#B7C2C9",
+    "--c-accent": "#F2D36B",
+    "--f-display": "Secular One",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "104px",
+    "--s-title": "64px",
+    "--s-body": "38px",
+    "--s-caption": "28px",
+    "--w-display": "400",
+    "--w-title": "400",
+    "--w-body": "500",
+    "--w-caption": "500",
+    "--lh-display": "1.06",
+    "--lh-title": "1.10",
+    "--lh-body": "1.38",
+    "--lh-caption": "1.32",
+    "--grid-columns": "12",
+    "--grid-column": "122px",
+    "--grid-margin": "96px",
+    "--grid-gutter": "24px"
+  }
+}

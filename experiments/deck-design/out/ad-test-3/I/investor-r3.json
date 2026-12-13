@@ -1,0 +1,127 @@
+{
+  "name_he": "תפר היישור",
+  "concept_he": "שני משטחים קשיחים נפגשים לאורך תפר: כשהם מוסטים, התהליך נתקע; כשהם חוזרים לאותו קו, אפשר לראות מה תוקן ולמדוד את התוצאה.",
+  "rationale_he": "הגאומטריה ממחישה את ההבדל בין מערכת שמסמנת תקלה למערכת שמחזירה תהליך לפעולה. במקום פעימת דופק צפויה, שני משטחים גדולים משנים יחס: היסט יוצר שבר, יישור סוגר אותו וחלל פתוח מסמן יעד שעוד לא הושג. למשקיעים, ההבחנה הזאת משרתת את ההחלטה: בכל שקף יש מוקד אחד, ולצדו תווית שמבדילה בין נתון לדוגמה, אומדן, תוצאת פיילוט ותחזית.",
+  "alternatives": [
+    {
+      "name_he": "שנת עבודה בחתך",
+      "concept_he": "רצועה שנתית נחתכת לפי זמן תחזוקה, החזר וצמיחה; חזקה בהשוואות זמן, פחות מתאימה להמחשת התיקון עצמו."
+    },
+    {
+      "name_he": "שרשרת מסירה",
+      "concept_he": "צורות מעבירות פעולה זו לזו עד שהחיוב חוזר לעבוד; הסיבתיות ברורה, אבל השפה קרובה מדי לתרשים זרימה רגיל."
+    }
+  ],
+  "mood": [
+    "precise",
+    "architectural",
+    "restrained"
+  ],
+  "references": [
+    "Constructivist editorial geometry",
+    "Engineering registration diagrams"
+  ],
+  "palette": {
+    "background": "#F6F1E6",
+    "surface": "#E8E1D2",
+    "text": "#212922",
+    "text_muted": "#505A51",
+    "accent": "#A23822"
+  },
+  "type": {
+    "display_font": "Suez One",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": 144,
+      "title": 52,
+      "body": 34,
+      "caption": 25
+    },
+    "weights": {
+      "display": 400,
+      "title": 400,
+      "body": 400,
+      "caption": 500
+    },
+    "line_height": {
+      "display": 1.04,
+      "title": 1.12,
+      "body": 1.36,
+      "caption": 1.32
+    },
+    "usage": "Use Suez One at weight 400 for display figures and titles; check Hebrew letterforms at 52 px and mixed numeric strings at 144 px on the presentation display. Allow two lines for long titles. Set units and qualifiers in IBM Plex Sans Hebrew, isolate mixed-direction numeric strings, and apply no tracking to running Hebrew. Give hero figures flexible width rather than placing digits in fixed cells."
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 96,
+    "gutter": 24,
+    "usage": "At 1920 × 1080, start the reading path at top right. Anchor thesis and context there; let the seam cross columns only in the visual field. Keep the ARR axis explicitly dated and chronological from left to right inside the chart, independent of the RTL reading path."
+  },
+  "motif": {
+    "description_he": "תפר מדורג בין שני משטחים מרובעים. קו ייחוס דק מראה אם השוליים נפגשים באותו גובה. היסט, יישור או קצה פתוח מקבלים משמעות רק כשיש להם מקבילה בתוכן.",
+    "usage": "On quiet slides, reduce the seam to one thin registration line and a single offset or mark. At peaks, enlarge the adjoining planes and carry the seam across the visual field. Use terracotta at most once per slide, for the focal evidence point or the funding request. Differentiate evidence and forecast with explicit labels, not color alone. Treat decorative geometry as non-quantitative; scale only marks that encode supplied data."
+  },
+  "imagery": {
+    "style_he": "ללא צילום או איור בשקפים. תרשימים וצורות וקטוריות שטוחות הם השפה החזותית: משטחים אטומים, פינות ישרות וקו ייחוס דק. ה־Prompt מיועד לבדיקות שפה בלבד; את התרשימים בונים ידנית מהנתונים.",
+    "prompt_prefix_en": "Flat editorial vector study for a restrained investor deck, warm ivory field, charcoal-green geometry, two rectilinear planes meeting at a single stepped registration seam, generous negative space, one optional terracotta mark, no text and no simulated data:",
+    "avoid": [
+      "Stock photography",
+      "ECG traces and glowing circuits",
+      "Dashboard chrome and interface mockups",
+      "Gradients, shadows, and 3D blocks",
+      "Generated charts, labels, or maps"
+    ]
+  },
+  "signature_move_he": "בשקף התיקון, קו הייחוס חוצה את אזור התרשים בגובה קבוע. שולֵי שני המשטחים נפגשים עליו רק בצעד האחרון ברצף החיוב. את הכיתוב ״חזר לפעול״ מצמידים לנקודת החיבור עצמה, במקום לסמן הצלחה ב־V.",
+  "composition_range": [
+    {
+      "idea": "Set one oversized value beside a nearly flat seam. Place its definition and measurement scope directly beneath it; keep the rest of the field open.",
+      "use_for": "Opening traction and quiet pilot proof: active paying organizations versus a pilot result measured over 30 days."
+    },
+    {
+      "idea": "Cut a proportional segment from a single measured band, or place one marker on the band. Keep the reference total visible so the geometry has an honest denominator.",
+      "use_for": "Operational time estimate and 9.2-month payback against a 12-month subscription; do not imply either is a North American rollout result."
+    },
+    {
+      "idea": "Run one billing case along the registration line from right to left. Keep the break and the final join in the same visual field so the audience can compare them at a glance.",
+      "use_for": "Product turn: mapping, failure, repair, and confirmation of restored operation."
+    },
+    {
+      "idea": "Float one accurate, unsmoothed line chart in a wide field. Keep every quarter from Q4 2025 to Q4 2026, label the endpoints, and keep the seam outside the plot so it cannot be mistaken for a second series.",
+      "use_for": "ARR peak and the path to the example endpoint of USD 680,400."
+    },
+    {
+      "idea": "Use one shared outline for both regions in the market estimate. Give North America a single inset registration mark without implying regional market shares.",
+      "use_for": "Commercial focus: combined North America and Europe estimate versus a North America-only expansion plan."
+    },
+    {
+      "idea": "Put the funding amount on the solid side of a wide seam. Across the gap, place a labeled outline for the forecast ARR milestone; use the gap to name the sales expansion and product work the round would fund.",
+      "use_for": "Closing ask: keep the USD 2.5 million Seed request distinct from the illustrative ARR forecast."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F6F1E6",
+    "--c-surface": "#E8E1D2",
+    "--c-text": "#212922",
+    "--c-muted": "#505A51",
+    "--c-accent": "#A23822",
+    "--f-display": "Suez One",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "144px",
+    "--s-title": "52px",
+    "--s-body": "34px",
+    "--s-caption": "25px",
+    "--w-display": "400",
+    "--w-title": "400",
+    "--w-body": "400",
+    "--w-caption": "500",
+    "--lh-display": "1.04",
+    "--lh-title": "1.12",
+    "--lh-body": "1.36",
+    "--lh-caption": "1.32",
+    "--grid-columns": "12",
+    "--grid-margin": "96px",
+    "--grid-gutter": "24px"
+  }
+}

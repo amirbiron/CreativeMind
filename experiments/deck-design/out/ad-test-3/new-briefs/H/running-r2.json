@@ -1,0 +1,125 @@
+{
+  "name_he": "שפת המדרכה",
+  "concept_he": "שפת המדרכה ליד הבית הופכת לקו שמחזיק את המצגת: מתחילים עליו בהליכה, אפשר לעצור ולחזור אליו, ובסוף שתי דרכים נפגשות עליו ליציאה אחת.",
+  "rationale_he": "השקת אפליקציית ריצה לא חייבת להיראות כמו זינוק למרוץ. המדרכה מוכרת גם למי שלא קוראת לעצמה רצה. הגבול בין המדרכה לשביל נותן צורה לחסם אמיתי, ואותו קו מאפשר להמחיש התקדמות, מפגש וחזרה בלי שעון, דירוג או יעד מהירות. הרצות רואות איפה הן יכולות להתחיל; השותפים רואים לאיזו יציאה הם עוזרים לקרות.",
+  "alternatives": [
+    {
+      "name_he": "אור עד הפינה",
+      "concept_he": "בריכות אור מפנסי רחוב מסמנות את המרחק שאפשר לראות כרגע; כיוון מדויק לחסם בדרך, אבל צר מדי לסיפור על חזרה אחרי הפסקה."
+    },
+    {
+      "name_he": "רווח בין צעדים",
+      "concept_he": "רצף צורות במרווחים משתנים נותן להליכה, לריצה ולהפסקה מקום שווה; כיוון גמיש, אבל המרווחים עלולים להיקרא כמדד ביצועים."
+    }
+  ],
+  "mood": [
+    "neighborly",
+    "unhurried",
+    "confident"
+  ],
+  "references": [
+    "Neighborhood pedestrian wayfinding",
+    "Observational street photography"
+  ],
+  "palette": {
+    "background": "#141D25",
+    "surface": "#22313D",
+    "text": "#F5F8FA",
+    "text_muted": "#B6C4CF",
+    "accent": "#D3F56A"
+  },
+  "type": {
+    "display_font": "Secular One",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": 112,
+      "title": 68,
+      "body": 36,
+      "caption": 26
+    },
+    "weights": {
+      "display": 400,
+      "title": 400,
+      "body": 400,
+      "caption": 500
+    },
+    "line_height": {
+      "display": 1.06,
+      "title": 1.12,
+      "body": 1.38,
+      "caption": 1.35
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 120,
+    "gutter": 24
+  },
+  "motif": {
+    "description_he": "קו שפה עם היסט אלכסוני קצר, כמו הנמכה במדרכה. בצילום הוא ממשיך קצה ממשי של מדרכה או שביל בנקודת החיתוך; בשקף גרפי הוא נשאר עם אותו היסט גם בלי צילום.",
+    "usage": "Begin the reading path at the top right and let the edge run right to left. On quiet slides, use one short muted segment and leave most of the field open. For a pause, interrupt the edge and resume it on the same axis: no reset, arrowhead, tick marks, or speed coding. At the peak, two edges meet and only their shared continuation takes the accent. Keep the edge out of text."
+  },
+  "imagery": {
+    "style_he": "צילום רחוב תצפיתי בגובה העיניים. שבילים ליד הבית, בגדי אימון יומיומיים ותנוחות לא מבוימות. לקראת ערב משאירים בתמונה הבדל אמיתי בין מדרכה מוארת לשביל חשוך, בלי להפוך אותו לסצנת איום. משאירים בפריים קטע קריא של שפת המדרכה או השביל, כדי שהקו הגרפי יוכל להמשיך אותו מחוץ לתמונה.",
+    "prompt_prefix_en": "Observational neighborhood street photography, eye-level viewpoint, beginner women runners in ordinary workout clothes, candid walking or easy movement, natural light appropriate to the time of day, neutral color grading, recognizable residential paths, a clearly visible curb or path edge reaching the frame boundary, no staged performance.",
+    "avoid": [
+      "Finish lines, medals, podiums, or stopwatch close-ups",
+      "Elite sprint poses, idealized fitness bodies, or posed smiles",
+      "Horror lighting, exaggerated shadows, or staged threat cues",
+      "Neon grading, motion streaks, and fake app UI"
+    ]
+  },
+  "signature_move_he": "בשיא, שתי פניות נפרדות מייצרות שתי שפות מדרכה: אחת יוצאת מההזמנה לרצות, והשנייה מהבקשה לשותפים. הקווים נפגשים ליד שם הריצה הראשונה. רק הקטע שאחרי המפגש נדלק בירוק — הצבע מסמן את היציאה המשותפת, לא את אחד הקהלים.",
+  "composition_range": [
+    {
+      "idea": "A close street crop opposite an open dark field, with the real path edge continuing just beyond the image boundary.",
+      "use_for": "Quiet moments where one ordinary gesture carries the story."
+    },
+    {
+      "idea": "An off-center boundary within a single photograph; lit pavement gives way to a dark path while the headline sits on a separate solid field.",
+      "use_for": "Tension grounded in an observable condition rather than a dramatic portrait."
+    },
+    {
+      "idea": "A wide, low typographic sequence along one edge; steps follow in reading order, and a gap can mark a pause without moving the continuation to a new baseline.",
+      "use_for": "Gradual progression and return after a break, without implying speed or distance."
+    },
+    {
+      "idea": "A wide observational frame with open space ahead of the people, and a compact text block at the upper right outside the image.",
+      "use_for": "A meeting or group departure where walking and running belong in the same scene."
+    },
+    {
+      "idea": "One oversized figure on a solid field, paired with its denominator description and a high-contrast simulated-data label in the same reading block. Allow the figure width to vary.",
+      "use_for": "The simulated beta completion rate; show the label at body size, not as a footnote, with no comparison or causal claim."
+    },
+    {
+      "idea": "Two unequal text zones feed a single shared endpoint without splitting the canvas into equal panels.",
+      "use_for": "The peak invitation: different commitments from runners and partners, one first outing."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#141D25",
+    "--c-surface": "#22313D",
+    "--c-text": "#F5F8FA",
+    "--c-muted": "#B6C4CF",
+    "--c-accent": "#D3F56A",
+    "--f-display": "Secular One",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "112px",
+    "--s-title": "68px",
+    "--s-body": "36px",
+    "--s-caption": "26px",
+    "--w-display": "400",
+    "--w-title": "400",
+    "--w-body": "400",
+    "--w-caption": "500",
+    "--lh-display": "1.06",
+    "--lh-title": "1.12",
+    "--lh-body": "1.38",
+    "--lh-caption": "1.35",
+    "--grid-columns": "12",
+    "--grid-margin": "120px",
+    "--grid-gutter": "24px",
+    "--direction": "rtl"
+  }
+}

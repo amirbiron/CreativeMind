@@ -1,0 +1,124 @@
+{
+  "name_he": "עותק להמשך",
+  "concept_he": "כל נוהל נראה כמו טופס בשני עותקים: בחזית רואים מה עושים עכשיו, ומתחת נחשף מה נשאר כתוב כדי שאפשר יהיה להמשיך.",
+  "rationale_he": "בהדרכה חיה העובדים צריכים לזהות במבט אחד מה לעשות, באיזה ערוץ ולמי לפנות. העותק התחתון מופיע רק כשיש רישום שאפשר לחזור אליו: הבהרה בכתב, החלטה, כרטיס או משימת המשך. כך רואים ששיחה דחופה יכולה להקדים את התיעוד, אבל לא להחליף אותו. בשיא, «15 דקות» מופיע בצמוד ל«תגובה ראשונית לפנייה קריטית», כדי שלא ייקרא כזמן לפתרון.",
+  "alternatives": [
+    {
+      "name_he": "דף הקריאות",
+      "concept_he": "דף תזמון של מנהל במה מצמיד לכל מצב את האות לפעולה: מתי מחכים, מתי פונים ישירות ומתי מטלפנים מיד."
+    },
+    {
+      "name_he": "דלפק ניתוב",
+      "concept_he": "דלפק דואר פנימי מסמן לכל פנייה כתובת אחת ברורה, כדי לתרגל מי מקבל מה ובאיזה ערוץ."
+    }
+  ],
+  "mood": [
+    "focused",
+    "practical",
+    "calm"
+  ],
+  "references": [
+    "Carbonless duplicate forms",
+    "Editorial form typography"
+  ],
+  "palette": {
+    "background": "#101D32",
+    "surface": "#1C2D48",
+    "text": "#F3F8FF",
+    "text_muted": "#B7C6DB",
+    "accent": "#B9F582"
+  },
+  "type": {
+    "display_font": "Noto Serif Hebrew",
+    "text_font": "Assistant",
+    "scale": {
+      "display": "116px",
+      "title": "60px",
+      "body": "40px",
+      "caption": "30px"
+    },
+    "weights": {
+      "display": 800,
+      "title": 700,
+      "body": 600,
+      "caption": 600
+    },
+    "line_height": {
+      "display": 1.06,
+      "title": 1.14,
+      "body": 1.35,
+      "caption": 1.3
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": "96px",
+    "gutter": "24px"
+  },
+  "motif": {
+    "description_he": "עותק מרובע בולט מתחת לטופס בחזית, כלפי מטה ושמאלה. החזית מציגה את הפעולה; השטח שנחשף מתחתיה מציג רק את הרשומה שנשמרת.",
+    "usage": "Start reading at the top right. On quiet slides, reveal only a short record label or a single line. On peak slides, expose enough of the duplicate to read the ticket or follow-up record from the back of the room. Omit the duplicate when there is no record to show. Reserve the accent for one decisive action or threshold; use no accent on quiet slides unless it changes the next step."
+  },
+  "imagery": {
+    "style_he": "בלי צילומים ובלי איורים. בונים את כל הדוגמאות מטקסט וממשטחי צבע שטוחים: שורת פנייה, תמצית החלטה או רשומת מסירה. גם ההודעה המדומה נראית כמו דוגמה ערוכה, לא כמו צילום מסך של מוצר.",
+    "prompt_prefix_en": "Minimal typographic specimen inspired by a carbonless duplicate form, flat deep-navy planes, square edges, one offset record sheet, right-to-left reading order, no photographic elements; leave all text to native slide typography.",
+    "avoid": [
+      "Photography",
+      "Product UI replicas",
+      "Paper grain and vintage office props",
+      "Decorative stamps",
+      "Generated Hebrew lettering",
+      "Rounded card stacks"
+    ]
+  },
+  "signature_move_he": "הפעולה הראשונה מקבלת את החזית, אבל רק מה שנשמר בכתב מקבל עותק. בפנייה דחופה השיחה מופיעה בחזית וההחלטה המתועדת נחשפת מתחתיה; במסירה העותק עצמו עובר לחזית, כי הוא נקודת ההתחלה של העובד הבא.",
+  "composition_range": [
+    {
+      "idea": "Leave most of the canvas open. Set a single written request at the top right and reveal only its record edge.",
+      "use_for": "Quiet opening or a pause before action"
+    },
+    {
+      "idea": "Show successive moments as staggered entries on one form, with timing aligned to a fixed grid edge.",
+      "use_for": "Onboarding milestones and absence reporting"
+    },
+    {
+      "idea": "Pair one immediate action in the foreground with its written outcome on the partly exposed duplicate.",
+      "use_for": "Direct escalation, documentation and handoff"
+    },
+    {
+      "idea": "Enlarge one action label or time threshold without separating it from its qualifier. Let the measure grow across grid columns rather than depend on a fixed character count.",
+      "use_for": "Phishing reporting decision and critical-ticket response-time proof"
+    },
+    {
+      "idea": "Give one scenario a common header, then set its verifiable outputs as unequal rows on the same form.",
+      "use_for": "Peak practice with a ticket, a report and a follow-up record"
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#101D32",
+    "--c-surface": "#1C2D48",
+    "--c-text": "#F3F8FF",
+    "--c-muted": "#B7C6DB",
+    "--c-accent": "#B9F582",
+    "--c-on-accent": "#101D32",
+    "--f-display": "Noto Serif Hebrew",
+    "--f-text": "Assistant",
+    "--s-display": "116px",
+    "--s-title": "60px",
+    "--s-body": "40px",
+    "--s-caption": "30px",
+    "--w-display": "800",
+    "--w-title": "700",
+    "--w-body": "600",
+    "--w-caption": "600",
+    "--lh-display": "1.06",
+    "--lh-title": "1.14",
+    "--lh-body": "1.35",
+    "--lh-caption": "1.3",
+    "--grid-columns": "12",
+    "--grid-margin": "96px",
+    "--grid-gutter": "24px",
+    "--direction": "rtl"
+  }
+}

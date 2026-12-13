@@ -1,0 +1,120 @@
+{
+  "name_he": "הדלפק שהתפנה",
+  "concept_he": "המצגת מציגה אוטומציה כמו פינוי דלפק בעסק קטן: אותן הזמנות, אותו צוות, ופתאום יש מקום לעבוד.",
+  "rationale_he": "בעלי עסקים מכירים דלפק שנתקעו עליו יותר מדי דברים. במקום להמחיש אוטומציה דרך מסכים וקוד, הכיוון מראה מה משתנה ביום העבודה כשההקלדה יורדת מהדלפק. השטח שמתפנה נותן להבטחה של שמונה שעות בשבוע ביטוי מוחשי, בלי להעמיד פנים שהוא מדד. מספר ההחזר מקבל את מלוא הבמה; חצי השנה נשארת בשורת הסבר נפרדת, כדי ששתי הטענות לא ייראו כמו מדד אחד.",
+  "alternatives": [
+    {
+      "name_he": "יום עם שוליים",
+      "concept_he": "יומן עבודה צפוף מקבל שוליים רחבים, שבהם נכנסת העבודה שלא היה לה זמן."
+    },
+    {
+      "name_he": "מהדורה מקוצרת",
+      "concept_he": "המצגת נראית כמו גיליון שעבר עריכה: פעולות חוזרות נמחקות, ומה שהעסק באמת צריך לעשות נשאר בדפוס."
+    }
+  ],
+  "mood": [
+    "hands-on",
+    "warm",
+    "unhurried"
+  ],
+  "references": [
+    "Neighborhood shop-counter signage",
+    "Editorial workbench photography"
+  ],
+  "palette": {
+    "background": "#FFF5E9",
+    "surface": "#F2E3D4",
+    "text": "#2D201C",
+    "text_muted": "#66544C",
+    "accent": "#9C3027"
+  },
+  "type": {
+    "display_font": "Karantina",
+    "text_font": "Miriam Libre",
+    "scale": {
+      "display": 420,
+      "title": 58,
+      "body": 36,
+      "caption": 26
+    },
+    "weights": {
+      "display": 700,
+      "title": 700,
+      "body": 400,
+      "caption": 500
+    },
+    "line_height": {
+      "display": 1,
+      "title": 1.12,
+      "body": 1.36,
+      "caption": 1.3
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 108,
+    "gutter": 24
+  },
+  "motif": {
+    "description_he": "קו ישר אחד מסמן את שפת הדלפק. מעליו מונחת העבודה שעדיין דורשת פעולה; איפה שההקלדה נעלמת, הקו ממשיך מתחת למשטח פנוי.",
+    "usage": "On quiet slides, use a short counter edge to anchor a comparison or a sequence. At peak energy, extend it beneath the oversized figure and leave the rest of the span clear. Blank width never encodes hours, percentages, or savings. Keep the counter edge visually separate from chart axes."
+  },
+  "imagery": {
+    "style_he": "צילום תקריב סביבתי, מזווית צד מעט גבוהה, כמו מבט מעבר לדלפק. הידיים והנייר מובילים את הפריים, והעסק נשאר מזוהה ברקע. במאפייה, תופסים את בעלת העסק ברגע שבו היא מצמידה פתק ללוח השעם, באור בוקר חם.",
+    "prompt_prefix_en": "Editorial environmental photograph of a real neighborhood shop at work, slightly elevated oblique angle, mid-action hands, tactile paper and worn work surfaces, warm directional morning light, natural colors, no posed eye contact, no legible writing on notes,",
+    "avoid": [
+      "stock-photo smiles",
+      "staged flat lays",
+      "screen-centered compositions",
+      "fake readable handwriting",
+      "heavy sepia grading"
+    ]
+  },
+  "signature_move_he": "כשמראים מה האוטומציה חוסכת, לא מחליפים את ההקלדה באייקון: משאירים את שפת הדלפק גלויה ומתחתיה לא מוסיפים דבר. בשקף השיא, רק 340% תופס את המשטח שהתפנה.",
+  "composition_range": [
+    {
+      "idea": "Counter takeover: set one oversized numeric unit in brick red above the counter edge, with a calm explanatory title and a readable source outside the display field. Proof Karantina 700 at full size, keep the percentage sign with its number in an LTR run, and fit the entire unit rather than assume a fixed digit count.",
+      "use_for": "Peak claims. Keep the six-month payback distinct from the 340% figure; verify the source, definition, and measurement period for each before presenting."
+    },
+    {
+      "idea": "One continuous counter, two densities: start at the top right with the crowded manual state and move left into the quieter automated state. Retain matching task labels so only the typing changes.",
+      "use_for": "Before-and-after turns without mirrored panels or equal cards."
+    },
+    {
+      "idea": "Five stops on a working edge: let the sequence lead from right to left, with a single offset photo crop showing the first move being done by hand. Keep the photograph outside the sequence so it cannot read as a sixth stop.",
+      "use_for": "Process explanation and reassurance that the work starts on paper, not in code."
+    },
+    {
+      "idea": "One ranked group: use a shared accent fill for the first three bars and subdued neutral fills for the remainder. Keep labels readable, preserve a zero baseline, and place the quotation beyond the plotting area.",
+      "use_for": "Quantitative proof with a human voice. Group by color, not by distorting bar lengths or spacing; use verified values to build the chart."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#FFF5E9",
+    "--c-surface": "#F2E3D4",
+    "--c-text": "#2D201C",
+    "--c-muted": "#66544C",
+    "--c-accent": "#9C3027",
+    "--f-display": "Karantina",
+    "--f-text": "Miriam Libre",
+    "--s-display": "420px",
+    "--s-title": "58px",
+    "--s-body": "36px",
+    "--s-caption": "26px",
+    "--w-display": "700",
+    "--w-title": "700",
+    "--w-body": "400",
+    "--w-caption": "500",
+    "--lh-display": "1",
+    "--lh-title": "1.12",
+    "--lh-body": "1.36",
+    "--lh-caption": "1.3",
+    "--canvas-width": "1920px",
+    "--canvas-height": "1080px",
+    "--grid-columns": "12",
+    "--grid-margin": "108px",
+    "--grid-gutter": "24px",
+    "--reading-direction": "rtl"
+  }
+}

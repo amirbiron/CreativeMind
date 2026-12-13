@@ -1,0 +1,112 @@
+{
+  "name_he": "פחות פתקים על הלוח",
+  "concept_he": "לוח ההזמנות של עסק קטן מתפנה ככל שהאוטומציה לוקחת על עצמה את ההקלדה, והשטח שנשאר ריק מראה מה העסק מקבל בחזרה.",
+  "rationale_he": "בעלי עסקים מכירים את העומס עוד לפני שהם קוראים לו עבודה ידנית: הזמנה עוברת מפתק להודעה ומהודעה להקלדה חוזרת. הכיוון מתרגם את Organic Minimalism לשפת עבודה מוכרת: נייר חם, קצה מעט לא אחיד והרבה מרווח שנפתח דווקא כשהעבודה מצטמצמת. הגריד נשאר מדויק, כך שהחומריות לא מטשטשת את הנתונים.",
+  "alternatives": [
+    {
+      "name_he": "פס הייצור הביתי",
+      "concept_he": "קו מסוע אחד מוליך כל משימה מקבלה לביצוע ומראה בדיוק איפה נפסקת ההקלדה החוזרת."
+    },
+    {
+      "name_he": "יומן עם בוקר פנוי",
+      "concept_he": "לוח שבועי מציג את שמונה השעות כרצועות זמן שמתפנות וחוזרות לרשות העסק."
+    }
+  ],
+  "mood": [
+    "tactile",
+    "matter-of-fact",
+    "spacious"
+  ],
+  "references": [
+    "Small-shop order-board vernacular",
+    "Organic minimalist editorial design"
+  ],
+  "palette": {
+    "background": "#F7F3EA",
+    "surface": "#EBE4D7",
+    "text": "#28241F",
+    "text_muted": "#5E574C",
+    "accent": "#9C3C23"
+  },
+  "type": {
+    "display_font": "Suez One",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": 288,
+      "title": 60,
+      "body": 34,
+      "caption": 24
+    },
+    "weights": {
+      "display": 400,
+      "title": 600,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.04,
+      "body": 1.38
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 108,
+    "gutter": 24
+  },
+  "motif": {
+    "description_he": "פס נייר להזמנות, עם קצה תחתון מעט גלי. רצף סימנים קצרים על הפס מייצג טיפול ידני; כשהסימנים נפסקים, הפס ממשיך ריק.",
+    "usage": "Keep the paper edge subtle on quiet slides; vary the interval between marks, not the shape. On peak slides, move the entire run of manual marks to the opening edge so the blank field can hold the headline figure. Use rust only for the primary figure or a single evidence group. Keep axes, baselines and station spacing exact."
+  },
+  "imagery": {
+    "style_he": "צילום תיעודי בגובה העיניים, באור בוקר חם מהצד. במאפייה, היד של בעלת העסק כבר על הפתק והלוח נראה בשימוש. הפריים תופס רגע של מיפוי, לא דיוקן מבוים.",
+    "prompt_prefix_en": "Observational editorial photography inside a real small business, eye-level framing, warm early-morning side light, matte paper and worn work surfaces, restrained cream and earth tones, hands caught mid-task, quiet concentration, unposed composition:",
+    "avoid": [
+      "posed smiles",
+      "pristine showroom interiors",
+      "fake readable text on notes",
+      "floating software overlays",
+      "heavy film grain",
+      "exaggerated sepia grading"
+    ]
+  },
+  "signature_move_he": "משאירים את פס ההזמנות במקומו גם אחרי שסימני ההקלדה נעלמים. ברגע השיא, 340% תופס את השטח שהתפנה, והכותרת הארוכה יורדת למפלס שקט מתחתיו. קובעים למספר רוחב מרבי, לא רוחב לפי מספר ספרות.",
+  "composition_range": [
+    {
+      "idea": "Cleared work surface: place one oversize figure on a wide paper field, with a right-aligned explanatory title below and a readable source line. Set the figure as one LTR unit inside the RTL layout. Keep the six-month payback statement distinct from the percentage unless the source explicitly ties them to the same measurement period.",
+      "use_for": "Peak claims with a single focal number"
+    },
+    {
+      "idea": "Matched traces: align the same tasks on both sides of an unequal split. Start with the marked-up manual trace at right and give the left-hand result more breathing room. Remove keystroke marks, not task labels.",
+      "use_for": "Before-and-after turns where the team and workload stay the same"
+    },
+    {
+      "idea": "Paper route with a documentary inset: lead from right to left through five numbered stops on the order strip. Keep the photograph outside the numbered sequence and align it with the handwritten mapping end of the route.",
+      "use_for": "Process evidence that begins on paper, not in software"
+    },
+    {
+      "idea": "One mass against the remainder: put the three highest-ranked bars side by side in the same accent with no boxed enclosure. Keep the remaining bars neutral and their labels readable. Set the quote in a narrow side margin rather than over the data.",
+      "use_for": "Ranked proof where the combined share matters more than the individual leaders"
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F7F3EA",
+    "--c-surface": "#EBE4D7",
+    "--c-text": "#28241F",
+    "--c-muted": "#5E574C",
+    "--c-accent": "#9C3C23",
+    "--f-display": "Suez One",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "288px",
+    "--s-title": "60px",
+    "--s-body": "34px",
+    "--s-caption": "24px",
+    "--w-display": "400",
+    "--w-title": "600",
+    "--w-body": "400",
+    "--lh-display": "1.04",
+    "--lh-body": "1.38",
+    "--grid-columns": "12",
+    "--grid-margin": "108px",
+    "--grid-gutter": "24px"
+  }
+}

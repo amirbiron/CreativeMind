@@ -1,0 +1,58 @@
+{
+ "record": {
+  "id": "2026-12-13T10-14-28-036Z_judge_c36dedee30_judge_a1",
+  "ts": "2026-12-13T10:14:33.460Z",
+  "role": "judge",
+  "arm": "c36dedee30",
+  "phase": "judge",
+  "attempt": 1,
+  "model": "gpt-6.2-sol",
+  "request_model": "gpt-6.2-sol",
+  "ms": 5424,
+  "prompt_tokens": 1882,
+  "completion_tokens": 213,
+  "reasoning_tokens": 0,
+  "cached_tokens": 0,
+  "cache_write_tokens": 1879,
+  "cost_usd": 0.0068335,
+  "finish_reason": "stop",
+  "ok": true,
+  "error": null,
+  "file": "calls/2026-12-13T10-14-28-036Z_judge_c36dedee30_judge_a1.json"
+ },
+ "request": {
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "medium",
+  "max_completion_tokens": 26500,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "input": [
+  {
+   "role": "system",
+   "content": "You are an independent senior art director. You evaluate one proposed visual direction for a Hebrew presentation (1920×1080, right-to-left), against the content it was made for. You did not write it, and you do not know how it was produced.\n\nClassify and score:\n- world: the visual world the direction lives in, exactly one of: printed-paper, industrial-technical, architecture-space, nature-organic, cinematic-light, digital-screen, geometric-abstract, modernist-graphic, craft-material, luxury-fashion, other.\n  printed-paper = paper documents and print: forms, ledgers, receipts, tickets, stamps, letterpress, stationery, newspapers and print editorial. industrial-technical = machines, engineering drawings, instruments, control systems. architecture-space = buildings, interiors, streets, signage and wayfinding. nature-organic = plants, landscape, natural forms. cinematic-light = film, light and shadow, night, theatrical contrast. digital-screen = interfaces, screens, data displays, code, signals. geometric-abstract = pure shapes and abstract compositions. modernist-graphic = Swiss/International typographic style, posters, strict grids as a graphic system. craft-material = handmade objects and non-paper materials (ceramics, textile, wood, metal). luxury-fashion = premium, fashion and luxury editorial.\n- motif: the recurring graphic motif, exactly one of: line-rule, cut-tear-perforation, stamp-mark-label, grid-structure, geometric-shape, texture-grain, light-glow-gradient, numbering-sequence, photographic-crop, other.\n- fit (1–5): how specifically the concept grows out of THIS content, audience and goal. 5 = clearly derived from this content and would not fit another deck; 3 = plausible but generic for the category; 1 = unrelated, or could be pasted onto any deck.\n- quality (1–5): would a demanding senior art director approve this as the basis for the deck? Consider a coherent palette with clear roles, a type pairing that suits Hebrew and the concept, a motif that is meaningful and usable on both quiet and peak slides, a specific signature move, imagery consistent with the concept, and readability on a projected slide. 5 = strong and distinctive; 3 = competent but ordinary; 1 = weak, incoherent or generic.\n\nJSON only:\n{ \"world\": string, \"world_label_en\": string (3–6 words), \"motif\": string, \"fit\": number, \"fit_he\": string (one Hebrew sentence), \"quality\": number, \"quality_he\": string (one Hebrew sentence) }"
+  },
+  {
+   "role": "user",
+   "content": "{\"content\":{\"deck_title\":\"ספר נהלים ותפעול ארגוני — מדריך מחייב לעובדים\",\"audience\":\"עובדים\",\"goal\":\"לימוד\",\"governing_thought\":\"עבודה אמינה מתחילה בשלושה הרגלים: שומרים מידע בערוצים מאושרים, מתעדים החלטות ופניות, ומערבים את הגורם הנכון בזמן.\",\"slides\":[{\"title\":\"כשנוהל לא ברור, מבקשים הבהרה בכתב לפני שפועלים.\",\"role\":\"opening\",\"focal\":\"בקשת ההבהרה בכתב\"},{\"title\":\"בקליטה מתחילים באבטחת החשבונות ומשלימים את הלומדות עד סוף השבוע השני.\",\"role\":\"evidence\",\"focal\":\"הפעלת 2FA\"},{\"title\":\"בדחוף פונים ישירות; החלטות מתעדים גם אם התקבלו בעל פה.\",\"role\":\"evidence\",\"focal\":\"בחירת ערוץ לפי מטרת הפנייה\"},{\"title\":\"מידע רגיש נשאר בסביבה מאושרת, ועל דיוג מדווחים מיד.\",\"role\":\"turn\",\"focal\":\"כפתור הדיווח על דיוג\"},{\"title\":\"כל פנייה מתחילה בכרטיס, ורמת הדחיפות קובעת את זמן התגובה.\",\"role\":\"proof\",\"focal\":\"15 דקות\"},{\"title\":\"בודקים תוצר לפני פרסום ומשאירים למי שממשיך מידע שאפשר לעבוד איתו.\",\"role\":\"recap\",\"focal\":\"משימה פתוחה שאפשר להמשיך\"},{\"title\":\"מתכננים חופשה מראש, מודיעים על מחלה בבוקר ומטלפנים מיד בחירום.\",\"role\":\"evidence\",\"focal\":\"שיחת החירום המיידית\"},{\"title\":\"מתרגלים את הפעולות שנצטרך לבצע בזמן אמת.\",\"role\":\"ask\",\"focal\":\"פתיחת כרטיס לתקלה\"}]},\"direction\":{\"name_he\":\"כרטסת תא טייס (QRH)\",\"concept_he\":\"מדריך פעולה מהירה של תא טייס: נייר עבודה חם ונטול סנוור, קווי חלוקה חדים וצבע התרעה שמופיע רק ברגע שחייבים לפעול מיד.\",\"rationale_he\":\"ספרי נהלים נופלים כמעט תמיד לאחד משני קצוות: מצגת ארגונית משעממת או כרטיסיות מעוגלות עם אייקונים שלא משדרות אחריות. השפה של מדריך תא טייס מתאימה בדיוק להדרכת עובדים חיה: היא שקטה, ברורה ומחייבת, ומעבירה מסר חד — בזמן אמת לא מנחשים אלא פועלים לפי סימון ברור.\",\"mood\":[\"operational\",\"alert\",\"grounded\"],\"references\":[\"Aviation Quick Reference Handbook (QRH)\",\"Swiss-Israeli technical wayfinding and industrial manuals\"],\"palette\":{\"background\":\"#F5F2EB\",\"surface\":\"#EAE5D9\",\"text\":\"#16181A\",\"text_muted\":\"#52585E\",\"accent\":\"#BA3616\",\"secondary\":\"#1F3A4B\"},\"type\":{\"display_font\":\"Miriam Libre\",\"text_font\":\"IBM Plex Sans Hebrew\",\"scale\":{\"display\":\"88px\",\"title\":\"48px\",\"body\":\"28px\",\"caption\":\"18px\"},\"weights\":{\"display\":700,\"title\":700,\"body\":400},\"line_height\":{\"display\":1.08,\"body\":1.38}},\"motif\":{\"description_he\":\"מסילת אינדקס ונוהל בראש השקף: קו אופקי חד שמתחיל מימין בקוד נוהל מלבני ממוספר (01 עד 08) ותגית תפעול קצרה, ומייצר רצף התמצאות קבוע לאורך ההדרכה.\",\"usage\":\"On quiet slides, render the rail as a 1px muted hairline with a calm carbon index block and generous breathing room. On normal slides, use a 2px solid rule with vertical hairline ticks to mark sequence gates or decision splits. On peak slides, thicken the rail into a 6px signal-vermilion bar or invert the top band to deep carbon ink with vermilion markers to signal urgency and live action.\"},\"imagery\":{\"style_he\":\"אם משלבים דימויים בעתיד, הם יהיו תרשימים טכניים חדים בקו אחיד או צילומי תקריב עיליים על משטח עבודה מט בגווני נייר ופחם, בלי פנים ובלי העמדות משרדיות.\"},\"signature_move_he\":\"פס פעולה מחייב בפינות חדות (0px): בכל שקף הפעולה האחת שהעובד נדרש לבצע ברגע האמת מבודדת בתוך רצועת נייר שקועה עם פס אנכי עבה של 6px בצדה הימני — בכחול תפעולי להרגל שגרתי מאושר, או באדום-כתום התרעה למקרי חירום, דיוג או תקלה קריטית.\",\"composition_range\":[{\"idea\":\"Asymmetric Stop-Point: title anchored top-right across 7–8 columns, expansive open canvas, and a single sharp-edged operational slip anchored bottom-left.\",\"use_for\":\"opening and quiet slides that introduce one clear pause or rule\"},{\"idea\":\"Stepped Sequence Rail: an RTL horizontal progression line with hairline vertical ticks separating distinct time gates or escalating states.\",\"use_for\":\"evidence slides showing onboarding order or urgency tiers from planned to immediate\"},{\"idea\":\"Split-Moment Ledger: an asymmetric 5:7 vertical hairline split contrasting the live trigger on the right with the mandatory documented action on the left.\",\"use_for\":\"evidence and turn slides where a real-time moment demands one specific operational response\"},{\"idea\":\"Monumental Metric & Proof Rail: oversized display numeral in signal vermilion anchored right, paired with a crisp horizontal ticket path and a strict footnote strip beneath.\",\"use_for\":\"peak proof slides centered on a single critical SLA or threshold\"},{\"idea\":\"Structured Handoff Ledger: horizontal hairline rows (no enclosed boxes) laying out checked status, open action, and owner in scannable RTL order.\",\"use_for\":\"quiet recap slides demonstrating clean operational handoffs\"},{\"idea\":\"Operational Drill Board: a high-contrast header band framing one concrete scenario on the right, branching via crisp horizontal rules into numbered live actions on the left.\",\"use_for\":\"peak ask slides that transition the room into active practice\"}]}}"
+  }
+ ],
+ "output": "{\n  \"world\": \"printed-paper\",\n  \"world_label_en\": \"Cockpit Quick Reference Handbook\",\n  \"motif\": \"line-rule\",\n  \"fit\": 4,\n  \"fit_he\": \"מסילת הניווט מימין ופס הפעולה המחייב מתאימים להדרכה שמלמדת עובדים לזהות מה דורש תגובה מיידית ומה חייב להישאר מתועד, אף שמטפורת תא הטייס יכולה לשרת גם מדריכי נהלים אחרים.\",\n  \"quality\": 4,\n  \"quality_he\": \"הצמד הטיפוגרפי העברי, גוני הנייר והפחם ופס הפעולה הימני יוצרים שפה מובחנת ועקבית, אך בהקרנה קו בעובי פיקסל אחד וכיתובים בגודל 18 פיקסלים עלולים להיעלם, ואדום על שקפי שיא שאינם דחופים יחליש את משמעות ההתרעה.\"\n}",
+ "usage": {
+  "prompt_tokens": 1882,
+  "completion_tokens": 213,
+  "total_tokens": 2095,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 1879,
+   "audio_tokens": 0
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 0,
+   "audio_tokens": 0,
+   "accepted_prediction_tokens": 0,
+   "rejected_prediction_tokens": 0
+  }
+ }
+}

@@ -1,0 +1,128 @@
+{
+  "name_he": "עותק להמשך",
+  "concept_he": "המצגת בנויה כמו טופס עם עותק פחם: בשורה הראשית רואים מה עושים עכשיו, ובעותק שמתחתיה רואים מה נשמר או למי הפעולה עוברת.",
+  "rationale_he": "בהדרכה חיה, העובדים צריכים לזהות את הפעולה הנכונה גם בלי לזכור את נוסח הנוהל. הטופס מפריד בין פעולה, ערוץ ותיעוד בלי לתת לכולם אותו משקל: שיחה דחופה לא מחליפה רישום החלטה, וזמן תגובה לא מבטיח זמן פתרון. כחול הדיו מסמן רק את הפרט שצריך לזהות ברגע האמת.",
+  "alternatives": [
+    {
+      "name_he": "לוח איתות",
+      "concept_he": "לוח מכני על רקע בורדו כהה, עם איתות ענברי וכותרות Karantina צרות, מלמד מתי לעצור, מתי לחכות ומתי לפנות מיד; הוא מחדד תזמון אבל נותן פחות מקום למה שנשאר אחרי הפעולה."
+    },
+    {
+      "name_he": "אטלס כיס",
+      "concept_he": "מפת התמצאות על רקע ירוק מרווה בהיר, עם צמתים בצבע חציל וכותרות Miriam Libre גאומטריות, מובילה כל פנייה ליעד הנכון; היא טובה לבחירת ערוץ, אבל פחות ברורה בהפרדה בין החלטה לתיעוד שלה."
+    }
+  ],
+  "mood": [
+    "practical",
+    "composed",
+    "precise"
+  ],
+  "references": [
+    "Carbon-copy office forms",
+    "Tabular editorial typography"
+  ],
+  "palette": {
+    "background": "#F7F1E5",
+    "surface": "#ECE3D3",
+    "text": "#242821",
+    "text_muted": "#565A50",
+    "accent": "#174A9C"
+  },
+  "type": {
+    "display_font": "Frank Ruhl Libre",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": "104px",
+      "title": "64px",
+      "body": "38px",
+      "caption": "26px"
+    },
+    "weights": {
+      "display": 700,
+      "title": 700,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.08,
+      "body": 1.38
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": "108px horizontal, 96px vertical",
+    "gutter": "24px"
+  },
+  "motif": {
+    "description_he": "קו טופס קצר ולשונית עותק שמוסטת מדרגה אחת מטה ושמאלה. הלשונית מופיעה רק כשיש מה להראות בה: רישום, מועד או יעד להמשך.",
+    "usage": "Start at the top right and read right to left. On quiet slides, use one short ink rule and keep any copy tab secondary. At peaks, extend the rule across the working area and give the decisive action or threshold the only blue emphasis. Keep Hebrew tracking at zero."
+  },
+  "imagery": {
+    "style_he": "בלי תמונות. הדוגמאות נראות כמו קטעים קריאים מתוך טופס: בקשה קצרה, רישום החלטה, שורת מסירה או פעולה מסומנת. בהדגמת הדיווח מציגים קטע הודעה מופשט ואת פעולת הדיווח בלבד, בלי לשחזר ממשק מלא.",
+    "prompt_prefix_en": "If a graphic asset is needed: flat vector fragment of a carbon-copy office form, warm ivory paper, crisp dark ink, one optional cobalt action mark, square edges, generous blank space, no generated text.",
+    "avoid": [
+      "photography",
+      "full interface screenshots",
+      "real brands",
+      "clickable-looking links or attachments",
+      "paper grain",
+      "drop shadows",
+      "decorative stamps",
+      "generic icons"
+    ]
+  },
+  "signature_move_he": "כשהפעולה לא מספיקה בפני עצמה, השורה שלה מקבלת עותק מדורג שמציג את הצעד שנשאר אחריה. למשל, השיחה הדחופה נשארת בשורה הראשית, ורישום ההחלטה מופיע בעותק שמתחתיה. כך רואים את ההבדל בין לדבר לבין לתעד, בלי להסביר אותו פעמיים.",
+  "composition_range": [
+    {
+      "idea": "Set one short specimen against a large field of blank paper. Use a single rule as a pause before the next action.",
+      "use_for": "Quiet opening and clarification requests."
+    },
+    {
+      "idea": "Run one right-to-left rule with unequal spacing between labeled moments. Give the endpoint or immediate channel more weight than intermediate labels.",
+      "use_for": "Onboarding deadlines and timing comparisons."
+    },
+    {
+      "idea": "Stack a brief action over an offset record. Align the essential detail across both so the audience can see what carries forward.",
+      "use_for": "Direct contact followed by documentation, or a quiet handover."
+    },
+    {
+      "idea": "Crop the example to the minimum needed to recognize the situation. Give the approved action its own blue field label; render no competing controls.",
+      "use_for": "The phishing-report decision."
+    },
+    {
+      "idea": "Anchor a large time value to a narrow ticket route. Put the qualifier next to the value in body type: initial response, critical tickets only, not resolution. Let the value reflow within its span.",
+      "use_for": "Peak proof without mistaking an acknowledgement target for a resolution deadline."
+    },
+    {
+      "idea": "Place one scenario at the head of a form with three writable rows. Lead with ticket creation and give each row a distinct completion check.",
+      "use_for": "Closing practice with three observable actions."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F7F1E5",
+    "--c-surface": "#ECE3D3",
+    "--c-text": "#242821",
+    "--c-muted": "#565A50",
+    "--c-accent": "#174A9C",
+    "--f-display": "Frank Ruhl Libre",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "104px",
+    "--s-title": "64px",
+    "--s-body": "38px",
+    "--s-caption": "26px",
+    "--w-display": "700",
+    "--w-title": "700",
+    "--w-body": "400",
+    "--w-caption": "400",
+    "--lh-display": "1.08",
+    "--lh-title": "1.12",
+    "--lh-body": "1.38",
+    "--lh-caption": "1.35",
+    "--grid-columns": "12",
+    "--grid-column-width": "120px",
+    "--grid-margin-inline": "108px",
+    "--grid-margin-block": "96px",
+    "--grid-gutter": "24px",
+    "--direction": "rtl"
+  }
+}

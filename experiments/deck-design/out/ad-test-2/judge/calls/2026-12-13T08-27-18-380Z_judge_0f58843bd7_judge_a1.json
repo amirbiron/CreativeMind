@@ -1,0 +1,58 @@
+{
+ "record": {
+  "id": "2026-12-13T08-27-18-380Z_judge_0f58843bd7_judge_a1",
+  "ts": "2026-12-13T08:27:21.963Z",
+  "role": "judge",
+  "arm": "0f58843bd7",
+  "phase": "judge",
+  "attempt": 1,
+  "model": "gpt-6.2-sol",
+  "request_model": "gpt-6.2-sol",
+  "ms": 3583,
+  "prompt_tokens": 1646,
+  "completion_tokens": 186,
+  "reasoning_tokens": 0,
+  "cached_tokens": 0,
+  "cache_write_tokens": 1643,
+  "cost_usd": 0.0059735,
+  "finish_reason": "stop",
+  "ok": true,
+  "error": null,
+  "file": "calls/2026-12-13T08-27-18-380Z_judge_0f58843bd7_judge_a1.json"
+ },
+ "request": {
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "medium",
+  "max_completion_tokens": 26500,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "input": [
+  {
+   "role": "system",
+   "content": "You are an independent senior art director. You evaluate one proposed visual direction for a Hebrew presentation (1920×1080, right-to-left), against the content it was made for. You did not write it, and you do not know how it was produced.\n\nClassify and score:\n- world: the visual world the direction lives in, exactly one of: printed-paper, industrial-technical, architecture-space, nature-organic, cinematic-light, digital-screen, geometric-abstract, modernist-graphic, craft-material, luxury-fashion, other.\n  printed-paper = paper documents and print: forms, ledgers, receipts, tickets, stamps, letterpress, stationery, newspapers and print editorial. industrial-technical = machines, engineering drawings, instruments, control systems. architecture-space = buildings, interiors, streets, signage and wayfinding. nature-organic = plants, landscape, natural forms. cinematic-light = film, light and shadow, night, theatrical contrast. digital-screen = interfaces, screens, data displays, code, signals. geometric-abstract = pure shapes and abstract compositions. modernist-graphic = Swiss/International typographic style, posters, strict grids as a graphic system. craft-material = handmade objects and non-paper materials (ceramics, textile, wood, metal). luxury-fashion = premium, fashion and luxury editorial.\n- motif: the recurring graphic motif, exactly one of: line-rule, cut-tear-perforation, stamp-mark-label, grid-structure, geometric-shape, texture-grain, light-glow-gradient, numbering-sequence, photographic-crop, other.\n- fit (1–5): how specifically the concept grows out of THIS content, audience and goal. 5 = clearly derived from this content and would not fit another deck; 3 = plausible but generic for the category; 1 = unrelated, or could be pasted onto any deck.\n- quality (1–5): would a demanding senior art director approve this as the basis for the deck? Consider a coherent palette with clear roles, a type pairing that suits Hebrew and the concept, a motif that is meaningful and usable on both quiet and peak slides, a specific signature move, imagery consistent with the concept, and readability on a projected slide. 5 = strong and distinctive; 3 = competent but ordinary; 1 = weak, incoherent or generic.\n\nJSON only:\n{ \"world\": string, \"world_label_en\": string (3–6 words), \"motif\": string, \"fit\": number, \"fit_he\": string (one Hebrew sentence), \"quality\": number, \"quality_he\": string (one Hebrew sentence) }"
+  },
+  {
+   "role": "user",
+   "content": "{\"content\":{\"deck_title\":\"אוטומציה בקלות — למה עסקים קטנים מפסידים 8 שעות בשבוע\",\"audience\":\"בעלי עסקים קטנים, עד 10 עובדים\",\"governing_thought\":\"עסק קטן מפסיד כ-8 שעות בשבוע על משימות שאפשר להעביר לאוטומציה, ומספיק להתחיל בשלוש מהן כדי להחזיר את ההשקעה מהר\",\"slides\":[{\"title\":\"עסק קטן שמכניס אוטומציה לשלוש משימות בלבד מחזיר את ההשקעה שלו תוך חצי שנה\",\"role\":\"peak\",\"focal\":\"המספר 340%\"},{\"title\":\"אותן משימות, אותו צוות; ההבדל הוא מי מקליד\",\"role\":\"turn\",\"focal\":\"ההבדל בין שני הצדדים\"},{\"title\":\"חמישה צעדים, ואף אחד מהם לא דורש מתכנת\",\"role\":\"evidence\",\"focal\":\"הדרך מימין לשמאל, מהצעד הראשון עד השחרור\"},{\"title\":\"שלוש משימות אוכלות יותר מ-80% מהזמן הידני\",\"role\":\"proof\",\"focal\":\"שלוש העמודות הראשונות, כגוש אחד\"}]},\"direction\":{\"name_he\":\"פקק על המסוע\",\"concept_he\":\"יום העבודה הוא מסוע שנע מימין לשמאל: ההקלדות החוזרות נערמות עליו, וכשהן עוברות לאוטומציה מתפנה מקום לעבודה אחרת.\",\"rationale_he\":\"בעלי עסקים קטנים מכירים את הרגע שבו אותה הזמנה מוקלדת שוב. המסוע הופך את הכפילות למשהו שרואים, ואת הזמן שמתפנה למשהו שמרגישים. באולם הניגוד בין צפיפות לשטח ריק נקלט עוד לפני שקוראים את הכותרת. המאפייה נשארת עסק אמיתי, לא תפאורה טכנולוגית.\",\"mood\":[\"hands-on\",\"measured\",\"decisive\"],\"references\":[\"Industrial conveyor schematics\",\"Editorial data graphics\"],\"palette\":{\"background\":\"#101B22\",\"surface\":\"#1B2A33\",\"text\":\"#F3F8F5\",\"text_muted\":\"#AABCC4\",\"accent\":\"#DBF356\"},\"type\":{\"display_font\":\"Secular One\",\"text_font\":\"IBM Plex Sans Hebrew\",\"scale\":{\"display\":\"256px\",\"title\":\"60px\",\"body\":\"36px\",\"caption\":\"26px\"},\"weights\":{\"display\":400,\"title\":600,\"body\":400},\"line_height\":{\"display\":1.02,\"body\":1.38}},\"motif\":{\"description_he\":\"פס מסוע: קו אופקי דק עם מקטעים מלבניים. מקטעים צמודים מסמנים חזרות ידניות; קטע פנוי מסמן עומס שהוסר. רק בתרשים עם ציר ויחידות האורך מייצג כמות.\",\"usage\":\"Anchor the reading path at the top right. On quiet slides, use a muted rail or aligned checkpoints; on a turn, keep the rail aligned and change the density of repeated blocks. At the peak, leave only short rail ends framing a deliberate gap. Reserve lime for the hero figure or one grouping mark, never for every step or bar.\"},\"imagery\":{\"style_he\":\"צילום תיעודי בגובה העיניים, באור הבוקר הקיים בעסק. במאפייה תופסים את בעלת העסק באמצע הצמדת פתק ללוח השעם, כשהיד והקשרים בין הפתקים ברורים. לא מבקשים ממנה להסתכל למצלמה. משאירים את החום בתוך התצלום, לא ברקע המצגת.\"},\"signature_move_he\":\"בשיא המסוע נקטע: בתוך הפער מופיע 340% בירוק, והכותרת נשארת מחוץ לפער. שומרים לנתון שטח רחב, לא מסגרת ברוחב קבוע, ומציגים את המספר והאחוז כרצף LTR אחד. בשורת הייחוס מציינים מה נמדד, לאיזו תקופה ומאיזה מקור; לא מצמידים את חצי השנה ל־340% אם היא מתארת רק את מועד החזר ההשקעה.\",\"composition_range\":[{\"idea\":\"A figure in a break in the rail, with the explanatory line and source outside the gap.\",\"use_for\":\"Peak claims. Give the figure uninterrupted space and keep its source readable from the room.\"},{\"idea\":\"A shared baseline with a dense right half and a quieter left half. Keep task labels aligned so the comparison isolates the change in manual work.\",\"use_for\":\"Before-and-after turns. Make the missing keystrokes visible without suggesting the team or workload changed.\"},{\"idea\":\"A five-stop right-to-left route beside an off-axis documentary crop. Place the crop closest to the mapping stop it illustrates.\",\"use_for\":\"Process evidence. Keep each stop brief enough to read in one glance.\"},{\"idea\":\"A ranked silhouette of vertical bars with one lime bracket spanning the first three. Keep the other bars muted but readable; set the quote apart as plain text.\",\"use_for\":\"Concentration proof. The bracket makes the top three read as one group; bar height carries the quantitative comparison.\"}]}}"
+  }
+ ],
+ "output": "{\n  \"world\": \"industrial-technical\",\n  \"world_label_en\": \"Industrial Conveyor Schematics\",\n  \"motif\": \"line-rule\",\n  \"fit\": 5,\n  \"fit_he\": \"המסוע שנע מימין לשמאל הופך את ההקלדה הכפולה שבעלי עסקים קטנים מכירים לעומס שאפשר לראות, ואת הזמן שהאוטומציה מחזירה לשטח שמתפנה.\",\n  \"quality\": 5,\n  \"quality_he\": \"צמד הגופנים מתאים לעברית ולהקרנה, צילום המאפייה מעגן את השפה התעשייתית בעסק אמיתי, ופס המסוע עובד גם כקו מנחה שקט וגם כמחווה מובחנת בשיא, כשהוא נקטע כדי לפנות מקום ל־340% בירוק זרחני.\"\n}",
+ "usage": {
+  "prompt_tokens": 1646,
+  "completion_tokens": 186,
+  "total_tokens": 1832,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 1643,
+   "audio_tokens": 0
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 0,
+   "audio_tokens": 0,
+   "accepted_prediction_tokens": 0,
+   "rejected_prediction_tokens": 0
+  }
+ }
+}

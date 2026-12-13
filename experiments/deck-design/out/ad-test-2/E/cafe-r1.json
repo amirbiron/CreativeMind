@@ -1,0 +1,140 @@
+{
+  "name_he": "מפס החצייה לקצה השולחן",
+  "concept_he": "קו אחד עובר מהרחוב אל בית הקפה: הוא מתחיל באלכסון של פס חצייה ומתיישר בגובה השולחן שאליו Verdant מזמינה אותנו.",
+  "rationale_he": "במקום לספר על האטה בעזרת צבעים רכים בלבד, המצגת נותנת לקהל להרגיש את המעבר מתנועה לישיבה. הקו מחבר בין שני מקומות ממשיים: הרחוב התל־אביבי והשולחן שרוצים להישאר לידו. בדרך, הידיים שעובדות, מגישות ומוזגות מראות מה עומד מאחורי האירוח. השמנת שייכת לאור שנופל על הטרוורטין, לא לדף נייר.",
+  "alternatives": [
+    {
+      "name_he": "הכוס עוברת ידיים",
+      "concept_he": "ידיים נכנסות לפריים כדי לקלות, להגיש ולחלוט; רעיון חזק לאירוח, אבל פחות חד בהמחשת המעבר מהרחוב לשולחן."
+    },
+    {
+      "name_he": "השעה הראשונה בחלל",
+      "concept_he": "אור הבוקר נע בין האלון, הטרקוטה והקרמיקה; שפה נאמנה לחלל, אבל כזו שעלולה להיראות כמו תיק עבודות של אדריכל."
+    }
+  ],
+  "mood": [
+    "unhurried",
+    "tactile",
+    "neighborly"
+  ],
+  "references": [
+    "Tel Aviv street documentary photography",
+    "Architectural section drawings at seated eye level"
+  ],
+  "palette": {
+    "background": "#F5F0E6",
+    "surface": "#1F3D2B",
+    "text": "#1F3D2B",
+    "text_muted": "#4D6152",
+    "accent": "#C67D5B",
+    "secondary": "#B88B58"
+  },
+  "type": {
+    "display_font": "Frank Ruhl Libre",
+    "text_font": "Miriam Libre",
+    "scale": {
+      "display": 100,
+      "title": 72,
+      "body": 38,
+      "caption": 28
+    },
+    "weights": {
+      "display": 500,
+      "title": 500,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.06,
+      "body": 1.38
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 96,
+    "gutter": 24
+  },
+  "motif": {
+    "description_he": "קו חתך יחיד, באלכסון פתוח ברחוב ובגובה קבוע מרגע הכניסה. הוא יכול להופיע כקו גרפי או להתלכד עם שפה של שולחן, מדף או מגש בתוך התצלום.",
+    "usage": "At 1920 × 1080, anchor the settled line at y=720 px. Keep it to a short, 2 px forest-green mark on quiet compositions, or let a photographed edge do the work. At the emotional peak, carry one continuous edge across the full composition, with a single 4 px terracotta segment on the solid field marking the crossing into the photograph. Do not repeat the terracotta mark as a slide ornament."
+  },
+  "imagery": {
+    "style_he": "צילום תיעודי בגובה העיניים, באור בוקר צדדי. ברחוב נותנים לתנועה להישאר בשולי התמונה; בפנים מתקרבים לידיים, לשפת הכוס ולגרעיניות האבן. את תצלומי המותג משלבים כשהנושא מתאים, בלי לצבוע מחדש את החלל או לשנות את האריזות. בתמונת השיא המצלמה בגובה העיניים של מי שכבר התיישב.",
+    "prompt_prefix_en": "Observational editorial photography for Verdant, a neighborhood specialty coffee roastery in Tel Aviv; natural side-lit morning, honest material color, candid gestures, realistic scale, restrained contrast, landscape 16:9. When indoors, use only the relevant Verdant materials: handmade ceramic, natural oak, travertine, terracotta, or matte packaging. Frame the subject with an unbusy upper-right area and a clean physical edge in the lower third when the scene allows.",
+    "avoid": [
+      "Orange vintage filters or artificial golden haze",
+      "Overhead menu flat lays, decorative bean scatter, or staged steam",
+      "Posed handshakes, staged smiles, or showroom-perfect interiors",
+      "Invented Verdant logos, bag labels, or storefront signage",
+      "Text over busy photography or untested photographic contrast"
+    ]
+  },
+  "signature_move_he": "בשיא, שפת שולחן האלון שבתצלום ממשיכה באותו גובה אל שדה השמנת. המעבר כמעט נעלם: הקהל כבר לא מביט בשולחן מבחוץ, אלא מקבל מקום לידו.",
+  "composition_range": [
+    {
+      "idea": "Street crop: keep the moving subject off-center and let the crossing stripe enter on a diagonal beneath a protected upper-right text field.",
+      "use_for": "Quiet opening and recognition of a familiar habit"
+    },
+    {
+      "idea": "Gesture at the seam: crop close to the point of transfer or contact, letting a hand, cup rim, or cooling tray meet the settled line.",
+      "use_for": "Hospitality turn, roasting proof, or the invitation to taste"
+    },
+    {
+      "idea": "Two pours without pictures: set the house blend and seasonal choice in staggered right-aligned groups along one rule; use equal-weight labels and let the descriptions wrap independently.",
+      "use_for": "Image-free comparison that presents two choices without ranking them"
+    },
+    {
+      "idea": "The seated view: give the guest-height photograph the broadest span in the deck; align its physical table edge with the field and keep the upper-right headline clear.",
+      "use_for": "Emotional peak"
+    },
+    {
+      "idea": "Shelf fragment: pair a narrow product crop with a wider field of cream, ending the line before it reaches the far edge.",
+      "use_for": "Quiet reset and at-home continuity"
+    },
+    {
+      "idea": "Shared counter: use a wide horizontal crop with several people only partly in frame and one brewing action in focus.",
+      "use_for": "Partnership and community proof"
+    }
+  ],
+  "overrides": [
+    {
+      "rule": "Avoid warm cream grounds with a terracotta accent.",
+      "reason": "Both are explicit brand colors and correspond to physical finishes in the café. Cream stays flat, without paper grain; terracotta is reserved for the threshold marker and photographed material."
+    }
+  ],
+  "tokens": {
+    "--c-bg": "#F5F0E6",
+    "--c-surface": "#1F3D2B",
+    "--c-text": "#1F3D2B",
+    "--c-muted": "#4D6152",
+    "--c-accent": "#C67D5B",
+    "--c-secondary": "#B88B58",
+    "--c-on-surface": "#F5F0E6",
+    "--f-display": "Frank Ruhl Libre",
+    "--f-text": "Miriam Libre",
+    "--s-display": "100px",
+    "--s-title": "72px",
+    "--s-body": "38px",
+    "--s-caption": "28px",
+    "--w-display": "500",
+    "--w-title": "500",
+    "--w-body": "400",
+    "--w-caption": "500",
+    "--lh-display": "1.06",
+    "--lh-title": "1.10",
+    "--lh-body": "1.38",
+    "--lh-caption": "1.32",
+    "--tracking-he": "normal",
+    "--grid-direction": "rtl",
+    "--grid-columns": "12",
+    "--grid-margin": "96px",
+    "--grid-gutter": "24px",
+    "--motif-y": "720px",
+    "--motif-quiet-width": "2px",
+    "--motif-peak-width": "4px",
+    "--contrast-text-on-bg": "10.5:1",
+    "--contrast-muted-on-bg": "5.9:1",
+    "--contrast-on-surface": "10.5:1",
+    "--accent-use": "Non-text only",
+    "--secondary-use": "Photographed oak or non-text detail only"
+  }
+}

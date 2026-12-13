@@ -1,0 +1,119 @@
+{
+  "name_he": "המקום שהתפנה",
+  "concept_he": "המצגת נראית כמו לוח כלים בעסק קטן: כשהאוטומציה לוקחת משימה ידנית, נשאר על הלוח קו המתאר שלה — ואפשר לראות כמה מקום התפנה.",
+  "rationale_he": "בעלי עסקים לא צריכים לראות עוד מסך תוכנה. הם צריכים לזהות את העבודה שחוזרת כל יום ולראות מה יישאר לצוות כשהיא תעבור לאוטומציה. לוח הכלים ממחיש את ההבדל בין משימה שהעסק עדיין צריך לבצע לבין הקלדה שהצוות כבר לא צריך לעשות. הוא גם נותן לשלוש המשימות הגדולות צורה משותפת, בלי להפוך אותן לשלוש המלצות שוות משקל.",
+  "alternatives": [
+    {
+      "name_he": "משמרת על המשקל",
+      "concept_he": "משקולות של זמן מונחות על מאזני דלפק; שלוש המשימות הכבדות מטות את הכף."
+    },
+    {
+      "name_he": "היום שלא נדחס",
+      "concept_he": "פסי משימות נדחסים לתוך יום עבודה אחד; כשההקלדה עוברת לאוטומציה, נפתח ביניהם מרווח שאפשר לנצל."
+    }
+  ],
+  "mood": [
+    "hands-on",
+    "quiet",
+    "decisive"
+  ],
+  "references": [
+    "Workshop shadow boards",
+    "Editorial still life with hard-edged negative space"
+  ],
+  "palette": {
+    "background": "#F1ECFA",
+    "surface": "#E4DBF1",
+    "text": "#241735",
+    "text_muted": "#5E506E",
+    "accent": "#684311"
+  },
+  "type": {
+    "display_font": "Karantina",
+    "text_font": "Heebo",
+    "scale": {
+      "display": 280,
+      "title": 64,
+      "body": 36,
+      "caption": 24
+    },
+    "weights": {
+      "display": 700,
+      "title": 700,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.02,
+      "title": 1.12,
+      "body": 1.38,
+      "caption": 1.35
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 96,
+    "gutter": 24
+  },
+  "motif": {
+    "description_he": "מגרעת מלבנית עם פינה קטומה אחת מסמנת מקום שמור לעבודה ידנית. משימה שעוד דורשת הקלדה מופיעה כמסה מלאה; אחרי ההעברה לאוטומציה נשאר רק המתאר שלה. לא מוסיפים חורי תלייה או איורי כלי עבודה.",
+    "usage": "Start the reading path at the top right and advance right to left. On quiet slides, use a fine clipped outline or a single clipped photo edge; use solid ochre only for the focal result or priority group. On peak slides, enlarge the empty recess to architectural scale and keep its interior unpatterned. Anchor the recess to the grid, not to the width of the value."
+  },
+  "imagery": {
+    "style_he": "צילום תיעודי שקט מאחורי הדלפק. במאפייה, הידיים באמצע מיפוי ההזמנות על לוח השעם, ואור הבוקר נופל מהצד. שומרים על צבעי המקום ומכניסים את הצילום דרך חלון עם פינה קטומה; לא צובעים את העסק בסגול כדי שיתאים למצגת.",
+    "prompt_prefix_en": "Observational editorial photography inside a real small independent business, candid mid-task gesture, natural side light, tactile everyday materials, restrained true-to-life colors, uncluttered framing that keeps the hands and the work legible;",
+    "avoid": [
+      "Posed stock photography",
+      "People pointing at screens",
+      "Visible brand marks",
+      "Legible generated text",
+      "Holographic interfaces",
+      "Oversaturated golden light"
+    ]
+  },
+  "signature_move_he": "בשקף שיא, העבודה הידנית נעלמת מהלוח ומשאירה מגרעת אחת ענקית. בתוך החלל הריק עומד רק נתון ההחזר; הכותרת, מסגרת הזמן והמקור נשארים מחוץ לו. גודל המגרעת קבוע גם אם הנתון מתחלף — היא מסמנת מקום שהתפנה, לא כמות על ציר.",
+  "composition_range": [
+    {
+      "idea": "Reserve a broad empty recess for one ochre figure. Keep the headline, timeframe and source on the surrounding grid. Use 340% only with a verified source and an explicit metric; do not conflate return with payback period. Proof Karantina numerals and the percent sign at projection size, keeping the figure in one bidi-isolated run.",
+      "use_for": "Peak claim with a single focal value"
+    },
+    {
+      "idea": "Keep task positions fixed across the comparison so the audience notices the missing manual work, not a change in layout. Put the dense state on the right and the quieter state on the left; retain task labels in both states.",
+      "use_for": "Before-and-after turn"
+    },
+    {
+      "idea": "Run the sequence right to left on a numbered baseline. Give the hand-mapping photograph more room near the entry point without letting it interrupt the order of the five steps.",
+      "use_for": "Practical walkthrough with documentary evidence"
+    },
+    {
+      "idea": "Keep every bar on the same baseline and scale. Bind the first three with one clipped group boundary and one shared ochre fill; keep the remaining bars muted but visible. Set the quote as a marginal note, clear of the labels.",
+      "use_for": "Ranked proof with one priority group and a supporting quote"
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F1ECFA",
+    "--c-surface": "#E4DBF1",
+    "--c-text": "#241735",
+    "--c-muted": "#5E506E",
+    "--c-accent": "#684311",
+    "--f-display": "Karantina",
+    "--f-text": "Heebo",
+    "--s-display": "280px",
+    "--s-title": "64px",
+    "--s-body": "36px",
+    "--s-caption": "24px",
+    "--w-display": "700",
+    "--w-title": "700",
+    "--w-body": "400",
+    "--w-caption": "400",
+    "--lh-display": "1.02",
+    "--lh-title": "1.12",
+    "--lh-body": "1.38",
+    "--lh-caption": "1.35",
+    "--grid-columns": "12",
+    "--grid-margin": "96px",
+    "--grid-gutter": "24px",
+    "--canvas-width": "1920px",
+    "--canvas-height": "1080px"
+  }
+}

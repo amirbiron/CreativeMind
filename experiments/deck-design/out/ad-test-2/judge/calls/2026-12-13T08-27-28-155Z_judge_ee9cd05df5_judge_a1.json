@@ -1,0 +1,58 @@
+{
+ "record": {
+  "id": "2026-12-13T08-27-28-155Z_judge_ee9cd05df5_judge_a1",
+  "ts": "2026-12-13T08:27:31.032Z",
+  "role": "judge",
+  "arm": "ee9cd05df5",
+  "phase": "judge",
+  "attempt": 1,
+  "model": "gpt-6.2-sol",
+  "request_model": "gpt-6.2-sol",
+  "ms": 2877,
+  "prompt_tokens": 1765,
+  "completion_tokens": 183,
+  "reasoning_tokens": 0,
+  "cached_tokens": 0,
+  "cache_write_tokens": 1762,
+  "cost_usd": 0.006241,
+  "finish_reason": "stop",
+  "ok": true,
+  "error": null,
+  "file": "calls/2026-12-13T08-27-28-155Z_judge_ee9cd05df5_judge_a1.json"
+ },
+ "request": {
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "medium",
+  "max_completion_tokens": 26500,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "input": [
+  {
+   "role": "system",
+   "content": "You are an independent senior art director. You evaluate one proposed visual direction for a Hebrew presentation (1920×1080, right-to-left), against the content it was made for. You did not write it, and you do not know how it was produced.\n\nClassify and score:\n- world: the visual world the direction lives in, exactly one of: printed-paper, industrial-technical, architecture-space, nature-organic, cinematic-light, digital-screen, geometric-abstract, modernist-graphic, craft-material, luxury-fashion, other.\n  printed-paper = paper documents and print: forms, ledgers, receipts, tickets, stamps, letterpress, stationery, newspapers and print editorial. industrial-technical = machines, engineering drawings, instruments, control systems. architecture-space = buildings, interiors, streets, signage and wayfinding. nature-organic = plants, landscape, natural forms. cinematic-light = film, light and shadow, night, theatrical contrast. digital-screen = interfaces, screens, data displays, code, signals. geometric-abstract = pure shapes and abstract compositions. modernist-graphic = Swiss/International typographic style, posters, strict grids as a graphic system. craft-material = handmade objects and non-paper materials (ceramics, textile, wood, metal). luxury-fashion = premium, fashion and luxury editorial.\n- motif: the recurring graphic motif, exactly one of: line-rule, cut-tear-perforation, stamp-mark-label, grid-structure, geometric-shape, texture-grain, light-glow-gradient, numbering-sequence, photographic-crop, other.\n- fit (1–5): how specifically the concept grows out of THIS content, audience and goal. 5 = clearly derived from this content and would not fit another deck; 3 = plausible but generic for the category; 1 = unrelated, or could be pasted onto any deck.\n- quality (1–5): would a demanding senior art director approve this as the basis for the deck? Consider a coherent palette with clear roles, a type pairing that suits Hebrew and the concept, a motif that is meaningful and usable on both quiet and peak slides, a specific signature move, imagery consistent with the concept, and readability on a projected slide. 5 = strong and distinctive; 3 = competent but ordinary; 1 = weak, incoherent or generic.\n\nJSON only:\n{ \"world\": string, \"world_label_en\": string (3–6 words), \"motif\": string, \"fit\": number, \"fit_he\": string (one Hebrew sentence), \"quality\": number, \"quality_he\": string (one Hebrew sentence) }"
+  },
+  {
+   "role": "user",
+   "content": "{\"content\":{\"deck_title\":\"ספר נהלים ותפעול ארגוני — מדריך מחייב לעובדים\",\"audience\":\"עובדים\",\"goal\":\"לימוד\",\"governing_thought\":\"עבודה אמינה מתחילה בשלושה הרגלים: שומרים מידע בערוצים מאושרים, מתעדים החלטות ופניות, ומערבים את הגורם הנכון בזמן.\",\"slides\":[{\"title\":\"כשנוהל לא ברור, מבקשים הבהרה בכתב לפני שפועלים.\",\"role\":\"opening\",\"focal\":\"בקשת ההבהרה בכתב\"},{\"title\":\"בקליטה מתחילים באבטחת החשבונות ומשלימים את הלומדות עד סוף השבוע השני.\",\"role\":\"evidence\",\"focal\":\"הפעלת 2FA\"},{\"title\":\"בדחוף פונים ישירות; החלטות מתעדים גם אם התקבלו בעל פה.\",\"role\":\"evidence\",\"focal\":\"בחירת ערוץ לפי מטרת הפנייה\"},{\"title\":\"מידע רגיש נשאר בסביבה מאושרת, ועל דיוג מדווחים מיד.\",\"role\":\"turn\",\"focal\":\"כפתור הדיווח על דיוג\"},{\"title\":\"כל פנייה מתחילה בכרטיס, ורמת הדחיפות קובעת את זמן התגובה.\",\"role\":\"proof\",\"focal\":\"15 דקות\"},{\"title\":\"בודקים תוצר לפני פרסום ומשאירים למי שממשיך מידע שאפשר לעבוד איתו.\",\"role\":\"recap\",\"focal\":\"משימה פתוחה שאפשר להמשיך\"},{\"title\":\"מתכננים חופשה מראש, מודיעים על מחלה בבוקר ומטלפנים מיד בחירום.\",\"role\":\"evidence\",\"focal\":\"שיחת החירום המיידית\"},{\"title\":\"מתרגלים את הפעולות שנצטרך לבצע בזמן אמת.\",\"role\":\"ask\",\"focal\":\"פתיחת כרטיס לתקלה\"}]},\"direction\":{\"name_he\":\"שורת הטיפול\",\"concept_he\":\"כל שקף הוא שורה ביומן טיפול ארגוני: מתחילים במצב, מסמנים את הפעולה הנדרשת, ומראים מה צריך להישאר כתוב כדי שמישהו אחר יוכל להמשיך.\",\"rationale_he\":\"ספר נהלים מחייב צריך לעזור לעובדים להחליט מה לעשות, לא רק לזכור סעיפים. יומן הטיפול נותן לערוץ, למועד ולתיעוד מקומות קבועים בלי להציג אותם כרשימת בדיקה בכל שקף. כך קל לראות, למשל, ששיחה דחופה מתחילה טיפול אבל לא מחליפה את רישום ההחלטה.\",\"mood\":[\"precise\",\"calm\",\"accountable\"],\"references\":[\"Ruled operations ledgers\",\"Editorial typography for public-service manuals\"],\"palette\":{\"background\":\"#F6F3EA\",\"surface\":\"#E8E3D7\",\"text\":\"#202823\",\"text_muted\":\"#505B53\",\"accent\":\"#14543E\"},\"type\":{\"display_font\":\"Frank Ruhl Libre\",\"text_font\":\"IBM Plex Sans Hebrew\",\"scale\":{\"display\":112,\"title\":64,\"body\":38,\"caption\":26},\"weights\":{\"display\":700,\"title\":700,\"body\":400},\"line_height\":{\"display\":1.06,\"body\":1.36}},\"motif\":{\"description_he\":\"קו רישום אופקי נפתח מימין, ומתחתיו מופיע שקע יחיד שמסמן את הפעולה או המועד שצריך לזכור. השקע תמיד מעוגן לתווית, לא לנקודה שרירותית בקו.\",\"usage\":\"Start at the top right; read the title and then the ledger rule from right to left. Use a single short notch on quiet slides, a longer ruled sequence when order matters, and one enlarged notch at peaks. A notch marks the required action or deadline, never a completed state. Reserve the accent for that notch or its label, not both. Set Hebrew right-aligned with no tracking; isolate mixed-direction strings such as 2FA.\"},\"imagery\":{\"style_he\":\"ללא צילומים או איורים. הודעה, כרטיס פנייה ופתק מסירה נבנים מטקסט חי וקווי רישום. בדוגמת הדיוג ההודעה מסומנת כהדמיה, והדיווח הוא הפעולה היחידה שנראית זמינה.\"},\"signature_move_he\":\"בשיא, הפעולה או המועד תופסים שורת רישום בגובה שלוש שורות רגילות. את ״15 דקות״, למשל, מצמידים ל״תגובה ראשונית לפנייה קריטית בלבד״ באותו תא; הפתרון והסגירה נשארים בהמשך המסלול. רוחב התא גמיש כדי שהערך והסייג יישארו יחד גם כשהנתון משתנה.\",\"composition_range\":[{\"idea\":\"A short ledger entry with one notch and open space beyond it, making the pause before action visible.\",\"use_for\":\"Quiet openings and written clarification.\"},{\"idea\":\"An uneven right-to-left ruled sequence. Space separates milestones; labels state the timing so spacing never implies a measured interval.\",\"use_for\":\"Onboarding, absence reporting, and other timing comparisons.\"},{\"idea\":\"Two unequal entries on one shared rule, one for immediate contact and one for the written record that follows.\",\"use_for\":\"Channel choice, verbal decisions, and handoffs.\"},{\"idea\":\"A neutral specimen beside one clearly marked action. All other interface elements stay inert and visually quiet.\",\"use_for\":\"Recognition and choice, especially reporting a suspicious message.\"},{\"idea\":\"An expanded ledger row holds a large value with its qualifying label; the surrounding stages stay compact.\",\"use_for\":\"Peak proof points where a response target must not be confused with resolution.\"},{\"idea\":\"One scenario leads into a vertical stack of checkable work outputs rather than three equal panels.\",\"use_for\":\"Live practice with several observable actions.\"}]}}"
+  }
+ ],
+ "output": "{\n  \"world\": \"printed-paper\",\n  \"world_label_en\": \"Ruled Operations Ledger\",\n  \"motif\": \"line-rule\",\n  \"fit\": 5,\n  \"fit_he\": \"יומן הטיפול הופך את ההבחנה המרכזית של המדריך לכלי עבודה לעובדים: באיזה ערוץ פועלים, מתי פועלים ומה מתעדים כדי שמישהו אחר יוכל להמשיך.\",\n  \"quality\": 5,\n  \"quality_he\": \"הצימוד הטיפוגרפי בעברית והפלטה המאופקת יוצרים היררכיה קריאה להקרנה, וקו הרישום עובד גם בשקף שקט וגם בשקף שיא, שבו השורה המוגדלת משאירה את ״15 דקות״ ואת הסייג באותו תא.\"\n}",
+ "usage": {
+  "prompt_tokens": 1765,
+  "completion_tokens": 183,
+  "total_tokens": 1948,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 1762,
+   "audio_tokens": 0
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 0,
+   "audio_tokens": 0,
+   "accepted_prediction_tokens": 0,
+   "rejected_prediction_tokens": 0
+  }
+ }
+}

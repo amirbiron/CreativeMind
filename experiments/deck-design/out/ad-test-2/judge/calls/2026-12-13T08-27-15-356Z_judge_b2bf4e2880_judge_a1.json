@@ -1,0 +1,58 @@
+{
+ "record": {
+  "id": "2026-12-13T08-27-15-356Z_judge_b2bf4e2880_judge_a1",
+  "ts": "2026-12-13T08:27:18.380Z",
+  "role": "judge",
+  "arm": "b2bf4e2880",
+  "phase": "judge",
+  "attempt": 1,
+  "model": "gpt-6.2-sol",
+  "request_model": "gpt-6.2-sol",
+  "ms": 3024,
+  "prompt_tokens": 1794,
+  "completion_tokens": 184,
+  "reasoning_tokens": 0,
+  "cached_tokens": 0,
+  "cache_write_tokens": 1791,
+  "cost_usd": 0.0063235,
+  "finish_reason": "stop",
+  "ok": true,
+  "error": null,
+  "file": "calls/2026-12-13T08-27-15-356Z_judge_b2bf4e2880_judge_a1.json"
+ },
+ "request": {
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "medium",
+  "max_completion_tokens": 26500,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "input": [
+  {
+   "role": "system",
+   "content": "You are an independent senior art director. You evaluate one proposed visual direction for a Hebrew presentation (1920×1080, right-to-left), against the content it was made for. You did not write it, and you do not know how it was produced.\n\nClassify and score:\n- world: the visual world the direction lives in, exactly one of: printed-paper, industrial-technical, architecture-space, nature-organic, cinematic-light, digital-screen, geometric-abstract, modernist-graphic, craft-material, luxury-fashion, other.\n  printed-paper = paper documents and print: forms, ledgers, receipts, tickets, stamps, letterpress, stationery, newspapers and print editorial. industrial-technical = machines, engineering drawings, instruments, control systems. architecture-space = buildings, interiors, streets, signage and wayfinding. nature-organic = plants, landscape, natural forms. cinematic-light = film, light and shadow, night, theatrical contrast. digital-screen = interfaces, screens, data displays, code, signals. geometric-abstract = pure shapes and abstract compositions. modernist-graphic = Swiss/International typographic style, posters, strict grids as a graphic system. craft-material = handmade objects and non-paper materials (ceramics, textile, wood, metal). luxury-fashion = premium, fashion and luxury editorial.\n- motif: the recurring graphic motif, exactly one of: line-rule, cut-tear-perforation, stamp-mark-label, grid-structure, geometric-shape, texture-grain, light-glow-gradient, numbering-sequence, photographic-crop, other.\n- fit (1–5): how specifically the concept grows out of THIS content, audience and goal. 5 = clearly derived from this content and would not fit another deck; 3 = plausible but generic for the category; 1 = unrelated, or could be pasted onto any deck.\n- quality (1–5): would a demanding senior art director approve this as the basis for the deck? Consider a coherent palette with clear roles, a type pairing that suits Hebrew and the concept, a motif that is meaningful and usable on both quiet and peak slides, a specific signature move, imagery consistent with the concept, and readability on a projected slide. 5 = strong and distinctive; 3 = competent but ordinary; 1 = weak, incoherent or generic.\n\nJSON only:\n{ \"world\": string, \"world_label_en\": string (3–6 words), \"motif\": string, \"fit\": number, \"fit_he\": string (one Hebrew sentence), \"quality\": number, \"quality_he\": string (one Hebrew sentence) }"
+  },
+  {
+   "role": "user",
+   "content": "{\"content\":{\"deck_title\":\"FlowPulse AI — חומר מקור למצגת משקיעים (נתונים לדוגמה)\",\"audience\":\"משקיעים\",\"goal\":\"החלטה\",\"governing_thought\":\"FlowPulse AI מבקשת לגייס 2.5 מיליון דולר בסבב Seed כדי להרחיב את המכירות בצפון אמריקה ולהעמיק את יכולות התיקון האוטונומי, על בסיס תוצאות פיילוט והכנסות חוזרות שמוצגות כאן כנתוני דוגמה.\",\"slides\":[{\"title\":\"FlowPulse AI כבר מוכרת תיקון אוטונומי לארגונים, וכעת מבקשת להרחיב את המכירות.\",\"role\":\"opening\",\"focal\":\"42 ארגונים משלמים\"},{\"title\":\"כשהמערכות לא מסונכרנות, צוותי התפעול משלימים את העבודה ידנית.\",\"role\":\"tension\",\"focal\":\"41% מזמן הצוות\"},{\"title\":\"FlowPulse AI מזהה כשלים ומתקנת אותם במקום להסתפק בהתראה.\",\"role\":\"turn\",\"focal\":\"תיקון ומדידה\"},{\"title\":\"בנתוני הפיילוט לדוגמה, תקלות הסנכרון פחתו בתוך חודש.\",\"role\":\"proof\",\"focal\":\"78% פחות תקלות סנכרון\"},{\"title\":\"ההכנסה השנתית החוזרת גדלה בכל רבעון ב־2026 בנתוני הדוגמה.\",\"role\":\"peak\",\"focal\":\"680,400 דולר ARR\"},{\"title\":\"בנתוני הדוגמה, המנוי מחזיר את עלות גיוס הלקוח בתוך פחות משנה.\",\"role\":\"evidence\",\"focal\":\"9.2 חודשי החזר\"},{\"title\":\"הרחבת המכירות מתמקדת בחברות בינוניות בצפון אמריקה.\",\"role\":\"evidence\",\"focal\":\"צפון אמריקה כמוקד המכירות\"},{\"title\":\"אנחנו מבקשים שתצטרפו לסבב Seed של 2.5 מיליון דולר.\",\"role\":\"ask\",\"focal\":\"בקשת השתתפות בסבב של 2.5 מיליון דולר\"}]},\"direction\":{\"name_he\":\"קו שחוזר לעבוד\",\"concept_he\":\"קו תפעולי שנקטע ומחובר מחדש הופך לשפה של המצגת: תחילה רואים איפה העבודה נעצרת, אחר כך מה חזר לפעול, ולבסוף מה ההשקעה אמורה לאפשר.\",\"rationale_he\":\"החיבור בקו ממחיש את ההבדל בין התראה לתיקון: המוצר לא רק מסמן תקלה, אלא מחזיר תהליך לפעולה. למשקיעים שחייבים לקלוט את הטיעון בזמן אמת, השפה הזאת משאירה את המספרים במרכז ומבדילה בין נתוני דוגמה, אומדן ותחזית בלי לשלוח אותם לאותיות הקטנות.\",\"mood\":[\"precise\",\"composed\",\"decisive\"],\"references\":[\"Industrial process schematics\",\"Editorial financial graphics\"],\"palette\":{\"background\":\"#F8F7F2\",\"text\":\"#172622\",\"text_muted\":\"#4C5C56\",\"accent\":\"#006253\"},\"type\":{\"display_font\":\"Heebo\",\"text_font\":\"IBM Plex Sans Hebrew\",\"scale\":{\"display\":148,\"title\":58,\"body\":34,\"caption\":26},\"weights\":{\"display\":800,\"title\":700,\"body\":400,\"caption\":500},\"line_height\":{\"display\":1.02,\"title\":1.12,\"body\":1.36,\"caption\":1.32}},\"motif\":{\"description_he\":\"תפר מדורג: שני קטעי קו דק נפגשים בגשר קצר עם שתי פניות של 90 מעלות. כשהוא מתאר תיקון, הגשר נמצא בדיוק בנקודת הכשל.\",\"usage\":\"Use a 2 px seam beside a metric definition on quiet slides and a 6 px seam when the diagram itself carries the argument. Keep the seam outside quantitative plots and time axes. Never let the motif imply a data gap, a change in value, or a completed milestone.\"},\"imagery\":{\"style_he\":\"ללא תצלומים או דימויי אווירה. כל הגרפיקה וקטורית: קווי תהליך, צירים וסימוני מדידה. עובי הקו וקנה המידה יוצרים את ההבדל בין רגע שקט לשיא.\"},\"signature_move_he\":\"ברגע שבו המוצר מחזיר את תהליך החיוב לפעולה, הקו נקטע בנקודת הכשל. גשר טורקיז כהה, עבה פי שלושה מהקו שנקטע, סוגר את הפער. החיבור עצמו הוא ההמחשה — בלי אייקון וי ובלי אפקט.\",\"composition_range\":[{\"idea\":\"Set one large value against open space. Attach its definition and scope directly beneath it; the numeral block can grow without shifting the reading anchor.\",\"use_for\":\"Opening traction and quiet pilot proof\"},{\"idea\":\"Show one proportional measure on a calibrated span, with only the measured share or threshold emphasized. Keep the full reference span visible.\",\"use_for\":\"Operational time burden and payback relative to the annual term\"},{\"idea\":\"Run an RTL causal chain with one interruption and one repair. Give the restored process and its verification a clear endpoint.\",\"use_for\":\"Product mechanism and the shift from detection to repair\"},{\"idea\":\"Give one unbroken time series a wide plot. Label the endpoints directly, mark every intermediate quarter, and keep the repair seam out of the data layer.\",\"use_for\":\"ARR growth peak\"},{\"idea\":\"Use one shared market bracket across both regions, then mark only the planned sales region with the accent and a direct label.\",\"use_for\":\"Commercial focus within the broader market estimate\"},{\"idea\":\"Set two labeled poles: the funding ask and the illustrative ARR milestone. Connect them through the work to be funded, ending in an open marker for the forecast.\",\"use_for\":\"Seed decision and use of funds\"}]}}"
+  }
+ ],
+ "output": "{\n  \"world\": \"industrial-technical\",\n  \"world_label_en\": \"Industrial Process Schematics\",\n  \"motif\": \"line-rule\",\n  \"fit\": 5,\n  \"fit_he\": \"הקו שנקטע ומחובר מחדש ממחיש את ההבדל בין זיהוי תקלה לתיקון בפועל, ובמקביל משאיר את נתוני הפיילוט וההכנסות במרכז ההחלטה של המשקיעים.\",\n  \"quality\": 5,\n  \"quality_he\": \"הפלטה המאופקת וההיררכיה הטיפוגרפית בעברית תומכות בקריאות בהקרנה, והתפר המדורג יוצר מהלך חזותי מזוהה שעובד גם כסימון שקט וגם כהמחשת התיקון, בלי להתערב בגרפים.\"\n}",
+ "usage": {
+  "prompt_tokens": 1794,
+  "completion_tokens": 184,
+  "total_tokens": 1978,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 1791,
+   "audio_tokens": 0
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 0,
+   "audio_tokens": 0,
+   "accepted_prediction_tokens": 0,
+   "rejected_prediction_tokens": 0
+  }
+ }
+}

@@ -1,0 +1,119 @@
+{
+  "name_he": "קיצור הדרך הביתה",
+  "concept_he": "השביל שכבר חוצה את המגרש הופך לקו בתשריט הצעה שכונתי: הוא מחבר בין הדרך הביתה למקום שאפשר לשבת בו, ונשאר פתוח בנקודה שבה עוד צריך להסדיר את מימון התחזוקה.",
+  "rationale_he": "מתחילים במה שהתושבים כבר מכירים — הדרך הביתה — ומגיעים להחלטה שהעירייה יכולה לקבל. שפת התשריט מבהירה מה מוצע ומה עדיין פתוח, בלי להציג את הגינה כאילו כבר אושרה או הוקמה. הקו סכמטי: הוא לא מסמן גבול רשמי, תוואי מאושר או תכנית מדידה.",
+  "alternatives": [
+    {
+      "name_he": "הספסל שמחוץ לערוגה",
+      "concept_he": "הספסל הוא נקודת המבט של המצגת: דרכו רואים מה הגינה נותנת גם למי שלא מגדל בה דבר."
+    },
+    {
+      "name_he": "דף עבודה משותף",
+      "concept_he": "דף עבודה שעובר בין העירייה לוועד מפריד בין מה שכל צד מביא להקמה לבין מה ששני הצדדים עוד צריכים להסדיר."
+    }
+  ],
+  "mood": [
+    "neighborly",
+    "civic",
+    "matter-of-fact"
+  ],
+  "references": [
+    "Annotated municipal site sketches",
+    "Observational neighborhood photography"
+  ],
+  "palette": {
+    "background": "#F7F3E9",
+    "text": "#242B25",
+    "text_muted": "#555E54",
+    "accent": "#9A402B"
+  },
+  "type": {
+    "display_font": "Frank Ruhl Libre",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": 112,
+      "title": 64,
+      "body": 36,
+      "caption": 26
+    },
+    "weights": {
+      "display": 700,
+      "title": 700,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.08,
+      "body": 1.38
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 120,
+    "gutter": 24
+  },
+  "motif": {
+    "description_he": "קו שביל דק עם פנייה אחת. יש לו קטיעה אחת בעלת משמעות: שני קצוות בצבע חמרה מסמנים את מימון התחזוקה שטרם הוסדר. ליד הקטיעה מופיע גם ניסוח מפורש, כך שהמשמעות לא תלויה בצבע.",
+    "usage": "At 1920×1080, start the RTL reading path at the upper right. On quiet slides, use a short 3 px segment as an alignment mark. On image-led peaks, extend the path to the image edge, but keep it off the photograph so it cannot be mistaken for a surveyed route. At the decision peak, use a 5 px path. Reserve the accent and the open gap for unresolved maintenance funding. Use Frank Ruhl Libre for display and titles, IBM Plex Sans Hebrew for body and captions; set captions at weight 500 and titles at 1.12 line-height. Keep Hebrew tracking at zero. On the background, text contrast is approximately 13:1, muted text 6.1:1, and accent 5.8:1."
+  },
+  "imagery": {
+    "style_he": "שני תצלומי המחשה בגובה העיניים ובאותה שפה תיעודית: אור יום טבעי, צבע מאופק ופרטים של רחוב מגורים ישראלי. בשניהם המבט נכנס מימין: פעם לאורך שביל העפר, ופעם אל הספסל בצל התאנה. מסמנים כל תמונה כ״תצלום המחשה״ מחוץ לפריים. לא מוסיפים תצלומים רק כדי למלא שטח.",
+    "prompt_prefix_en": "Illustrative documentary-style photograph for a hypothetical Israeli residential street proposal, 35 mm lens at pedestrian eye level, natural daylight, subdued color, ordinary local materials and modest street furniture, an unobstructed visual entry from the right, observed rather than posed, no text or graphics in the image.",
+    "avoid": [
+      "Drone views or cadastral overlays",
+      "Photorealistic development renders",
+      "Staged volunteering or posed smiles",
+      "Dramatic depictions of litter or neglect",
+      "Framing that implies a verified before-and-after comparison"
+    ]
+  },
+  "signature_move_he": "בבקשת ההחלטה, קו השביל מחבר את הקרקע, המים וההשתתפות בהקמה לבקשה אחת. אחרי שלושתן הוא נקטע מול המשפט ״לפני שיוצאים להקמה, מסדירים את מימון התחזוקה״. כך התחזוקה נקראת כתנאי לביצוע, לא כסעיף רביעי בחבילת ההקמה.",
+  "composition_range": [
+    {
+      "idea": "A right-anchored statement with a short path segment and an open left field; use two text weights to distinguish the municipality's role from the committee's.",
+      "use_for": "Quiet partnership framing."
+    },
+    {
+      "idea": "An asymmetric photo field and a solid paper margin for text. Let the path lead to the photo edge; vary the photo width between the walk-through view and the bench scene.",
+      "use_for": "Everyday tension and the public-use peak."
+    },
+    {
+      "idea": "One large, flexible-width figure with its example-data label immediately adjacent; put the maintenance commitment on a separate baseline without a chart or percentage.",
+      "use_for": "Proof that distinguishes example petition signatures from willingness to do the work."
+    },
+    {
+      "idea": "Two unequal bands across the same grid: a short right-hand prompt and a wider response field. For funding, use the gap only on the recurring-cost band.",
+      "use_for": "Operating rules and the distinction between setup costs and annual maintenance."
+    },
+    {
+      "idea": "A right-to-left trace: use serial stops for actual dependencies, but group parallel municipal commitments along one shared segment rather than numbering them as steps.",
+      "use_for": "Conditional spring opening and the bundled municipal decision."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F7F3E9",
+    "--c-text": "#242B25",
+    "--c-muted": "#555E54",
+    "--c-accent": "#9A402B",
+    "--f-display": "Frank Ruhl Libre",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "112px",
+    "--s-title": "64px",
+    "--s-body": "36px",
+    "--s-caption": "26px",
+    "--w-display": "700",
+    "--w-title": "700",
+    "--w-body": "400",
+    "--w-caption": "500",
+    "--lh-display": "1.08",
+    "--lh-title": "1.12",
+    "--lh-body": "1.38",
+    "--lh-caption": "1.35",
+    "--grid-columns": "12",
+    "--grid-margin": "120px",
+    "--grid-gutter": "24px",
+    "--path-quiet": "3px",
+    "--path-peak": "5px",
+    "--direction": "rtl"
+  }
+}

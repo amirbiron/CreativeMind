@@ -1,0 +1,122 @@
+{
+  "name_he": "מהתפר במדרכה",
+  "concept_he": "תפר אחד במדרכה השכונתית מוביל מהצעד הראשון בהליכה אל ריצה משותפת, ומשאיר מקום לעצור ולחזור לאותה דרך.",
+  "rationale_he": "במקום לקחת את הקהל למסלול אתלטיקה, המצגת נשארת במקום שבו מתחילות באמת: ליד הבית. תפר המדרכה מחבר בין מה ש׳צעד׳ מאפשרת לבין מה שרואים בשטח. המרווחים משתנים כשהקצב משתנה, הדרך נמשכת אחרי הפוגה, ושני תפרים נפגשים כששתי דרכים הופכות ליציאה אחת. לרצות זה מקום שקל לדמיין את עצמן בו; לשותפים זו נקודת מפגש שאפשר לעזור להקים.",
+  "alternatives": [
+    {
+      "name_he": "מודעה בכניסה לפארק",
+      "concept_he": "לוח המודעות השכונתי הופך את ההשקה להזמנה מקומית שאפשר להצטרף אליה, במקום להכרזה על מוצר."
+    },
+    {
+      "name_he": "יומן עם שבוע ריק",
+      "concept_he": "יומן אימונים שמשאיר את השבוע הריק גלוי מראה איך חוזרים לתוכנית בלי למחוק את מה שכבר עשינו."
+    }
+  ],
+  "mood": [
+    "neighborly",
+    "unhurried",
+    "quietly resolute"
+  ],
+  "references": [
+    "Documentary street photography",
+    "Municipal pavement joint geometry"
+  ],
+  "palette": {
+    "background": "#F6F1E7",
+    "surface": "#EAE2D4",
+    "text": "#242721",
+    "text_muted": "#565A51",
+    "accent": "#A4361D"
+  },
+  "type": {
+    "display_font": "Miriam Libre",
+    "text_font": "Assistant",
+    "scale": {
+      "display": "112px",
+      "title": "64px",
+      "body": "38px",
+      "caption": "28px"
+    },
+    "weights": {
+      "display": 700,
+      "title": 700,
+      "body": 500
+    },
+    "line_height": {
+      "display": 1.08,
+      "title": 1.12,
+      "body": 1.38,
+      "caption": 1.32
+    },
+    "usage": "Set Hebrew flush right with native letter spacing. Use Assistant 600 for captions. At presentation size, check Miriam Libre 700 on the launch headline and the percentage; use an isolated LTR span for the percentage and allow width to grow without reducing its type size. Keep text on solid background or surface, not over photography. Text, muted text and accent each exceed 4.5:1 against both solid fields."
+  },
+  "grid": {
+    "columns": 12,
+    "margin": "96px",
+    "gutter": "24px",
+    "direction": "RTL; start at the top right. On the 1920×1080 canvas, the 12 columns are 122px wide. Reserve full bleed for imagery and the final seam extension."
+  },
+  "motif": {
+    "description_he": "תפר מדרכה דק, עשוי מקטעים ישרים. שינוי במרווחים מסמן שינוי בקצב; קטע חסר מסמן הפוגה; שני תפרים שנפגשים מסמנים יציאה יחד.",
+    "usage": "In quiet moments, show only a short seam or leave a genuine gap without drawing a reset marker. On photographs, align a real curb or pavement joint with the grid instead of overlaying a graphic. For progression, vary spacing without implying timed intervals. At the peak, merge two seams and mark only the junction in accent. Never use seam length or segment count to encode the completion percentage."
+  },
+  "imagery": {
+    "style_he": "צילום תיעודי בגובה העיניים בשכונה ישראלית: בטון, שפת מדרכה, עצים ותאורת רחוב קיימת. חוזרים לאותה רצה כשאפשר, עם בגדים ונעליים יומיומיים. מצלמים רגעים בין פעולות: יציאה מהבית, עצירה לפני קטע חשוך, מפגש ותחילת תנועה בקצב מעורב. החושך נראה מוכר, לא מאיים.",
+    "prompt_prefix_en": "Candid documentary photograph in an everyday Israeli neighborhood, following the same adult beginner runner where appropriate, eye-level natural perspective, ordinary running clothes, visible sidewalk joints and curb geometry, available daylight or existing streetlights suited to the scene, warm neutral concrete, restrained color, unposed gestures, believable walking or easy jogging, no embedded text or branding:",
+    "avoid": [
+      "Elite race aesthetics, finish-line tape, track lanes and stopwatch graphics",
+      "Fitness-ad posing, synchronized strides and glossy sportswear campaigns",
+      "Thriller lighting, menacing silhouettes and exaggerated darkness",
+      "App UI floating over the street",
+      "Stock-photo smiles aimed at the camera"
+    ]
+  },
+  "signature_move_he": "רק בשיא, תפר אחד יוצא מההזמנה לרצות ותפר שני מההזמנה לשותפים. בנקודת המפגש מופיע סימון קצר בצבע חלודה. משם יוצא תפר אחד שחוצה את השוליים השמאליים וממשיך עד קצה המסך. אין קו סיום.",
+  "composition_range": [
+    {
+      "idea": "Use a large street photograph beside a narrow, solid reading field. Let a real pavement joint lead the eye toward the boundary between the two.",
+      "use_for": "Quiet entry and recognition of a familiar barrier"
+    },
+    {
+      "idea": "Leave a broad, unfilled field around one seam. Change the spacing for a change of pace, or interrupt it and resume on the same alignment for a pause.",
+      "use_for": "Gradual progression and return after a missed week"
+    },
+    {
+      "idea": "Use a low panoramic crop that keeps the meeting place, the people and their first movements in one frame. Keep the headline on a separate solid field.",
+      "use_for": "Meeting a running partner and showing how the launch welcomes both walkers and runners"
+    },
+    {
+      "idea": "Pair one large, width-flexible figure with its metric definition and an explicit simulated-data label in the same reading block. Use display size for the figure and at least body size for the disclosure. Leave the rest of the field quiet.",
+      "use_for": "The illustrative beta completion rate only, with no comparison or causal claim"
+    },
+    {
+      "idea": "Place the two invitations at different heights rather than in equal panels. Give each a short lead-in seam, then let the joined seam cross the outer margin.",
+      "use_for": "Peak call to action for runners and launch partners"
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F6F1E7",
+    "--c-surface": "#EAE2D4",
+    "--c-text": "#242721",
+    "--c-muted": "#565A51",
+    "--c-accent": "#A4361D",
+    "--f-display": "Miriam Libre",
+    "--f-text": "Assistant",
+    "--s-display": "112px",
+    "--s-title": "64px",
+    "--s-body": "38px",
+    "--s-caption": "28px",
+    "--w-display": "700",
+    "--w-title": "700",
+    "--w-body": "500",
+    "--w-caption": "600",
+    "--lh-display": "1.08",
+    "--lh-title": "1.12",
+    "--lh-body": "1.38",
+    "--lh-caption": "1.32",
+    "--grid-columns": "12",
+    "--grid-margin": "96px",
+    "--grid-gutter": "24px"
+  }
+}

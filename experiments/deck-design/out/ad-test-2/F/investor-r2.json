@@ -1,0 +1,120 @@
+{
+  "name_he": "חיתוך בלתי נראה",
+  "concept_he": "כמו בחיתוך המשכיות בקולנוע, רואים את התהליך נקטע ואת הפעולה הבאה מתחילה בדיוק במקום שבו היה אמור להמשיך.",
+  "rationale_he": "החיתוך ממחיש את ההבדל בין התראה לתיקון: התראה מסמנת איפה העבודה נעצרה; תיקון מחזיר אותה לפעולה. רקע כהה וקו דק משאירים את הבמה לראיות, ובשקפי השיא קנה המידה גדל בלי להוסיף קישוט. סימון קבוע מפריד בין נתוני דוגמה, אומדנים ותחזיות, כך שקצב ההצגה לא מטשטש את מעמד הנתונים.",
+  "alternatives": [
+    {
+      "name_he": "יומן משמרת",
+      "concept_he": "רישום תפעולי מציג מה נתקע, מה תוקן ומה חזר לעבוד, כאילו צוות אחד מעביר אחריות לצוות הבא."
+    },
+    {
+      "name_he": "מסילת ממסר",
+      "concept_he": "מסילת ניתוב מציגה את העבודה הידנית כהסטה מהנתיב ואת התיקון האוטונומי כחזרה לנתיב המקורי."
+    }
+  ],
+  "mood": [
+    "cinematic",
+    "measured",
+    "assured"
+  ],
+  "references": [
+    "Continuity editing",
+    "Financial editorial graphics"
+  ],
+  "palette": {
+    "background": "#10151C",
+    "surface": "#1B2530",
+    "text": "#F4F1E9",
+    "text_muted": "#AEBAC5",
+    "accent": "#FFC46B"
+  },
+  "type": {
+    "display_font": "Miriam Libre",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": "144px",
+      "title": "64px",
+      "body": "32px",
+      "caption": "24px"
+    },
+    "weights": {
+      "display": 700,
+      "title": 600,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.04,
+      "body": 1.4
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": "96px",
+    "gutter": "24px"
+  },
+  "motif": {
+    "description_he": "קו דק נקטע ברווח צר וממשיך באותו גובה. רק כשהרווח מייצג תיקון מאומת, הקטע הראשון שאחריו מופיע בענבר.",
+    "usage": "Start the reading path at the top right. On quiet evidence slides, reduce the splice to a short indexing mark beside the metric. On peak slides, extend the same geometry across the composition as an alignment device, outside any quantitative plot. Keep ARR observations on one continuous neutral line and reserve amber for one meaningful focal mark. Attach metric status directly to its value in legible muted text; never rely on accent color to distinguish an estimate from a forecast."
+  },
+  "imagery": {
+    "style_he": "בלי צילום או איור. הדימוי נבנה בקווים וקטוריים מדויקים: מקטעים, נקודות מדידה ומרווח שמסמן עצירה. הגרפים שומרים על קנה מידה נאמן לנתונים; הקו הקטוע לעולם לא מסמן נקודת נתון חסרה.",
+    "prompt_prefix_en": "Flat vector editorial schematic on matte charcoal, bone-white hairlines, a narrow aligned splice in the conceptual rail, at most one amber highlight, generous negative space on a right-anchored grid; no text, numbers, or invented data.",
+    "avoid": [
+      "Photography",
+      "Decorative film grain or sprocket holes",
+      "ECG traces",
+      "Glowing dashboards",
+      "Generated charts or labels"
+    ]
+  },
+  "signature_move_he": "ברגע שבו תהליך החיוב חוזר לפעול, המקטע שמעבר לחיתוך נדלק בענבר בלי לזוז אפילו פיקסל. הקו חזר לעבוד; הוא לא הפך למסלול אחר.",
+  "composition_range": [
+    {
+      "idea": "Right-anchored metric lockup with a flexible number span and a nearby definition. Isolate Latin numbers, currency, and ARR in LTR runs without reversing the Hebrew reading order.",
+      "use_for": "Opening and quiet proof; keep the population, measurement window, or example-data label beside the value."
+    },
+    {
+      "idea": "One bounded reference rail: show the part consumed, mark a single threshold, or distinguish the focus from the full scope through brackets rather than filled cards.",
+      "use_for": "Operational burden, payback against a 12-month term, and geographic focus. A shared bracket labels the combined North America and Europe estimate; it does not imply a regional split."
+    },
+    {
+      "idea": "A causal strip with unequal spacing: compact setup, a deliberate pause at failure, and an aligned continuation through recovery and verification.",
+      "use_for": "Product turn; follow a single billing workflow and make verification the endpoint, not detection."
+    },
+    {
+      "idea": "A wide, uninterrupted trend plot with direct endpoint labels and quieter interim observations. Keep the time axis chronological and anchor the headline at the top right.",
+      "use_for": "ARR peak; preserve every quarter from Q4 2025 to Q4 2026 and disclose the example-data status beside the series."
+    },
+    {
+      "idea": "Asymmetric decision spread: a dominant ask on the right, the funded work across the middle, and a clearly subordinate milestone on the left. Avoid a proportional arrow between the two amounts.",
+      "use_for": "Seed ask; distinguish the $2.5 million raise from the illustrative ARR target without suggesting that the target is already booked or guaranteed."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#10151C",
+    "--c-surface": "#1B2530",
+    "--c-text": "#F4F1E9",
+    "--c-muted": "#AEBAC5",
+    "--c-accent": "#FFC46B",
+    "--f-display": "Miriam Libre",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "144px",
+    "--s-title": "64px",
+    "--s-body": "32px",
+    "--s-caption": "24px",
+    "--w-display": "700",
+    "--w-title": "600",
+    "--w-body": "400",
+    "--w-caption": "500",
+    "--lh-display": "1.04",
+    "--lh-title": "1.12",
+    "--lh-body": "1.4",
+    "--lh-caption": "1.35",
+    "--grid-columns": "12",
+    "--grid-margin": "96px",
+    "--grid-gutter": "24px",
+    "--splice-stroke": "2px",
+    "--splice-gap": "16px"
+  }
+}

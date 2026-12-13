@@ -1,0 +1,124 @@
+{
+  "name_he": "התפר שמחזיר את הזרימה",
+  "concept_he": "קו דק שנקטע, נתפר וחוזר למסלול ממחיש מה FlowPulse AI מוכרת: תהליך עסקי שחוזר לעבוד, לא עוד התראה.",
+  "rationale_he": "המינימליזם האורגני נכנס למצגת דרך קצה לא מושלם, עיקול עדין והרבה שטח פנוי, לא דרך עלים או כתמי צבע. קו התהליך יכול להתעקם; ציר הזמן והגרף נשארים מדויקים. כך יש למצגת אופי מזוהה בלי לפגוע בקריאת הנתונים בחדר. הצמידו את הסימון ״נתוני דוגמה״ לראיות, ואת הסימון ״תחזית לדוגמה״ ליעד ה־ARR. אל תסתפקו בהערת שוליים כללית.",
+  "alternatives": [
+    {
+      "name_he": "גדות הזרימה",
+      "concept_he": "שתי גדות לא סימטריות תוחמות ערוץ שמתרחב סביב המספר המרכזי; הכיוון מבטא צמיחה היטב, אבל פחות חד ברגע התיקון."
+    },
+    {
+      "name_he": "חתך עומק",
+      "concept_he": "שכבות דקות, כמו בחתך גאולוגי, חושפות את העבודה הידנית מתחת לתהליך שנראה תקין; הכיוון ממחיש את הבעיה, אבל נותן פחות מקום לתהליך שחזר לפעול."
+    }
+  ],
+  "mood": [
+    "tactile",
+    "composed",
+    "precise"
+  ],
+  "references": [
+    "Organic Minimalism",
+    "Swiss editorial information design"
+  ],
+  "palette": {
+    "background": "#F7F4EC",
+    "surface": "#EAE9DF",
+    "text": "#192C26",
+    "text_muted": "#4D5E55",
+    "accent": "#00684F"
+  },
+  "type": {
+    "display_font": "Frank Ruhl Libre",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": 156,
+      "title": 60,
+      "body": 36,
+      "caption": 28
+    },
+    "weights": {
+      "display": 600,
+      "title": 600,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.05,
+      "body": 1.38
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 120,
+    "gutter": 24
+  },
+  "motif": {
+    "description_he": "קו גרפיט עם קטיעה אחת. שני קצותיו מתעגלים קלות לפני שהם נפגשים, ומקטע ירוק קצר מסמן חיבור, נקודת מעבר או תוצאה ששווה לעצור עליה.",
+    "usage": "Start the reading path at the top right. On quiet slides, keep the seam short and muted; let the metric carry the emphasis. At peaks, use one longer graphite stroke to guide the eye, with a single short green accent. Keep the seam outside the ARR plot: actual quarter positions and values determine its geometry. Never use accent alone to distinguish a result from a forecast."
+  },
+  "imagery": {
+    "style_he": "ללא צילום וללא תמונות מחוללות. כל הדימויים וקטוריים: קו קטוע, תפר קצר ומשטח מט. הרכות נמצאת בקצות הקו ובחלל סביבו, לא במרקם שמקשה על הקריאה.",
+    "prompt_prefix_en": "Minimal flat vector study for an RTL investor deck, warm off-white matte field, one fine graphite stroke with subtly rounded ends, a single short deep-green splice, asymmetric negative space; no text or generated data",
+    "avoid": [
+      "photography",
+      "botanical imagery",
+      "ECG waveforms",
+      "gradients",
+      "visible paper grain",
+      "smoothed data curves",
+      "generated charts"
+    ]
+  },
+  "signature_move_he": "ברגע שבו תהליך החיוב חוזר לפעול, התפר הירוק הוא האלמנט היחיד שחוצה את הפער. בסיום הפער נשאר פתוח: סכום הגיוס בצד אחד, ויעד ה־ARR המסומן כתחזית לדוגמה בצד השני.",
+  "composition_range": [
+    {
+      "idea": "Anchor a large metric on the right with its definition and scope directly below. Leave the left field open rather than filling it with secondary measures. Give long values a wider span rather than shrinking them to fit a fixed box.",
+      "use_for": "Opening traction and quiet pilot proof; keep active paying organizations distinct from cumulative pilots, and keep the 30-day result tied to the pilot."
+    },
+    {
+      "idea": "Use one calibrated span and one interruption or marker. Give the full span a clear label; let the focal share or date sit against that reference.",
+      "use_for": "Operational tension and payback evidence: time spent on upkeep versus the full workweek, or the payback point versus the annual subscription term."
+    },
+    {
+      "idea": "Follow one billing process from right to left. Use one visible break for the fault and reconnect the line only where recovery is verified and measured.",
+      "use_for": "Product turn; distinguish resolving a fault from merely detecting it."
+    },
+    {
+      "idea": "Reserve the broadest field for a single unsmoothed ARR series, with every quarter shown and direct labels at the endpoints. Start the slide at the top right; let the chart itself run chronologically left to right.",
+      "use_for": "Growth peak; compare Q4 2025 with Q4 2026 while preserving the intervening quarterly sequence."
+    },
+    {
+      "idea": "Use one quiet enclosing field for the two-region market estimate. Mark only the North America sales focus within it; attach the estimate label to the enclosing field, not to the marked region.",
+      "use_for": "Market scope versus commercial focus."
+    },
+    {
+      "idea": "Place the Seed ask on the right and the projected ARR milestone across an open gap. Name sales expansion and deeper autonomous repair capabilities beside the gap, without drawing a completed connection.",
+      "use_for": "Closing decision; distinguish capital requested, work to be funded, and projected outcome."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F7F4EC",
+    "--c-surface": "#EAE9DF",
+    "--c-text": "#192C26",
+    "--c-muted": "#4D5E55",
+    "--c-accent": "#00684F",
+    "--f-display": "Frank Ruhl Libre",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "156px",
+    "--s-title": "60px",
+    "--s-body": "36px",
+    "--s-caption": "28px",
+    "--w-display": "600",
+    "--w-title": "600",
+    "--w-body": "400",
+    "--lh-display": "1.05",
+    "--lh-title": "1.12",
+    "--lh-body": "1.38",
+    "--lh-caption": "1.32",
+    "--grid-columns": "12",
+    "--grid-margin": "120px",
+    "--grid-gutter": "24px",
+    "--grid-direction": "rtl"
+  }
+}

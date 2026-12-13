@@ -1,0 +1,127 @@
+{
+  "name_he": "נקודת החיבור",
+  "concept_he": "כל נוהל מוצג כקו עבודה עם מגרעת אחת: רק הפעולה הנכונה, בערוץ ובזמן הנכונים, משלימה את החיבור.",
+  "rationale_he": "בהדרכה חיה העובדים צריכים לזהות מה לעשות ברגע ההחלטה, לא רק לזכור את שם הנוהל. הקו נותן הקשר; המגרעת מסמנת את הפעולה שחייבת לקרות עכשיו. כך רואים, למשל, ששיחה דחופה מקדמת טיפול אבל לא מחליפה תיעוד, ושתגובה ראשונית לכרטיס היא תחנה בדרך ולא סגירה.",
+  "alternatives": [
+    {
+      "name_he": "כתוביות לחדר הבקרה",
+      "concept_he": "כל מקרה מוצג בשתי שכבות: מה קרה ומה חייב להירשם; הכיוון מחדד את חשיבות התיעוד, אבל נותן פחות מקום לתזמון ולבחירת ערוץ."
+    },
+    {
+      "name_he": "לוח חלונות זמן",
+      "concept_he": "הנהלים מסודרים לפי חלון הפעולה, ממראש ועד מיד; הכיוון מבהיר מועדים, אבל פחות מתאים למצבים שבהם השאלה היא למי פונים או איפה שומרים מידע."
+    }
+  ],
+  "mood": [
+    "precise",
+    "composed",
+    "instructional"
+  ],
+  "references": [
+    "Circuit-breaker panel markings",
+    "Orthogonal transit wayfinding"
+  ],
+  "palette": {
+    "background": "#101820",
+    "surface": "#1C2B36",
+    "text": "#F3F7FA",
+    "text_muted": "#B4C2CD",
+    "accent": "#F5CE52"
+  },
+  "type": {
+    "display_font": "Miriam Libre",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": 112,
+      "title": 68,
+      "body": 36,
+      "caption": 26
+    },
+    "weights": {
+      "display": 700,
+      "title": 700,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.1,
+      "body": 1.38
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 96,
+    "gutter": 24,
+    "direction": "rtl",
+    "reading_origin": "top-right"
+  },
+  "motif": {
+    "description_he": "קו דק מתקדם מימין לשמאל. בנקודת הפעולה הוא נקטע במגרעת מלבנית, ולתוכה נכנסת לשונית שנושאת פועל ברור: מבקשים, מדווחים או מתעדים.",
+    "usage": "On quiet slides, shorten the track and leave generous space around a neutral connector. At standard energy, extend the track to show sequence or handoff. At peaks, enlarge the notch and use the single yellow accent on the connector. The notch and action label must communicate the same meaning without color. On a yellow fill, use the background color for text."
+  },
+  "imagery": {
+    "style_he": "בלי תמונות וצילומי מסך. כל הדגמה בנויה מטיפוגרפיה וקווים וקטוריים ישרים. כשצריך להציג הודעה חשודה, מציגים רק את הרמז לזיהוי ואת פעולת הדיווח, בלי קישור או פקד לפתיחת הקובץ.",
+    "prompt_prefix_en": "Flat vector instructional diagram on deep charcoal navy, orthogonal right-to-left track, rectangular notch for a single required action, sparse pale linework, no generated text; add Hebrew labels in layout.",
+    "avoid": [
+      "Photography",
+      "Product screenshots",
+      "Clickable links or open-file controls in phishing examples",
+      "Stock icons",
+      "Decorative circuitry",
+      "Gradients",
+      "3D rendering"
+    ]
+  },
+  "signature_move_he": "הלשונית אינה נקודה מעל הקו: היא מחליפה קטע ממנו. אחריה הקו ממשיך רק אם העבודה באמת נמשכת. בכרטיס קריטי, למשל, ״15 דקות״ יושב על לשונית ״תגובה ראשונית״ באמצע המסלול. נקודת הסגירה נשארת בנפרד, בלי שיוך ל־15 דקות.",
+  "composition_range": [
+    {
+      "idea": "Interrupted track with no downstream segment until the prerequisite action is named.",
+      "use_for": "Quiet openings and stop-before-acting rules."
+    },
+    {
+      "idea": "A stepped timeline with unequal intervals, anchored by meaningful dates or time windows rather than equally spaced milestones.",
+      "use_for": "Onboarding deadlines and reporting windows."
+    },
+    {
+      "idea": "A continuous track changes level between two verb labels, with the same case label carried across the bend.",
+      "use_for": "Distinguishing a quick contact from a durable record, or showing a handoff without losing context."
+    },
+    {
+      "idea": "A minimal cue above the track leads to one actionable connector; all other interface elements are omitted.",
+      "use_for": "Recognition and response at a decision point."
+    },
+    {
+      "idea": "An oversized intermediate connector carries a metric and its exact scope; the final endpoint stays visible but subordinate. Size the connector for the label, not the digit count.",
+      "use_for": "Peak evidence where an initial response must not be mistaken for resolution."
+    },
+    {
+      "idea": "One case feeds a staggered set of checkable actions, with the entry task larger than the follow-through steps.",
+      "use_for": "Live practice that starts with one action and verifies completion of the others."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#101820",
+    "--c-surface": "#1C2B36",
+    "--c-text": "#F3F7FA",
+    "--c-muted": "#B4C2CD",
+    "--c-accent": "#F5CE52",
+    "--c-on-accent": "#101820",
+    "--f-display": "Miriam Libre",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "112px",
+    "--s-title": "68px",
+    "--s-body": "36px",
+    "--s-caption": "26px",
+    "--w-display": "700",
+    "--w-title": "700",
+    "--w-body": "400",
+    "--lh-display": "1.1",
+    "--lh-body": "1.38",
+    "--grid-columns": "12",
+    "--grid-margin": "96px",
+    "--grid-gutter": "24px",
+    "--reading-direction": "rtl",
+    "--letter-spacing-he": "normal",
+    "--motif-stroke": "3px"
+  }
+}

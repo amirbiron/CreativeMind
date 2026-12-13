@@ -1,0 +1,124 @@
+{
+  "name_he": "מהמעבר לשולחן",
+  "concept_he": "פס מעבר החצייה של הבוקר התל־אביבי הופך בהדרגה לקצה השולחן של Verdant: קו שחוצים בדרך נעשה קו שמתיישבים מולו.",
+  "rationale_he": "לקוחות ושותפים מזהים קודם את הבוקר החפוז, ורק אחר כך רואים מה Verdant משנה בו. הגריד המדויק נותן לקלייה מקום מקצועי בלי להפוך את המצגת לשיעור קפה. אור הבוקר והחומרים של המקום מספרים את סיפור האירוח: כוס קרמיקה שעוברת מיד ליד, מגש קירור בפעולה ושולחן שמחכה לאורח.",
+  "alternatives": [
+    {
+      "name_he": "מהדורת הבוקר",
+      "concept_he": "עיתון שכונתי שאוסף תצלומים ורשימות קצרות מהקלייה, מהמאפייה ומהרחוב לקראת פתיחת בית הקפה."
+    },
+    {
+      "name_he": "פנקס האצוות",
+      "concept_he": "פנקס עבודה מבית הקלייה, שבו כל כפולה מחברת אצווה קטנה לאדם שמכין, מגיש או טועם אותה."
+    }
+  ],
+  "mood": [
+    "unhurried",
+    "tactile",
+    "welcoming"
+  ],
+  "references": [
+    "Swiss Modernist editorial grids",
+    "Observational documentary photography"
+  ],
+  "palette": {
+    "background": "#F5F0E6",
+    "text": "#1F3D2B",
+    "text_muted": "#526655",
+    "accent": "#C67D5B",
+    "secondary": "#B88B58"
+  },
+  "type": {
+    "display_font": "Frank Ruhl Libre",
+    "text_font": "Assistant",
+    "scale": {
+      "display": "96px",
+      "title": "60px",
+      "body": "34px",
+      "caption": "24px"
+    },
+    "weights": {
+      "display": 700,
+      "title": 600,
+      "body": 500
+    },
+    "line_height": {
+      "display": 1.06,
+      "body": 1.36
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": "96px",
+    "gutter": "24px"
+  },
+  "motif": {
+    "description_he": "קו סף אחד שנולד בתוך הצילום: שפת פס צבוע ברחוב, שפת מגש או משטח עבודה, ולבסוף קצה שולחן בגובה העיניים של מי שהתיישב.",
+    "usage": "On quiet slides, let a cropped edge end inside the image. As a guest settles in, bring the edge closer to horizontal. At the peak, let the real table edge span the full frame. On a text-only slide, use one cream-to-forest field boundary instead of adding a decorative rule. Use terracotta only as a short, non-informational segment of the invitation threshold. Start reading at the top right."
+  },
+  "imagery": {
+    "style_he": "צילום תיעודי באור בוקר צדי, מנקודת מבט של מי שנמצא שם: גובה היד ברחוב, מרחק עבודה ליד הקולה וגובה העיניים בישיבה ליד השולחן. שומרים על הצבע והמרקם הטבעיים של הקרמיקה, האלון, הטרוורטין והנייר המט. בתצלומי המותג שומרים על האריזות והסימונים המקוריים ולא מייצרים אותם מחדש.",
+    "prompt_prefix_en": "Observational documentary photography for a neighborhood specialty roastery in Tel Aviv, soft lateral morning daylight, natural warm-neutral color, tactile unretouched surfaces, candid human gestures, viewpoint anchored to the guest or worker, preserve one believable street or work-surface edge when present, leave upper-right breathing room when compatible with the subject. Subject:",
+    "avoid": [
+      "Staged coffee smiles or showroom interiors",
+      "Artificial steam, amber filters, or glossy product retouching",
+      "Generic European streets used as substitutes for Tel Aviv",
+      "Invented wordmarks or regenerated packaging typography",
+      "Decorative latte-art flat lays"
+    ]
+  },
+  "signature_move_he": "בפתיחה קצה פס מעבר החצייה נכנס לפריים באלכסון ונחתך לפני שהוא מגיע לשוליים. בשיא, קצה שולחן אמיתי תופס את אותו גובה בפריים ונמתח לרוחב המסך. הכותרת נשארת מעוגנת מימין בשני הרגעים: לא הטקסט זז, אלא נקודת המבט של האורח.",
+  "composition_range": [
+    {
+      "idea": "An off-center street crop holds the moving hand near its edge; a generous cream field gives the short headline a still point at the top right.",
+      "use_for": "Quiet opening or contrast between motion and pause."
+    },
+    {
+      "idea": "A single close crop lets a hand, tray, or open bag interrupt the edge of a work surface; copy sits beside it, outside the photo.",
+      "use_for": "Hospitality gestures and tangible proof of weekly roasting or home use."
+    },
+    {
+      "idea": "Set the house blend and seasonal coffee on one shared baseline, with the house blend anchored at right and the seasonal offer to its left. Give each equal type size without boxing them into cards.",
+      "use_for": "Image-free comparison between a familiar choice and a rotating discovery."
+    },
+    {
+      "idea": "A full-width seated viewpoint lets the real table edge run across the screen; reserve a cream field at the upper right rather than laying text over photographic detail.",
+      "use_for": "The emotional peak, when the audience should feel seated rather than shown a product."
+    },
+    {
+      "idea": "Let hands converge on one shared action low in the frame. At the invitation, bring the offered spoon closest to the viewer and keep event details in an open field at the top right.",
+      "use_for": "Partnership, participation, and the soft-launch invitation."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F5F0E6",
+    "--c-text": "#1F3D2B",
+    "--c-muted": "#526655",
+    "--c-accent": "#C67D5B",
+    "--c-secondary": "#B88B58",
+    "--f-display": "Frank Ruhl Libre",
+    "--f-text": "Assistant",
+    "--s-display": "96px",
+    "--s-title": "60px",
+    "--s-body": "34px",
+    "--s-caption": "24px",
+    "--w-display": "700",
+    "--w-title": "600",
+    "--w-body": "500",
+    "--w-caption": "600",
+    "--lh-display": "1.06",
+    "--lh-title": "1.12",
+    "--lh-body": "1.36",
+    "--lh-caption": "1.32",
+    "--tracking-hebrew": "normal",
+    "--grid-columns": "12",
+    "--grid-margin": "96px",
+    "--grid-gutter": "24px",
+    "--direction": "rtl",
+    "--contrast-text-on-bg": "10.5:1",
+    "--contrast-muted-on-bg": "5.5:1",
+    "--accent-role": "Non-text invitation detail only",
+    "--secondary-role": "Oak material reference only; never text"
+  }
+}

@@ -1,0 +1,58 @@
+{
+ "record": {
+  "id": "2026-12-13T09-13-54-755Z_judge_7eaa3a70fd_judge_a1",
+  "ts": "2026-12-13T09:13:58.401Z",
+  "role": "judge",
+  "arm": "7eaa3a70fd",
+  "phase": "judge",
+  "attempt": 1,
+  "model": "gpt-6.2-sol",
+  "request_model": "gpt-6.2-sol",
+  "ms": 3646,
+  "prompt_tokens": 1978,
+  "completion_tokens": 203,
+  "reasoning_tokens": 0,
+  "cached_tokens": 0,
+  "cache_write_tokens": 1975,
+  "cost_usd": 0.0069735,
+  "finish_reason": "stop",
+  "ok": true,
+  "error": null,
+  "file": "calls/2026-12-13T09-13-54-755Z_judge_7eaa3a70fd_judge_a1.json"
+ },
+ "request": {
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "medium",
+  "max_completion_tokens": 26500,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "input": [
+  {
+   "role": "system",
+   "content": "You are an independent senior art director. You evaluate one proposed visual direction for a Hebrew presentation (1920×1080, right-to-left), against the content it was made for. You did not write it, and you do not know how it was produced.\n\nClassify and score:\n- world: the visual world the direction lives in, exactly one of: printed-paper, industrial-technical, architecture-space, nature-organic, cinematic-light, digital-screen, geometric-abstract, modernist-graphic, craft-material, luxury-fashion, other.\n  printed-paper = paper documents and print: forms, ledgers, receipts, tickets, stamps, letterpress, stationery, newspapers and print editorial. industrial-technical = machines, engineering drawings, instruments, control systems. architecture-space = buildings, interiors, streets, signage and wayfinding. nature-organic = plants, landscape, natural forms. cinematic-light = film, light and shadow, night, theatrical contrast. digital-screen = interfaces, screens, data displays, code, signals. geometric-abstract = pure shapes and abstract compositions. modernist-graphic = Swiss/International typographic style, posters, strict grids as a graphic system. craft-material = handmade objects and non-paper materials (ceramics, textile, wood, metal). luxury-fashion = premium, fashion and luxury editorial.\n- motif: the recurring graphic motif, exactly one of: line-rule, cut-tear-perforation, stamp-mark-label, grid-structure, geometric-shape, texture-grain, light-glow-gradient, numbering-sequence, photographic-crop, other.\n- fit (1–5): how specifically the concept grows out of THIS content, audience and goal. 5 = clearly derived from this content and would not fit another deck; 3 = plausible but generic for the category; 1 = unrelated, or could be pasted onto any deck.\n- quality (1–5): would a demanding senior art director approve this as the basis for the deck? Consider a coherent palette with clear roles, a type pairing that suits Hebrew and the concept, a motif that is meaningful and usable on both quiet and peak slides, a specific signature move, imagery consistent with the concept, and readability on a projected slide. 5 = strong and distinctive; 3 = competent but ordinary; 1 = weak, incoherent or generic.\n\nJSON only:\n{ \"world\": string, \"world_label_en\": string (3–6 words), \"motif\": string, \"fit\": number, \"fit_he\": string (one Hebrew sentence), \"quality\": number, \"quality_he\": string (one Hebrew sentence) }"
+  },
+  {
+   "role": "user",
+   "content": "{\"content\":{\"deck_title\":\"גינה קהילתית ברחוב הנרקיסים — הצעה של ועד השכונה (מקור מדומה, נכתב לניסוי)\",\"audience\":\"נציגי העירייה ותושבי השכונה\",\"goal\":\"שכנוע\",\"governing_thought\":\"כדאי לעירייה להקצות את המגרש לגינה קהילתית, לחבר אותו למים ולהשתתף בעלות ההקמה, בתנאי שיוסדר מראש מימון התחזוקה.\",\"slides\":[{\"title\":\"כדאי להפוך את המגרש העירוני לגינה קהילתית.\",\"role\":\"opening\",\"focal\":\"חלוקת האחריות בין העירייה לוועד\"},{\"title\":\"המגרש נמצא בדרך הביתה, אבל היום הוא משמש לחניה לא מוסדרת ולהשלכת פסולת.\",\"role\":\"tension\",\"focal\":\"שביל ההליכה שחוצה את המגרש\"},{\"title\":\"הגינה תשרת גם תושבים שאין להם ערוגה.\",\"role\":\"peak\",\"focal\":\"פינת הישיבה הפתוחה לכל התושבים\"},{\"title\":\"בתרחיש המוצע יש גם תמיכה מהשכונה וגם מי שמוכן לתחזק את הגינה.\",\"role\":\"proof\",\"focal\":\"120 חתימות בתרחיש המדומה\"},{\"title\":\"אחריות לכל ערוגה וכללי פעילות נותנים מענה לחששות התושבים.\",\"role\":\"evidence\",\"focal\":\"תושב אחראי לכל ערוגה\"},{\"title\":\"הוועד יפעל לגייס מחצית מעלות ההקמה, אבל מימון התחזוקה עוד פתוח.\",\"role\":\"evidence\",\"focal\":\"מימון התחזוקה השנתית טרם הוגדר\"},{\"title\":\"לוח הזמנים לדוגמה מכוון לפתיחה באביב, אחרי אישורים והקמה.\",\"role\":\"turn\",\"focal\":\"הפתיחה באביב כיעד מותנה\"},{\"title\":\"אנחנו מבקשים מהעירייה לאשר את ההקצאה, החיבור למים וההשתתפות בהקמה.\",\"role\":\"ask\",\"focal\":\"החלטת העירייה על חבילת ההקמה\"}]},\"direction\":{\"name_he\":\"קיצור הדרך הביתה\",\"concept_he\":\"השביל שכבר חוצה את המגרש הופך לקו בתשריט הצעה שכונתי: הוא מחבר בין הדרך הביתה למקום שאפשר לשבת בו, ונשאר פתוח בנקודה שבה עוד צריך להסדיר את מימון התחזוקה.\",\"rationale_he\":\"מתחילים במה שהתושבים כבר מכירים — הדרך הביתה — ומגיעים להחלטה שהעירייה יכולה לקבל. שפת התשריט מבהירה מה מוצע ומה עדיין פתוח, בלי להציג את הגינה כאילו כבר אושרה או הוקמה. הקו סכמטי: הוא לא מסמן גבול רשמי, תוואי מאושר או תכנית מדידה.\",\"mood\":[\"neighborly\",\"civic\",\"matter-of-fact\"],\"references\":[\"Annotated municipal site sketches\",\"Observational neighborhood photography\"],\"palette\":{\"background\":\"#F7F3E9\",\"text\":\"#242B25\",\"text_muted\":\"#555E54\",\"accent\":\"#9A402B\"},\"type\":{\"display_font\":\"Frank Ruhl Libre\",\"text_font\":\"IBM Plex Sans Hebrew\",\"scale\":{\"display\":112,\"title\":64,\"body\":36,\"caption\":26},\"weights\":{\"display\":700,\"title\":700,\"body\":400},\"line_height\":{\"display\":1.08,\"body\":1.38}},\"motif\":{\"description_he\":\"קו שביל דק עם פנייה אחת. יש לו קטיעה אחת בעלת משמעות: שני קצוות בצבע חמרה מסמנים את מימון התחזוקה שטרם הוסדר. ליד הקטיעה מופיע גם ניסוח מפורש, כך שהמשמעות לא תלויה בצבע.\",\"usage\":\"At 1920×1080, start the RTL reading path at the upper right. On quiet slides, use a short 3 px segment as an alignment mark. On image-led peaks, extend the path to the image edge, but keep it off the photograph so it cannot be mistaken for a surveyed route. At the decision peak, use a 5 px path. Reserve the accent and the open gap for unresolved maintenance funding. Use Frank Ruhl Libre for display and titles, IBM Plex Sans Hebrew for body and captions; set captions at weight 500 and titles at 1.12 line-height. Keep Hebrew tracking at zero. On the background, text contrast is approximately 13:1, muted text 6.1:1, and accent 5.8:1.\"},\"imagery\":{\"style_he\":\"שני תצלומי המחשה בגובה העיניים ובאותה שפה תיעודית: אור יום טבעי, צבע מאופק ופרטים של רחוב מגורים ישראלי. בשניהם המבט נכנס מימין: פעם לאורך שביל העפר, ופעם אל הספסל בצל התאנה. מסמנים כל תמונה כ״תצלום המחשה״ מחוץ לפריים. לא מוסיפים תצלומים רק כדי למלא שטח.\"},\"signature_move_he\":\"בבקשת ההחלטה, קו השביל מחבר את הקרקע, המים וההשתתפות בהקמה לבקשה אחת. אחרי שלושתן הוא נקטע מול המשפט ״לפני שיוצאים להקמה, מסדירים את מימון התחזוקה״. כך התחזוקה נקראת כתנאי לביצוע, לא כסעיף רביעי בחבילת ההקמה.\",\"composition_range\":[{\"idea\":\"A right-anchored statement with a short path segment and an open left field; use two text weights to distinguish the municipality's role from the committee's.\",\"use_for\":\"Quiet partnership framing.\"},{\"idea\":\"An asymmetric photo field and a solid paper margin for text. Let the path lead to the photo edge; vary the photo width between the walk-through view and the bench scene.\",\"use_for\":\"Everyday tension and the public-use peak.\"},{\"idea\":\"One large, flexible-width figure with its example-data label immediately adjacent; put the maintenance commitment on a separate baseline without a chart or percentage.\",\"use_for\":\"Proof that distinguishes example petition signatures from willingness to do the work.\"},{\"idea\":\"Two unequal bands across the same grid: a short right-hand prompt and a wider response field. For funding, use the gap only on the recurring-cost band.\",\"use_for\":\"Operating rules and the distinction between setup costs and annual maintenance.\"},{\"idea\":\"A right-to-left trace: use serial stops for actual dependencies, but group parallel municipal commitments along one shared segment rather than numbering them as steps.\",\"use_for\":\"Conditional spring opening and the bundled municipal decision.\"}]}}"
+  }
+ ],
+ "output": "{\n  \"world\": \"architecture-space\",\n  \"world_label_en\": \"Neighborhood Site Plan\",\n  \"motif\": \"line-rule\",\n  \"fit\": 5,\n  \"fit_he\": \"השביל שהתושבים כבר חוצים בדרך הביתה מחבר בין מצב המגרש היום לפינת הישיבה המוצעת, והקטיעה בקו מבהירה שמימון התחזוקה הוא תנאי לביצוע ולא סעיף נוסף בבקשה מהעירייה.\",\n  \"quality\": 5,\n  \"quality_he\": \"צמד הגופנים העבריים יוצר היררכיה ברורה להקרנה, צבע החמרה שמור לתנאי שטרם הוסדר, וקו השביל עובד הן כסימן יישור בשקפים השקטים והן כמהלך מובחן בשקף ההחלטה, בלי להיראות כתוואי מדוד על תצלומי ההמחשה.\"\n}",
+ "usage": {
+  "prompt_tokens": 1978,
+  "completion_tokens": 203,
+  "total_tokens": 2181,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 1975,
+   "audio_tokens": 0
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 0,
+   "audio_tokens": 0,
+   "accepted_prediction_tokens": 0,
+   "rejected_prediction_tokens": 0
+  }
+ }
+}

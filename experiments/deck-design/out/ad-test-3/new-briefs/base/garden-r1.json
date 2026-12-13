@@ -1,0 +1,120 @@
+{
+  "name_he": "שביל עפר על תשריט עירוני",
+  "concept_he": "שביל הקיצור שכבר חוצה את המגרש הופך לקו בתשריט ההצעה: הוא מחבר בין הדרך הביתה, מקום לעצור בו וההחלטות שיאפשרו לגינה להישאר פתוחה.",
+  "rationale_he": "לתושבים זו דרך מוכרת הביתה; לעירייה זו נקודת מוצא להחלטה על מגרש שכבר נמצא בשימוש. השביל שומר את הדיון על הקרקע, המים והתקציב מחובר לשימוש יומיומי פשוט: לעבור, לעצור ולשבת גם בלי ערוגה. שפת התשריט עושה סדר באחריות בלי להציג את ההצעה כתוכנית מאושרת.",
+  "alternatives": [
+    {
+      "name_he": "הספסל בלי ערוגה",
+      "concept_he": "בונים את המצגת סביב ספסל ציבורי אחד בצל התאנה, כדי להראות שהגינה מיועדת גם למי שלא בא לגדל בה דבר."
+    },
+    {
+      "name_he": "פנקס הסבב",
+      "concept_he": "מציגים את ההצעה כפנקס עבודה שכונתי שמפריד בין מי שמקים, מי שמטפל בערוגות ומי שעדיין צריך להתחייב לממן את התחזוקה."
+    }
+  ],
+  "mood": [
+    "Everyday",
+    "Civic",
+    "Grounded"
+  ],
+  "references": [
+    "Municipal site-survey annotations",
+    "Observational neighborhood photography"
+  ],
+  "palette": {
+    "background": "#F6F1E7",
+    "surface": "#EAE2D3",
+    "text": "#242820",
+    "text_muted": "#57584F",
+    "accent": "#963D24"
+  },
+  "type": {
+    "display_font": "Frank Ruhl Libre",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": "112px",
+      "title": "64px",
+      "body": "42px",
+      "caption": "28px"
+    },
+    "weights": {
+      "display": 700,
+      "title": 700,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.05,
+      "body": 1.35
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": "96px",
+    "gutter": "24px"
+  },
+  "motif": {
+    "description_he": "קו ישר עם סטייה אחת, כמו שביל עפר שהתעקם עם השנים. הוא נכנס מימין ומוביל את העין שמאלה. הקו מסמן את מסלול הקריאה, לא גבול מגרש או תוואי הנדסי.",
+    "usage": "At 1920×1080, use a 3px muted line on quiet slides, confined to the active content area. Against a photograph, align its bend with a visible ground feature without drawing over people. On peak slides, let it span the composition: a thin line meeting the seating image at the public-use peak, and a 6px line gathering the commitments at the decision peak. Start the reading order at the top right. Reserve terracotta for unresolved maintenance funding; never use it as a generic highlight."
+  },
+  "imagery": {
+    "style_he": "שני תצלומי המחשה באותה שפה: רחוב ישראלי רגיל, מבט מגובה העיניים ואור יום רך. במגרש הריק, השביל מוביל את הפריים והפסולת נשארת בשוליים; בגינה המוצעת, הישיבה בצל התאנה במרכז והערוגות ברקע. מסמנים את שני התצלומים כ״תצלום המחשה״ בכיתוב קריא מחוץ לפריים.",
+    "prompt_prefix_en": "Illustrative editorial photograph of an ordinary Israeli residential street, eye-level 35 mm perspective, soft natural daylight, muted limestone and dry-earth tones, unposed neighborhood activity when people are present, plausible modest municipal infrastructure, generous right-side space for an external RTL text block, no embedded text or signage;",
+    "avoid": [
+      "Luxury landscaping or a manicured urban park",
+      "Dramatic decay, exaggerated litter, or a staged before-and-after reveal",
+      "Stock-photo poses, handshakes, or residents looking at the camera",
+      "Aerial site-plan imagery or graphics that imply surveyed boundaries",
+      "Logos, watermarks, and embedded Hebrew typography"
+    ]
+  },
+  "signature_move_he": "בשיא ההחלטה, שלוש התחייבויות העירייה יושבות על קו שביל אחד, מימין לשמאל: הקצאה, מים והשתתפות בהקמה. בקצה הקו נשאר קטע חסר, ובתוכו הכיתוב ״בכפוף להסדרת מימון התחזוקה״. הקטע החסר מסמן תנאי להחלטה, לא פער פיזי בגינה.",
+  "composition_range": [
+    {
+      "idea": "Set two unequal text masses on opposite sides of the same bend. Align the verbs rather than giving both parties equal boxes.",
+      "use_for": "Quiet framing of municipal enablement versus committee stewardship."
+    },
+    {
+      "idea": "Run a wide photographic crop beside a narrow RTL text area. Keep the actual walking line visible in the current-state image; at the public-use peak, widen the image and let the bench take visual precedence.",
+      "use_for": "Contrast between everyday passage and a place where any resident can stop, without using a before-and-after split screen."
+    },
+    {
+      "idea": "Anchor the count and its example-data label as one typographic unit. Give it flexible width and place the maintenance commitment in a separate text area rather than on the same numeric axis.",
+      "use_for": "Evidence of support without a denominator, clearly separated from the commitment to do the work."
+    },
+    {
+      "idea": "Use paired baselines for operational comparisons. For time or costs, contrast a segment that ends with a short mark that repeats; an open endpoint signals a condition rather than a confirmed outcome.",
+      "use_for": "Concerns and operating rules, one-time setup versus annual maintenance, and the conditional spring opening."
+    },
+    {
+      "idea": "Stretch one shared line beneath unevenly spaced commitments, with a final gap sized for a readable condition. Keep the canvas free of imagery.",
+      "use_for": "The final decision peak: one municipal package with a visible maintenance-funding condition."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F6F1E7",
+    "--c-surface": "#EAE2D3",
+    "--c-text": "#242820",
+    "--c-muted": "#57584F",
+    "--c-accent": "#963D24",
+    "--f-display": "'Frank Ruhl Libre', serif",
+    "--f-text": "'IBM Plex Sans Hebrew', sans-serif",
+    "--s-display": "112px",
+    "--s-title": "64px",
+    "--s-body": "42px",
+    "--s-caption": "28px",
+    "--w-display": "700",
+    "--w-title": "700",
+    "--w-body": "400",
+    "--w-caption": "500",
+    "--lh-display": "1.05",
+    "--lh-title": "1.10",
+    "--lh-body": "1.35",
+    "--lh-caption": "1.35",
+    "--grid-columns": "12",
+    "--grid-margin": "96px",
+    "--grid-gutter": "24px",
+    "--motif-stroke-quiet": "3px",
+    "--motif-stroke-peak": "6px"
+  }
+}

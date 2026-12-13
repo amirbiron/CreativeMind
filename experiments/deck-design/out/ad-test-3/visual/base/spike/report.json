@@ -1,0 +1,21 @@
+{
+  "role": "slide-designer",
+  "arm": "spike",
+  "phase": "visual-base",
+  "slides": [
+    {
+      "order": 1,
+      "id": "sl_c29bc9",
+      "title": "עסק קטן שמכניס אוטומציה לשלוש משימות בלבד מחזיר את ההשקעה שלו תוך חצי שנה",
+      "measured": [],
+      "pipeline": []
+    },
+    {
+      "order": 2,
+      "id": "sl_c2ffbf",
+      "title": "שלוש משימות אוכלות יותר מ-80% מהזמן הידני",
+      "measured": [],
+      "pipeline": []
+    }
+  ]
+}

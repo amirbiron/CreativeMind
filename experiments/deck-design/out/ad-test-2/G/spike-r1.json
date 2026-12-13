@@ -1,0 +1,134 @@
+{
+  "name_he": "כרטיס הנוכחות של המשימות",
+  "concept_he": "במקום להחתים את העובדים, מחתימים את המשימות: שלושה ניקובים בכרטיס הנוכחות מסמנים את העבודה הידנית שאפשר להוציא מהשבוע.",
+  "rationale_he": "בעלי עסקים מכירים את סוף היום שבו הצוות עבד בלי הפסקה, אבל חלק גדול מהזמן הלך על הקלדה חוזרת. כרטיס הנוכחות נותן לזמן הזה צורה מוכרת, בלי להפוך את המצגת להדגמת תוכנה. שלושת הניקובים מחברים בין ההחזר, ההשוואה והדירוג; חמש התחנות מראות איך מתחילים, והתצלום מחזיר את הסיפור לעסק אמיתי.",
+  "alternatives": [
+    {
+      "name_he": "פנקס הקופה",
+      "concept_he": "רושמים שעות ידניות כהוצאה וזמן שהתפנה כזיכוי; ההחזר ברור מיד, אבל השפה הכספית פחות מתאימה למיפוי העבודה."
+    },
+    {
+      "name_he": "שולחן ההזמנות",
+      "concept_he": "מראים איך פתקים שמצטברים על שולחן העבודה הופכים למסלול מסודר; זו המחשה טובה לתהליך, אבל פחות חדה כשמספר אחד צריך להחזיק את הבמה."
+    }
+  ],
+  "mood": [
+    "practical",
+    "warm",
+    "decisive"
+  ],
+  "references": [
+    "Industrial timecard typography",
+    "Observational small-business documentary photography"
+  ],
+  "palette": {
+    "background": "#FFF6E7",
+    "surface": "#F0E2CE",
+    "text": "#231A15",
+    "text_muted": "#65574E",
+    "accent": "#A83B23"
+  },
+  "type": {
+    "display_font": "Secular One",
+    "text_font": "Heebo",
+    "scale": {
+      "display": 280,
+      "title": 54,
+      "body": 34,
+      "caption": 24
+    },
+    "weights": {
+      "display": 400,
+      "title": 700,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.03,
+      "body": 1.36
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": "96px horizontal, 72px vertical",
+    "gutter": "24px"
+  },
+  "motif": {
+    "description_he": "פס כהה וישר, כמו שפת כרטיס נוכחות, ובו שלושה ניקובים מלבניים צמודים שחושפים את רקע הנייר. שומרים על צורת הניקובים ועל המרווח ביניהם גם כשהפס משנה גודל.",
+    "usage": "On quiet slides, use a slim rail with a discreet three-notch cluster. At peak, widen the rail into a substantial lower-edge anchor and deepen the notches without adding ornament. In the proof view, align the cluster beneath the three leading bars. In the process view, keep it separate from the five numbered stations. The notches are a cue, not a data scale."
+  },
+  "imagery": {
+    "style_he": "צילום תיעודי בגובה העיניים בתוך העסק, באור טבעי. במאפייה רואים בעלת עסק באמצע פעולה, עם היד על פתק ולוח שעם שנמצא בשימוש. שומרים על חיתוך מלבני ועל צבעים טבעיים. בשקפים המספריים אין צורך בתצלום.",
+    "prompt_prefix_en": "Observational documentary photograph inside a real small business, eye-level framing, candid mid-task gesture, warm natural morning light, restrained warm-neutral color, tactile paper and working surfaces, uncluttered composition without looking staged, no legible text or logos:",
+    "avoid": [
+      "stock-photo smiles",
+      "laptop hero shots",
+      "robots or glowing automation icons",
+      "staged pristine workspaces",
+      "heavy sepia filters",
+      "fake legible notes",
+      "logos"
+    ]
+  },
+  "signature_move_he": "ברגע השיא, ‎340%‎ בגוון חמרה עומד כמעט לבדו על רקע הנייר. פס הנוכחות בתחתית מתעבה, ושלושת הניקובים בו נראים גם מהשורה האחרונה. הכותרת ומתחתיה שורת המקור נשארות שקטות, בלי תגיות, אייקונים או מסגרת סביב המספר.",
+  "composition_range": [
+    {
+      "idea": "Open paper field with one oversized figure, a quiet explanation, and a visible source line.",
+      "use_for": "Peak financial claims that need to stop the room before the explanation begins."
+    },
+    {
+      "idea": "Two halves on the same grid: preserve task order and alignment, then remove repeated marks and open whitespace on the left.",
+      "use_for": "Before-and-after turns where the same team does the same work with less manual typing."
+    },
+    {
+      "idea": "Five numbered stops run from right to left. A rectangular documentary photo sits next to the first stop without interrupting the route.",
+      "use_for": "Process evidence that starts with paper and a real person rather than software."
+    },
+    {
+      "idea": "Shared-baseline ranking ordered from right to left. Give the leading three bars one accent and one group marker; put the quote in an adjacent text area.",
+      "use_for": "Concentration proof where the top-three total matters more than any individual bar."
+    }
+  ],
+  "overrides": [
+    {
+      "rule": "Use 54px/1.12 for titles and 24px/1.30 for captions. Use Heebo 500 for captions and source lines. Keep Hebrew tracking at zero and avoid justified text.",
+      "reason": "Long Hebrew claims need room to wrap, and source lines must remain readable in a live room."
+    },
+    {
+      "rule": "Anchor the reading order at the top right. Isolate percentage values as LTR runs within RTL text. Fit replacement figures by adjusting display size within the available width, never by squeezing glyphs.",
+      "reason": "Keeps the percent sign attached to its value and preserves the composition if the figures change."
+    },
+    {
+      "rule": "Use muted text for supporting copy, not reduced opacity. Use the surface color for grouping only, and keep text off photography. All text colors meet 4.5:1 on the background and surface.",
+      "reason": "Quiet elements should stay legible on a projector."
+    },
+    {
+      "rule": "Keep the ROI figure, payback period, weekly time loss, and top-three time share distinct. Confirm the scope and source of each before publication; never invent an attribution, quote, or bar value.",
+      "reason": "Visual emphasis must not imply that separate measures are equivalent or came from the same sample."
+    }
+  ],
+  "tokens": {
+    "--c-bg": "#FFF6E7",
+    "--c-surface": "#F0E2CE",
+    "--c-text": "#231A15",
+    "--c-muted": "#65574E",
+    "--c-accent": "#A83B23",
+    "--f-display": "Secular One",
+    "--f-text": "Heebo",
+    "--s-display": "280px",
+    "--s-title": "54px",
+    "--s-body": "34px",
+    "--s-caption": "24px",
+    "--w-display": "400",
+    "--w-title": "700",
+    "--w-body": "400",
+    "--w-caption": "500",
+    "--lh-display": "1.03",
+    "--lh-title": "1.12",
+    "--lh-body": "1.36",
+    "--lh-caption": "1.30",
+    "--grid-columns": "12",
+    "--grid-margin-inline": "96px",
+    "--grid-margin-block": "72px",
+    "--grid-gutter": "24px"
+  }
+}

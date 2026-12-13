@@ -1,0 +1,115 @@
+{
+  "name_he": "תרשים זרימה סגור",
+  "concept_he": "שפה חזותית של שרטוט הנדסי על נייר בקרה חם, שבה קו זרימה רציף נקטע בנקודת הכשל ומתאחה מחדש בנקודת התיקון.",
+  "rationale_he": "מצגת משקיעים לשלב Seed שעוסקת בתיקון אוטונומי של כשלי סנכרון דורשת אמינות הנדסית ובהירות מוחלטת, במיוחד כשהנתונים מוצגים כנתוני דוגמה. במקום אסתטיקת AI כהה ושחוקה, רקע נייר חם ודיוק טיפוגרפי מעמידים את המספרים והרצף הסיבתי במרכז הבמה.",
+  "alternatives": [
+    {
+      "name_he": "מוניטור טלמטריה כהה",
+      "concept_he": "לוח בקרה כהה עם תאורת אמבר של חדר שרתים שמדגישה התראות בזמן אמת."
+    },
+    {
+      "name_he": "דו״ח ביקורת פיננסי",
+      "concept_he": "עימוד עיתונאי מאופק בגווני שמנת וירוק עמוק שממסגר את ההוצאה התפעולית כשורת מאזן."
+    }
+  ],
+  "mood": [
+    "engineered",
+    "decisive",
+    "transparent"
+  ],
+  "references": [
+    "Braun / Dieter Rams technical manuals",
+    "Swiss architectural drafting & control schematics"
+  ],
+  "palette": {
+    "background": "#F5F3EE",
+    "surface": "#EAE6DD",
+    "text": "#14171A",
+    "text_muted": "#595E66",
+    "accent": "#D9461A",
+    "secondary": "#1F4E5F"
+  },
+  "type": {
+    "display_font": "IBM Plex Sans Hebrew",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": "128px",
+      "title": "44px",
+      "body": "24px",
+      "caption": "16px"
+    },
+    "weights": {
+      "display": 700,
+      "title": 600,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.05,
+      "body": 1.38
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": "96px",
+    "gutter": "24px"
+  },
+  "motif": {
+    "description_he": "קו זרימה דק עם צמתים רבועים שמחבר בין הכותרת לנתון המרכזי: נשבר למקף מקוטע בשקף הבעיה, נסגר מחדש בכתום-איתות בשקף התיקון, ומתעבה לקו עוגן בשקפי השיא.",
+    "usage": "Quiet slides (4, 6) use a single 1.5px hairline with one muted node to isolate the metric; normal slides (1, 2, 3, 7) use 2px structural paths showing interruption or focus; peak slides (5, 8) thicken to 3px and terminate in a #D9461A anchor node."
+  },
+  "imagery": {
+    "style_he": "צילום מאקרו אדריכלי של מנגנוני מיתוג מדויקים על משטחים ניטרליים חמים, ללא דמויות אנושיות וללא אפקטים זוהרים.",
+    "prompt_prefix_en": "Minimalist studio macro photography of precision industrial switchboard mechanism on warm matte paper surface, crisp directional daylight, carbon black and vermilion accents, architectural Swiss style, no people, no glow",
+    "avoid": [
+      "Glowing neon circuits or floating holograms",
+      "Dark-mode purple/teal gradients",
+      "Stock photos of servers, handshakes, or people pointing at dashboards"
+    ]
+  },
+  "signature_move_he": "מספר מוקד בקנה מידה אדריכלי (128px) שיושב ישירות על קו שרטוט מכויל ללא כרטיסיות או מסגרות, לצד תגית קואורדינטה קבועה בפינה השמאלית העליונה שמסמנת מספור שקף וסטטוס נתוני דוגמה.",
+  "composition_range": [
+    {
+      "idea": "Asymmetric 7/5 split: top-right title anchored above a hairline rule, massive solitary focal figure occupying the bottom-left void",
+      "use_for": "opening and isolated proof slides (slides 1, 4)"
+    },
+    {
+      "idea": "Segmented horizontal bar spanning 12 columns with a dashed interruption gap representing lost capacity",
+      "use_for": "tension slide showing manual operational drain (slide 2)"
+    },
+    {
+      "idea": "Stepped causal sequence from right to left connected by a 2px flow-line that shifts from muted ink to #D9461A at the repair node",
+      "use_for": "turn slide demonstrating autonomous recovery (slide 3)"
+    },
+    {
+      "idea": "Full-width calibrated timeline or continuous trend axis with bold start/end anchor nodes and muted intermediate markers",
+      "use_for": "peak ARR progression and payback threshold slides (slides 5, 6)"
+    },
+    {
+      "idea": "Nested proportion field: a wide #EAE6DD surface band representing the broader addressable market with a sharp #1F4E5F / #D9461A focal zone carved out inside it",
+      "use_for": "evidence slide isolating North America focus (slide 7)"
+    },
+    {
+      "idea": "Two-tier bridge layout linking the #14171A capital ask on the right through operational milestones to a single #D9461A ARR target node on the left",
+      "use_for": "ask slide closing the investment case (slide 8)"
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F5F3EE",
+    "--c-surface": "#EAE6DD",
+    "--c-text": "#14171A",
+    "--c-muted": "#595E66",
+    "--c-accent": "#D9461A",
+    "--c-secondary": "#1F4E5F",
+    "--f-display": "\"IBM Plex Sans Hebrew\", sans-serif",
+    "--f-text": "\"IBM Plex Sans Hebrew\", sans-serif",
+    "--s-display": "128px",
+    "--s-title": "44px",
+    "--s-body": "24px",
+    "--s-caption": "16px",
+    "--lh-display": "1.05",
+    "--lh-body": "1.38",
+    "--grid-margin": "96px",
+    "--grid-gutter": "24px"
+  }
+}

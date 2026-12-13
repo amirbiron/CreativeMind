@@ -1,0 +1,116 @@
+{
+  "name_he": "פס התלישה",
+  "concept_he": "המצגת נראית כמו פס הזמנות מנייר בבית עסק קטן: כשמעבירים מטלה ידנית לאוטומציה, תולשים אותה מהפס, והמקום שהתפנה ממחיש את הזמן שחזר לעסק.",
+  "rationale_he": "בעלי עסקים מכירים את הפתק שמחכה ליד הקופה הרבה יותר טוב משהם מכירים תרשים אוטומציה. פס ההזמנות מתרגם את השינוי למשהו שרואים מיד: אותו עסק, אותו צוות, פחות הקלדה. הקרם והדיו שומרים על תחושה יומיומית; אדום החותמת שמור לרגע שבו ההחזר מקבל את הבמה.",
+  "alternatives": [
+    {
+      "name_he": "לוח סגירה",
+      "concept_he": "לוח שעות מכני על רקע שזיף כמעט שחור, עם סימוני ליים וספרות דחוסות ב־Karantina, מציג את הזמן הידני כמונה שיורד בכל פעם שמטלה עוברת לאוטומציה."
+    },
+    {
+      "name_he": "מפת הקיצורים",
+      "concept_he": "אטלס רחובות מודפס על תכלת קר, עם סימון חרדלי וכותרות ב־Miriam Libre, מציג את האוטומציה כקיצור דרך שעוקף סיבובים מיותרים בלי לשנות את היעד."
+    }
+  ],
+  "mood": [
+    "hands-on",
+    "uncluttered",
+    "decisive"
+  ],
+  "references": [
+    "Countertop order-ticket typography",
+    "Perforated business-form design"
+  ],
+  "palette": {
+    "background": "#F8F0DC",
+    "surface": "#EEE1C6",
+    "text": "#242119",
+    "text_muted": "#625B4B",
+    "accent": "#A52E1F"
+  },
+  "type": {
+    "display_font": "Suez One",
+    "text_font": "Alef",
+    "scale": {
+      "display": 240,
+      "title": 60,
+      "body": 36,
+      "caption": 26
+    },
+    "weights": {
+      "display": 400,
+      "title": 400,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.04,
+      "body": 1.38
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 96,
+    "gutter": 24
+  },
+  "motif": {
+    "description_he": "קו ניקוב קצר מסמן את שפת פס ההזמנות. כשהפס נקטע, רוחב הפער מראה כמה מקום תפסה העבודה הידנית.",
+    "usage": "Start at the upper right and build the reading path right to left. On quiet slides, use the perforation as a single edge or shared baseline. In process views, short ticks mark progression from right to left. At peak energy, widen the gap instead of adding marks. The cut is conceptual, not a quantitative scale."
+  },
+  "imagery": {
+    "style_he": "צילום תיעודי בגובה העיניים. במאפייה קטנה, בעלת העסק מצמידה פתק הזמנה ללוח שעם באור בוקר מהצד. היד, הפתק והחצים על הלוח מראים את המיפוי בפעולה. משאירים את התצלום בצבע טבעי ובחיתוך מלבני, בלי מסגרת דקורטיבית.",
+    "prompt_prefix_en": "Observational editorial photography of a real small business at work, eye-level framing, natural side light, warm paper and cork tones, an unstaged gesture, tactile everyday materials, rectangular crop, no readable text or logos.",
+    "avoid": [
+      "Posed stock photography",
+      "People pointing at screens",
+      "Generated legible paperwork",
+      "Floating UI or automation symbols",
+      "Sepia filters and faux-vintage distress"
+    ]
+  },
+  "signature_move_he": "בשיא, הפס נקטע באמצע, ובחלל שנפתח מופיע 340% בגובה 240 פיקסלים, באדום וללא מסגרת. כל הספרות וסימן האחוז נשארים ביחידת LTR אחת. הכותרת שמתחת מציינת את חצי השנה, והמקור נשאר קריא; לא מצמידים למספר תקופת מדידה שלא אומתה.",
+  "composition_range": [
+    {
+      "idea": "One oversized figure in the missing section of the strip. Keep the explanatory headline and source on a quiet right-aligned block. At 240 px, reserve width for the entire LTR figure, including the percent sign, before sizing the gap.",
+      "use_for": "Peak; a return figure that needs to register before its explanation."
+    },
+    {
+      "idea": "An asymmetric before-and-after sharing one baseline: compact repeated strokes on the right evoke keystrokes; the left keeps the same baseline with only the marks that remain. No cards and no color split.",
+      "use_for": "Turn; same work and team, visibly less manual input."
+    },
+    {
+      "idea": "A single right-to-left track with five numbered ticks, paired with one rectangular documentary crop. The text path stays readable without crossing the photo.",
+      "use_for": "Evidence; show a process that begins with paper, not code."
+    },
+    {
+      "idea": "A ranked chart with the leading three bars in the same ink and a single perforated bracket spanning them. Set the remaining bars in muted ink, retain readable labels, and place the quote outside the chart on a separate reading line.",
+      "use_for": "Proof; emphasize the combined share of the top three rather than three individual winners."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F8F0DC",
+    "--c-surface": "#EEE1C6",
+    "--c-text": "#242119",
+    "--c-muted": "#625B4B",
+    "--c-accent": "#A52E1F",
+    "--f-display": "Suez One",
+    "--f-text": "Alef",
+    "--s-display": "240px",
+    "--s-title": "60px",
+    "--s-body": "36px",
+    "--s-caption": "26px",
+    "--w-display": "400",
+    "--w-title": "400",
+    "--w-body": "400",
+    "--w-caption": "400",
+    "--lh-display": "1.04",
+    "--lh-title": "1.12",
+    "--lh-body": "1.38",
+    "--lh-caption": "1.30",
+    "--grid-columns": "12",
+    "--grid-margin": "96px",
+    "--grid-gutter": "24px",
+    "--grid-column-width": "122px",
+    "--reading-direction": "rtl"
+  }
+}

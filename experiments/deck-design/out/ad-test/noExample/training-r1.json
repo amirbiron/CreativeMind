@@ -1,0 +1,127 @@
+{
+  "name_he": "פס ניתוב",
+  "concept_he": "המצגת בנויה כמו טופס ניתוב חי: פס אחד מסמן איפה עוצרים, לאיזה ערוץ פונים ומה משאירים בכתב.",
+  "rationale_he": "עובדים לא צריכים לזכור איך נראה ספר הנהלים; הם צריכים לזהות את הצעד הבא כשהמקרה קורה. פס הניתוב מחבר בין הדוגמה להחלטה שהעובד נדרש לקבל, בלי לכפות סדר אחיד: לפעמים מבקשים הבהרה לפני שפועלים, ולפעמים פונים מיד ומתעדים אחר כך. המבנה נשאר ברור גם בהקרנה, בלי צילומי מסך ובלי לחקות מערכת מסוימת.",
+  "alternatives": [
+    {
+      "name_he": "פנקס מסירה",
+      "concept_he": "כל דוגמה נקראת כרישום קצר שהעובד הבא צריך להמשיך ממנו; הכיוון מחזק את הרגל התיעוד, אבל פחות מחדד מתי מחליפים ערוץ."
+    },
+    {
+      "name_he": "לוח זמנים תפעולי",
+      "concept_he": "המצגת נעה בין מראש, עד מועד מוגדר ומיד; הכיוון מחדד דחיפות, אבל פחות מתאים להחלטות שבהן הערוץ חשוב מהשעון."
+    }
+  ],
+  "mood": [
+    "precise",
+    "grounded",
+    "instructional"
+  ],
+  "references": [
+    "Transit wayfinding diagrams",
+    "Administrative routing forms"
+  ],
+  "palette": {
+    "background": "#F8F5EC",
+    "surface": "#EEE8DC",
+    "text": "#232722",
+    "text_muted": "#545B50",
+    "accent": "#A12D1F"
+  },
+  "type": {
+    "display_font": "Miriam Libre",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": "108px",
+      "title": "64px",
+      "body": "38px",
+      "caption": "26px"
+    },
+    "weights": {
+      "display": 700,
+      "title": 700,
+      "body": 500
+    },
+    "line_height": {
+      "display": 1.08,
+      "body": 1.38
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": "114px horizontal, 84px vertical",
+    "gutter": "24px"
+  },
+  "motif": {
+    "description_he": "פס ניתוב דק עם שנת קצר בנקודה שבה הפעולה משתנה: עצירה לבירור, מעבר לערוץ ישיר או מעבר משיחה לתיעוד.",
+    "usage": "Start the reading path at the upper right. Run horizontal segments right to left and use downward turns for successive steps. On quiet slides, use a short muted segment and one notch. At peaks, extend the same line and accent only the focal decision, action, or threshold. Pair every marked state with a text label; never encode meaning through color alone."
+  },
+  "imagery": {
+    "style_he": "בלי תמונות. בונים טפסים, הודעות וכרטיסי פנייה כרכיבים וקטוריים מופשטים, עם קנטים ישרים וטקסט עריך. משאירים רק את השדות שעוזרים לבחור פעולה. בדוגמת הדיוג מציגים תווית פעולה אחת: דיווח.",
+    "prompt_prefix_en": "Minimal flat vector diagram of an internal operations routing form, right-to-left reading flow, warm paper background, graphite typography, one oxide-red mark reserved for the focal action, square edges, generous whitespace, schematic editable text zones, no raster imagery:",
+    "avoid": [
+      "Stock photography",
+      "Real product screenshots",
+      "Fake system chrome",
+      "Believable sender identities or live links",
+      "Decorative icons",
+      "Simulated paper texture"
+    ]
+  },
+  "signature_move_he": "ברגע ההחלטה הפס נשבר בזווית ישרה ונכנס לשוליים של דוגמת הפעולה עצמה. בשקף השיא עם 15 דקות, השבירה נוחתת על הכיתוב ״תגובה ראשונית לפנייה קריטית״, והמספר יושב לצדו. לא מחברים את הסימון לנקודת הסגירה.",
+  "composition_range": [
+    {
+      "idea": "Leave a deliberate gap before the next step and set the written clarification request at the notch.",
+      "use_for": "Quiet opening or any moment where acting too soon is the mistake."
+    },
+    {
+      "idea": "Set an asymmetric RTL timeline whose spacing separates time windows without implying a quantitative scale.",
+      "use_for": "Normal-energy sequences that distinguish advance notice, a deadline, and immediate action."
+    },
+    {
+      "idea": "Fold one route downward from a short live exchange into an aligned written record; keep both moments visibly part of the same case.",
+      "use_for": "Channel choice, decision logging, and handoffs."
+    },
+    {
+      "idea": "Reduce an incoming artifact to one cue and place the one approved action at the bend in the route.",
+      "use_for": "Turn slides that teach recognition and a single immediate response."
+    },
+    {
+      "idea": "Set the response value and its qualifier as one flexible lockup at the focal notch; let the route continue independently toward closure.",
+      "use_for": "Peak proof, where the initial-response target must not read as a resolution target."
+    },
+    {
+      "idea": "Set one scenario at the route entry and place three checkable outputs on an uneven vertical list, without arrows connecting them into a mandatory sequence.",
+      "use_for": "Peak practice, where learners produce verifiable outputs from one case."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F8F5EC",
+    "--c-surface": "#EEE8DC",
+    "--c-text": "#232722",
+    "--c-muted": "#545B50",
+    "--c-accent": "#A12D1F",
+    "--f-display": "Miriam Libre",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "108px",
+    "--s-title": "64px",
+    "--s-body": "38px",
+    "--s-caption": "26px",
+    "--w-display": "700",
+    "--w-title": "700",
+    "--w-body": "500",
+    "--w-caption": "500",
+    "--lh-display": "1.08",
+    "--lh-title": "1.12",
+    "--lh-body": "1.38",
+    "--lh-caption": "1.32",
+    "--ls-running": "normal",
+    "--grid-columns": "12",
+    "--grid-margin-x": "114px",
+    "--grid-margin-y": "84px",
+    "--grid-gutter": "24px",
+    "--route-stroke": "3px",
+    "--route-notch": "20px"
+  }
+}

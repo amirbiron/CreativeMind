@@ -1,0 +1,117 @@
+{
+  "name_he": "הקאט שלפני הפעולה",
+  "concept_he": "כל נוהל מוצג כרגע שבו עוצרים את רצף העבודה: הקאט מבודד את ההחלטה, והפריים שאחריו מראה איך ממשיכים בלי לאבד מידע.",
+  "rationale_he": "בהדרכה חיה, העובדים צריכים לזהות את הרגע שבו מחליפים ערוץ, עוצרים לבירור או משאירים תיעוד. הניגוד הקולנועי נוצר בין שטח חשוך ושקט לבין פעולה אחת שנכנסת לאור, ובין מה שקורה לפניה למה שנשאר אחריה. זו שפה של עריכה, לא של תפאורה: בלי תמונות, פסי קולנוע או עומס של ממשקים.",
+  "alternatives": [
+    {
+      "name_he": "יומן המשמרת",
+      "concept_he": "רישומים קצרים וחותמות זמן מראים מה קרה, מי טיפל ומה נשאר פתוח; כיוון חזק לתיעוד, אבל פחות חד ברגעי החלטה."
+    },
+    {
+      "name_he": "חדר ניתוב",
+      "concept_he": "קווי מעבר מחברים בין ערוצים, מועדים ובעלי תפקידים; כיוון ברור לבחירת כתובת, אבל הוא נותן משקל דומה לדיווח דחוף ולפעולה שגרתית."
+    }
+  ],
+  "mood": [
+    "focused",
+    "restrained",
+    "decisive"
+  ],
+  "references": [
+    "Cinematic match-cut editing",
+    "Editorial document typography"
+  ],
+  "palette": {
+    "background": "#151617",
+    "surface": "#232526",
+    "text": "#F5F0E6",
+    "text_muted": "#B8B5AC",
+    "accent": "#FFC46B"
+  },
+  "type": {
+    "display_font": "Noto Serif Hebrew",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": 144,
+      "title": 68,
+      "body": 40,
+      "caption": 28
+    },
+    "weights": {
+      "display": 700,
+      "title": 700,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.08,
+      "body": 1.36
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 120,
+    "gutter": 24
+  },
+  "motif": {
+    "description_he": "קו פעולה דק מתקדם מימין לשמאל ונקטע במקום שבו צריך לקבל החלטה. מימין לקאט מופיע מה שהוביל אליו; משמאל מופיע הצעד המאושר או מה שנשאר מתועד.",
+    "usage": "Start at top right on the 1920×1080 canvas. Set a 2px neutral line on a grid baseline and give the cut one full 24px gutter. On quiet slides, shorten the line and leave the gap uncolored. On standard slides, align the scenario and its continuation across the gap. On peak slides, widen that same gap and add one amber tick to mark the focal action or response threshold. Never rely on color alone; name what the tick marks."
+  },
+  "imagery": {
+    "style_he": "בלי צילום ובלי איור. כשצריך להראות הודעה, כרטיס או מסירה, משתמשים בקטע טקסט ערוך עם שדות שטוחים, כאילו חתכנו מתוך המסך רק את מה שצריך לקרוא ולזהות.",
+    "prompt_prefix_en": "Image-free cinematic editorial graphics, RTL 16:9 canvas, near-black field, warm ivory Hebrew typography, one hard match cut on a thin action line, sparse amber emphasis reserved for a labeled decision point, flat editable document fragments only.",
+    "avoid": [
+      "Photography, illustration, and film stills",
+      "Letterbox bars, lens flare, and spotlight gradients",
+      "Full UI screenshots and realistic email chrome",
+      "Decorative icons and film props"
+    ]
+  },
+  "signature_move_he": "בשקופיות השיא, הרווח בקו גדל עד שהוא תופס שליש מהפריים. בתוכו מופיע דבר אחד בלבד: סף תגובה או הפעולה הראשונה לביצוע. כשהמוקד הוא ״15 דקות״, הכיתוב ״תגובה ראשונית לפנייה קריטית בלבד · לא זמן לפתרון״ צמוד למספר ונשאר בתוך הפריים, לא בהערת שוליים.",
+  "composition_range": [
+    {
+      "idea": "Hold the frame: put one short excerpt at top right, cut the line immediately after the unresolved point, and leave the rest of the canvas dark.",
+      "use_for": "Quiet openings where pausing is the correct action."
+    },
+    {
+      "idea": "Run a single baseline right to left with unequal spacing; anchor the earliest action at the right and give the deadline or immediate escalation its own labeled endpoint.",
+      "use_for": "Evidence that distinguishes when to act, from planned tasks to urgent escalation."
+    },
+    {
+      "idea": "Match-cut one case across two unequal fields. Repeat one identifying phrase at the same height so the live contact and the written record read as two moments in the same case.",
+      "use_for": "Communication and handoffs where the context must survive the transition."
+    },
+    {
+      "idea": "Crop the trigger to what the employee must recognize; reserve the open field across the cut for one approved response, named in text.",
+      "use_for": "Turning points where one correct action must be unmistakable."
+    },
+    {
+      "idea": "Open the cut into a wide stage for one response threshold or first action. Keep qualifiers attached to the focal text; arrange any remaining actions below as a staggered sequence rather than equal tiles.",
+      "use_for": "Peak proof and live practice; the focal block can wrap without depending on digit count or phrase length."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#151617",
+    "--c-surface": "#232526",
+    "--c-text": "#F5F0E6",
+    "--c-muted": "#B8B5AC",
+    "--c-accent": "#FFC46B",
+    "--f-display": "'Noto Serif Hebrew', serif",
+    "--f-text": "'IBM Plex Sans Hebrew', sans-serif",
+    "--s-display": "144px",
+    "--s-title": "68px",
+    "--s-body": "40px",
+    "--s-caption": "28px",
+    "--w-display": "700",
+    "--w-title": "700",
+    "--w-body": "400",
+    "--lh-display": "1.08",
+    "--lh-title": "1.12",
+    "--lh-body": "1.36",
+    "--lh-caption": "1.36",
+    "--grid-columns": "12",
+    "--grid-margin": "120px",
+    "--grid-gutter": "24px",
+    "--direction": "rtl"
+  }
+}

@@ -1,0 +1,58 @@
+{
+ "record": {
+  "id": "2026-12-13T08-27-28-878Z_judge_fac8948224_judge_a1",
+  "ts": "2026-12-13T08:27:32.765Z",
+  "role": "judge",
+  "arm": "fac8948224",
+  "phase": "judge",
+  "attempt": 1,
+  "model": "gpt-6.2-sol",
+  "request_model": "gpt-6.2-sol",
+  "ms": 3887,
+  "prompt_tokens": 1957,
+  "completion_tokens": 259,
+  "reasoning_tokens": 67,
+  "cached_tokens": 0,
+  "cache_write_tokens": 1954,
+  "cost_usd": 0.007481,
+  "finish_reason": "stop",
+  "ok": true,
+  "error": null,
+  "file": "calls/2026-12-13T08-27-28-878Z_judge_fac8948224_judge_a1.json"
+ },
+ "request": {
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "medium",
+  "max_completion_tokens": 26500,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "input": [
+  {
+   "role": "system",
+   "content": "You are an independent senior art director. You evaluate one proposed visual direction for a Hebrew presentation (1920×1080, right-to-left), against the content it was made for. You did not write it, and you do not know how it was produced.\n\nClassify and score:\n- world: the visual world the direction lives in, exactly one of: printed-paper, industrial-technical, architecture-space, nature-organic, cinematic-light, digital-screen, geometric-abstract, modernist-graphic, craft-material, luxury-fashion, other.\n  printed-paper = paper documents and print: forms, ledgers, receipts, tickets, stamps, letterpress, stationery, newspapers and print editorial. industrial-technical = machines, engineering drawings, instruments, control systems. architecture-space = buildings, interiors, streets, signage and wayfinding. nature-organic = plants, landscape, natural forms. cinematic-light = film, light and shadow, night, theatrical contrast. digital-screen = interfaces, screens, data displays, code, signals. geometric-abstract = pure shapes and abstract compositions. modernist-graphic = Swiss/International typographic style, posters, strict grids as a graphic system. craft-material = handmade objects and non-paper materials (ceramics, textile, wood, metal). luxury-fashion = premium, fashion and luxury editorial.\n- motif: the recurring graphic motif, exactly one of: line-rule, cut-tear-perforation, stamp-mark-label, grid-structure, geometric-shape, texture-grain, light-glow-gradient, numbering-sequence, photographic-crop, other.\n- fit (1–5): how specifically the concept grows out of THIS content, audience and goal. 5 = clearly derived from this content and would not fit another deck; 3 = plausible but generic for the category; 1 = unrelated, or could be pasted onto any deck.\n- quality (1–5): would a demanding senior art director approve this as the basis for the deck? Consider a coherent palette with clear roles, a type pairing that suits Hebrew and the concept, a motif that is meaningful and usable on both quiet and peak slides, a specific signature move, imagery consistent with the concept, and readability on a projected slide. 5 = strong and distinctive; 3 = competent but ordinary; 1 = weak, incoherent or generic.\n\nJSON only:\n{ \"world\": string, \"world_label_en\": string (3–6 words), \"motif\": string, \"fit\": number, \"fit_he\": string (one Hebrew sentence), \"quality\": number, \"quality_he\": string (one Hebrew sentence) }"
+  },
+  {
+   "role": "user",
+   "content": "{\"content\":{\"deck_title\":\"FlowPulse AI — חומר מקור למצגת משקיעים (נתונים לדוגמה)\",\"audience\":\"משקיעים\",\"goal\":\"החלטה\",\"governing_thought\":\"FlowPulse AI מבקשת לגייס 2.5 מיליון דולר בסבב Seed כדי להרחיב את המכירות בצפון אמריקה ולהעמיק את יכולות התיקון האוטונומי, על בסיס תוצאות פיילוט והכנסות חוזרות שמוצגות כאן כנתוני דוגמה.\",\"slides\":[{\"title\":\"FlowPulse AI כבר מוכרת תיקון אוטונומי לארגונים, וכעת מבקשת להרחיב את המכירות.\",\"role\":\"opening\",\"focal\":\"42 ארגונים משלמים\"},{\"title\":\"כשהמערכות לא מסונכרנות, צוותי התפעול משלימים את העבודה ידנית.\",\"role\":\"tension\",\"focal\":\"41% מזמן הצוות\"},{\"title\":\"FlowPulse AI מזהה כשלים ומתקנת אותם במקום להסתפק בהתראה.\",\"role\":\"turn\",\"focal\":\"תיקון ומדידה\"},{\"title\":\"בנתוני הפיילוט לדוגמה, תקלות הסנכרון פחתו בתוך חודש.\",\"role\":\"proof\",\"focal\":\"78% פחות תקלות סנכרון\"},{\"title\":\"ההכנסה השנתית החוזרת גדלה בכל רבעון ב־2026 בנתוני הדוגמה.\",\"role\":\"peak\",\"focal\":\"680,400 דולר ARR\"},{\"title\":\"בנתוני הדוגמה, המנוי מחזיר את עלות גיוס הלקוח בתוך פחות משנה.\",\"role\":\"evidence\",\"focal\":\"9.2 חודשי החזר\"},{\"title\":\"הרחבת המכירות מתמקדת בחברות בינוניות בצפון אמריקה.\",\"role\":\"evidence\",\"focal\":\"צפון אמריקה כמוקד המכירות\"},{\"title\":\"אנחנו מבקשים שתצטרפו לסבב Seed של 2.5 מיליון דולר.\",\"role\":\"ask\",\"focal\":\"בקשת השתתפות בסבב של 2.5 מיליון דולר\"}]},\"direction\":{\"name_he\":\"מפרק החזרה\",\"concept_he\":\"המצגת בנויה סביב קו תפעולי שנקטע, מתחבר מחדש וממשיך מעבר לנקודת התיקון — ההבדל בין מערכת שמתריעה למערכת שמחזירה תהליך לפעולה.\",\"rationale_he\":\"נקודת החיבור נותנת למשקיעים דרך לראות מה המוצר עושה, בלי להעמיס תרשים מערכת. בנתונים, אותה שפה מסמנת רק נקודת הכרעה: מתי הוחזרה עלות הגיוס, איפה מתמקדים במכירות או לאן הגיע ה־ARR. אומדן, תוצאת פיילוט, נתון לדוגמה ותחזית מקבלים תוויות מפורשות ליד הערך הרלוונטי; צבע לבדו לא מבדיל ביניהם.\",\"mood\":[\"measured\",\"precise\",\"decisive\"],\"references\":[\"signal timing diagrams\",\"editorial financial charting\"],\"palette\":{\"background\":\"#101C27\",\"surface\":\"#1B2B39\",\"text\":\"#F2F7FA\",\"text_muted\":\"#A8BBCB\",\"accent\":\"#D8F261\"},\"type\":{\"display_font\":\"Miriam Libre\",\"text_font\":\"IBM Plex Sans Hebrew\",\"scale\":{\"display\":144,\"title\":56,\"body\":32,\"caption\":24},\"weights\":{\"display\":700,\"title\":600,\"body\":400},\"line_height\":{\"display\":1.06,\"body\":1.36}},\"motif\":{\"description_he\":\"מפרק מרובע וקצר מחבר שני מקטעים של קו דק. בתרשים המוצר רואים את החיבור עצמו; בשקפי הנתונים מופיע רק סימן המפרק, מיושר לנקודה שהוא מדגיש.\",\"usage\":\"On quiet slides, use one muted joint marker at most. At a peak, scale up the joint or use the accent once, at the decision point. Keep the reading path anchored top-right and run conceptual sequences right to left. Preserve explicit chronological chart axes; position the motif beside a data point, never in place of one or as a fabricated break in the series.\"},\"imagery\":{\"style_he\":\"בלי צילום ובלי איור אווירה. השפה החזותית נשענת על תרשימים וקטוריים חדים: קו מסלול, סימוני זמן ומסגרות דקות. לכל סימון יש תפקיד קריא: שלב, נקודת מדידה או גבול שוק.\"},\"signature_move_he\":\"שתי גדות הקו נשארות גלויות סביב המפרק, כך שהחיבור נראה כפעולה ולא כקו רציף מלכתחילה. המקטע שאחריו מקבל מרחב נקי: רואים לא רק איפה בוצע התיקון, אלא שהתהליך המשיך.\",\"composition_range\":[{\"idea\":\"An oversized proof figure with its definition and scope attached as one reading unit. Give the figure room to grow with its digit count; keep the unit editable and use directional isolation for mixed Hebrew and Latin text.\",\"use_for\":\"Opening traction and quiet pilot proof; keep the active paying cohort or 30-day pilot scope next to the figure.\"},{\"idea\":\"One calibrated span and one decision mark: either a proportional segment of the whole or a precise tick on the time axis. Label the denominator or end point explicitly.\",\"use_for\":\"Operational burden and payback; distinguish an illustrative time-share estimate from a pilot outcome, and payback from proof about a new sales region.\"},{\"idea\":\"A single causal trace with an open gap at failure and a square joint where measured operation returns. Place labels close to the trace rather than inside containers.\",\"use_for\":\"The product turn: show one billing process move from mapping to measured recovery.\"},{\"idea\":\"A wide, uninterrupted time series with quiet intermediate quarter marks and explicit start and end values. Attach the headline ARR to the last point rather than floating it over the chart.\",\"use_for\":\"Revenue peak; retain the Q4 2025 to Q4 2026 sequence, and populate it only when the missing quarterly values are supplied.\"},{\"idea\":\"One outer market boundary with unequal internal emphasis. Put the estimate on the combined boundary and reserve the joint marker for the chosen region.\",\"use_for\":\"Commercial focus: distinguish the North America plus Europe estimate from the North America sales plan.\"},{\"idea\":\"Two deliberately unequal anchors connected by a short work path: the requested capital gets display scale, the projected ARR milestone gets a separate endpoint with its own label.\",\"use_for\":\"Closing decision; distinguish the Seed ask from the illustrative forecast and show what the capital funds without implying achieved revenue.\"}]}}"
+  }
+ ],
+ "output": "{\n  \"world\": \"industrial-technical\",\n  \"world_label_en\": \"Operational Signal Timing Diagrams\",\n  \"motif\": \"line-rule\",\n  \"fit\": 5,\n  \"fit_he\": \"הקו שנקטע, מתחבר וממשיך ממחיש למשקיעים את ההבדל בין התרעה לתיקון אוטונומי, ובשקפי הראיות המפרק מסמן נקודת מדידה בלי לקטוע את רצף הנתונים.\",\n  \"quality\": 5,\n  \"quality_he\": \"מפרק החיבור נשאר מזוהה גם כסימון קטן בשקף שקט וגם כמחווה בולטת בשקף שיא, והטיפוגרפיה העברית, התרשימים החדים והניגודיות הגבוהה תומכים בקריאה בהקרנה.\"\n}",
+ "usage": {
+  "prompt_tokens": 1957,
+  "completion_tokens": 259,
+  "total_tokens": 2216,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 1954,
+   "audio_tokens": 0
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 67,
+   "audio_tokens": 0,
+   "accepted_prediction_tokens": 0,
+   "rejected_prediction_tokens": 0
+  }
+ }
+}

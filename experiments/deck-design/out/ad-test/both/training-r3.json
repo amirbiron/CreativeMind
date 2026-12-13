@@ -1,0 +1,121 @@
+{
+  "name_he": "פנקס הספחים",
+  "concept_he": "המצגת בנויה כמו פנקס ספחים: מימין מזהים את המצב, ומעבר לקו הניקוב מופיעה הפעולה שצריך לבצע עכשיו.",
+  "rationale_he": "בהדרכה חיה העובדים צריכים לזהות מה לעשות, באיזה ערוץ ומתי. קו הניקוב מפריד בין מה שקרה לבין מה שעושים בעקבותיו. כשנדרש תיעוד, מוסיפים גם את הרישום שנשאר לעובד הבא. כך אפשר להראות ששיחה דחופה ורישום החלטה הם שני צעדים נפרדים, בלי להציג כל נוהל כרשימת סעיפים.",
+  "alternatives": [
+    {
+      "name_he": "לוח יציאות לילי",
+      "concept_he": "לוח תחנה בכחול לילה, עם אותיות דחוסות וסימון צהוב, מציג לכל מצב את הערוץ ואת המועד שבו צריך לפעול."
+    },
+    {
+      "name_he": "מגירת תיוק",
+      "concept_he": "לשוניות תיוק על רקע לילך בהיר, עם אות גאומטרית וסימון ירוק עמוק, ממיינות מצבים לפי הגורם שאליו פונים והמקום שבו שומרים את הרישום."
+    }
+  ],
+  "mood": [
+    "matter-of-fact",
+    "tactile",
+    "instructive"
+  ],
+  "references": [
+    "perforated carbon-copy receipt books",
+    "editorial form typography"
+  ],
+  "palette": {
+    "background": "#F6EEDF",
+    "surface": "#FFFAF1",
+    "text": "#25221D",
+    "text_muted": "#62564B",
+    "accent": "#A03420"
+  },
+  "type": {
+    "display_font": "David Libre",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": 120,
+      "title": 62,
+      "body": 34,
+      "caption": 24
+    },
+    "weights": {
+      "display": 700,
+      "title": 700,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.08,
+      "body": 1.38
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 96,
+    "gutter": 24
+  },
+  "motif": {
+    "description_he": "קו ניקוב אנכי עם מגרעת נייר אחת בגובה הפעולה. מימינו קוראים את המצב; מיד משמאלו מוצאים את הצעד הבא.",
+    "usage": "Start the reading path at the top right. Use a short muted perforation on quiet slides and extend it through the working area at peaks. Reserve the rust accent for one notch, action label, or critical metric per slide. Keep the title in ink. If two steps are required, set the follow-up beneath the first action in ink; the accent indicates priority, not exclusivity."
+  },
+  "imagery": {
+    "style_he": "אין צורך בתצלומים או באיורים. בונים את הדוגמאות מצורות וקטוריות וטקסט חי: שורת הודעה, שדה בכרטיס, פקודת דיווח או שורת מסירה. לא מחקים ממשק של מוצר מסוים.",
+    "prompt_prefix_en": "Optional flat vector schematic of a single perforated office form on warm ivory paper, straight-on orthographic view, crisp dark-ink rules, square edges, one notch at the action row, blank fields for live RTL typesetting:",
+    "avoid": [
+      "stock photography",
+      "paper grain and distressed print",
+      "drop shadows and 3D paper mockups",
+      "vendor UI replicas",
+      "readable phishing links or attachment details",
+      "decorative icons"
+    ]
+  },
+  "signature_move_he": "מגרעת הניקוב יושבת בגובה השורה שבה מפסיקים לקרוא ומתחילים לפעול. בשיא התפעולי השורה נושאת את ״15 דקות״, בצמוד לכיתוב ״לתגובה ראשונית לפנייה קריטית בלבד״. הכיתוב נשאר חלק מאותו גוש גם אם הערך משתנה; הוא לא יורד להערת שוליים ולא מסמן זמן לפתרון.",
+  "composition_range": [
+    {
+      "idea": "Set a narrow action stub against a broad field of blank paper. Give one sample line room to read aloud.",
+      "use_for": "Quiet openings and pauses that teach one action before proceeding."
+    },
+    {
+      "idea": "Run an uneven RTL sequence with milestone labels directly above the steps they govern. Give the decisive step more width rather than boxing every step.",
+      "use_for": "Onboarding and reporting timelines where different deadlines or channels matter."
+    },
+    {
+      "idea": "Stack two moments in a single continuous form. Align their verbs, and let the second row visibly retain the decision or handoff detail.",
+      "use_for": "Urgent contact followed by documentation, or a handoff with an open task."
+    },
+    {
+      "idea": "Reduce the incoming item to one neutral line on the right. Show the approved response alone across the notch, without depicting competing controls.",
+      "use_for": "A decision turn where learners should recognize one immediate action."
+    },
+    {
+      "idea": "Give the action side the largest footprint. Use either a display-scale metric locked to its qualifier or a descending set of checkable verbs with one clear starting point.",
+      "use_for": "Evidence and practice peaks: make the response commitment precise or make the exercise easy to start."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F6EEDF",
+    "--c-surface": "#FFFAF1",
+    "--c-text": "#25221D",
+    "--c-muted": "#62564B",
+    "--c-accent": "#A03420",
+    "--f-display": "'David Libre', serif",
+    "--f-text": "'IBM Plex Sans Hebrew', sans-serif",
+    "--s-display": "120px",
+    "--s-title": "62px",
+    "--s-body": "34px",
+    "--s-caption": "24px",
+    "--w-display": "700",
+    "--w-title": "700",
+    "--w-body": "400",
+    "--w-caption": "400",
+    "--lh-display": "1.08",
+    "--lh-title": "1.10",
+    "--lh-body": "1.38",
+    "--lh-caption": "1.38",
+    "--ls-hebrew-running": "normal",
+    "--grid-columns": "12",
+    "--grid-margin": "96px",
+    "--grid-gutter": "24px",
+    "--reading-direction": "rtl"
+  }
+}
