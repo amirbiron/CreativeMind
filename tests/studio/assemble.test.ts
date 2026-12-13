@@ -137,6 +137,42 @@ test("ניקוי: סקריפט או style שהגיעו לעיצוב לא נכנ�
   assert.ok(!r.document.includes("alert(1)") && !r.document.includes("onclick") && !/<p[^>]*style=/.test(r.document));
 });
 
+test("תא קבוע: כל שקופית בתוך div.cm-cell בגודל 1920 על 1080 עם !important — גובה שהעיצוב נותן ל-section לא מזיז את השקופיות הבאות", () => {
+  const deck = withOutlineIds(INPUT);
+  const doc = assembleDeck({ deck, design: designFor(deck), images: new Map() }).document;
+  assert.equal((doc.match(/<div class="cm-cell"><section/g) ?? []).length, deck.slides.length);
+  assert.match(doc, /\.cm-cell\{display:block!important;position:relative!important;width:1920px!important;height:1080px!important;overflow:hidden!important/);
+});
+
+test("תמונה: מזהה באותיות גדולות מקבל את אותו קישור (slotKey); קישור ל-[::1] לא בשימוש — CSP לא מתיר IPv6", () => {
+  const deck = withOutlineIds(INPUT);
+  const text = (i: number) => slideTexts(deck.slides[i]).map((t) => `<p>${t}</p>`).join("");
+  const design = designFor(deck, { 0: `${text(0)}<img data-asset="${SLOT.toUpperCase()}">`, 1: `${text(1)}<img data-asset="v6">` });
+  const r = assembleDeck({ deck, design, images: new Map([[SLOT, SIGNED], ["v6", "http://[::1]:54399/x.png"]]) });
+  assert.ok(sectionOf(r.document, deck.slides[0].id).includes(`src="${SIGNED}"`) && r.findings[deck.slides[0].id] === undefined);
+  assert.deepEqual(r.findings[deck.slides[1].id], [{ check: "unknown-asset", detail: "v6" }]);
+  assert.ok(!r.document.includes("[::1]"));
+});
+
+test("גרפים: בלוק נתונים בלי figure — ממצא; סדרה שנייה — ממצא משלה; טקסט שהמעצב כתב בתוך ה-figure נמחק כשהגרף מצויר — חסר", () => {
+  const input = structuredClone(INPUT) as DeckOutlineInput;
+  const data = { type: "data", unit: "יחידות", source: "דוחות", takeaway: "עלייה", series: [{ label: "מכירות", points: [{ label: "א", value: 1 }, { label: "ב", value: 2 }] }] };
+  input.slides[0].blocks = [data] as DeckOutlineInput["slides"][number]["blocks"];
+  input.slides[1].blocks = [{ ...data, series: [data.series[0], { label: "שנה קודמת", points: [{ label: "א", value: 3 }] }] }] as DeckOutlineInput["slides"][number]["blocks"];
+  input.slides[2].blocks = [data] as DeckOutlineInput["slides"][number]["blocks"];
+  const deck = withOutlineIds(input);
+  const id = (i: number) => deck.slides[i].blocks[0].id;
+  const design = designFor(deck, {
+    0: `<h1>${deck.slides[0].title}</h1><p>עלייה</p><p>דוחות</p>`,
+    1: `<h1>${deck.slides[1].title}</h1><figure data-chart="${id(1)}"></figure><p>עלייה</p><p>דוחות</p>`,
+    2: `<h1>${deck.slides[2].title}</h1><figure data-chart="${id(2)}"><figcaption>עלייה</figcaption></figure><p>דוחות</p>`,
+  });
+  const r = assembleDeck({ deck, design, images: new Map() });
+  assert.deepEqual(r.findings[deck.slides[0].id], [{ check: "chart-missing" }]);
+  assert.deepEqual(r.findings[deck.slides[1].id], [{ check: "chart-series" }]);
+  assert.deepEqual(r.findings[deck.slides[2].id], [{ check: "content-missing", detail: "עלייה" }]);
+});
+
 const SLIDE: SlideMeasure = {
   id: "s1",
   texts: [{

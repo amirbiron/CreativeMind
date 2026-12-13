@@ -16,6 +16,13 @@ import { fillText } from "./bidi.ts";
 
 export type DataBlock = Extract<Block, { type: "data" }>;
 export type ChartSpec = { type?: unknown; highlight?: unknown; labels?: unknown; sort?: unknown };
+/**
+ * מה שהגרף צייר אחרת ממה שה-spec ביקש: סדרות מעבר לראשונה לא מצוירות (extra-series); סוג לא מוכר או לא תקין — עמודות (unknown-type);
+ * טבעת עם ערך שלילי או סכום אפס — פסים, כי טבעת לא יכולה להראות אותם (donut-as-bar); נקודה להדגשה שאינה מחרוזת או לא קיימת
+ * (unknown-highlight); ומיון שלא נעשה בגרף קו, כי הוא היה הופך את הרצף (sort-ignored). קודים קבועים, בלי הערכים מה-spec (U3)
+ */
+export type ChartFinding = "extra-series" | "unknown-type" | "donut-as-bar" | "unknown-highlight" | "sort-ignored";
+const TYPES = ["bar", "column", "line", "donut"] as const;
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -77,30 +84,39 @@ function text(doc: Document, cls: string, value: string, id?: string): HTMLEleme
 }
 
 /**
- * ממלא את ה-figure בתרשים. מחזיר { findings, css }: ממצאים (סוג לא מוכר, נקודת highlight שלא קיימת), ו-CSS שהקוד ייצר למיקום
- * תוויות, מוצמד ל-scope (הסלקטור של השקופית). הנתונים כבר עברו את isDeckOutline (value מספר סופי, lib/studio/deck-outline.ts).
+ * ממלא את ה-figure בתרשים. מחזיר { findings, css }: מה שצויר אחרת מה-spec (ChartFinding), ו-CSS שהקוד ייצר למיקום תוויות, מוצמד
+ * ל-scope (הסלקטור של השקופית). הנתונים כבר עברו את isDeckOutline: כל value מספר סופי בטווח של OUTLINE_LIMITS.dataValueAbs
+ * (lib/studio/deck-outline.ts) — ולכן ההפרשים והסכומים כאן סופיים (24 נקודות לכל היותר)
  */
-export function renderChart(doc: Document, figure: Element, block: DataBlock, spec: ChartSpec, scope = ""): { findings: string[]; css: string } {
-  const findings: string[] = [];
+export function renderChart(doc: Document, figure: Element, block: DataBlock, spec: ChartSpec, scope = ""): { findings: ChartFinding[]; css: string } {
+  const findings: ChartFinding[] = [];
   const css: string[] = [];
   const base = figure.getAttribute("data-el");
   const series = block.series[0];
-  if (block.series.length > 1) findings.push("only the first series is drawn");
-  const type = typeof spec?.type === "string" && ["bar", "column", "line", "donut"].includes(spec.type) ? spec.type : "column";
-  if (spec?.type && spec.type !== type) findings.push(`chart type ${String(spec.type)} unknown, drawn as column`);
-  const hl = new Set(Array.isArray(spec?.highlight) ? spec.highlight.map(String) : []);
-  for (const id of hl) if (!series.points.some((p) => p.id === id)) findings.push(`highlight id ${id} not found`);
+  if (block.series.length > 1) findings.push("extra-series");
+  // טיפוס לפני חברות (U3): סוג ומזהי הדגשה רק כמחרוזות; כל ערך אחר — ברירת המחדל, עם ממצא קבוע
+  let type: (typeof TYPES)[number] = typeof spec?.type === "string" && (TYPES as readonly string[]).includes(spec.type) ? (spec.type as (typeof TYPES)[number]) : "column";
+  if (spec?.type !== undefined && spec.type !== type) findings.push("unknown-type");
+  const rawHighlight = spec?.highlight === undefined ? [] : Array.isArray(spec.highlight) ? spec.highlight : null;
+  const hl = new Set((rawHighlight ?? []).filter((x): x is string => typeof x === "string"));
+  if (rawHighlight === null || rawHighlight.some((x) => typeof x !== "string") || [...hl].some((id) => !series.points.some((p) => p.id === id))) findings.push("unknown-highlight");
+  // טבעת מראה חלקים של שלם: ערך שלילי או סכום אפס אי אפשר לצייר בה — פסים, שמראים גם ערכים שליליים
+  if (type === "donut" && (series.points.some((p) => p.value < 0) || !series.points.some((p) => p.value > 0))) { type = "bar"; findings.push("donut-as-bar"); }
   const points = [...series.points];
   // קו הוא רצף (לרוב זמן): מיון היה הופך את המגמה, ולכן לא ממיינים בו
   if (spec?.sort === "desc" && type !== "line") points.sort((a, b) => b.value - a.value);
-  if (spec?.sort === "desc" && type === "line") findings.push("sort ignored for a line chart (it would reorder the sequence)");
+  if (spec?.sort === "desc" && type === "line") findings.push("sort-ignored");
 
   const wrap = doc.createElement("div");
   wrap.setAttribute("class", `cm-chart cm-${type}${spec?.labels === "axis" ? " cm-axis" : ""}`);
   wrap.setAttribute("data-el", `${base}~chart`);
 
   if (type === "column" || type === "bar") {
-    const max = Math.max(...points.map((p) => p.value), 0) || 1;
+    // הטווח כולל את האפס, וכל צורה נמתחת מקו האפס לכיוון של הערך — ערך שלילי בצד השני, ולא באורך אפס. בנתונים חיוביים בלבד lo=0,
+    // והצורה כמו בניסוי (frac = value / max)
+    const lo = Math.min(0, ...points.map((p) => p.value)), hi = Math.max(0, ...points.map((p) => p.value));
+    const span = hi - lo || 1;
+    const zero = -lo / span;
     for (const p of points) {
       const cell = doc.createElement("div");
       cell.setAttribute("class", `${type === "column" ? "cm-col" : "cm-row"}${hl.has(p.id) ? " cm-hl" : ""}`);
@@ -114,14 +130,15 @@ export function renderChart(doc: Document, figure: Element, block: DataBlock, sp
       svg.setAttribute("preserveAspectRatio", "none");
       svg.setAttribute("aria-hidden", "true");
       const rect = doc.createElementNS(SVG_NS, "rect");
-      const frac = Math.max(0, p.value) / max;
+      const at = (p.value - lo) / span;
+      const [from, to] = [Math.min(at, zero), Math.max(at, zero)];
       if (type === "column") {
         rect.setAttribute("x", "10"); rect.setAttribute("width", "80");
-        rect.setAttribute("y", String(r2(100 - frac * 100))); rect.setAttribute("height", String(r2(frac * 100)));
+        rect.setAttribute("y", String(r2(100 - to * 100))); rect.setAttribute("height", String(r2((to - from) * 100)));
       } else {
-        // RTL: העמודה גדלה מימין לשמאל
+        // RTL: המרחק נמדד מהקצה הימני, והפס גדל מימין לשמאל (ערך שלילי — מקו האפס ימינה)
         rect.setAttribute("y", "0"); rect.setAttribute("height", "100");
-        rect.setAttribute("x", String(r2(100 - frac * 100))); rect.setAttribute("width", String(r2(frac * 100)));
+        rect.setAttribute("x", String(r2(100 - to * 100))); rect.setAttribute("width", String(r2((to - from) * 100)));
       }
       svg.appendChild(rect);
       track.appendChild(svg);

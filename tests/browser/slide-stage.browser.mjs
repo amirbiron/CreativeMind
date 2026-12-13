@@ -89,13 +89,18 @@ try {
   const slide3 = renders.at(-1).deck.slides[2].id;
   const fake = { type: "cm-measure", token, report: { slides: [{ id: slide3, overlaps: [], bleed: [], texts: [{ id: "h1#0", tag: "h1", text: "x", box: null, textBox: null, inkBox: null, fontSize: 10, fontWeight: "400", overflow: true, clipped: false, outOfBounds: false, contrast: { status: "unchecked", reason: "x" }, font: { family: "Heebo", loaded: true, faces: 1 } }] }], fonts: [] } };
   await page.evaluate((msg) => {
+    // אות השלמה: מאזין של הבדיקה, שנרשם אחרי המאזין של SlideStage (שנרשם ב-mount) — ולכן כל הודעה מגיעה אליו אחרי שהרכיב כבר
+    // טיפל בה. שתי ההודעות נספרות כאן, ואז ממתינים שהעדכונים של React ייכנסו לפני הבדיקה
+    window.__fakeSeen = 0;
+    window.addEventListener("message", (e) => { if (e.data && e.data.fake === true) window.__fakeSeen++; });
     window.postMessage(msg, "*");
     const other = document.createElement("iframe");
     other.setAttribute("sandbox", "allow-scripts");
     other.srcdoc = `<script>parent.postMessage(${JSON.stringify(msg)}, "*")<\/script>`;
     document.body.appendChild(other);
-  }, fake);
-  await page.waitForTimeout(800);
+  }, { ...fake, fake: true });
+  await page.waitForFunction(() => window.__fakeSeen === 2, null, { timeout: 10_000 });
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   const after = await notes.getByRole("listitem").allInnerTexts();
   ok(token && after.length === 1 && !after.some((t) => t.startsWith("שקופית 3")), `הודעה מהעמוד או מ-iframe אחר נדחית (${JSON.stringify(after)})`);
 
@@ -104,7 +109,8 @@ try {
   const before = renders.length;
   await page.getByLabel("כותרת", { exact: true }).pressSequentially(" חדשה", { delay: 40 });
   await notes.getByText(/^שקופית 1:/).waitFor();
-  await page.waitForTimeout(1000);
+  // ההערה מגיעה עם המסמך החדש, והמדידה שלו עוד רצה; אחרי שהיא מסתיימת — לא אמורה להיות עוד הרכבה בדרך
+  await page.locator('[data-stage="measured"]').waitFor({ timeout: 30_000 });
   ok(renders.length === before + 1, `הקלדה רצופה — הרכבה אחת אחריה, ולא אחת לכל תו (${renders.length - before})`);
   const first = await notes.getByRole("listitem").filter({ hasText: /^שקופית 1:/ }).innerText();
   ok(/^שקופית 1: הטקסט השתנה אחרי העיצוב/.test(first), `שקופית שנערכה אחרי העיצוב מסומנת (${first})`);

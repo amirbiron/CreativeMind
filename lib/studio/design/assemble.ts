@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { slideContentHash } from "../deck-outline-hash.ts";
 import type { DeckOutline, OutlineSlide } from "../deck-outline.ts";
 import { textFragment } from "./bidi.ts";
-import { CHART_CSS, renderChart, type ChartSpec, type DataBlock } from "./chart.ts";
+import { CHART_CSS, renderChart, type ChartFinding, type ChartSpec, type DataBlock } from "./chart.ts";
 import { missingTexts } from "./design.ts";
 import { fontFaceCss } from "./font-faces.ts";
 import { FONT_FAMILIES } from "./fonts.ts";
@@ -20,8 +20,13 @@ import type { DeckDesign, SlideFinding } from "./types.ts";
  * ניקוי סופי (stage "final"). הקישור לתמונה מוצב **אחרי** הניקוי, כי הניקוי מתיר src רק כ-data: URL: הערך הוא קישור שהשרת עצמו קיבל
  * מ-Supabase, והמקור שלו נכנס ל-CSP.
  *
- * הממצאים לכל שקופית — מה שהשרת רואה בלי לרנדר: שקופית שלא עוצבה, שקופית שהתוכן שלה השתנה אחרי העיצוב (stale), טקסט שחסר ב-HTML
- * או שונה ממנו, תמונה בלי נכס, וגרף בלי בלוק נתונים. הפגמים של הפריסה (גלישה, ניגודיות וכו') נמדדים בדפדפן (measure-page.ts).
+ * הממצאים לכל שקופית — מה שהשרת רואה בלי לרנדר: שקופית שלא עוצבה, שקופית שהתוכן שלה השתנה אחרי העיצוב (stale), טקסט שחסר בשקופית
+ * אחרי ההרכבה, תמונה בלי נכס, גרף בלי בלוק נתונים, בלוק נתונים בלי גרף, וגרף שצויר אחרת ממה שהמעצב ביקש. הפגמים של הפריסה (גלישה,
+ * ניגודיות וכו') נמדדים בדפדפן (measure-page.ts).
+ *
+ * כל שקופית יושבת בתא משלה (div.cm-cell) בגודל קבוע של 1920 על 1080, עם !important: ה-CSS המשותף של העיצוב לא מוצמד לשקופית, ושקופית
+ * שהמעצב נתן לה גובה אחר לא תזיז את השקופיות שאחריה — העורך מזיז את המסגרת בכפולות של 1080 (SlideStage.tsx), והמדידה מודדת כל
+ * שקופית מול התא שלה.
  */
 
 export type { SlideFinding } from "./types.ts";
@@ -29,8 +34,10 @@ export type AssembledDeck = { document: string; token: string; findings: Record<
 
 const BASE_CSS = `
 *,*::before,*::after{box-sizing:border-box}
-html,body{margin:0;padding:0}
+html,body{margin:0!important;padding:0!important;display:block!important}
 body{background:#808080}
+.cm-cell{display:block!important;position:relative!important;width:1920px!important;height:1080px!important;overflow:hidden!important;
+  margin:0!important;padding:0!important;border:0!important;transform:none!important;float:none!important}
 section.slide{position:relative;display:block;width:1920px;height:1080px;overflow:hidden;margin:0;
   background:var(--c-bg);color:var(--c-text);font-family:var(--f-text)}
 [hidden]{display:none!important}
@@ -43,7 +50,15 @@ ${CHART_CSS}`;
 const SAFE_ID = /^[A-Za-z0-9_~-]+$/;
 // מקור של קישור לתמונה, כפי שהוא נכנס ל-CSP: תחביר מלא (U3) — סכמה, מארח ופורט, בלי נתיב, רווח או נקודה-פסיק
 const ORIGIN = /^https?:\/\/[A-Za-z0-9.-]+(?::\d{1,5})?$/;
-const LOOPBACK = new Set(["127.0.0.1", "localhost", "[::1]"]);
+// בלי [::1]: הדקדוק של CSP לא מתיר כתובת IPv6 במקור, ו-Chromium מתעלם ממנה ("contains an invalid source: 'http://[::1]:54399'. It will be
+// ignored" — נבדק). קישור כזה לא היה נטען בכל מקרה
+const LOOPBACK = new Set(["127.0.0.1", "localhost"]);
+// המפתח של משבצת: מזהה נכס (UUID) כפי שהמסד מחזיר אותו — באותיות קטנות. המעצב יכול לכתוב אותו בגדולות; ההשוואה לפי המפתח
+export const slotKey = (slot: string) => slot.trim().toLowerCase();
+// מה שהגרף צייר אחרת ← ממצא לעורך. מיון שלא נעשה בגרף קו אינו ממצא: זו ההתנהגות הנכונה, ואין מה לתקן
+const CHART_FINDINGS: Partial<Record<ChartFinding, SlideFinding["check"]>> = {
+  "extra-series": "chart-series", "unknown-type": "chart-type", "donut-as-bar": "chart-type", "unknown-highlight": "chart-highlight",
+};
 
 /**
  * המקור של קישור חתום, אחרי פירוק (K16 — לא השוואת מחרוזת): https, או http רק לכתובת מקומית (השרת המדומה של הבדיקות). אחרת null,
@@ -93,7 +108,7 @@ function assembleSlide(slide: OutlineSlide, html: string, images: ReadonlyMap<st
 
   for (const img of section.querySelectorAll("img")) {
     const slot = img.getAttribute("data-asset") ?? "";
-    if (!images.has(slot)) {
+    if (!images.has(slotKey(slot))) {
       img.setAttribute("hidden", "");
       findings.push({ check: "unknown-asset", detail: slot.slice(0, 60) });
       continue;
@@ -105,6 +120,7 @@ function assembleSlide(slide: OutlineSlide, html: string, images: ReadonlyMap<st
     if (elId && SAFE_ID.test(elId)) extraCss.push(`${scope} img[data-el="${elId}"]{object-fit:cover;object-position:${(fx * 100).toFixed(1)}% ${(fy * 100).toFixed(1)}%}`);
   }
 
+  const charted = new Set<string>();
   for (const fig of section.querySelectorAll("[data-chart]")) {
     const id = fig.getAttribute("data-chart");
     const block = slide.blocks.find((b): b is DataBlock => b.type === "data" && b.id === id);
@@ -124,7 +140,11 @@ function assembleSlide(slide: OutlineSlide, html: string, images: ReadonlyMap<st
     if (!SAFE_ID.test(fig.getAttribute("data-el") ?? "")) fig.setAttribute("data-el", `chart-${block.id}`);
     const chart = renderChart(doc, fig, block, spec, scope);
     if (chart.css) extraCss.push(chart.css);
+    charted.add(block.id);
+    for (const f of new Set(chart.findings.map((x) => CHART_FINDINGS[x]))) if (f) findings.push({ check: f });
   }
+  // בלוק נתונים בלי גרף: את הנקודות רק הקוד מצייר (בדיקת הטקסט לא דורשת אותן), ולכן בלי figure הן לא מוצגות בכלל
+  for (const b of slide.blocks) if (b.type === "data" && !charted.has(b.id)) findings.push({ check: "chart-missing" });
 
   // הטקסט כבר ב-HTML (זרוע A): כל צומת טקסט שהמעצב כתב, מחוץ ל-SVG ולגרף, מוחלף בעטיפה אחת עם בידוד של קטעים לטיניים ומספריים
   const walker = doc.createTreeWalker(section, domWindow.NodeFilter.SHOW_TEXT);
@@ -139,7 +159,7 @@ function assembleSlide(slide: OutlineSlide, html: string, images: ReadonlyMap<st
   const clean = sanitizeHtml(section.outerHTML, "final").html;
   const out = new domWindow.DOMParser().parseFromString(clean, "text/html");
   for (const img of out.body.querySelectorAll("img[data-asset]:not([hidden])")) {
-    const url = images.get(img.getAttribute("data-asset") ?? "");
+    const url = images.get(slotKey(img.getAttribute("data-asset") ?? ""));
     if (url) img.setAttribute("src", url);
   }
   return { html: out.body.innerHTML, extraCss: extraCss.join("\n"), findings };
@@ -156,7 +176,7 @@ export function assembleDeck({ deck, design, images }: { deck: DeckOutline; desi
   for (const [slot, url] of images) {
     const origin = imageOrigin(url);
     if (!origin) continue;
-    usable.set(slot, url);
+    usable.set(slotKey(slot), url);
     origins.add(origin);
   }
 
@@ -167,20 +187,21 @@ export function assembleDeck({ deck, design, images }: { deck: DeckOutline; desi
     const d = design.slides[slide.id];
     if (!d) {
       findings[slide.id] = [{ check: "not-designed" }];
-      sections.push(emptySection(domWindow.document, slide.id).outerHTML);
+      sections.push(`<div class="cm-cell">${emptySection(domWindow.document, slide.id).outerHTML}</div>`);
       continue;
     }
     const own: SlideFinding[] = [];
-    // תוכן שהשתנה אחרי העיצוב: ה-HTML מציג את הנוסח הקודם. במקרה כזה החוסר בטקסט צפוי, והממצא הוא stale ולא content-missing
+    const built = assembleSlide(slide, d.html, usable);
+    // תוכן שהשתנה אחרי העיצוב: ה-HTML מציג את הנוסח הקודם. במקרה כזה החוסר בטקסט צפוי, והממצא הוא stale ולא content-missing. אחרת —
+    // הטקסט שנשאר בשקופית **אחרי** ההרכבה והניקוי: טקסט שהמעצב כתב בתוך figure של גרף נמחק כשהגרף מצויר, והוא חסר בשקופית
     if (d.content_hash !== slideContentHash(slide)) own.push({ check: "stale" });
     else {
-      const missing = missingTexts(slide, d.html);
+      const missing = missingTexts(slide, built.html);
       if (missing.length) own.push({ check: "content-missing", detail: missing.map((t) => t.slice(0, 60)).join(" · ") });
     }
-    const built = assembleSlide(slide, d.html, usable);
     own.push(...built.findings);
     if (own.length) findings[slide.id] = own;
-    sections.push(built.html);
+    sections.push(`<div class="cm-cell">${built.html}</div>`);
     slideCss.push(`${d.css}\n${built.extraCss}`);
   }
 

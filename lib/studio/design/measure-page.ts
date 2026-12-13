@@ -24,6 +24,8 @@ export async function measureInPage(opts?: { largeTextPx?: number }): Promise<Me
     return cs.display !== "none" && cs.visibility !== "hidden" && el.getClientRects().length > 0;
   };
   const slideOf = (el: Element) => el.closest("section.slide") as HTMLElement;
+  // הגבולות של שקופית: התא הקבוע שלה (div.cm-cell, 1920 על 1080 — assemble.ts), ולא ה-section, שהמעצב יכול לתת לו גובה אחר
+  const frameOf = (s: HTMLElement) => (s.closest(".cm-cell") as HTMLElement | null) ?? s;
   type Rect = { left: number; top: number; right: number; bottom: number };
   type Union = Rect & { width: number; height: number };
 
@@ -48,21 +50,22 @@ export async function measureInPage(opts?: { largeTextPx?: number }): Promise<Me
   };
   // קטעי השורות של צמתי הטקסט בלבד. Range על כל תוכן האלמנט מחזיר גם את תיבת הגבול של כל אלמנט-ילד שנבחר כולו (CSSOM), למשל
   // מסגרת של span ‏inline-block, והיא אינה טקסט (שלב 2 של הניסוי: מסגרת שתלויה בכוונה 21px מחוץ לכותרת דווחה כגלישה)
+  // כל קטע נושא את האלמנט שמכיל את צומת הטקסט שלו — למדדי הדיו לפי הגופן שלו (inkRects)
   const glyphRuns = (el: Element) => {
-    const out: DOMRect[] = [];
+    const out: { rect: DOMRect; owner: Element }[] = [];
     const range = document.createRange();
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     for (let n = walker.nextNode(); n; n = walker.nextNode()) {
       if (!(n.nodeValue ?? "").trim()) continue;
       range.selectNodeContents(n);
-      for (const x of range.getClientRects()) if (x.width > 0.5 && x.height > 0.5) out.push(x);
+      for (const x of range.getClientRects()) if (x.width > 0.5 && x.height > 0.5) out.push({ rect: x, owner: n.parentElement ?? el });
     }
     return out;
   };
   // גבולות הטקסט לפי תיבות השורה (line-height), לא לפי אזור התוכן של הגופן: עם line-height צפוף אזור התוכן חורג מהשורה (נמדד:
   // 5–11px ב-64px עם 1.1), והחריגה הזו לא נראית ולא נחתכת. בלי line-height מוגדר (normal) — אזור התוכן עצמו
   const textRects = (el: Element): Rect[] | null => {
-    const rects = glyphRuns(el);
+    const rects = glyphRuns(el).map((r) => r.rect);
     if (!rects.length) return null;
     const lhRaw = getComputedStyle(el).lineHeight;
     const lh = lhRaw === "normal" ? null : parseFloat(lhRaw);
@@ -75,16 +78,29 @@ export async function measureInPage(opts?: { largeTextPx?: number }): Promise<Me
   // גבולות הדיו (הגליפים עצמם): קו הבסיס של כל קטע שורה = ראש אזור התוכן + ה-ascent של הגופן, ומעליו ומתחתיו ה-ascent וה-descent
   // של הדיו בפועל (canvas measureText). חפיפה, חיתוך ויציאה מהשקופית נמדדים לפי הדיו: מה שהעין רואה. נמדד בניסוי: "340%" ב-360px
   // עם line-height 1.05 — תיבת השורה 378px, הדיו 219px, ובלי המעבר לדיו הבדיקה דיווחה חפיפה עם השורה שמתחתיו, שלא נראית בצילום
+  // קטע של צאצא בגופן אחר (למשל <small> בתוך כותרת) נמדד במדדים של הגופן שלו, ולא של הכותרת; כשכל הטקסט באותו גופן — בדיוק כמו
+  // בניסוי: המדדים של האלמנט, על כל הטקסט שלו
   const ctx2d = document.createElement("canvas").getContext("2d");
+  const fontOf = (x: Element) => { const cs = getComputedStyle(x); return `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; };
+  const metrics = (font: string, text: string) => {
+    if (!ctx2d) return null;
+    ctx2d.font = font;
+    const m = ctx2d.measureText(text || "א");
+    return Number.isFinite(m.fontBoundingBoxAscent) && Number.isFinite(m.actualBoundingBoxAscent) ? m : null;
+  };
   const inkRects = (el: Element): Rect[] | null => {
-    const rects = glyphRuns(el);
-    if (!rects.length) return null;
-    if (!ctx2d) return textRects(el);
-    const cs = getComputedStyle(el);
-    ctx2d.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-    const m = ctx2d.measureText((el.textContent ?? "").trim() || "א");
-    if (!Number.isFinite(m.fontBoundingBoxAscent) || !Number.isFinite(m.actualBoundingBoxAscent)) return textRects(el);
-    return rects.map((x) => {
+    const runs = glyphRuns(el);
+    if (!runs.length) return null;
+    const own = fontOf(el);
+    const elMetrics = metrics(own, (el.textContent ?? "").trim());
+    if (!elMetrics) return textRects(el);
+    const byOwner = new Map<Element, TextMetrics>();
+    return runs.map(({ rect: x, owner }) => {
+      let m = elMetrics;
+      if (owner !== el && fontOf(owner) !== own) {
+        if (!byOwner.has(owner)) byOwner.set(owner, metrics(fontOf(owner), (owner.textContent ?? "").trim()) ?? elMetrics);
+        m = byOwner.get(owner) as TextMetrics;
+      }
       const base = x.top + m.fontBoundingBoxAscent;
       return { left: x.left, right: x.right, top: base - m.actualBoundingBoxAscent, bottom: base + m.actualBoundingBoxDescent };
     });
@@ -122,21 +138,24 @@ export async function measureInPage(opts?: { largeTextPx?: number }): Promise<Me
     const padLeft = box.left + parseFloat(cs.borderLeftWidth), padRight = box.right - parseFloat(cs.borderRightWidth);
     const lines = textRects(el);
     if (lines && lines.some((x) => x.left < padLeft - 1 || x.right > padRight + 1)) return true;
-    const h = el.style.height, mh = el.style.maxHeight;
-    el.style.height = "auto";
-    el.style.maxHeight = "none";
+    // הגובה הטבעי: עם important, כדי לגבור גם על height:…!important מה-CSS של העיצוב; אחר כך הערך והעדיפות המקוריים חוזרים
+    const saved = (["height", "max-height"] as const).map((prop) => [prop, el.style.getPropertyValue(prop), el.style.getPropertyPriority(prop)] as const);
+    el.style.setProperty("height", "auto", "important");
+    el.style.setProperty("max-height", "none", "important");
     const natural = el.getBoundingClientRect().height;
-    el.style.height = h;
-    el.style.maxHeight = mh;
+    for (const [prop, value, priority] of saved) {
+      if (value) el.style.setProperty(prop, value, priority);
+      else el.style.removeProperty(prop);
+    }
     const current = el.getBoundingClientRect().height;
     return natural > current + 1;
   };
-  // אב עם overflow שאינו visible, ששורות הטקסט חורגות מהתיבה שלו — הטקסט נחתך
+  // האלמנט עצמו או אב שלו עם overflow שאינו visible, שהדיו של הטקסט חורג מהתיבה שלו — הטקסט נחתך
   const clippedBy = (el: Element) => {
     const s = slideOf(el);
     const tr = inkRect(el);
     if (!tr) return null;
-    for (let p = el.parentElement; p && p !== s; p = p.parentElement) {
+    for (let p: Element | null = el; p && p !== s; p = p.parentElement) {
       const cs = getComputedStyle(p);
       if (cs.overflowX === "visible" && cs.overflowY === "visible") continue;
       const pr = p.getBoundingClientRect();
@@ -190,12 +209,18 @@ export async function measureInPage(opts?: { largeTextPx?: number }): Promise<Me
     return { bg };
   };
 
+  // שקיפות של אב מחלישה גם את הטקסט וגם רקע שבתוך אותה קבוצה, והחישוב כאן לא מרכיב אותה — אז הניגודיות "לא נבדקה", ולא "עברה"
+  const ancestorOpacity = (el: Element) => {
+    for (let p = el.parentElement; p; p = p.parentElement) if (parseFloat(getComputedStyle(p).opacity) < 1) return true;
+    return false;
+  };
+
   const loadedFaces: { family: string; weight: string; status: string }[] = [];
   for (const f of document.fonts) loadedFaces.push({ family: f.family.replace(/^['"]|['"]$/g, ""), weight: f.weight, status: f.status });
 
   const report: MeasureReport = { slides: [], fonts: [] };
   for (const s of slides) {
-    const sr = s.getBoundingClientRect();
+    const sr = frameOf(s).getBoundingClientRect();
     const rel = (r: Rect | DOMRect | null): Box | null => (r ? { x: r1(r.left - sr.left), y: r1(r.top - sr.top), w: r1(r.right - r.left), h: r1(r.bottom - r.top) } : null);
     const els = [...s.querySelectorAll<HTMLElement>("*")].filter((el) => isTextEl(el) && visible(el));
     const texts: TextMeasure[] = [];
@@ -206,7 +231,8 @@ export async function measureInPage(opts?: { largeTextPx?: number }): Promise<Me
       const fg = parseColor(cs.color);
       const size = parseFloat(cs.fontSize);
       let contrast: Contrast = { status: "unchecked", reason: "no text rect" };
-      if (tr && fg) {
+      if (tr && fg && ancestorOpacity(el)) contrast = { status: "unchecked", reason: "ancestor opacity" };
+      else if (tr && fg) {
         const pts = [[(tr.left + tr.right) / 2, (tr.top + tr.bottom) / 2], [tr.left + 4, tr.top + 4], [tr.right - 4, tr.bottom - 4]];
         let worst: { ratio: number } | null = null;
         let unchecked: string | null = null;

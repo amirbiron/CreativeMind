@@ -52,7 +52,14 @@ try {
   ok(true, "הדוח של המדידה הגיע מה-iframe — הסקריפט כפי ש-Next מקמפל אותו רץ בתוך המסמך");
 
   const frame = page.frameLocator('iframe[title="תצוגת השקופית"]');
-  const img = await frame.locator(`img[data-asset="${ASSET}"]`).evaluate((el) => ({ src: el.getAttribute("src"), loaded: el.complete && el.naturalWidth > 0 }));
+  // המדידה מחכה לגופנים, לא לתמונה — ולכן ממתינים לטעינה שלה (או לכישלון, עם תקרה של 10 שניות) לפני הבדיקה
+  const img = await frame.locator(`img[data-asset="${ASSET}"]`).evaluate((el) => new Promise((resolve) => {
+    const done = () => resolve({ src: el.getAttribute("src"), loaded: el.complete && el.naturalWidth > 0 });
+    if (el.complete) return done();
+    el.addEventListener("load", done, { once: true });
+    el.addEventListener("error", done, { once: true });
+    setTimeout(done, 10_000);
+  }));
   ok(img.loaded && img.src?.startsWith(`http://127.0.0.1:${FAKE_PORT}/storage/v1/object/sign/creative-assets/`), `התמונה של הנכס נטענת בתוך ה-iframe מהקישור החתום (${JSON.stringify(img)})`);
   const families = await frame.locator("body").evaluate(async () => { await document.fonts.ready; return [...new Set([...document.fonts].filter((f) => f.status === "loaded").map((f) => f.family.replace(/['"]/g, "")))]; });
   ok(families.includes("Heebo") || families.includes("Frank Ruhl Libre"), `הגופנים של הכיוון נטענים בתוך ה-iframe (${families.join(", ")})`);

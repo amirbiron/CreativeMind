@@ -20,6 +20,9 @@ export type DeckDesign = { v: 1; direction: Direction; direction_hash: string; c
 
 /**
  * ממצא של ההרכבה על שקופית (assemble.ts, שלב 3א) — מה שהשרת רואה בלי לרנדר: לא עוצבה, התוכן השתנה אחרי העיצוב, טקסט חסר, תמונה בלי
- * נכס, גרף בלי בלוק נתונים. כאן ולא ב-assemble.ts, כי העורך מציג אותם וההרכבה נשענת על jsdom
+ * נכס, גרף בלי בלוק נתונים, בלוק נתונים בלי גרף, וגרף שצויר אחרת מה-spec (רק הסדרה הראשונה, סוג אחר, הדגשה שלא קיימת). כאן ולא ב-assemble.ts, כי העורך מציג אותם וההרכבה נשענת על jsdom
  */
-export type SlideFinding = { check: "not-designed" | "stale" | "content-missing" | "unknown-asset" | "chart"; detail?: string };
+export type SlideFinding = {
+  check: "not-designed" | "stale" | "content-missing" | "unknown-asset" | "chart" | "chart-missing" | "chart-series" | "chart-type" | "chart-highlight";
+  detail?: string;
+};
