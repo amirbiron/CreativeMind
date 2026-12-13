@@ -11,3 +11,5 @@ out/spike/_discarded/**/*.jpg
 # שלב 2: תמונות של ריצות שנפסלו לא נכנסות (ההסבר ב-NOTE.md של כל ריצה)
 out/full/_discarded/**/*.png
 out/full/_discarded/**/*.jpg
+# קובץ PowerPoint של ריצה שנפסלה: כבד (גופנים מוטמעים) ולא נחוץ. ה-JSON וה-NOTE.md נשמרים
+out/full/_discarded/**/*.pptx

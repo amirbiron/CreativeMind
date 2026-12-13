@@ -278,7 +278,10 @@ fs.mkdirSync(OUT, { recursive: true });
 
 // ה-Architect לכל המצגות במקביל, ואז הבדיקה שלו
 const decks = Object.fromEntries(await Promise.all(run.map(async (k) => [k, await architect(k, DECKS[k], OUT)])));
-writeJson(path.join(OUT, "architect-check.json"), run.map((k) => architectCheck(k, DECKS[k], decks[k])));
+// ריצה על חלק מהמצגות מחליפה רק את הרשומות שלהן, ומשאירה את בדיקת ה-Architect של השאר
+const checkFile = path.join(OUT, "architect-check.json");
+const prevChecks = fs.existsSync(checkFile) ? readJson(checkFile).filter((c) => !run.includes(c.deck)) : [];
+writeJson(checkFile, [...prevChecks, ...run.map((k) => architectCheck(k, DECKS[k], decks[k]))].sort((a, b) => Object.keys(DECKS).indexOf(a.deck) - Object.keys(DECKS).indexOf(b.deck)));
 if (UNTIL === "architect") process.exit(0);
 
 const browser = await chromium.launch();

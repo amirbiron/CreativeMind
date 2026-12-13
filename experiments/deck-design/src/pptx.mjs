@@ -194,7 +194,8 @@ export async function analyzePptx(buffer, content, expectedStrings) {
     const textShapes = shapes.filter((s) => [...s.getElementsByTagNameNS(A_NS, "t")].some((t) => t.textContent.trim()));
     const pics = doc.getElementsByTagName("p:pic").length;
     const paras = [...doc.getElementsByTagNameNS(A_NS, "p")].map((p) => {
-      const text = [...p.getElementsByTagNameNS(A_NS, "t")].map((t) => t.textContent).join("");
+      // a:br הוא מעבר שורה בתוך הפסקה: נספר כרווח, כמו שבירת שורה ב-HTML
+      const text = [...p.getElementsByTagNameNS(A_NS, "*")].filter((n) => n.localName === "t" || n.localName === "br").map((n) => (n.localName === "br" ? " " : n.textContent)).join("");
       const pPr = [...p.childNodes].find((c) => c.localName === "pPr");
       return { text, rtl: pPr?.getAttribute("rtl") === "1", algn: pPr?.getAttribute("algn") ?? null };
     }).filter((p) => p.text.trim());
@@ -204,11 +205,18 @@ export async function analyzePptx(buffer, content, expectedStrings) {
     const expected = expectedStrings(content.slides[i]);
     // טקסט שנשבר לשורות נפרדות (a:br) או לתיבות נפרדות עדיין נחשב — משווים בלי רווחים
     const found = expected.filter((s) => allTextNoSpace.includes(norm(s).replace(/\s/g, "")));
+    // ועם רווחים: ההשוואה בלי רווחים לא יכולה לתפוס רווח שנעלם בין מילים ("הלומדותעד", שלב 2). גבול בין פסקאות או תיבות
+    // מותר בכל מקום (גם "הייעודי" ו-"," בתיבות נפרדות), אבל רווח בטקסט הצפוי חייב להיות רווח או גבול, לא כלום
+    const SEP = "\u0001";
+    const joined = paras.map((p) => norm(p.text)).join(SEP);
+    const spaced = (str) => new RegExp([...norm(str)].map((c) => (/\s/.test(c) ? `[\\s${SEP}]+` : `${c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}${SEP}?`)).join(""), "u");
+    const exact = expected.filter((s) => spaced(s).test(joined));
     const algn = {};
     for (const p of heb) algn[p.algn ?? "(none=left)"] = (algn[p.algn ?? "(none=left)"] ?? 0) + 1;
     slides.push({
       slide: i + 1, textBoxes: textShapes.length, pictures: pics,
       expectedTexts: expected.length, editableTexts: found.length, missingAsText: expected.filter((s) => !found.includes(s)).map((s) => s.slice(0, 40)),
+      exactTexts: exact.length, spaceLost: found.filter((s) => !exact.includes(s)).map((s) => s.slice(0, 60)),
       hebrewParagraphs: heb.length, hebrewRtl: heb.filter((p) => p.rtl).length, hebrewAlign: algn,
     });
   }

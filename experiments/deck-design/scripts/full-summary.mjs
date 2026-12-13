@@ -29,7 +29,7 @@ for (const deck of ["investor", "cafe", "training"]) {
     final: rounds.final, rounds: rounds.rounds.map((r) => ({ version: r.version, critic: r.critic, flagged: r.flagged, replaced: r.replaced ?? 0, stop: r.stop ?? null, isolationOk: r.isolation ? r.isolation.every((x) => x.ok) : null })),
     perVersion,
     export: {
-      editable: px.analysis.slides.map((s) => `${s.editableTexts}/${s.expectedTexts}`), rtl: px.analysis.slides.map((s) => `${s.hebrewRtl}/${s.hebrewParagraphs}`),
+      editable: px.analysis.slides.map((s) => `${s.editableTexts}/${s.expectedTexts}`), exactSpaces: px.analysis.slides.map((s) => `${s.exactTexts}/${s.expectedTexts}`), spaceLost: px.analysis.slides.flatMap((s) => s.spaceLost.map((t) => `${s.slide}: ${t}`)), rtl: px.analysis.slides.map((s) => `${s.hebrewRtl}/${s.hebrewParagraphs}`),
       pictures: px.analysis.slides.map((s) => s.pictures), fonts: px.analysis.embeddedFontFiles, fontNames: px.analysis.embeddedFontNames, notes: px.analysis.notesSlides, log: px.log,
     },
   };

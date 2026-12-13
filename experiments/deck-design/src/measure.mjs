@@ -41,10 +41,21 @@ export async function measureInPage(opts) {
   };
   // גבולות הטקסט לפי תיבות השורה (line-height), לא לפי אזור התוכן של הגופן: עם line-height צפוף אזור התוכן חורג מהשורה
   // (נמדד: 5–11px ב-64px עם 1.1), והחריגה הזו לא נראית ולא נחתכת. בלי line-height מוגדר (normal) — אזור התוכן עצמו
-  const textRects = (el) => {
+  // קטעי השורות של צמתי הטקסט בלבד. Range על כל תוכן האלמנט מחזיר גם את תיבת הגבול של כל אלמנט-ילד שנבחר כולו (CSSOM),
+  // למשל מסגרת של span ‏inline-block, והיא אינה טקסט (שלב 2, הדרכה שקופית 1: מסגרת שתלויה בכוונה 21px מחוץ לכותרת דווחה כגלישה)
+  const glyphRuns = (el) => {
+    const out = [];
     const range = document.createRange();
-    range.selectNodeContents(el);
-    const rects = [...range.getClientRects()].filter((x) => x.width > 0.5 && x.height > 0.5);
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      if (!n.nodeValue.trim()) continue;
+      range.selectNodeContents(n);
+      for (const x of range.getClientRects()) if (x.width > 0.5 && x.height > 0.5) out.push(x);
+    }
+    return out;
+  };
+  const textRects = (el) => {
+    const rects = glyphRuns(el);
     if (!rects.length) return null;
     const lhRaw = getComputedStyle(el).lineHeight;
     const lh = lhRaw === "normal" ? null : parseFloat(lhRaw);
@@ -60,9 +71,7 @@ export async function measureInPage(opts) {
   // המעבר לדיו הבדיקה דיווחה חפיפה עם השורה שמתחתיו, שלא נראית בצילום.
   const ctx2d = document.createElement("canvas").getContext("2d");
   const inkRects = (el) => {
-    const range = document.createRange();
-    range.selectNodeContents(el);
-    const rects = [...range.getClientRects()].filter((x) => x.width > 0.5 && x.height > 0.5);
+    const rects = glyphRuns(el);
     if (!rects.length) return null;
     const cs = getComputedStyle(el);
     ctx2d.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
@@ -102,12 +111,17 @@ export async function measureInPage(opts) {
   };
   const outOfSlide = (rect, s) =>
     rect.left < s.left - 1 || rect.top < s.top - 1 || rect.right > s.right + 1 || rect.bottom > s.bottom + 1;
-  // גלישה של האלמנט עצמו: הגובה הטבעי (height:auto, max-height:none) גדול מהגובה שקיבל, או רוחב התוכן גדול מהרוחב.
-  // לא scrollHeight: הוא כולל את חריגת אזור התוכן של הגופן גם כשהגובה אוטומטי (false positive שנמדד). אלמנט inline לא מגביל
+  // גלישה של האלמנט עצמו: הגובה הטבעי (height:auto, max-height:none) גדול מהגובה שקיבל, או קטעי השורות של הטקסט חורגים
+  // לרוחב מתיבת הריפוד שלו. לא scrollHeight: הוא כולל את חריגת אזור התוכן של הגופן גם כשהגובה אוטומטי (false positive שנמדד).
+  // ולא scrollWidth: הוא כולל גם צאצא ממוקם (absolute), כמו קו קישוט ב-::before שהמעצב שם בכוונה מחוץ לתיבה (שלב 2, הדרכה
+  // שקופית 4: דווחה גלישה שלא קיימת). אלמנט inline לא מגביל
   const ownOverflow = (el) => {
     const cs = getComputedStyle(el);
     if (cs.display === "inline" || cs.display === "contents") return false;
-    if (el.scrollWidth > el.clientWidth + 1 && cs.overflowX !== "visible") return true;
+    const box = el.getBoundingClientRect();
+    const padLeft = box.left + parseFloat(cs.borderLeftWidth), padRight = box.right - parseFloat(cs.borderRightWidth);
+    const lines = textRects(el);
+    if (lines && lines.some((x) => x.left < padLeft - 1 || x.right > padRight + 1)) return true;
     const h = el.style.height, mh = el.style.maxHeight;
     el.style.height = "auto";
     el.style.maxHeight = "none";
@@ -115,7 +129,7 @@ export async function measureInPage(opts) {
     el.style.height = h;
     el.style.maxHeight = mh;
     const current = el.getBoundingClientRect().height;
-    return natural > current + 1 || el.scrollWidth > el.clientWidth + 1;
+    return natural > current + 1;
   };
   // אב עם overflow שאינו visible, ששורות הטקסט חורגות מהתיבה שלו — הטקסט נחתך
   const clippedBy = (el) => {

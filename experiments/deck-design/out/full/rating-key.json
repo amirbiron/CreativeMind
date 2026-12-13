@@ -1,0 +1,232 @@
+{
+  "5dd17090ba": {
+    "deck": "investor",
+    "slide": 1,
+    "version": "both",
+    "note": "unchanged"
+  },
+  "369c2434ec": {
+    "deck": "investor",
+    "slide": 2,
+    "version": "v0"
+  },
+  "6495cfe3cd": {
+    "deck": "investor",
+    "slide": 2,
+    "version": "v2"
+  },
+  "d167b2435a": {
+    "deck": "investor",
+    "slide": 3,
+    "version": "both",
+    "note": "unchanged"
+  },
+  "c66a2e8894": {
+    "deck": "investor",
+    "slide": 4,
+    "version": "both",
+    "note": "unchanged"
+  },
+  "cb61a3b7f1": {
+    "deck": "investor",
+    "slide": 5,
+    "version": "v0"
+  },
+  "c771f80268": {
+    "deck": "investor",
+    "slide": 5,
+    "version": "v2"
+  },
+  "0e510b7402": {
+    "deck": "investor",
+    "slide": 6,
+    "version": "v0"
+  },
+  "7728f2f0d8": {
+    "deck": "investor",
+    "slide": 6,
+    "version": "v2"
+  },
+  "0a4fd3b041": {
+    "deck": "investor",
+    "slide": 7,
+    "version": "v0"
+  },
+  "59bc6f6d00": {
+    "deck": "investor",
+    "slide": 7,
+    "version": "v2"
+  },
+  "56d2529be3": {
+    "deck": "investor",
+    "slide": 8,
+    "version": "v0"
+  },
+  "c134a06852": {
+    "deck": "investor",
+    "slide": 8,
+    "version": "v2"
+  },
+  "03b5b1f5df": {
+    "deck": "investor",
+    "slide": "all",
+    "version": "v2",
+    "note": "contact sheet"
+  },
+  "2ff5b4b050": {
+    "deck": "cafe",
+    "slide": 1,
+    "version": "v0"
+  },
+  "59b6026306": {
+    "deck": "cafe",
+    "slide": 1,
+    "version": "v2"
+  },
+  "69ffb4ccd7": {
+    "deck": "cafe",
+    "slide": 2,
+    "version": "v0"
+  },
+  "074e78f9fc": {
+    "deck": "cafe",
+    "slide": 2,
+    "version": "v2"
+  },
+  "bead30a3be": {
+    "deck": "cafe",
+    "slide": 3,
+    "version": "v0"
+  },
+  "c7d7f40faa": {
+    "deck": "cafe",
+    "slide": 3,
+    "version": "v2"
+  },
+  "22ef21b937": {
+    "deck": "cafe",
+    "slide": 4,
+    "version": "v0"
+  },
+  "af43cc2521": {
+    "deck": "cafe",
+    "slide": 4,
+    "version": "v2"
+  },
+  "86c43ffef5": {
+    "deck": "cafe",
+    "slide": 5,
+    "version": "v0"
+  },
+  "4637f1f848": {
+    "deck": "cafe",
+    "slide": 5,
+    "version": "v2"
+  },
+  "9010936406": {
+    "deck": "cafe",
+    "slide": 6,
+    "version": "v0"
+  },
+  "914cafb550": {
+    "deck": "cafe",
+    "slide": 6,
+    "version": "v2"
+  },
+  "02aca1b930": {
+    "deck": "cafe",
+    "slide": 7,
+    "version": "both",
+    "note": "unchanged"
+  },
+  "98680de29c": {
+    "deck": "cafe",
+    "slide": 8,
+    "version": "v0"
+  },
+  "147e9c50be": {
+    "deck": "cafe",
+    "slide": 8,
+    "version": "v2"
+  },
+  "cb121ac4b9": {
+    "deck": "cafe",
+    "slide": "all",
+    "version": "v2",
+    "note": "contact sheet"
+  },
+  "2a2e10a074": {
+    "deck": "training",
+    "slide": 1,
+    "version": "v0"
+  },
+  "4308f8d21e": {
+    "deck": "training",
+    "slide": 1,
+    "version": "v2"
+  },
+  "da68ac209e": {
+    "deck": "training",
+    "slide": 2,
+    "version": "v0"
+  },
+  "1cecb26b82": {
+    "deck": "training",
+    "slide": 2,
+    "version": "v2"
+  },
+  "031eb0989d": {
+    "deck": "training",
+    "slide": 3,
+    "version": "both",
+    "note": "unchanged"
+  },
+  "ecd31ba45b": {
+    "deck": "training",
+    "slide": 4,
+    "version": "v0"
+  },
+  "d348887b63": {
+    "deck": "training",
+    "slide": 4,
+    "version": "v2"
+  },
+  "61e257bd4d": {
+    "deck": "training",
+    "slide": 5,
+    "version": "both",
+    "note": "unchanged"
+  },
+  "148f67c6a8": {
+    "deck": "training",
+    "slide": 6,
+    "version": "v0"
+  },
+  "e6bf0581ea": {
+    "deck": "training",
+    "slide": 6,
+    "version": "v2"
+  },
+  "8167d63aeb": {
+    "deck": "training",
+    "slide": 7,
+    "version": "both",
+    "note": "unchanged"
+  },
+  "83851f60c9": {
+    "deck": "training",
+    "slide": 8,
+    "version": "v0"
+  },
+  "93a49bbe9d": {
+    "deck": "training",
+    "slide": 8,
+    "version": "v2"
+  },
+  "c568efd698": {
+    "deck": "training",
+    "slide": "all",
+    "version": "v2",
+    "note": "contact sheet"
+  }
+}

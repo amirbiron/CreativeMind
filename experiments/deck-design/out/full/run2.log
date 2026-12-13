@@ -8,3 +8,11 @@
 [llm] visual-critic/training/critique-v1 a1: 25139ms, in 25834 out 1990 (reasoning 224), $0.0845 ok
 [llm] visual-critic/investor/critique-v1 a1: 21822ms, in 26346 out 1778 (reasoning 97), $0.0836 ok
 [llm] slide-designer/training/fix-2 a1: 26489ms, in 9548 out 2308 (reasoning 229), $0.0430 ok
+[llm] slide-designer/cafe/fix-2 a1: 35865ms, in 10087 out 3148 (reasoning 292), $0.0527 ok
+[llm] slide-designer/investor/fix-2 a1: 30229ms, in 9322 out 2568 (reasoning 496), $0.0450 ok
+[llm] visual-critic/training/critique-v2 a1: 22687ms, in 25846 out 1901 (reasoning 213), $0.0836 ok
+[training] done: final v2
+[llm] visual-critic/cafe/critique-v2 a1: 21564ms, in 26290 out 1794 (reasoning 136), $0.0837 ok
+[cafe] done: final v2
+[llm] visual-critic/investor/critique-v2 a1: 32807ms, in 26216 out 2138 (reasoning 181), $0.0869 ok
+[investor] done: final v2

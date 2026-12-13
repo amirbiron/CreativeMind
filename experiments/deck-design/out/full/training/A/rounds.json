@@ -1,0 +1,123 @@
+{
+  "final": "v2",
+  "rounds": [
+    {
+      "version": "v0",
+      "critic": 3,
+      "flagged": 5,
+      "replaced": 5,
+      "isolation": [
+        {
+          "slide": 1,
+          "fixed": true,
+          "pixels": "diff (874, 286, 1837, 557) 37381",
+          "ok": true
+        },
+        {
+          "slide": 2,
+          "fixed": true,
+          "pixels": "diff (104, 510, 409, 651) 8336",
+          "ok": true
+        },
+        {
+          "slide": 3,
+          "fixed": false,
+          "pixels": "same",
+          "ok": true
+        },
+        {
+          "slide": 4,
+          "fixed": true,
+          "pixels": "diff (201, 404, 1196, 631) 42273",
+          "ok": true
+        },
+        {
+          "slide": 5,
+          "fixed": false,
+          "pixels": "same",
+          "ok": true
+        },
+        {
+          "slide": 6,
+          "fixed": true,
+          "pixels": "diff (500, 620, 1490, 805) 29063",
+          "ok": true
+        },
+        {
+          "slide": 7,
+          "fixed": false,
+          "pixels": "same",
+          "ok": true
+        },
+        {
+          "slide": 8,
+          "fixed": true,
+          "pixels": "diff (1285, 370, 1737, 799) 320",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "version": "v1",
+      "critic": 3,
+      "flagged": 4,
+      "replaced": 4,
+      "isolation": [
+        {
+          "slide": 1,
+          "fixed": false,
+          "pixels": "same",
+          "ok": true
+        },
+        {
+          "slide": 2,
+          "fixed": true,
+          "pixels": "diff (405, 183, 1694, 703) 14374",
+          "ok": true
+        },
+        {
+          "slide": 3,
+          "fixed": false,
+          "pixels": "same",
+          "ok": true
+        },
+        {
+          "slide": 4,
+          "fixed": true,
+          "pixels": "diff (275, 340, 1816, 774) 64186",
+          "ok": true
+        },
+        {
+          "slide": 5,
+          "fixed": false,
+          "pixels": "same",
+          "ok": true
+        },
+        {
+          "slide": 6,
+          "fixed": true,
+          "pixels": "diff (500, 338, 1816, 805) 63113",
+          "ok": true
+        },
+        {
+          "slide": 7,
+          "fixed": false,
+          "pixels": "same",
+          "ok": true
+        },
+        {
+          "slide": 8,
+          "fixed": true,
+          "pixels": "diff (471, 646, 1737, 862) 26261",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "version": "v2",
+      "critic": 3.5,
+      "flagged": 4,
+      "stop": "max rounds"
+    }
+  ]
+}

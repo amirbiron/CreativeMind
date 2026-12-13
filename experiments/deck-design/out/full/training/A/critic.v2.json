@@ -1,0 +1,128 @@
+{
+  "deck": {
+    "score": 3.5,
+    "sameness_he": "רקע הנייר, הטיפוגרפיה והמסגרות חדות־הפינה יוצרים שפה אחידה, אבל בשקפים 2–5 המבט פוגש שוב ושוב כותרת מימין ומלבן אדום במרכז הגובה. בשקפים 3 ו־4 הקו והחותמת לא תמיד מחוברים לפעולה, ולכן המלבן נקרא לפעמים כתיבת הדגשה כללית ולא כחלק מיומן תפעולי.",
+    "rhythm_he": "שקף 5 מייצר שיא מובחן, ואחריו שקף 6 מוריד את העוצמה אך גם מאבד את מוקד המסירה. בשקף 8 השיא חוזר דרך הגדלת הפעולה הראשונה, אבל שתי פעולות התרגול הנוספות נראות כמעט כהערות מתחתיה.",
+    "weakest": [
+      {
+        "slide_id": "sl_c60ba9",
+        "why_he": "הדיווח נראה כמשפט ממוסגר שמרחף בנפרד מהטקסט, ולא כפעולה שמזהים ברגע החלטה."
+      },
+      {
+        "slide_id": "sl_a5ea14",
+        "why_he": "שורות המסירה נראות כרשימת נהלים. אין מבנה חזותי שמוביל את המחליף ממה שכבר נבדק אל מה שדורש המשך."
+      }
+    ]
+  },
+  "slides": [
+    {
+      "slide_id": "sl_d570cc",
+      "score": 4,
+      "pass": true,
+      "issues": [
+        {
+          "type": "fit",
+          "severity": "minor",
+          "observation_he": "המילה ״מתועדת״ נשארת לבדה בשורה האחרונה, כך שפסקת המשנה מסתיימת בשבר במקום בצירוף אחד.",
+          "fix_en": "Widen the supporting text block to the left or rebalance its line breaks so the final phrase stays together, preserving the right edge and body size."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_74825e",
+      "score": 3,
+      "pass": false,
+      "issues": [
+        {
+          "type": "hierarchy",
+          "severity": "major",
+          "observation_he": "חותמת 2FA מושכת את העין, אבל ההבדל בין צעדי הפתיחה לבין מועד השלמת הלומדות נשען בעיקר על המרחק בציר. בקצה השמאלי אין סימון שמבדיל אותו בבירור מתחנת ביניים.",
+          "fix_en": "Visually group the early milestones on the right and give the learning endpoint a distinct terminal mark and a clear gap. Give the existing deadline phrase in the title a matching dark typographic emphasis without duplicating or moving it."
+        },
+        {
+          "type": "fit",
+          "severity": "minor",
+          "observation_he": "קו אנכי מבודד אחרי נקודת הסיום נראה כמו סמן עריכה שנשאר בכותרת.",
+          "fix_en": "Remove the isolated vertical mark from the title area and verify that the RTL sentence ends with its period."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_f0aa14",
+      "score": 4,
+      "pass": true,
+      "issues": [
+        {
+          "type": "fit",
+          "severity": "minor",
+          "observation_he": "השבירה בתוך ״שיחת טלפון״ מפרקת את שם הערוץ דווקא בתוך החותמת שאמורה לעזור לזהות אותו במהירות.",
+          "fix_en": "Rebalance the line break inside the stamp so the phone-call phrase stays together; widen the stamp within its column if needed rather than shrinking the text."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_c60ba9",
+      "score": 2,
+      "pass": false,
+      "issues": [
+        {
+          "type": "focal",
+          "severity": "major",
+          "observation_he": "המסגרת האדומה עוטפת משפט שלם, וקו הרישום מחובר רק משמאלה. המבט מזהה משפט מודגש, אבל לא נקודת דיווח ברורה במסלול שמתחיל מימין.",
+          "fix_en": "Bring the existing reporting line into the same RTL composition as the upper record. Run a short ledger rule in from the right and end it at a compact action stamp around the existing bold control phrase. Keep the rest of the sentence in its original reading order, outside the stamp, without adding mock-message copy."
+        },
+        {
+          "type": "fit",
+          "severity": "minor",
+          "observation_he": "בדיקת הגלישה סימנה את span#10, אך בתצלום כל הטקסט גלוי, ללא חיתוך או חפיפה, ולכן הסימון אינו חוסם. כן נותרת המילה ״מאושר״ לבדה בסוף הפסקה הראשונה.",
+          "fix_en": "Widen the upper text area to the left enough to keep the final phrase together, retain its right inset, and rerun the overflow check."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_474668",
+      "score": 5,
+      "pass": true,
+      "issues": []
+    },
+    {
+      "slide_id": "sl_a5ea14",
+      "score": 2,
+      "pass": false,
+      "issues": [
+        {
+          "type": "hierarchy",
+          "severity": "major",
+          "observation_he": "החותמת מסמנת את מועד ההעברה, אבל שלושת רכיבי המסירה נדחסים לשורה מודגשת אחת. אין נקודת עיגון חזותית לפריט שדורש המשך.",
+          "fix_en": "Set the existing handoff copy as one compact ledger record. Use the existing handoff label as its fixed header and give the status, risks, and contacts phrases distinct aligned field positions using spacing and rules. Give the status and risks area the most room, preserve the copy order, and keep the treatment monochrome."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_8d17dd",
+      "score": 4,
+      "pass": true,
+      "issues": [
+        {
+          "type": "hierarchy",
+          "severity": "minor",
+          "observation_he": "כל משפט החירום מקבל כמעט אותו משקל. המסגרת מבליטה את המצב, אבל בתוך החותמת השיחה המיידית אינה מובחנת מהפעלת הנוהל.",
+          "fix_en": "Give the existing immediate-call phrase the strongest weight within the stamp and set the rest of the sentence one weight lower, preserving its wording and order."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_d5c9ee",
+      "score": 3,
+      "pass": false,
+      "issues": [
+        {
+          "type": "hierarchy",
+          "severity": "major",
+          "observation_he": "פתיחת הכרטיס נקלטת מיד, אבל הפער בקנה המידה והקווים הקצרים מתחת לחותמת גורמים לשתי הפעולות האחרות להיראות כהערות משניות, לא כפריטי תרגול שצריך לבדוק.",
+          "fix_en": "Build one three-entry checklist in the current reading order using a shared checkbox column and consistent entry spacing. Keep ticket opening as the only red stamp and the largest entry, but tighten its box and give the two lower entries more width so the final phrase stays together."
+        }
+      ]
+    }
+  ]
+}

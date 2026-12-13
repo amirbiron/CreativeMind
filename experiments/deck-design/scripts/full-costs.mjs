@@ -10,12 +10,11 @@ const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..")
 const OUT = path.join(ROOT, "out", "full");
 const calls = fs.readFileSync(path.join(OUT, "calls.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l));
 const repeatable = (p) => /^(critique-v\d|fix-\d)$/.test(p);
-// תחילת הריצה התקפה: הביקורת האחרונה של v0 בכל מצגת. ביקורת/תיקון לפני הזמן הזה שייכים לריצה שנפסלה — גם אם לא חזרו
-// בריצה התקפה (למשל תיקון שני שלא היה בה צורך)
+// תחילת הריצה התקפה, לכל מצגת בנפרד: הביקורת האחרונה של v0 שלה. ביקורת/תיקון של אותה מצגת לפני הזמן הזה שייכים לריצה
+// שנפסלה — גם אם לא חזרו בריצה התקפה (למשל תיקון שני שלא היה בה צורך). לכל מצגת זמן משלה, כי ריצה 2 נפסלה רק במצגת המשקיעים
 const lastV0 = {};
 for (const c of calls) if (c.ok && c.phase === "critique-v0") lastV0[c.arm] = c.ts;
-const restart = Object.values(lastV0).sort()[0] ?? "";
-const status = calls.map((c) => (!c.ok ? "failed" : repeatable(c.phase) && c.ts < restart ? "discarded" : "kept"));
+const status = calls.map((c) => (!c.ok ? "failed" : repeatable(c.phase) && c.ts < (lastV0[c.arm] ?? "") ? "discarded" : "kept"));
 const kind = (c) => (c.role === "architect" ? "Architect" : c.role === "art-director" ? "Art Director" : c.role === "image" ? "תמונות" : c.phase === "design" ? "עיצוב" : c.role === "visual-critic" ? "ביקורת" : "תיקון");
 const sum = (xs, k) => xs.reduce((s, x) => s + (x[k] ?? 0), 0);
 

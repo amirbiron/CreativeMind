@@ -53,6 +53,11 @@ test("בידוד דו-כיווני: קטעים לטיניים ומספריים",
   assert.deepEqual(iso("עונים לכל הודעת WhatsApp, גם ב-23:00"), ["WhatsApp", "23:00"]);
   assert.deepEqual(iso("₪1,250,000 בשנה"), ["₪1,250,000"]);
   assert.deepEqual(iso("Make או Zapier"), ["Make", "Zapier"]);
+  // רווח מצטרף לבידוד רק אחרי אות לטינית, כמו בטקסט רגיל (בדיקת הדפדפן: tests/bidi.browser.test.mjs)
+  assert.deepEqual(iso("רבעון 4, 2025"), ["4", "2025"]);
+  assert.deepEqual(iso("שלבים 1, 2, 3"), ["1", "2", "3"]);
+  assert.deepEqual(iso("היעד: Q4 2026"), ["Q4 2026"]);
+  assert.deepEqual(iso("חבילת 4G LTE"), ["4G LTE"]);
 });
 
 test("CSS לא יוצר טקסט: content רק ריק (החלטה אחרי ה-Spike)", () => {

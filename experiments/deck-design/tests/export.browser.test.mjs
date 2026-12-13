@@ -42,3 +42,35 @@ test("pseudo-element ב-grid מימין לשמאל יוצא בצד ימין, ו�
   // ‏ol ממוספר היה יוצא עם buAutoNum
   assert.ok(!/buAutoNum/.test(xml), "the grid list was exported as an auto-numbered PowerPoint list");
 });
+
+/**
+ * רווח בין טקסט לאלמנט שכן (שלב 2: ‏"הלומדות עד" יצא "הלומדותעד", ‏"680,400 דולר" יצא "680,400דולר"). dom-to-pptx חותך רווח
+ * בתחילת הילד הראשון ובסוף הילד האחרון של כל אלמנט, גם של אלמנט inline. העטיפה שלנו (span[data-cm=t]) הפכה רווח שהיה בין שני
+ * אחים לרווח בקצה העטיפה, והוא נחתך. השקופית נבנית דרך mergeSlide בזרוע A, כמו בריצה האמיתית.
+ */
+import { mergeSlide } from "../src/merge.mjs";
+
+test("רווח בין טקסט לאלמנט שכן נשמר בקובץ ה-PowerPoint", async () => {
+  const html = `<section class="slide" data-slide="sl_w"><h1 class="h">ומשלימים את הלומדות <span class="d">עד סוף השבוע</span></h1><p class="p1"><span>עלה ל־</span><span>680,400 <span class="c">דולר</span></span> בתוך שנה</p><p class="p2">שלום <b>עולם</b> והמשך</p></section>`;
+  const merged = mergeSlide({ html, slide: { id: "sl_w", blocks: [] }, assets: {}, arm: "A" });
+  const wsDeck = {
+    tokens: { "--c-bg": "#ffffff", "--c-text": "#111111", "--f-display": "Heebo", "--f-text": "Heebo" },
+    sharedCss: `.h{position:absolute;top:80px;right:100px;margin:0;font-size:60px}.d{display:inline-block;padding-left:28px}
+      .p1{position:absolute;top:300px;right:100px;margin:0;font-size:40px}.c{font-size:30px}
+      .p2{position:absolute;top:500px;right:100px;margin:0;font-size:40px}`,
+    slides: [{ id: "sl_w", html: merged.html, css: "", extraCss: merged.extraCss }],
+  };
+  const browser = await chromium.launch();
+  let xml;
+  try {
+    const r = await exportPptx(browser, wsDeck, { rtlFix: true });
+    xml = await (await JSZip.loadAsync(r.buffer)).file("ppt/slides/slide1.xml").async("string");
+  } finally {
+    await browser.close();
+  }
+  const paras = [...xml.matchAll(/<a:p>[\s\S]*?<\/a:p>/g)].map((m) => [...m[0].matchAll(/<a:t>([^<]*)<\/a:t>|<a:br\/>/g)].map((t) => t[1] ?? " ").join(""));
+  const all = paras.join(" ").replace(/\s+/g, " ");
+  for (const phrase of ["הלומדות עד סוף", "680,400 דולר", "דולר בתוך שנה", "שלום עולם והמשך"]) {
+    assert.ok(all.includes(phrase), `"${phrase}" not in exported text: ${JSON.stringify(paras)}`);
+  }
+});
