@@ -7,7 +7,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { deckWarnings, storyWarnings } from "../../lib/studio/checks.ts";
 
-const deck = (n: number) => ({ title: "השקה", slides: Array.from({ length: n }, (_, i) => ({ title: `שקופית ${i + 1}`, bullets: [], notes: "" })) });
+// רק מספר השקופיות נבדק כאן; השקופיות במבנה DeckOutline v2, עם בלוק משפט אחד
+const deck = (n: number) => ({ slides: Array.from({ length: n }, (_, i) => ({ title: `שקופית ${i + 1}`, blocks: [{ type: "statement" as const, text: "א" }], notes: "", visual_brief: { role: "evidence" as const, focal: "x", show: "x", form: "x", density: "x", energy: "normal" as const, image: "none" as const } })) });
 const story = (visuals: string[]) => ({ title: "סיפור", characters: "נועה", scenes: visuals.map((visual, i) => ({ title: `${i}`, description: "", dialogue: "", visual })) });
 
 test("deckWarnings: בדיוק המספר — בלי הערות; אחר — הערה עם שני המספרים", () => {

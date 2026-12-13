@@ -4,10 +4,10 @@ import { isUuid } from "../uuid.ts";
  * מבנה התוכן של מצגת ב-Presentation Studio V2 (docs/presentation-studio-v2.md, שלב 1): DeckOutline v2, הסכמה שה-Presentation Architect
  * מחזיר (כרטיס התפקיד בניסוי, experiments/deck-design/cards/architect.txt בענף claude/presentation-v2-ad-test, והסכמה שנבדקה שם
  * ב-src/content.mjs). זה התוכן — מקור האמת, נפרד מהעיצוב (ה-HTML וה-CSS נשמרים בעמודה design). שקופית בנויה מבלוקים, ולכל בלוק צורה
- * שמתאימה לרעיון שלו (משפט, נקודות, ציטוט, נתון, השוואה, תהליך, נתונים לגרף), ולא רק מכותרת ונקודות כמו ב-lib/studio/presentation.ts.
+ * שמתאימה לרעיון שלו (משפט, נקודות, ציטוט, נתון, השוואה, תהליך, נתונים לגרף), ולא רק מכותרת ונקודות כמו במבנה הקודם (lib/studio/presentation.ts, שהוסר בשלב 2א).
  *
- * **בשלב 1 רק ההגדרה.** המחולל, העורך, הייצוא והריצות עוברים להשתמש בה בשלב 2, יחד עם ה-Architect שמייצר אותה; עד אז הם עובדים
- * עם lib/studio/presentation.ts. קוד טהור בלי תלויות, כדי שגם הדפדפן יוכל לייבא אותו. ה-hash של התוכן — בשרת בלבד
+ * ההגדרה נכנסה בשלב 1, ומשלב 2א זה המבנה היחיד: ה-Architect (presentation@4) מחזיר אותו, והנתיב, העורך, הריצות, ה-Reviewer וערכת
+ * ההערכה עובדים איתו. קוד טהור בלי תלויות, כדי שגם הדפדפן יוכל לייבא אותו. ה-hash של התוכן — בשרת בלבד
  * (deck-outline-hash.ts), כי הוא צריך את node:crypto.
  *
  * **התקרות מסרבות ולא חותכות (U3).** הן נגזרו ממדידה של התוכן האמיתי הארוך ביותר בניסוי (שש מצגות: ה-Spike, שלוש המצגות של שלב 2
@@ -49,18 +49,20 @@ export type DeckArc = (typeof DECK_ARCS)[number];
 
 /**
  * הטיפוסים מקבלים את סוג המזהה כפרמטר: string — אחרי שהשרת הצמיד מזהים (withOutlineIds), ו-unknown — תוכן שמגיע מבחוץ (מהמודל,
- * מהמסד או מהדפדפן), שהמזהים שלו עוד לא נבדקו. כמו ב-D1 (lib/studio/presentation.ts): המזהה הוא הזהות של השקופית, הבלוק או הפריט,
+ * מהמסד או מהדפדפן), שהמזהים שלו עוד לא נבדקו. כמו ב-D1 (withSlideIds במבנה הקודם): המזהה הוא הזהות של השקופית, הבלוק או הפריט,
  * והוא של השרת — UUID שנשאר איתם בעריכה ובהזזה
  */
-export type Item<I = string> = { id: I; text: string };
+/** המזהה: אחרי withOutlineIds — מחרוזת (UUID); בתוכן מבחוץ — רשות ומכל טיפוס (המודל מחזיר תוכן בלי מזהים) */
+type Id<I> = [I] extends [string] ? { id: string } : { id?: unknown };
+export type Item<I = string> = Id<I> & { text: string };
 export type Block<I = string> =
-  | { type: "statement"; id: I; text: string }
-  | { type: "points"; id: I; items: Item<I>[] }
-  | { type: "quote"; id: I; text: string; attribution: string }
-  | { type: "stat"; id: I; value: string; label: string; context?: string; source: string }
-  | { type: "comparison"; id: I; columns: { id: I; label: string; items: Item<I>[] }[]; verdict?: string }
-  | { type: "process"; id: I; steps: { id: I; label: string; detail?: string }[] }
-  | { type: "data"; id: I; unit: string; series: { id: I; label: string; points: { id: I; label: string; value: number }[] }[]; source: string; takeaway: string };
+  | (Id<I> & { type: "statement"; text: string })
+  | (Id<I> & { type: "points"; items: Item<I>[] })
+  | (Id<I> & { type: "quote"; text: string; attribution: string })
+  | (Id<I> & { type: "stat"; value: string; label: string; context?: string; source: string })
+  | (Id<I> & { type: "comparison"; columns: (Id<I> & { label: string; items: Item<I>[] })[]; verdict?: string })
+  | (Id<I> & { type: "process"; steps: (Id<I> & { label: string; detail?: string })[] })
+  | (Id<I> & { type: "data"; unit: string; series: (Id<I> & { label: string; points: (Id<I> & { label: string; value: number })[] })[]; source: string; takeaway: string });
 
 /** ההנחיה החזותית של ה-Architect למעצב: מה השקופית צריכה להראות ולמה. היא לא חלק מהתוכן שה-hash מכסה (deck-outline-hash.ts) */
 export type VisualBrief = {
@@ -68,7 +70,7 @@ export type VisualBrief = {
   image: "none" | { subject: string; mood: string; why: string };
   data_note?: string;
 };
-export type OutlineSlide<I = string> = { id: I; title: string; blocks: Block<I>[]; notes: string; visual_brief: VisualBrief };
+export type OutlineSlide<I = string> = Id<I> & { title: string; blocks: Block<I>[]; notes: string; visual_brief: VisualBrief };
 export type DeckOutline<I = string> = {
   title: string; governing_thought: string; arc: DeckArc; live: boolean; assumptions: string[]; slides: OutlineSlide<I>[];
 };
@@ -280,8 +282,8 @@ export function keepOutlineIdsByPosition(previous: DeckOutlineInput, next: DeckO
  * התוכן כפי שהוא נשלח למודל כשמצגת קיימת נשלחת אליו (הביקורת וסבב התיקון בריצה): בלי מזהים. המזהים הם של השרת — המודל לא אמור
  * לראות אותם ולא להמציא אותם, ושליחה שלהם הייתה גם משנה את הבקשה בלי סיבה. המעצב (שלב 2ב) כן מקבל אותם: הוא מצביע עליהם
  */
-export function outlineForModel(deck: DeckOutlineInput): DeckOutline<never> {
-  return stripIds(deck) as unknown as DeckOutline<never>;
+export function outlineForModel(deck: DeckOutlineInput): DeckOutlineInput {
+  return stripIds(deck);
 }
 
 /** השדות של המצגת כולה, כפי שהם נשמרים בעמודה outline (supabase/schema.sql). הכותרת והשקופיות — בעמודות title ו-slides */

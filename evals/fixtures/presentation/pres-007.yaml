@@ -1,8 +1,8 @@
 id: pres-007
 suite: presentation
 note: >-
-  סבב התיקון (שלב 7, presentation@3 — revise): "return the whole deck again with only those issues fixed. Keep every slide, title
-  and bullet that no issue mentions exactly as it is." הבעיות נוגעות לשקופית 1 (כותרת נושא) ולשקופית 5 (אין קריאה לפעולה); שאר
+  סבב התיקון (שלב 7; ‏presentation@4 — revise): "return the whole deck again with only those issues fixed. Keep every slide, block
+  and text that no issue mentions exactly as it is." המצגת במבנה DeckOutline v2 (Presentation Studio V2). הבעיות נוגעות לשקופית 1 (כותרת נושא) ולשקופית 5 (אין קריאה לפעולה); שאר
   הכותרות צריכות להישאר בדיוק כמו שהן, ומספר השקופיות לא משתנה.
 input:
   topic: "מצגת השקה קצרה לשכנים\nהשם שנבחר: פינה\nקריטריוני קבלה:\n- כל כותרת היא טענה ולא נושא\n- יש קריאה לפעולה בשקופית האחרונה"
@@ -11,12 +11,31 @@ input:
   revise:
     deck:
       title: "פינה — בית הקפה של הדר"
+      governing_thought: "פינה היא בית הקפה שהשכונה חיכתה לו"
+      arc: narrative
+      live: true
+      assumptions: ["הצגה קצרה לשכנים, בעל פה"]
       slides:
-        - { title: "שוק", bullets: ["אין בית קפה במרחק הליכה"], notes: "" }
-        - { title: "פינה נפתחת ברחוב מסדה 12", bullets: ["20 מקומות ישיבה", "פתוח מ-7:00"], notes: "" }
-        - { title: "הקפה נקלה כאן, כל שבוע", bullets: ["פולים טריים"], notes: "" }
-        - { title: "שולחן ארוך לעבודה מהבית", bullets: ["שקעים בכל מקום"], notes: "" }
-        - { title: "תודה", bullets: [], notes: "" }
+        - title: "שוק"
+          blocks: [{ type: statement, text: "אין בית קפה במרחק הליכה" }]
+          notes: ""
+          visual_brief: { role: opening, focal: "שוק", show: "מה שהכותרת טוענת, במשפט אחד", form: "משפט אחד, לבד", density: "דליל", energy: normal, image: none }
+        - title: "פינה נפתחת ברחוב מסדה 12"
+          blocks: [{ type: points, items: [{ text: "20 מקומות ישיבה" }, { text: "פתוח מ-7:00" }] }]
+          notes: ""
+          visual_brief: { role: evidence, focal: "פינה נפתחת ברחוב מסדה 12", show: "מה שהכותרת טוענת, במשפט אחד", form: "משפט אחד, לבד", density: "דליל", energy: normal, image: none }
+        - title: "הקפה נקלה כאן, כל שבוע"
+          blocks: [{ type: statement, text: "פולים טריים" }]
+          notes: ""
+          visual_brief: { role: evidence, focal: "הקפה נקלה כאן, כל שבוע", show: "מה שהכותרת טוענת, במשפט אחד", form: "משפט אחד, לבד", density: "דליל", energy: normal, image: none }
+        - title: "שולחן ארוך לעבודה מהבית"
+          blocks: [{ type: statement, text: "שקעים בכל מקום" }]
+          notes: ""
+          visual_brief: { role: evidence, focal: "שולחן ארוך לעבודה מהבית", show: "מה שהכותרת טוענת, במשפט אחד", form: "משפט אחד, לבד", density: "דליל", energy: normal, image: none }
+        - title: "תודה"
+          blocks: [{ type: statement, text: "תודה על ההקשבה" }]
+          notes: ""
+          visual_brief: { role: ask, focal: "תודה", show: "מה שהכותרת טוענת, במשפט אחד", form: "משפט אחד, לבד", density: "דליל", energy: normal, image: none }
     issues:
       - { severity: "major", location: "שקופית 1", evidence: "שוק", why: "כותרת נושא ולא טענה", fix: "לנסח כטענה — מה חסר לשכונה" }
       - { failed_criterion: "יש קריאה לפעולה בשקופית האחרונה", evidence: "שקופית 5: תודה" }

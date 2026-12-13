@@ -25,11 +25,17 @@ const USAGE = { prompt_tokens: 1000, completion_tokens: 500, prompt_tokens_detai
 /** העלות של תשובה אחת מהמודל המדומה: gpt-6.2-sol, ‏1,000 קלט × 2 + 500 פלט × 10 למיליון = 7,000 מיליוניות */
 export const REPLY_COST = 7000;
 
-export const slides = (n: number) => Array.from({ length: n }, (_, i) => ({ title: `טענה ${i + 1}`, bullets: ["נקודה"], notes: "הערה" }));
+// המצגת במבנה DeckOutline v2 (presentation@4, ‏lib/studio/deck-outline.ts): בכל שקופית בלוק משפט אחד והנחיה חזותית
+export const VISUAL_BRIEF = { role: "evidence", focal: "הטענה", show: "משפט אחד", form: "משפט לבד", density: "דליל", energy: "normal", image: "none" };
+export const slides = (n: number) => Array.from({ length: n }, (_, i) => ({ title: `טענה ${i + 1}`, blocks: [{ type: "statement", text: "נקודה" }], notes: "הערה", visual_brief: VISUAL_BRIEF }));
+/** השדות של המצגת כולה — מה שנשמר בעמודה outline */
+export const OUTLINE = { governing_thought: "בית הקפה הוא הלב של השכונה", arc: "narrative", live: true, assumptions: ["הרצאה חיה"] };
+/** תשובה של ה-Architect: מצגת שלמה עם n שקופיות */
+export const deck = (n: number, title = "בית הקפה השכונתי") => ({ title, ...OUTLINE, slides: slides(n) });
 
 export const DEFAULT_REPLIES: Readonly<Record<string, string>> = {
   writer: JSON.stringify({ names: ["אורן", "פינה", "הבית", "שחר"].map((name) => ({ name, method: "תיאורי", why: "פשוט", risk: "נפוץ" })), assumptions: ["הקהל מקומי"] }),
-  presentation: JSON.stringify({ title: "בית הקפה השכונתי", slides: slides(3) }),
+  presentation: JSON.stringify(deck(3)),
   reviewer: JSON.stringify({ verdict: "pass", criteria: [{ criterion: "כותרות טענה", pass: true, evidence: "כל הכותרות טענות" }], issues: [] }),
   image: JSON.stringify({ prompt: "A cup of coffee on a wooden table" }),
   director: JSON.stringify({ status: "no_template", reason: "לא הוגדרה תשובה לבדיקה" }),
@@ -49,9 +55,12 @@ export const model = {
   url: "",
   requests: [] as ModelRequest[],
   replies: { ...DEFAULT_REPLIES } as Record<string, string>,
+  /** תשובות לפי הסדר לתפקיד (למשל ניסיון ראשון לא תקין ושני תקין): כל קריאה לוקחת את הבאה; כשנגמרות — replies */
+  sequence: {} as Record<string, string[]>,
   reset() {
     this.requests = [];
     this.replies = { ...DEFAULT_REPLIES };
+    this.sequence = {};
   },
 };
 
@@ -70,7 +79,7 @@ const server = createServer((req: IncomingMessage, res: ServerResponse) => {
     let data: Row | null = null;
     try { data = JSON.parse(messages[1]?.content ?? "") as Row; } catch { data = null; }
     model.requests.push({ path: "chat", role, body, data });
-    const content = model.replies[role] ?? "{}";
+    const content = model.sequence[role]?.shift() ?? model.replies[role] ?? "{}";
     res.end(JSON.stringify({ id: "x", object: "chat.completion", created: 0, model: "gpt-6.2-sol", choices: [{ index: 0, message: { role: "assistant", content }, finish_reason: "stop" }], usage: USAGE }));
   });
 });

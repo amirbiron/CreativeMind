@@ -70,10 +70,23 @@ test("buildRound: rng קובע מאיזו ריצה תשובה א', והמפתח 
   assert.match(first1.pairs[0].first, /תשובה מריצה B/);
 });
 
-test("displayMarkdown: מצגת מוצגת כמבנה (כותרת, שקופיות, נקודות, הערות), לא כ-JSON", () => {
-  const deck = { title: "השקה", slides: [{ title: "הבעיה", bullets: ["אחת", "שתיים"], notes: "לדבר לאט" }] };
+test("displayMarkdown: מצגת מוצגת כמבנה (כותרת, שקופיות, הבלוקים לפי הסוג, הערות), לא כ-JSON", () => {
+  // DeckOutline v2: כל סוג בלוק מוצג בצורה משלו; ההנחיה החזותית לא מוצגת — היא הוראה למעצב, לא תוכן
+  const deck = { title: "השקה", slides: [
+    { title: "הבעיה", notes: "לדבר לאט", visual_brief: { role: "opening" }, blocks: [
+      { type: "points", items: [{ text: "אחת" }, { text: "שתיים" }] },
+      { type: "stat", value: "62%", label: "מהזמן", source: "סקר" },
+    ] },
+    { title: "הדרך", notes: "", blocks: [
+      { type: "process", steps: [{ label: "חיבור" }, { label: "הגדרה", detail: "פעם אחת" }] },
+      { type: "quote", text: "אין לי זמן", attribution: "מנהלת" },
+    ] },
+  ] };
   const md = displayMarkdown(kase("pres-001", "presentation", "s", JSON.stringify(deck)));
-  assert.equal(md, "## השקה\n\n### 1. הבעיה\n\n- אחת\n- שתיים\n\n> **הערות מרצה:** לדבר לאט");
+  assert.equal(md, [
+    "## השקה", "### 1. הבעיה", "- אחת\n- שתיים", "**62%** מהזמן · מקור: סקר", "> **הערות מרצה:** לדבר לאט",
+    "### 2. הדרך", "1. חיבור\n2. הגדרה — פעם אחת", "> אין לי זמן — מנהלת",
+  ].join("\n\n"));
   const story = { title: "נועה", characters: "סטודנטית", scenes: [{ title: "תחנה", description: "גשם", dialogue: "אוי", visual: "מעיל צהוב" }] };
   const smd = displayMarkdown(kase("story-001", "storyboard", "s", JSON.stringify(story)));
   assert.match(smd, /^## נועה\n\n\*\*דמויות:\*\* סטודנטית\n\n### סצנה 1: תחנה\n\nגשם\n\n\*\*דיאלוג:\*\* אוי\n\n> \*\*הנחיה חזותית:\*\* מעיל צהוב$/);

@@ -7,6 +7,7 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { fileURLToPath } from "node:url";
@@ -21,7 +22,12 @@ let url = "";
 let mode: "ok" | "reject" | "truncated" | "overcap" = "ok";
 let bodies: Record<string, unknown>[] = [];
 
-const deck = (bullets: number) => ({ title: "השקה", slides: Array.from({ length: 6 }, (_, i) => ({ title: `שקופית ${i + 1}`, bullets: Array(i === 2 ? bullets : 3).fill("נקודה"), notes: "" })) });
+// מצגת במבנה DeckOutline v2, שש שקופיות מהדוגמה המשותפת (tests/fixtures/deck-outline.json); בשקופית 3 בלוק נקודות עם points נקודות
+const outline = JSON.parse(readFileSync(fileURLToPath(new URL("../fixtures/deck-outline.json", import.meta.url)), "utf8"));
+const deck = (points: number) => ({ ...outline, title: "השקה", slides: Array.from({ length: 6 }, (_, i) => ({
+  ...outline.slides[1], title: `שקופית ${i + 1}`,
+  ...(i === 2 ? { blocks: [{ type: "points", items: Array.from({ length: points }, (_, k) => ({ text: `נקודה ${k + 1}` })) }] } : {}),
+})) });
 const story = { title: "הבקבוק", characters: "דייג", scenes: Array.from({ length: 6 }, (_, i) => ({ title: `סצנה ${i}`, description: "חוף", dialogue: "שלום", visual: "דייג בשקיעה" })) };
 
 before(async () => {
@@ -104,11 +110,11 @@ test("JSON קטוע: לא עבר JSON.parse, עם finish_reason=length", async (
   assert.match(out, /מצגת 1: ה-API קיבל=כן \| JSON\.parse=לא .* finish_reason=length/);
 });
 
-test("שקופית עם 7 נקודות: JSON תקין שלא עובר את בדיקת הנתיב, והפירוט אומר למה", async () => {
+test("בלוק עם 7 נקודות: JSON תקין שלא עובר את בדיקת הנתיב, והפירוט אומר למה", async () => {
   mode = "overcap";
   const { code, out } = await runScript({ OPENAI_API_KEY: "fake", OPENAI_BASE_URL: url });
   assert.equal(code, 1);
-  assert.match(out, /מצגת 1: ה-API קיבל=כן \| JSON\.parse=כן \| בדיקת הנתיב=לא \| מספר נכון=כן .* הכי הרבה נקודות בשקופית=7, שקופיות מעל 5 נקודות=1/);
+  assert.match(out, /מצגת 1: ה-API קיבל=כן \| JSON\.parse=כן \| בדיקת הנתיב=לא \| מספר נכון=כן .* בעיות במבנה=1 \(slides\[2\]\.blocks\[0\]\.items: 7 items, expected 2–5\)/);
   assert.match(out, /סיכום: 2\/4/);
 });
 

@@ -283,13 +283,15 @@ test("tool_args (שלב 6): ערך מדויק כולל null, שדה לא ריק,
 
 // ---------- שלב 7: מצגת ממסמך וסבב תיקון, ותפקידי הריצות
 
-const slide = (title: string) => ({ title, bullets: ["נקודה"], notes: "" });
+// שקופית במבנה DeckOutline v2 (presentation@4): בלוק משפט אחד והנחיה חזותית
+const slide = (title: string) => ({ title, blocks: [{ type: "statement" as const, text: "נקודה" }], notes: "", visual_brief: { role: "evidence" as const, focal: "x", show: "x", form: "x", density: "x", energy: "normal" as const, image: "none" as const } });
+const OUTLINE = { governing_thought: "מחשבה", arc: "narrative" as const, live: true, assumptions: [] };
 const REVISE: FixtureInput = {
   suite: "presentation",
-  value: { topic: "נושא", count: 3, audience: "", project: null, revise: { deck: { title: "מצגת", slides: [slide("שוק"), slide("פינה נפתחת ב-2027"), slide("תודה")] }, issues: [{ fix: "לנסח כטענה" }] } },
+  value: { topic: "נושא", count: 3, audience: "", project: null, revise: { deck: { title: "מצגת", ...OUTLINE, slides: [slide("שוק"), slide("פינה נפתחת ב-2027"), slide("תודה")] }, issues: [{ fix: "לנסח כטענה" }] } },
 };
 const deckOut = (titles: string[]): EvalOutput => {
-  const parsed = { title: "מצגת", slides: titles.map(slide) };
+  const parsed = { title: "מצגת", ...OUTLINE, slides: titles.map(slide) };
   return { kind: "json", raw: JSON.stringify(parsed), parsed, text: titles.join("\n") };
 };
 
