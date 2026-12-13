@@ -509,8 +509,18 @@ async function manifestChecks(fake) {
   const saved = await read("/api/presentations", { action: "save", projectId: PROJECT_ID, deck: { title: "מצגת", slides: [slide] }, manifest: { v: 1, entries: [entry, foreign] } });
   const row = fake.runs.presentations.find((p) => p.id === saved.data.presentation?.id);
   ok(saved.status === 200 && JSON.stringify(row?.source_manifest) === JSON.stringify({ v: 1, entries: [entry] }), "D3 מצגת: השמירה שומרת את ה-manifest, ורשומה של פרויקט של משתמש אחר נזרקת");
-  const updated = await read("/api/presentations", { action: "save", id: row?.id, projectId: PROJECT_ID, deck: { title: "מצגת אחרי עריכה", slides: [slide] } });
+  ok(saved.data.presentation?.revision === 1, `מונה שמירות: מצגת חדשה חוזרת עם revision 1 (${saved.data.presentation?.revision})`);
+  const updated = await read("/api/presentations", { action: "save", id: row?.id, baseRevision: 1, projectId: PROJECT_ID, deck: { title: "מצגת אחרי עריכה", slides: [slide] } });
   ok(updated.status === 200 && row?.title === "מצגת אחרי עריכה" && JSON.stringify(row?.source_manifest) === JSON.stringify({ v: 1, entries: [entry] }), "D3 מצגת: עדכון בלי manifest לא מוחק את מה שנשמר ביצירה");
+  ok(updated.data.presentation?.revision === 2 && row?.revision === 2, `מונה שמירות: העדכון עבר דרך save_presentation, והמונה התקדם ל-2 (${updated.data.presentation?.revision}, ${row?.revision})`);
+  // עותק ישן (לשונית אחרת שעוד מחזיקה את גרסה 1): 409 עם המונה העדכני, ושום דבר לא נדרס
+  const stale = await read("/api/presentations", { action: "save", id: row?.id, baseRevision: 1, projectId: PROJECT_ID, deck: { title: "עותק ישן", slides: [slide] } });
+  ok(stale.status === 409 && stale.data.code === "conflict" && stale.data.revision === 2 && row?.title === "מצגת אחרי עריכה" && row?.revision === 2,
+    `מונה שמירות: שמירה מעותק ישן מקבלת 409 עם המונה העדכני, והמצגת השמורה לא נדרסת (${stale.status}, ${row?.title})`);
+  const noBase = await read("/api/presentations", { action: "save", id: row?.id, projectId: PROJECT_ID, deck: { title: "בלי מונה", slides: [slide] } });
+  ok(noBase.status === 400 && row?.title === "מצגת אחרי עריכה", `מונה שמירות: עדכון בלי baseRevision נדחה (400), ושום דבר לא נכתב (${noBase.status})`);
+  const badId = await read("/api/presentations", { action: "save", id: "not-a-uuid", baseRevision: 1, deck: { title: "x", slides: [slide] } });
+  ok(badId.status === 404, `מונה שמירות: מזהה לא תקין מחזיר 404, לא 500 (${badId.status})`);
   const bad = await read("/api/presentations", { action: "save", deck: { title: "מצגת", slides: [slide] }, manifest: { v: 2, entries: [] } });
   ok(bad.status === 200 && fake.runs.presentations.find((p) => p.id === bad.data.presentation?.id)?.source_manifest === undefined, "D3 מצגת: manifest בצורה לא תקינה — נזרק כולו, והשמירה מצליחה");
 

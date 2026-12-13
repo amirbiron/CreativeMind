@@ -211,6 +211,45 @@ alter table public.presentations enable row level security;
 drop policy if exists "Own presentations" on public.presentations;
 create policy "Own presentations" on public.presentations for all using(auth.uid()=user_id)
 with check(auth.uid()=user_id and (project_id is null or private.can_access_project(project_id)));
+-- Presentation Studio V2, שלב 1 (docs/presentation-studio-v2.md): מונה שמירות, ועמודות לתוכן ולעיצוב של V2.
+-- revision מושווה בתוך save_presentation תחת נעילת שורה, כמו documents.revision ו-save_document: לשונית או מכשיר עם עותק ישן לא דורסים
+-- מצגת שנשמרה אחריהם. כל כתיבה למצגת קיימת מקדמת אותו — גם סבב התיקון של ריצה (finish_workflow_step) — אחרת עורך שפתוח על הגרסה
+-- שלפני התיקון היה דורס אותו בלי התנגשות.
+-- outline — השדות של המצגת כולה ב-DeckOutline v2 (מחשבת המפתח, המבנה, חי או לקריאה, ההנחות; lib/studio/deck-outline.ts).
+-- design — העיצוב, נפרד מהתוכן: הכיוון האמנותי, ה-HTML וה-CSS של כל שקופית, וה-hash של התוכן שהעיצוב נבנה עליו. שניהם null עד
+-- שהיצירה של V2 כותבת אותם (שלב 2).
+alter table public.presentations add column if not exists revision integer not null default 1;
+alter table public.presentations add column if not exists outline jsonb;
+alter table public.presentations add column if not exists design jsonb;
+alter table public.presentations drop constraint if exists presentations_outline_check;
+alter table public.presentations add constraint presentations_outline_check check (outline is null or jsonb_typeof(outline) = 'object');
+alter table public.presentations drop constraint if exists presentations_design_check;
+alter table public.presentations add constraint presentations_design_check check (design is null or jsonb_typeof(design) = 'object');
+
+-- שומר מצגת קיימת רק אם הקורא ראה את הגרסה העדכנית (p_base_revision = revision), באותה צורה כמו save_document: נעילת שורה, השוואה,
+-- עדכון וקידום המונה, בטרנזקציה אחת. כל השדות מוחלפים במה שנשלח. source_manifest לא כאן: הוא נכתב רק כשהמצגת נוצרת (D3, למעלה).
+-- מחזיר null כשהמצגת לא של הקורא, {conflict:true, revision} כשהמונה כבר התקדם, ו-{conflict:false, revision, updated_at} אחרי שמירה.
+-- "is distinct from" ולא "<>": מונה בסיס null היה נותן NULL בהשוואה, וה-if היה ממשיך לשמירה בלי בדיקה.
+-- בלי security definer: ה-RLS של הטבלה חל גם כאן, כולל הבדיקה שהפרויקט נגיש לקורא (private.can_access_project).
+create or replace function public.save_presentation(
+ p_presentation_id uuid, p_base_revision integer, p_title text, p_slides jsonb, p_theme text, p_project_id uuid,
+ p_outline jsonb default null, p_design jsonb default null)
+returns jsonb language plpgsql set search_path='' as $$
+declare uid uuid := auth.uid(); cur public.presentations%rowtype;
+begin
+ if uid is null then return null; end if;
+ select * into cur from public.presentations where id=p_presentation_id and user_id=uid for update;
+ if not found then return null; end if;
+ if cur.revision is distinct from p_base_revision then
+  return jsonb_build_object('conflict', true, 'revision', cur.revision);
+ end if;
+ update public.presentations set title=p_title, slides=p_slides, theme=p_theme, project_id=p_project_id,
+   outline=p_outline, design=p_design, revision=cur.revision+1, updated_at=now()
+ where id=cur.id returning * into cur;
+ return jsonb_build_object('conflict', false, 'revision', cur.revision, 'updated_at', cur.updated_at);
+end; $$;
+revoke all on function public.save_presentation(uuid, integer, text, jsonb, text, uuid, jsonb, jsonb) from public, anon;
+grant execute on function public.save_presentation(uuid, integer, text, jsonb, text, uuid, jsonb, jsonb) to authenticated;
 create table if not exists public.presentation_quota_events (
  id uuid primary key default gen_random_uuid(), user_id uuid not null references auth.users(id) on delete cascade, created_at timestamptz not null default now()
 );
@@ -945,7 +984,8 @@ begin
     -- D6: עדכון מותנה — רק אם המצגת עדיין בדיוק מה שהשלב קרא (base: הכותרת והשקופיות). אחרת היא נערכה בזמן שהמודל עבד:
     -- לא דורסים, והשלב מדולג (deck_changed). בלי base — שגיאה, כדי שאין מסלול עדכון לא מותנה (coalesce: לשדה חסר אין טיפוס)
     if coalesce(jsonb_typeof(p_artifact->'base'), '') <> 'object' then raise exception 'invalid artifact'; end if;
-    update public.presentations set title = p_artifact->>'title', slides = p_artifact->'slides', updated_at = now()
+    -- revision מתקדם כמו בכל שמירה (save_presentation): עורך שפתוח על הגרסה שלפני התיקון יקבל התנגשות, ולא ידרוס את התיקון
+    update public.presentations set title = p_artifact->>'title', slides = p_artifact->'slides', revision = revision + 1, updated_at = now()
      where id = (p_artifact->>'id')::uuid and user_id = uid and project_id = run.project_id
        and title = p_artifact->'base'->>'title' and slides = p_artifact->'base'->'slides' returning id into art_id;
     if art_id is null then

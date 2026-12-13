@@ -110,7 +110,8 @@ export function createRunsStore({ userId, proposals, documents, assets }) {
             const p = presentations.find((x) => x.id === p_artifact.id && x.user_id === userId && x.project_id === run.project_id);
             if (!p) throw new RpcError("presentation not found");
             if (p.title === p_artifact.base.title && sameJson(p.slides, p_artifact.base.slides)) {
-              Object.assign(p, { title: p_artifact.title, slides: p_artifact.slides, updated_at: now() });
+              // מונה השמירות מתקדם כמו במסד (Presentation Studio V2, שלב 1): התיקון הוא שמירה
+              Object.assign(p, { title: p_artifact.title, slides: p_artifact.slides, revision: (p.revision ?? 1) + 1, updated_at: now() });
               artId = p.id;
             } else {
               skip = "deck_changed"; artType = null;
@@ -119,7 +120,7 @@ export function createRunsStore({ userId, proposals, documents, assets }) {
             artId = crypto.randomUUID();
             // ה-manifest (D3) — רק ביצירה, כמו במסד; העדכון (למעלה) לא נוגע בו
             const manifest = p_artifact.source_manifest && typeof p_artifact.source_manifest === "object" && !Array.isArray(p_artifact.source_manifest) ? p_artifact.source_manifest : null;
-            presentations.push({ id: artId, user_id: userId, project_id: run.project_id, title: p_artifact.title, slides: p_artifact.slides, theme: "light", source_manifest: manifest, updated_at: now() });
+            presentations.push({ id: artId, user_id: userId, project_id: run.project_id, title: p_artifact.title, slides: p_artifact.slides, theme: "light", source_manifest: manifest, revision: 1, updated_at: now() });
           } else if (artType === "asset") {
             if (!assets.some((a) => a.id === p_artifact.id && a.user_id === userId)) throw new RpcError("asset not found");
             artId = p_artifact.id;
