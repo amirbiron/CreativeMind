@@ -33,9 +33,9 @@ Classify and score:
 JSON only:
 { "world": string, "world_label_en": string (3–6 words), "motif": string, "fit": number, "fit_he": string (one Hebrew sentence), "quality": number, "quality_he": string (one Hebrew sentence) }`;
 
-/** מה שה-Architect הגדיר לתוכן, בקיצור: מספיק כדי לשפוט התאמה */
-function contentSummary(key) {
-  const d = CONTENTS[key].deck, cfg = CONTENTS[key].cfg;
+/** מה שה-Architect הגדיר לתוכן, בקיצור: מספיק כדי לשפוט התאמה. contents — מפתח ← { cfg, deck } (ברירת מחדל: התכנים של הניסויים) */
+function contentSummary(key, contents = CONTENTS) {
+  const d = contents[key].deck, cfg = contents[key].cfg;
   return {
     deck_title: d.deck_title, audience: cfg.audience, ...(cfg.goal ? { goal: cfg.goal } : {}), governing_thought: d.governing_thought,
     ...(cfg.brand ? { brand_constraints: "Binding brand palette: forest green #1F3D2B, warm cream #F5F0E6, terracotta #C67D5B, oak #B88B58." } : {}),
@@ -74,17 +74,20 @@ function shuffled(xs, seed) {
   return out;
 }
 
-async function main() {
-  fs.mkdirSync(JUDGE, { recursive: true });
-  const list = allDirections();
-  fs.writeFileSync(path.join(JUDGE, "key.json"), JSON.stringify(Object.fromEntries(list.map(({ code, file, ...m }) => [code, m])), null, 2) + "\n");
-  const jobs = shuffled(list, 13122026).filter((x) => !fs.existsSync(path.join(JUDGE, `${x.code}.json`))).map((x) => async () => {
+/**
+ * הסיווג העיוור לרשימה כלשהי של כיוונים: list — [{ code, file, deck, ...מטא }], ‏dir — תיקיית הפלט, contents — התכנים.
+ * כותב dir/key.json (קוד ← מטא) ו-dir/{code}.json לכל כיוון; כיוון שכבר סווג לא נשלח שוב. מחזיר את מספר הכישלונות
+ */
+export async function judgeAll(list, dir, contents = CONTENTS) {
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, "key.json"), JSON.stringify(Object.fromEntries(list.map(({ code, file, ...m }) => [code, m])), null, 2) + "\n");
+  const jobs = shuffled(list, 13122026).filter((x) => !fs.existsSync(path.join(dir, `${x.code}.json`))).map((x) => async () => {
     const direction = directionForJudge(JSON.parse(fs.readFileSync(x.file, "utf8")));
     const { json } = await callJson({
-      outDir: JUDGE, meta: { role: "judge", arm: x.code, phase: "judge" }, answerTokens: 1500,
-      messages: [{ role: "system", content: SYSTEM }, { role: "user", content: JSON.stringify({ content: contentSummary(x.deck), direction }) }],
+      outDir: dir, meta: { role: "judge", arm: x.code, phase: "judge" }, answerTokens: 1500,
+      messages: [{ role: "system", content: SYSTEM }, { role: "user", content: JSON.stringify({ content: contentSummary(x.deck, contents), direction }) }],
     });
-    fs.writeFileSync(path.join(JUDGE, `${x.code}.json`), JSON.stringify(json, null, 2) + "\n");
+    fs.writeFileSync(path.join(dir, `${x.code}.json`), JSON.stringify(json, null, 2) + "\n");
   });
   console.log(`directions: ${list.length}, to judge: ${jobs.length}`);
   let next = 0, failed = 0;
@@ -95,6 +98,11 @@ async function main() {
     }
   }));
   console.log(`done, failed: ${failed}`);
+  return failed;
+}
+
+async function main() {
+  const failed = await judgeAll(allDirections(), JUDGE);
   if (failed) process.exitCode = 1;
 }
 

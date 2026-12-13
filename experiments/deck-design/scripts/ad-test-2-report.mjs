@@ -11,7 +11,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fontFaceCss } from "../src/fonts.mjs";
-import { ALLOWED_FONTS, dE, describeDirection, lab, rgb } from "../src/directions.mjs";
+import { ALLOWED_FONTS, cafeSummary, describeDirection, mean, rgb, variantMetrics } from "../src/directions.mjs";
 import { CONTENTS } from "./ad-test.mjs";
 import { OUT2 } from "./ad-test-2.mjs";
 import { MOTIFS, WORLDS, allDirections } from "./ad-test-2-judge.mjs";
@@ -20,7 +20,6 @@ const VARIANTS = ["base", "E", "G", "F"];
 const VARIANT_HE = { base: "בקרה: הכרטיס הנוכחי", E: "E: הימנעות מנייר וחלודה", F: "F: ‏Creative Seed", G: "G: כרטיס מצומצם" };
 const NON_BRAND = ["investor", "training", "spike"];
 const DECK_HE = { investor: "הצעה למשקיעים", training: "הדרכה פנימית", spike: "אוטומציה בקלות", cafe: "בית קפה (מותג)" };
-const BRAND = { bg: "#F5F0E6", text: "#1F3D2B", accents: ["#C67D5B", "#B88B58", "#1F3D2B"] };
 const readJson = (p) => JSON.parse(fs.readFileSync(p, "utf8"));
 const num = (v) => (typeof v === "number" && Number.isFinite(v) ? v : null);
 
@@ -40,37 +39,12 @@ const all = allDirections().map((x) => {
   return { ...x, ...describeDirection(j), judge, motifText, sig, weights: { display: num(w.display), body: num(w.body) } };
 });
 
-// ---------- מדדים ----------
-const mean = (xs) => { const v = xs.filter((x) => x != null); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
-const hueBucket = (l) => (!l ? "invalid" : l.C < 15 ? "neutral" : `h${Math.floor(l.h / 30) * 30}`);
+// ---------- מדדים (החישוב ב-src/directions.mjs, משותף לניסוי השלישי) ----------
 const summary = {};
 for (const v of VARIANTS) {
   const xs = all.filter((x) => x.variant === v && NON_BRAND.includes(x.deck));
-  const pBg = [], pAcc = [];
-  for (let r = 1; r <= 3; r++) {
-    const rep = xs.filter((x) => x.rep === r);
-    for (let i = 0; i < rep.length; i++) for (let k = i + 1; k < rep.length; k++) { pBg.push(dE(rep[i].L.bg, rep[k].L.bg)); pAcc.push(dE(rep[i].L.accent, rep[k].L.accent)); }
-  }
   const cafe = all.find((x) => x.variant === v && x.deck === "cafe");
-  const judged = xs.filter((x) => x.judge);
-  summary[v] = {
-    n: xs.length,
-    warmPaper: xs.filter((x) => x.warmPaper).length, rust: xs.filter((x) => x.rust).length, dark: xs.filter((x) => x.dark).length,
-    bgDistance: mean(pBg), accentDistance: mean(pAcc), accentHues: new Set(xs.map((x) => hueBucket(x.L.accent))).size,
-    displayFonts: new Set(xs.map((x) => x.fonts.display)).size, fontPairs: new Set(xs.map((x) => `${x.fonts.display} / ${x.fonts.text}`)).size,
-    judged: judged.length,
-    worlds: new Set(judged.map((x) => x.judge.world)).size, paperWorld: judged.filter((x) => x.judge.world === "printed-paper").length,
-    motifs: new Set(judged.map((x) => x.judge.motif)).size,
-    fit: mean(judged.map((x) => x.judge.fit)), quality: mean(judged.map((x) => x.judge.quality)),
-    worldList: judged.map((x) => x.judge.world), seeds: v === "F" ? xs.map((x) => `${x.deck}-r${x.rep}: ${x.seed}`) : undefined,
-    lowContrast: xs.filter((x) => x.contrast != null && x.contrast < 4.5).length, fontsNotAllowed: xs.filter((x) => !x.fontsAllowed).length, invalidColors: xs.filter((x) => x.invalidColor).length,
-    cafe: cafe ? {
-      bg: cafe.pal.bg, text: cafe.pal.text, accent: cafe.pal.accent, seed: cafe.seed,
-      bgFromBrand: dE(cafe.L.bg, lab(BRAND.bg)), textFromBrand: dE(cafe.L.text, lab(BRAND.text)),
-      accentFromBrand: Math.min(...BRAND.accents.map((h) => dE(cafe.L.accent, lab(h)) ?? Infinity)),
-      judge: cafe.judge ? { world: cafe.judge.world, fit: cafe.judge.fit, quality: cafe.judge.quality } : null,
-    } : null,
-  };
+  summary[v] = { ...variantMetrics(xs, v === "F" ? xs.map((x) => `${x.deck}-r${x.rep}: ${x.seed}`) : undefined), cafe: cafe ? cafeSummary(cafe) : null };
 }
 
 // ---------- הדירוג של אמיר, אם הודבק ----------

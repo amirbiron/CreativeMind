@@ -68,3 +68,44 @@ export function describeDirection(j) {
     invalidColor: !L.bg || !L.accent || !L.text,
   };
 }
+
+// ---------- מדדים לחלופה (משותף לניסוי השני והשלישי) ----------
+export const mean = (xs) => { const v = xs.filter((x) => x != null); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
+const hueBucket = (l) => (!l ? "invalid" : l.C < 15 ? "neutral" : `h${Math.floor(l.h / 30) * 30}`);
+/** צבעי המותג של בית הקפה, מתוך מסמך המותג (ירוק יער, שמנת, טרקוטה ואלון) */
+export const CAFE_BRAND = { bg: "#F5F0E6", text: "#1F3D2B", accents: ["#C67D5B", "#B88B58", "#1F3D2B"] };
+
+/**
+ * המדדים של חלופה אחת על הכיוונים בלי מותג. xs — כיוונים (describeDirection + rep, ‏judge אם סווג), seeds — מה לרשום כ-seeds.
+ * המרחק בין המצגות נמדד בין כיוונים באותה חזרה (rep) בלבד: אלה "מצגות שונות של אותו רגע"
+ */
+export function variantMetrics(xs, seeds = undefined) {
+  const pBg = [], pAcc = [];
+  for (const r of [...new Set(xs.map((x) => x.rep))].sort()) {
+    const rep = xs.filter((x) => x.rep === r);
+    for (let i = 0; i < rep.length; i++) for (let k = i + 1; k < rep.length; k++) { pBg.push(dE(rep[i].L.bg, rep[k].L.bg)); pAcc.push(dE(rep[i].L.accent, rep[k].L.accent)); }
+  }
+  const judged = xs.filter((x) => x.judge);
+  return {
+    n: xs.length,
+    warmPaper: xs.filter((x) => x.warmPaper).length, rust: xs.filter((x) => x.rust).length, dark: xs.filter((x) => x.dark).length,
+    bgDistance: mean(pBg), accentDistance: mean(pAcc), accentHues: new Set(xs.map((x) => hueBucket(x.L.accent))).size,
+    displayFonts: new Set(xs.map((x) => x.fonts.display)).size, fontPairs: new Set(xs.map((x) => `${x.fonts.display} / ${x.fonts.text}`)).size,
+    judged: judged.length,
+    worlds: new Set(judged.map((x) => x.judge.world)).size, paperWorld: judged.filter((x) => x.judge.world === "printed-paper").length,
+    motifs: new Set(judged.map((x) => x.judge.motif)).size,
+    fit: mean(judged.map((x) => x.judge.fit)), quality: mean(judged.map((x) => x.judge.quality)),
+    worldList: judged.map((x) => x.judge.world), seeds,
+    lowContrast: xs.filter((x) => x.contrast != null && x.contrast < 4.5).length, fontsNotAllowed: xs.filter((x) => !x.fontsAllowed).length, invalidColors: xs.filter((x) => x.invalidColor).length,
+  };
+}
+
+/** כיוון של בית הקפה ← המרחק מצבעי המותג (ΔE): רקע מול השמנת, טקסט מול הירוק, והדגשה מול הקרוב מבין צבעי המותג */
+export function cafeSummary(cafe) {
+  return {
+    bg: cafe.pal.bg, text: cafe.pal.text, accent: cafe.pal.accent, seed: cafe.seed,
+    bgFromBrand: dE(cafe.L.bg, lab(CAFE_BRAND.bg)), textFromBrand: dE(cafe.L.text, lab(CAFE_BRAND.text)),
+    accentFromBrand: Math.min(...CAFE_BRAND.accents.map((h) => dE(cafe.L.accent, lab(h)) ?? Infinity)),
+    judge: cafe.judge ? { world: cafe.judge.world, fit: cafe.judge.fit, quality: cafe.judge.quality } : null,
+  };
+}

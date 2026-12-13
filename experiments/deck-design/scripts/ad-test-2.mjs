@@ -18,7 +18,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const OUT2 = path.join(ROOT, "out", "ad-test-2");
 const CONCURRENCY = 4;
 
-const E_LINE = {
+export const E_LINE = {
   from: "- Decoration that carries no meaning.\n",
   to: "- Decoration that carries no meaning.\n- Warm off-white paper grounds with a rust or terracotta accent, and printed-paper worlds (ledgers, forms, receipts, letterpress), are this role's habit. Use them only when the brand or the content is literally about paper, and say why in overrides.\n",
 };
@@ -33,7 +33,7 @@ const G_CUTS = [
   { from: "- Five equally loud colors; the accent everywhere.\n", to: "" },
 ];
 export const SEEDS = ["Swiss Modernism", "Cinematic Contrast", "Expressive Geometry", "Organic Minimalism", "Digital Abstraction", "Editorial Luxury"];
-const SEED_NOTE = "A creative starting point from outside, for inspiration only. It is not a template, a ready palette or a layout. Develop an original concept that fits this brief. Brand constraints and explicit preferences in the brief override the seed.";
+export const SEED_NOTE = "A creative starting point from outside, for inspiration only. It is not a template, a ready palette or a layout. Develop an original concept that fits this brief. Brand constraints and explicit preferences in the brief override the seed.";
 
 export const VARIANTS2 = { E: [E_LINE], F: [], G: G_CUTS };
 export function variant2Card(name) {
