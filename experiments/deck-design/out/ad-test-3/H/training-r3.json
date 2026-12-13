@@ -1,0 +1,121 @@
+{
+  "name_he": "קו מסירה",
+  "concept_he": "כל נוהל נראה כמו מסלול פעולה שנקטע בנקודת המסירה: ברווח מופיע הצעד שמאפשר להמשיך בלי לנחש.",
+  "rationale_he": "בהדרכה חיה, העובדים צריכים לזהות במבט מה עושים עכשיו ואיפה הפעולה מקבלת המשך. הקו מחבר שלושה הרגלים לשפה אחת: מידע נשאר בערוץ מאושר, החלטה מקבלת תיעוד, ופנייה מגיעה לגורם הנכון בזמן. הרקע הכהה נותן להקשר לסגת ומבליט את רגע הפעולה, בלי להפוך כל נוהל לאזעקה.",
+  "alternatives": [
+    {
+      "name_he": "חדר עריכה",
+      "concept_he": "חותכים בין רגע הפעולה לעקבות שהיא משאירה; מתאים להמחשת המעבר משיחה לתיעוד, פחות לרצפי קליטה וזמני תגובה."
+    },
+    {
+      "name_he": "מפת תחנות",
+      "concept_he": "כל ערוץ הוא תחנה וכל פנייה מקבלת יעד; מתאים לבחירת ערוץ, אבל מעמיס תחנות גם כשצריך ללמד פעולה יחידה."
+    }
+  ],
+  "mood": [
+    "focused",
+    "calm",
+    "decisive"
+  ],
+  "references": [
+    "Cinematic blocking",
+    "Single-line wayfinding"
+  ],
+  "palette": {
+    "background": "#101820",
+    "surface": "#1B2934",
+    "text": "#F3F6F8",
+    "text_muted": "#ABB9C4",
+    "accent": "#E5FA72"
+  },
+  "type": {
+    "display_font": "Miriam Libre",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": 136,
+      "title": 64,
+      "body": 36,
+      "caption": 26
+    },
+    "weights": {
+      "display": 700,
+      "title": 700,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.05,
+      "body": 1.38
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 120,
+    "gutter": 24
+  },
+  "motif": {
+    "description_he": "קו אופקי דק מתקדם מימין לשמאל ונקטע פעם אחת. בצד ימין מופיע המצב הקיים; בתוך הרווח מופיעה הפעולה הנדרשת; הקו מתחדש משמאל רק אם יש המשך שצריך להראות.",
+    "usage": "Start every reading path at the top right. On quiet slides, use a short muted line and a narrow gap; an action label is enough. On normal slides, place context and follow-through along the same route, with at most one accent mark. On peak slides, widen the gap and scale up its focal label or metric. Accent marks the action in focus, not severity; urgency and deadlines always have explicit labels. Keep other stages neutral. Use no tracking in Hebrew, set numerals and Latin abbreviations as directional isolates, and let the gap adapt to content width."
+  },
+  "imagery": {
+    "style_he": "בלי תמונות. דוגמאות כמו הודעה חשודה, כרטיס פנייה או משימת המשך מוצגות כקטעי טקסט ותרשימי קו, לא כצילומי מסך. משטח כהה מעט בהיר מהרקע מפריד את הדוגמה מההנחיה; כל טקסט נשאר חי וקריא בהקרנה.",
+    "prompt_prefix_en": "Minimal flat vector fragment for a 1920x1080 Hebrew RTL training deck, deep charcoal field, thin horizontal route entering from the right, one deliberate interruption with generous negative space for live Hebrew typography, restrained high-contrast geometry, no rendered text, no photography.",
+    "avoid": [
+      "Stock photography",
+      "Photorealistic app mockups",
+      "Fabricated logos or realistic phishing assets",
+      "Decorative icon sets",
+      "Glow and gradients",
+      "Generated Hebrew text"
+    ]
+  },
+  "signature_move_he": "את הצעד המחייב לא שמים בתיבה בסוף: הוא תופס פיזית את המקום החסר בקו. בשקף השיא, ״15 דקות״ ממלאות את הרווח ולצידן, באותו מוקד קריאה, התווית ״זמן תגובה ראשוני לפנייה קריטית״. שלב הסגירה מופיע בהמשך הקו, מחוץ למוקד הזמן.",
+  "composition_range": [
+    {
+      "idea": "Single stop: the route ends at a short action label, with empty space beyond it.",
+      "use_for": "Quiet openings and rules where work must pause until clarification arrives."
+    },
+    {
+      "idea": "Uneven sequence: spread stages along one route according to their meaning, not at equal intervals. Distinguish time windows with labels rather than implying a scaled timeline.",
+      "use_for": "Normal-energy onboarding, deadlines and reporting windows."
+    },
+    {
+      "idea": "Before and after: put the immediate action on the right and the durable record on the left, separated by the handoff gap.",
+      "use_for": "Direct contact followed by documentation, or a quiet handoff between colleagues."
+    },
+    {
+      "idea": "Decision close-up: reduce the incoming message to a short neutral excerpt; give the reporting action the clear focal position.",
+      "use_for": "A turning point with one correct action and no competing controls."
+    },
+    {
+      "idea": "Wide focal gap: set one metric or action at display scale and keep its qualifier in the same block. Place downstream stages or checks at body scale, without giving them equal visual weight.",
+      "use_for": "Peak proof and live practice, where the audience should retain one response threshold or begin with one concrete action."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#101820",
+    "--c-surface": "#1B2934",
+    "--c-text": "#F3F6F8",
+    "--c-muted": "#ABB9C4",
+    "--c-accent": "#E5FA72",
+    "--c-on-accent": "#101820",
+    "--f-display": "Miriam Libre",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "136px",
+    "--s-title": "64px",
+    "--s-body": "36px",
+    "--s-caption": "26px",
+    "--w-display": "700",
+    "--w-title": "700",
+    "--w-body": "400",
+    "--w-caption": "500",
+    "--lh-display": "1.05",
+    "--lh-title": "1.12",
+    "--lh-body": "1.38",
+    "--lh-caption": "1.30",
+    "--grid-columns": "12",
+    "--grid-margin": "120px",
+    "--grid-gutter": "24px",
+    "--route-stroke": "3px"
+  }
+}

@@ -1,0 +1,137 @@
+{
+  "name_he": "מהמדרכה אל הכיסא",
+  "concept_he": "קשת החלון של Verdant מתחילה כחריץ שתופס את הרחוב בתנועה, ונפתחת עד שאנחנו רואים את הבוקר מגובה הכיסא.",
+  "rationale_he": "המצגת נותנת לקהל להרגיש את ההבדל בין קפה ששותים בדרך לקפה שמתיישבים בשבילו. קשת החלון מגיעה מהחלל של Verdant, אבל לא מופיעה כאיור: היא קצה החיתוך של הצילום. כשהפתח מתרחב, אפשר לראות יותר ולהתעכב על מה שקורה בפריים — הכוס שמגישים, הפולים במגש הקירור והיד שמושיטה כפית. כך גם לקוחות וגם שותפים מבינים מה Verdant מציעה לפני שקוראים את פרטי התפריט או ההשקה.",
+  "alternatives": [
+    {
+      "name_he": "הכוס עוברת ידיים",
+      "concept_he": "מחווה אחת עוברת לאורך המצגת, מכוס לדרך ביד אחת לכוס שמוגשת לאורח ולכפית שמושיטים בטעימה."
+    },
+    {
+      "name_he": "לפני שהעיר מתמלאת",
+      "concept_he": "פס אור בוקר מתקדם בין חפצים ומשטחים בתל אביב, ומסמן את המעבר מהמדרכה אל בר האלון ואל שולחן הטעימה."
+    }
+  ],
+  "mood": [
+    "unhurried",
+    "neighborly",
+    "tactile"
+  ],
+  "references": [
+    "Observational street photography",
+    "Architectural editorial photography"
+  ],
+  "palette": {
+    "background": "#F5F0E6",
+    "surface": "#1F3D2B",
+    "text": "#1F3D2B",
+    "text_muted": "#435B4A",
+    "accent": "#C67D5B",
+    "secondary": "#B88B58"
+  },
+  "type": {
+    "display_font": "Frank Ruhl Libre",
+    "text_font": "Assistant",
+    "scale": {
+      "display": "112px",
+      "title": "72px",
+      "body": "38px",
+      "caption": "26px"
+    },
+    "weights": {
+      "display": 600,
+      "title": 600,
+      "body": 500,
+      "caption": 600
+    },
+    "line_height": {
+      "display": 1.05,
+      "title": 1.1,
+      "body": 1.36,
+      "caption": 1.35
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": {
+      "horizontal": "108px",
+      "vertical": "84px"
+    },
+    "gutter": "24px",
+    "direction": "RTL; enter at the top right. Anchor text to the right grid, then reveal the image or comparison to its left. Only imagery may bleed."
+  },
+  "motif": {
+    "description_he": "כתף אחת של קשת חלון, חתוכה מתוך הפריים. לא רואים את החלון השלם: הקימור שייך לצילום, לא למסגרת שמונחת עליו.",
+    "usage": "On quiet slides, show only the shoulder of the arch as a narrow, off-center crop. On normal slides, widen it to reveal one gesture or object. At the peak, push the arc almost entirely off-canvas. Without photography, let the same curve bound a single solid field. Keep terracotta for a short edge at the moment of arrival and at the invitation; never outline the full arch."
+  },
+  "imagery": {
+    "style_he": "צילום תיעודי באור בוקר מהצד, מגובה העיניים של מי שנמצא שם. ברחוב הרקע חולף והיד עם הכוס נשארת חדה. בפנים הפריים יציב ואפשר לראות את סימני העבודה: שפת כוס לא אחידה, פירורי מאפה או פולים במגש. כשמשתמשים בצילומי המותג, שומרים על הגוון האמיתי של האריזה, האלון והטרקוטה. את שמות המוצרים ואת סימן המותג לוקחים מהנכסים הקיימים, לא ממחולל תמונות.",
+    "prompt_prefix_en": "Observational editorial photograph for Verdant Roastery & Cafe, Tel Aviv morning, natural side light, believable human gestures, one clear focal action, true-to-life color, tactile surfaces where present: handmade ceramic, natural oak, travertine, terracotta and matte paper. Frame from the height of a passerby or guest as appropriate. Keep the focal action intact within a wide crop and allow room at the left edge for an off-center architectural mask. No added typography or invented branding.",
+    "avoid": [
+      "Sepia or orange grading that changes the brand colors",
+      "Overhead flat lays and staged product pyramids",
+      "Posed smiles, handshakes and people pointing at screens",
+      "Artificial steam or decorative floating coffee beans",
+      "Invented Verdant packaging, logos or labels",
+      "Generic luxury-cafe styling detached from the supplied space"
+    ]
+  },
+  "signature_move_he": "בשיא המצגת העיקול כמעט נעלם מעבר לקצה המסך, וקצה השולחן נכנס לפריים בדיוק מגובה הישיבה. לצד הכוס ולחמניית ההל נשאר מקום פנוי בקדמת התמונה: זה הכיסא של הקהל.",
+  "composition_range": [
+    {
+      "idea": "Passing glimpse: leave a wide, quiet cream field for a short right-aligned line; use a narrow off-axis crop to catch movement without showing the full street.",
+      "use_for": "Quiet opening or a low-density transition"
+    },
+    {
+      "idea": "Service distance: keep a gesture or working detail close in the image, across from a small right-aligned text block. Crop around the exchange, not through hands, tools or the object being offered.",
+      "use_for": "The turn toward hospitality, roasting proof or a shared brewing moment"
+    },
+    {
+      "idea": "Tasting pair: keep one shared heading and one common baseline. Set the house blend directly on cream and place the seasonal choice on an adjacent forest field bounded by the arch shoulder. Give both labels equal weight and distinguish them by position as well as color.",
+      "use_for": "Image-free comparison of the familiar and the seasonal"
+    },
+    {
+      "idea": "Seat-height panorama: let the photograph run wide and keep the headline on a solid right-hand field. Leave the foreground clear so it reads as the viewer's place at the table.",
+      "use_for": "Emotional peak, where scale replaces decoration"
+    },
+    {
+      "idea": "Across the counter: let an object or a hand reach toward the boundary of the image while all practical copy stays together on the right. Leave room for event details without tying the balance to their length.",
+      "use_for": "Soft-launch invitation or a practical closing action"
+    }
+  ],
+  "overrides": [
+    {
+      "rule": "Avoid warm off-white grounds with a terracotta accent.",
+      "reason": "Cream and terracotta are binding Verdant colors. Cream is a flat, light-bearing field, not a paper texture; terracotta is reserved for the arrival and invitation cues. Matte paper appears only as actual packaging in photography."
+    }
+  ],
+  "tokens": {
+    "--c-bg": "#F5F0E6",
+    "--c-surface": "#1F3D2B",
+    "--c-text": "#1F3D2B",
+    "--c-muted": "#435B4A",
+    "--c-on-surface": "#F5F0E6",
+    "--c-accent": "#C67D5B",
+    "--c-secondary": "#B88B58",
+    "--f-display": "Frank Ruhl Libre",
+    "--f-text": "Assistant",
+    "--s-display": "112px",
+    "--s-title": "72px",
+    "--s-body": "38px",
+    "--s-caption": "26px",
+    "--w-display": "600",
+    "--w-title": "600",
+    "--w-body": "500",
+    "--w-caption": "600",
+    "--lh-display": "1.05",
+    "--lh-title": "1.1",
+    "--lh-body": "1.36",
+    "--lh-caption": "1.35",
+    "--grid-columns": "12",
+    "--grid-margin-inline": "108px",
+    "--grid-margin-block": "84px",
+    "--grid-gutter": "24px",
+    "--tracking-he": "normal",
+    "contrast_usage": "Forest on cream and cream on forest are approximately 10.5:1. The muted color is a darker forest tint for secondary text on cream only, at approximately 6.6:1. Terracotta and oak are non-text colors. Place all copy on solid color fields, never directly over photography."
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "name_he": "השמש תפסה מקום",
+  "concept_he": "כתם שמש מחלון קשתי מתחיל כרצועה שחולפת בשולי הרחוב, ומתרחב עד שהוא מגיע למקום שהתפנה לנו ליד השולחן.",
+  "rationale_he": "השינוי ש־Verdant מציעה מורגש לפני שמסבירים אותו: ברחוב העין חולפת על פני הכוס; בפנים יש לה מקום לנוח. הקשת לקוחה מחלונות בית הקפה, והאור נשען על החומרים שכבר מגדירים אותו: טרוורטין, אלון וקרמיקה. כך גם הקלייה, החליטה בבית והמפגש עם השותפים נשארים חלק מאותו בוקר. לקראת הפתיחה, המקום שהתפנה ליד השולחן הופך להזמנה לשבת ולטעום.",
+  "alternatives": [
+    {
+      "name_he": "מיד ליד",
+      "concept_he": "כל מעבר נבנה סביב מחווה אנושית אחרת — אחיזה בכוס, הגשה לאורח או הושטת כפית — עד שהקהל מרגיש שהגיע תורו."
+    },
+    {
+      "name_he": "הצד הפנימי של השקית",
+      "concept_he": "קיפולי נייר מט נפתחים כמו שקית פולים שזה עתה נפתחה, וחושפים בכל פעם עוד חלק מהבוקר של בית הקלייה."
+    }
+  ],
+  "mood": [
+    "Unhurried",
+    "Tactile",
+    "Neighborly"
+  ],
+  "references": [
+    "Architectural studies of cast morning light",
+    "Observational neighborhood food photography"
+  ],
+  "palette": {
+    "background": "#F5F0E6",
+    "text": "#1F3D2B",
+    "text_muted": "#465B4B",
+    "accent": "#C67D5B",
+    "secondary": "#B88B58"
+  },
+  "type": {
+    "display_font": "Bellefair",
+    "text_font": "Assistant",
+    "scale": {
+      "display": 112,
+      "title": 80,
+      "body": 40,
+      "caption": 28
+    },
+    "weights": {
+      "display": 400,
+      "title": 400,
+      "body": 500
+    },
+    "line_height": {
+      "display": 1.06,
+      "body": 1.36
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 96,
+    "gutter": 24
+  },
+  "motif": {
+    "description_he": "היטל אלכסוני של חלון קשתי, בגבול חד ובלי קו מתאר. רואים רק קטע ממנו: לפעמים את הצד הישר, לפעמים את כתף הקשת. הוא אף פעם לא הופך למסגרת סביב התמונה.",
+    "usage": "Start the RTL reading path at the upper right, with type anchored to the grid rather than the curve. In quiet beats, reveal a thin sliver or a single cropped shoulder. In proof beats, let one edge lead toward the work or gesture; on a photo-free slide, use the same geometry to separate the tastings. At the peak, let the crop widen beyond the canvas. Use terracotta as a flat accent only for the launch invitation; elsewhere let it appear naturally in the photography. Reserve oak for material detail. Set copy in forest or muted green on cream, never on terracotta, oak, or a busy photo."
+  },
+  "imagery": {
+    "style_he": "צילום תיעודי בגובה העיניים, כאילו הצלם עומד ברחוב, לצד הקולה או יושב במקומו של האורח. אור בוקר מהצד, צל בכיוון אחד וחומרים שנראים כמו שהם: קרמיקה עם סימני יד, אבן נקבובית, אלון ונייר מט. ברחוב מותר לרקע להימרח מעט; בפנים הפרטים נשארים חדים. צילומי החלל, האריזות והכוס של המותג הם נקודת הייחוס לצבע, לאור ולמרקם.",
+    "prompt_prefix_en": "Observational editorial photography for Verdant, a neighborhood specialty roastery in Tel Aviv, natural side-lit morning, one coherent cast-shadow direction, warm cream and forest-green color balance, true-to-life material texture, unposed gestures, guest-eye viewpoint when seated, a quiet area on the right for an RTL editorial crop. Scene: ",
+    "avoid": [
+      "Generic luxury café styling or amber color wash",
+      "Artificial steam, lens flare, or glowing window effects",
+      "Staged handshakes, posed workshop smiles, or crowded flat lays",
+      "Invented Verdant packaging, logos, or legible generated labels",
+      "A decorative arch added inside the photograph"
+    ]
+  },
+  "signature_move_he": "בשיא, כתף הקשת נחתכת בקצה הפריים, ושפת השולחן נחתכת ממש בתחתית המסך. הכוס ולחמניית ההל נמצאות מעבר לשפה, במרחק הושטת יד. זה הרגע היחיד שבו הצילום גולש עד תחתית המסך: הקהל כבר לא מסתכל על שולחן של מישהו אחר, אלא יושב מולו.",
+  "composition_range": [
+    {
+      "idea": "Keep a broad cream field at the upper right and crop a moving street detail at the opposite edge. Show only a sliver of the light shape.",
+      "use_for": "Quiet opening and recognition of the takeaway routine"
+    },
+    {
+      "idea": "Use an asymmetric crop that lets a hand, cup, or cooling tray enter from outside the frame. Align the cast-light edge with the action, not with the photo boundary.",
+      "use_for": "The turn toward hospitality and close-up proof of roasting or brewing"
+    },
+    {
+      "idea": "Pair two unequal text blocks on a shared baseline, anchored on the right by the house blend. Use one cropped arc between the blocks instead of a divider or product cards.",
+      "use_for": "Photo-free comparison between the familiar and the seasonal"
+    },
+    {
+      "idea": "Place a compact headline high on the right and let a seated viewpoint open below it, with the near edge of the table bleeding off the bottom.",
+      "use_for": "The single immersive peak"
+    },
+    {
+      "idea": "Give one shared gesture a wide crop and keep a clear cream field for copy at the right. For the invitation only, add a short terracotta segment at the edge of the cast-light shape.",
+      "use_for": "Community participation and the soft-launch invitation"
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F5F0E6",
+    "--c-text": "#1F3D2B",
+    "--c-muted": "#465B4B",
+    "--c-accent": "#C67D5B",
+    "--c-secondary": "#B88B58",
+    "--f-display": "Bellefair",
+    "--f-text": "Assistant",
+    "--s-display": "112px",
+    "--s-title": "80px",
+    "--s-body": "40px",
+    "--s-caption": "28px",
+    "--w-display": "400",
+    "--w-title": "400",
+    "--w-body": "500",
+    "--w-caption": "500",
+    "--lh-display": "1.06",
+    "--lh-title": "1.12",
+    "--lh-body": "1.36",
+    "--lh-caption": "1.35",
+    "--grid-columns": "12",
+    "--grid-margin": "96px",
+    "--grid-gutter": "24px",
+    "--direction": "rtl"
+  }
+}

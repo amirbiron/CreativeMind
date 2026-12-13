@@ -1,0 +1,125 @@
+{
+  "name_he": "מהמדרכה אל השולחן",
+  "concept_he": "מצגת שנכנסת ל־Verdant כמו אורח: בחוץ הפריים חולף, על הסף יד מגישה כוס, ובפנים המצלמה מתיישבת ונשארת.",
+  "rationale_he": "הרעיון של Cinematic Contrast מתבטא בחיתוך ובקצב, לא בפילטר דרמטי. בחוץ הכוס נחתכת בשולי הפריים והרקע עוד בתנועה; בפנים האור מתייצב, החומרים מקבלים עומק והידיים פועלות בקצב שלהן. כך לקוחות מרגישים את ההבדל בין קפה לדרך לקפה שנשארים בשבילו, ושותפים רואים איך אותה מחוות אירוח עובדת גם סביב שולחן טעימות.",
+  "alternatives": [
+    {
+      "name_he": "יומן אצווה",
+      "concept_he": "דפי קלייה שבועיים עם רישומי אצווה ותקריבי פולים; כיוון שמדגיש את הדיוק, אבל נותן פחות מקום לאירוח."
+    },
+    {
+      "name_he": "שולחן ערוך לעוד אחד",
+      "concept_he": "מבט־על על שולחן שמתמלא בהדרגה בכוסות, במאפים ובידיים; כיוון קהילתי וחם, אבל בלי המתח בין הרחוב למקום שעוצרים בו."
+    }
+  ],
+  "mood": [
+    "Cinematic",
+    "Tactile",
+    "Welcoming"
+  ],
+  "references": [
+    "Observational short-film cinematography",
+    "Architectural threshold photography"
+  ],
+  "palette": {
+    "background": "#F5F0E6",
+    "surface": "#1F3D2B",
+    "text": "#1F3D2B",
+    "text_muted": "#4A6150",
+    "accent": "#C67D5B",
+    "secondary": "#B88B58"
+  },
+  "type": {
+    "display_font": "Frank Ruhl Libre",
+    "text_font": "Assistant",
+    "scale": {
+      "display": "112px",
+      "title": "76px",
+      "body": "40px",
+      "caption": "28px"
+    },
+    "weights": {
+      "display": 500,
+      "title": 500,
+      "body": 500
+    },
+    "line_height": {
+      "display": 1.08,
+      "body": 1.38
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": "108px",
+    "gutter": "24px"
+  },
+  "motif": {
+    "description_he": "הסף: קצה אנכי וחד בין שדה שמנת מימין לפריים צילומי משמאל. כשאין צילום, אותו קצה מפריד בין שדה שמנת לשדה ירוק. הוא מסמן את המעבר מהרחוב אל המקום.",
+    "usage": "At 1920×1080, use 12 columns of 120px, numbered from the right; text enters at the top-right. On quiet beats, let the threshold admit only a narrow crop. On normal beats, shift it to reveal a hand, a tool or a gesture. At the peak, move it off-canvas and let the image take over. Reserve a short terracotta mark for an invitation or next step; keep oak in the material imagery. The muted color is a tint of forest green. Use forest green or its muted tint on cream, and only cream text on forest green; these pairs exceed 4.5:1. Keep terracotta and oak out of text."
+  },
+  "imagery": {
+    "style_he": "צילום תיעודי בגובה העין או היד, באור בוקר צדדי. ברחוב רק הרקע נמרח קלות בתנועה; בפנים רואים את גרגר העץ, חספוס הקרמיקה והגימור המט של הנייר. צלמו ידיים ברגע של פעולה, לא בתנוחה מבוימת. כשהנכסים המקוריים זמינים, תנו עדיפות לצילומי החלל, האריזות והכוס בלוח המותג. בפריים הישיבה, תנו לצילום הכוס על הטרוורטין להוביל אם הוא זמין: נקודת המבט חשובה יותר מסוג המשטח.",
+    "prompt_prefix_en": "Observational cinematic still from a Tel Aviv morning, eye- or hand-level camera, natural side light from the left, warm cream highlights and deep forest-green shadows, honest material detail in handmade ceramic, travertine, natural oak and matte paper where present, candid gestures, restrained contrast, slight background motion only in street scenes, compose with quiet negative space toward the upper right for RTL typography, no generated text or logos. Subject: ",
+    "avoid": [
+      "Sepia grading, crushed blacks, teal-and-orange grading or artificial light leaks",
+      "Staged smiles, handshakes or generic cafe stock photography",
+      "Top-down flat lays, floating beans or exaggerated steam",
+      "Invented Verdant packaging, signage or architectural details"
+    ]
+  },
+  "signature_move_he": "בפתיחה הפריים לא נותן לכוס להיכנס בשלמותה. רק ברגע הישיבה הסף יוצא מהמסך והצילום ממלא אותו: מגובה העיניים של האורח רואים כוס שלמה, לחמניית הל ומקום להניח בו את היד. הכותרת קצרה ונשארת בימין, על אזור ירוק כהה שנבדק לקריאות; אם אין אזור כזה בצילום, הציגו אותה לפני החשיפה ואל תכסו את התמונה.",
+  "composition_range": [
+    {
+      "idea": "Passing glimpse: a narrow left-hand image crop interrupts a broad cream field, with an object visibly continuing beyond the frame.",
+      "use_for": "Quiet beats: street movement or an unremarkable moment in a home routine."
+    },
+    {
+      "idea": "Hand across the threshold: place the action close to the image edge and align the first Hebrew line with the height of the gesture.",
+      "use_for": "A welcome, a handoff or a shared action; the gesture leads and the copy names it."
+    },
+    {
+      "idea": "Work in close-up: one large crop carries the proof, with a compact right-aligned phrase on a separate cream field.",
+      "use_for": "Roasting, brewing and retail details that need to feel observed rather than advertised."
+    },
+    {
+      "idea": "Tasting without a photograph: give the house blend a stable text anchor on cream and set the seasonal origin in a smaller adjacent forest-green field. Keep both names legible at the same scale.",
+      "use_for": "Comparing the familiar and the seasonal without cards or implied ranking."
+    },
+    {
+      "idea": "Seated full frame: remove the threshold and let the camera settle at table height. Keep the cup and pastry unobscured.",
+      "use_for": "The emotional peak only."
+    },
+    {
+      "idea": "Invitation across the table: bring back the threshold, with the reaching gesture on one side and a clear RTL reading stack on the other. Use the terracotta mark beside, never behind, the next step.",
+      "use_for": "Closing invitation and soft-launch details."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F5F0E6",
+    "--c-surface": "#1F3D2B",
+    "--c-text": "#1F3D2B",
+    "--c-muted": "#4A6150",
+    "--c-accent": "#C67D5B",
+    "--c-secondary": "#B88B58",
+    "--c-on-surface": "#F5F0E6",
+    "--f-display": "Frank Ruhl Libre",
+    "--f-text": "Assistant",
+    "--s-display": "112px",
+    "--s-title": "76px",
+    "--s-body": "40px",
+    "--s-caption": "28px",
+    "--w-display": "500",
+    "--w-title": "500",
+    "--w-body": "500",
+    "--w-caption": "600",
+    "--lh-display": "1.08",
+    "--lh-title": "1.12",
+    "--lh-body": "1.38",
+    "--lh-caption": "1.35",
+    "--grid-columns": "12",
+    "--grid-margin": "108px",
+    "--grid-gutter": "24px",
+    "--text-direction": "rtl"
+  }
+}

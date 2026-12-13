@@ -1,0 +1,119 @@
+{
+  "name_he": "לוח הפיקוד",
+  "concept_he": "ספר הנהלים מקבל צורה של לוח פיקוד תפעולי: המידע מסביר את המצב, ולשונית אחת מסמנת מה העובד עושה עכשיו, איפה ומתי.",
+  "rationale_he": "לעובדים לא חסר עוד תקציר של הנהלים; הם צריכים לזהות את הצעד הנכון ברגע האמת. בלוח הפיקוד מבדילים במבט בין תיאור המצב, הפעולה והרישום שנשאר אחריה. כך אפשר ללמד גם מתי לעצור ולבקש הבהרה, גם מתי להרים טלפון, וגם למה שיחה מהירה לא מחליפה תיעוד.",
+  "alternatives": [
+    {
+      "name_he": "שולחן מיון",
+      "concept_he": "כל פנייה מגיעה לעמדת מיון ומקבלת יעד ומועד; הכיוון חד בבחירת ערוץ, אבל פחות מתאים לבקרה לפני פרסום ולתרגול פעולות."
+    },
+    {
+      "name_he": "ספר דוגמאות פתוח",
+      "concept_he": "דוגמאות קצרות עם הערות שוליים מראות מה נראה כמו ביצוע תקין; הכיוון מתאים לעיון עצמאי, אבל פחות חד בהדרכה חיה."
+    }
+  ],
+  "mood": [
+    "practical",
+    "calm",
+    "decisive"
+  ],
+  "references": [
+    "Industrial control-panel nameplates",
+    "Graphic standards for operating instructions"
+  ],
+  "palette": {
+    "background": "#EDF4EF",
+    "surface": "#FFFFFF",
+    "text": "#152820",
+    "text_muted": "#4D6258",
+    "accent": "#11644B"
+  },
+  "type": {
+    "display_font": "Suez One",
+    "text_font": "Noto Sans Hebrew",
+    "scale": {
+      "display": 88,
+      "title": 56,
+      "body": 34,
+      "caption": 24
+    },
+    "weights": {
+      "display": 400,
+      "title": 400,
+      "body": 500
+    },
+    "line_height": {
+      "display": 1.08,
+      "body": 1.38
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 108,
+    "gutter": 24
+  },
+  "motif": {
+    "description_he": "לשונית פעולה מלבנית יושבת בתוך מגרעת פתוחה בשפת משטח העבודה. בתוך הלשונית מופיע פועל מפורש; הערוץ או המועד צמודים אליו רק כשהם משנים את הפעולה.",
+    "usage": "Anchor the title and entry point at top right. On quiet slides, use a small dark-outlined tab beside a single example. On normal slides, seat it inside the relevant artifact or stage. At peaks, enlarge it and fill it with accent, using white type. Use no more than one green tab per slide. In practice, additional actions remain in dark type. Keep the meaning explicit in words, not color. Let the tab fit its label rather than encoding time or priority through width."
+  },
+  "imagery": {
+    "style_he": "בלי צילומים ובלי איורים. בונים דוגמאות שטוחות מתוך העבודה עצמה: כרטיס פנייה, הודעה מדומה או שורת חפיפה. בכל דוגמה משאירים רק את השדות שהעובד צריך לקרוא כדי לבחור פעולה. את הטקסט מרכיבים כטקסט חי, לא כחלק מתמונה.",
+    "prompt_prefix_en": "Flat vector operational artifact for a Hebrew RTL staff-training deck, pale mineral-green canvas, white square-corner work surface, deep green-black rules, a single edge notch reserved for an action label, blank fields for separately typeset text, strict frontal view,",
+    "avoid": [
+      "Photography and decorative illustrations",
+      "Faux hardware, metallic textures, LEDs and shadows",
+      "Generic icons and dashboard chrome",
+      "Vendor-branded interfaces, realistic senders and working links in the phishing example",
+      "Invented Hebrew lettering or text embedded in generated imagery"
+    ]
+  },
+  "signature_move_he": "בשקפי השיא הלשונית חורגת מגבול משטח העבודה ונכנסת לטור פנוי משמאל, בסוף מהלך הקריאה מימין לשמאל. בשקף הכרטיס, ״15 דקות״ והסייג ״תגובה ראשונית לפנייה קריטית בלבד״ נשארים באותו רכיב. הסייג אינו הערת שוליים, והזמן אינו מוצג כזמן לפתרון.",
+  "composition_range": [
+    {
+      "idea": "Single specimen with breathing room: a short example on a compact work surface, with one action tab and open space around it.",
+      "use_for": "Quiet openings, written clarification and deliberate pauses before acting."
+    },
+    {
+      "idea": "Staggered checkpoints on one surface: align stages by their time labels and vary their widths by content, not elapsed time. Give the deadline its own labeled position.",
+      "use_for": "Normal-energy sequences where staff need to distinguish what happens now from what happens later."
+    },
+    {
+      "idea": "Two records of one event: stack a brief contact trace above the durable written record, preserving shared case wording so both read as the same event.",
+      "use_for": "Direct contact followed by decision logging, or a handover that makes unfinished work visible."
+    },
+    {
+      "idea": "Action at the edge: place the simplified specimen in the reading field, then let the action tab claim the left-side space. Keep any qualifier inside the same visual unit as the action or metric.",
+      "use_for": "Decision turns and proof peaks, especially reporting a suspicious message or distinguishing first response from resolution."
+    },
+    {
+      "idea": "One case, stacked checks: give the scenario a narrow right-hand rail and place the outputs in an ordered, uneven-width list beside it. Highlight only the starting action.",
+      "use_for": "Live practice in which a facilitator checks several concrete outputs without turning them into competing calls to action."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#EDF4EF",
+    "--c-surface": "#FFFFFF",
+    "--c-text": "#152820",
+    "--c-muted": "#4D6258",
+    "--c-accent": "#11644B",
+    "--c-on-accent": "#FFFFFF",
+    "--f-display": "Suez One",
+    "--f-text": "Noto Sans Hebrew",
+    "--s-display": "88px",
+    "--s-title": "56px",
+    "--s-body": "34px",
+    "--s-caption": "24px",
+    "--w-display": "400",
+    "--w-title": "400",
+    "--w-body": "500",
+    "--w-caption": "500",
+    "--lh-display": "1.08",
+    "--lh-title": "1.08",
+    "--lh-body": "1.38",
+    "--lh-caption": "1.38",
+    "--g-cols": "12",
+    "--g-margin": "108px",
+    "--g-gutter": "24px"
+  }
+}

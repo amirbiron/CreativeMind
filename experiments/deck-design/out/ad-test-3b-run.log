@@ -1,0 +1,43 @@
+[llm] architect/garden/content a1: 38371ms, in 2561 out 3329 (reasoning 265), $0.0397 ok
+[llm] architect/garden/content-retry a1: 34150ms, in 5186 out 2976 (reasoning 0), $0.0366 ok
+[llm] architect/running/content a1: 37952ms, in 2344 out 3091 (reasoning 268), $0.0327 ok
+[llm] architect/running/content-retry a1: 32140ms, in 4779 out 2797 (reasoning 0), $0.0343 ok
+[llm] art-director/garden/base-r2 a1: 21847ms, in 3230 out 1744 (reasoning 95), $0.0178 ok
+[llm] art-director/garden/base-r1 a1: 23751ms, in 3230 out 1843 (reasoning 132), $0.0228 ok
+[llm] art-director/garden/H-r1 a1: 26703ms, in 3344 out 1845 (reasoning 136), $0.0230 ok
+[llm] art-director/garden/J-r1 a1: 26957ms, in 3729 out 1956 (reasoning 312), $0.0252 ok
+[llm] art-director/garden/H-r2 a1: 21600ms, in 3344 out 1707 (reasoning 109), $0.0216 ok
+[llm] art-director/garden/base-r3 a1: 21969ms, in 3230 out 1684 (reasoning 121), $0.0172 ok
+[llm] art-director/running/J-r1 a1: 22336ms, in 3733 out 1706 (reasoning 245), $0.0227 ok
+[llm] art-director/garden/H-r3 a1: 25862ms, in 3344 out 1867 (reasoning 185), $0.0232 ok
+[llm] art-director/running/base-r1 a1: 22117ms, in 3244 out 1751 (reasoning 125), $0.0219 ok
+[llm] art-director/running/H-r1 a1: 25760ms, in 3358 out 1825 (reasoning 177), $0.0228 ok
+[llm] art-director/garden/J-r2 a1: 24461ms, in 3720 out 1819 (reasoning 263), $0.0238 ok
+[llm] art-director/running/base-r2 a1: 24822ms, in 3244 out 1806 (reasoning 80), $0.0184 ok
+[llm] art-director/running/H-r2 a1: 25360ms, in 3358 out 1857 (reasoning 164), $0.0231 ok
+[llm] art-director/running/base-r3 a1: 24841ms, in 3244 out 1828 (reasoning 97), $0.0186 ok
+[llm] art-director/running/J-r2 a1: 23787ms, in 3744 out 1770 (reasoning 175), $0.0233 ok
+[llm] art-director/running/H-r3 a1: 25786ms, in 3358 out 1805 (reasoning 246), $0.0226 ok
+[llm] art-director/garden/J-r3 a1: 24986ms, in 3715 out 1792 (reasoning 173), $0.0235 ok
+[llm] art-director/running/J-r3 a1: 27649ms, in 3738 out 1998 (reasoning 303), $0.0256 ok
+runs done, failed: 0
+directions: 18, to judge: 18
+[llm] judge/6c84627348/judge a1: 3189ms, in 1886 out 186 (reasoning 0), $0.0066 ok
+[llm] judge/c77b641c47/judge a1: 4481ms, in 1884 out 211 (reasoning 0), $0.0068 ok
+[llm] judge/0e5b8f5c32/judge a1: 4822ms, in 1891 out 205 (reasoning 0), $0.0068 ok
+[llm] judge/5c483b602a/judge a1: 5432ms, in 1857 out 311 (reasoning 129), $0.0078 ok
+[llm] judge/8be1426d8a/judge a1: 3907ms, in 1909 out 193 (reasoning 0), $0.0067 ok
+[llm] judge/efd31d269c/judge a1: 3650ms, in 1680 out 180 (reasoning 0), $0.0060 ok
+[llm] judge/7d47d36a61/judge a1: 4241ms, in 1934 out 202 (reasoning 0), $0.0069 ok
+[llm] judge/ba2d79522e/judge a1: 3599ms, in 1982 out 194 (reasoning 0), $0.0069 ok
+[llm] judge/7474fefa11/judge a1: 4002ms, in 1853 out 197 (reasoning 0), $0.0066 ok
+[llm] judge/7eaa3a70fd/judge a1: 3646ms, in 1978 out 203 (reasoning 0), $0.0070 ok
+[llm] judge/b604de4c40/judge a1: 4749ms, in 1785 out 273 (reasoning 91), $0.0072 ok
+[llm] judge/cb823bc7ca/judge a1: 4503ms, in 1908 out 205 (reasoning 0), $0.0068 ok
+[llm] judge/f4941e2f16/judge a1: 4413ms, in 1926 out 214 (reasoning 0), $0.0070 ok
+[llm] judge/b448deda18/judge a1: 4601ms, in 1944 out 211 (reasoning 0), $0.0070 ok
+[llm] judge/6ee155a189/judge a1: 3881ms, in 1971 out 220 (reasoning 0), $0.0071 ok
+[llm] judge/3b65f687c1/judge a1: 4096ms, in 1927 out 205 (reasoning 0), $0.0069 ok
+[llm] judge/0c03b426d8/judge a1: 3631ms, in 1874 out 179 (reasoning 0), $0.0065 ok
+[llm] judge/6889d8a812/judge a1: 3864ms, in 1774 out 196 (reasoning 0), $0.0064 ok
+done, failed: 0

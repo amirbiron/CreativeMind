@@ -1,0 +1,121 @@
+{
+  "name_he": "מקום ליד השולחן",
+  "concept_he": "שפת שולחן אחת מעבירה את הקהל ממדרכה שחוצים עם כוס ביד אל בוקר בתל אביב שמתיישבים ונשארים בו.",
+  "rationale_he": "במקום לספר על האטה, המצגת משנה את קצב הפריים: ברחוב הפעולה נחתכת וממשיכה מחוץ לתמונה; בבית הקפה יש מספיק מקום ליד, לכוס ולמי שיושב מולה. המינימליזם האורגני של Verdant נשען על חומרים אמיתיים, אור בוקר ושטח פנוי. כך הקלייה השבועית מקבלת הוכחה מוחשית, בלי לאבד את החום שמזמין לקוחות ושותפים לשבת.",
+  "alternatives": [
+    {
+      "name_he": "האצווה של השבוע",
+      "concept_he": "יומן קלייה פתוח שבו כל סימון מתעד החלטה קטנה בדרך מהפול לכוס."
+    },
+    {
+      "name_he": "חלון לרחוב",
+      "concept_he": "חלונות הקשת של בית הקפה ממסגרים את המעבר מרחוב תל אביבי בתנועה לחלל שמזמין להיכנס."
+    }
+  ],
+  "mood": [
+    "unhurried",
+    "tactile",
+    "neighborly"
+  ],
+  "references": [
+    "Organic Minimalism",
+    "Documentary hospitality editorial"
+  ],
+  "palette": {
+    "background": "#F5F0E6",
+    "text": "#1F3D2B",
+    "text_muted": "#1F3D2B",
+    "accent": "#C67D5B",
+    "secondary": "#B88B58"
+  },
+  "type": {
+    "display_font": "Frank Ruhl Libre",
+    "text_font": "Assistant",
+    "scale": {
+      "display": "116px",
+      "title": "72px",
+      "body": "38px",
+      "caption": "26px"
+    },
+    "weights": {
+      "display": 500,
+      "title": 500,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.08,
+      "body": 1.38
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": "120px inline / 88px block",
+    "gutter": "24px"
+  },
+  "motif": {
+    "description_he": "שפת המשטח: קו כמעט ישר עם פנייה אחת רכה, כמו הקצה של שולחן אלון שרואים כשמתיישבים.",
+    "usage": "Use one edge per composition, never as an ornamental repeat. In quiet beats, show it as a short crop boundary or as the edge of a real surface in the image. In the peak, extend the photographed oak edge to the margins and align it with the boundary of the cream field. For the opening, borrow the same geometry from the curb or crosswalk crop, without introducing café materials into the street."
+  },
+  "imagery": {
+    "style_he": "צילום תיעודי בגובה היד, באור בוקר צדדי. ברחוב רק הרקע נע מעט; בתוך Verdant המחווה או החומר בפוקוס: יד שמגישה כוס, פולים במגש הקירור, כפית שעוברת מעבר לשולחן. צילומי המותג מגדירים את מראה האריזות, החלל והקרמיקה. צילום הכוס על טרוורטין מנחה את האור והחומריות, אבל ברגע השיא הכוס ולחמניית ההל מונחות על אלון, מנקודת המבט של האורח.",
+    "prompt_prefix_en": "Documentary editorial photography for Verdant Roastery & Cafe, observed at hand or seated eye level in morning Tel Aviv, soft side-window daylight, true-to-life material texture, matte finish, off-center framing with breathing room, warm cream and deep forest green with natural terracotta and oak where present, candid gestures, preserve the supplied brand references for any visible branded object, no added text:",
+    "avoid": [
+      "Invented packaging or signage",
+      "Overhead flat lays",
+      "Posed smiles and staged handshakes",
+      "Orange grading and exaggerated steam",
+      "Generic café props or greenery added for decoration"
+    ]
+  },
+  "signature_move_he": "ברגע השיא, שפת שולחן האלון מתחברת לשדה השמנת כך שנראה שהשולחן ממשיך אל הקהל. הכוס ולחמניית ההל נשארות מעבר לשפה; המקום הקרוב אלינו נשאר פנוי, כאילו שמרו לנו כיסא.",
+  "composition_range": [
+    {
+      "idea": "Interrupted gesture: let a moving subject exit the crop while a short headline holds the upper right.",
+      "use_for": "Quiet opening and recognition of the rushed morning habit."
+    },
+    {
+      "idea": "Across the counter: keep a single hand-to-hand gesture between a cream text field and an asymmetric photograph.",
+      "use_for": "The narrative turn and the personal launch invitation."
+    },
+    {
+      "idea": "One working detail: crop tightly into one material or process, with a separate caption anchored to the right-hand grid.",
+      "use_for": "Roasting proof and quiet retail moments."
+    },
+    {
+      "idea": "Typeset tasting bench: give the house blend a stable right-hand anchor and stagger the seasonal tasting notes on the left, with no cards or illustrations.",
+      "use_for": "Image-free comparison of the familiar and the seasonal."
+    },
+    {
+      "idea": "Seat-height spread: give the photograph most of the canvas, with an open foreground and the headline isolated on solid cream.",
+      "use_for": "The hospitality peak and workshop imagery with a shared focal action."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F5F0E6",
+    "--c-text": "#1F3D2B",
+    "--c-muted": "#1F3D2B",
+    "--c-accent": "#C67D5B",
+    "--c-secondary": "#B88B58",
+    "--f-display": "Frank Ruhl Libre",
+    "--f-text": "Assistant",
+    "--s-display": "116px",
+    "--s-title": "72px",
+    "--s-body": "38px",
+    "--s-caption": "26px",
+    "--w-display": "500",
+    "--w-title": "500",
+    "--w-body": "400",
+    "--w-caption": "500",
+    "--lh-display": "1.08",
+    "--lh-title": "1.12",
+    "--lh-body": "1.38",
+    "--lh-caption": "1.32",
+    "--grid-columns": "12",
+    "--grid-margin-inline": "120px",
+    "--grid-margin-block": "88px",
+    "--grid-gutter": "24px",
+    "--reading-direction": "rtl",
+    "--contrast-rule": "Forest on cream is approximately 10.5:1. Keep secondary copy in forest and lower its prominence through size and placement, not opacity. Use terracotta only as a small, non-informational mark beside the invitation; reserve oak for photographed materials. Do not place text directly over imagery."
+  }
+}

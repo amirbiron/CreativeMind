@@ -44,7 +44,7 @@ Explicit user preferences and existing brand constraints take precedence. If the
 
 ## Decision rules (tendencies, not templates)`,
 };
-const J_NOTE = "Summaries of the art directions of this user's most recent decks, newest first. Do not repeat their palette family, visual world, typography or motif: this deck should look clearly different from them. Intentional continuity (when the brief asks for a series or a consistent look) and brand identity take precedence over avoiding repetition.";
+export const J_NOTE = "Summaries of the art directions of this user's most recent decks, newest first. Do not repeat their palette family, visual world, typography or motif: this deck should look clearly different from them. Intentional continuity (when the brief asks for a series or a consistent look) and brand identity take precedence over avoiding repetition.";
 
 export const VARIANTS3 = { H: [E_LINE], I: [I_SECTION], J: [] };
 export function variant3Card(name) {

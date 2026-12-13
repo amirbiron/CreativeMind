@@ -1,0 +1,127 @@
+{
+  "name_he": "קו שחוזר לעבוד",
+  "concept_he": "המצגת בנויה סביב מסלול תפעולי שנקטע וחוזר לרצף: הפער מראה איפה נדרשה עבודה ידנית, והחיבור מסמן את הרגע שבו התהליך חוזר לפעול.",
+  "rationale_he": "הפער ממחיש למשקיעים את ההבדל בין מוצר שמזהה כשל למוצר שסוגר אותו. כשהמצגת עוברת ללקוחות משלמים, ל־ARR ולבקשת הגיוס, הקו נסוג והמספרים מובילים. תוויות גלויות מבדילות בין אומדן, תוצאת פיילוט ותחזית; כל ערך לדוגמה מסומן ליד הנתון, לא רק בהערת שוליים.",
+  "alternatives": [
+    {
+      "name_he": "במת ההוכחות",
+      "concept_he": "כמו על במה חשוכה, בכל רגע מואר רק הנתון שעליו נשענת ההחלטה; הכיוון חד, אבל פחות מזוהה עם פעולת התיקון."
+    },
+    {
+      "name_he": "חתך רוחב של שבוע עבודה",
+      "concept_he": "זמן הצוות מופיע כרצועה שנחתכת בין תחזוקה לעבודה מתוכננת; הדימוי מצוין להצגת הבעיה, אבל מוגבל כשעוברים להכנסות ולגיוס."
+    }
+  ],
+  "mood": [
+    "measured",
+    "precise",
+    "confident"
+  ],
+  "references": [
+    "Industrial signal routing diagrams",
+    "Financial editorial graphics"
+  ],
+  "palette": {
+    "background": "#111923",
+    "surface": "#1B2734",
+    "text": "#F3F6F9",
+    "text_muted": "#AAB8C6",
+    "accent": "#D4F477"
+  },
+  "type": {
+    "display_font": "Secular One",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": 132,
+      "title": 56,
+      "body": 32,
+      "caption": 24
+    },
+    "weights": {
+      "display": 400,
+      "title": 600,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.04,
+      "title": 1.12,
+      "body": 1.38,
+      "caption": 1.32
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 96,
+    "gutter": 24
+  },
+  "motif": {
+    "description_he": "מסילה אופקית עם פער חד ומקטע חיבור קצר. כשהחיבור מופיע, הוא משלים את המסילה בדיוק באותו גובה: התהליך חוזר לעבוד, בלי שהקו ייראה כמו גרף צמיחה.",
+    "usage": "At 1920×1080, use a 4 px rule and a 24 px gap on standalone diagrams. On quiet slides, reduce the rail to a short neutral reading guide or omit it if it competes with the evidence. On a peak slide, one focal marker can carry the accent. Never cut, bridge or recolor a data series just to repeat the motif. Start the reading path at the top right; on horizontal timelines, label earlier values on the right and later values on the left. Keep numerals, percentages, currency and Latin abbreviations in isolated LTR runs within RTL text."
+  },
+  "imagery": {
+    "style_he": "בלי צילומים או איורים. השפה החזותית נשענת על מסילות, סימוני מדידה ונתונים. אם צריך להבחין בין אזורים, משתמשים בתיחום גאומטרי פשוט, לא במפת עולם דקורטיבית.",
+    "prompt_prefix_en": "If a supporting diagram is needed, use flat vector signal routing on a deep ink background, sharp orthogonal geometry, one short lime bridge only for a confirmed repair, neutral rules, no embedded text or fabricated data:",
+    "avoid": [
+      "Stock photography",
+      "Dashboard mockups",
+      "Glowing traces",
+      "Heartbeat squiggles",
+      "Decorative maps",
+      "Simulated data"
+    ]
+  },
+  "signature_move_he": "ברגע שבו תהליך החיוב חוזר לעבוד, מקטע ליים קצר סוגר בדיוק את הפער במסילה אפורה. זה הרגע היחיד שבו הצבע מחבר שני קצוות. בגרף ה־ARR צבע ההדגשה יכול לסמן את נקודת הסיום, אבל לעולם לא משלים נתון חסר.",
+  "composition_range": [
+    {
+      "idea": "Start with the headline at top right and give the focal metric an eight-column field. Keep its definition and example status directly adjacent. Size the field for a full currency figure, not only a short count.",
+      "use_for": "Opening claim and quiet pilot proof. Keep the active customer count distinct from cumulative pilots, and bind the pilot reduction to the 30-day window."
+    },
+    {
+      "idea": "Use a horizontal measure with one marked interval or one marker. Keep the baseline neutral and label its full extent so the comparison has a visible denominator.",
+      "use_for": "Operational time loss and CAC payback. Use the team's time as the base for the former and a 12-month subscription for the latter; do not frame payback as proven in North America."
+    },
+    {
+      "idea": "Run a causal sequence from right to left along the rail. Reserve the only physical break for the failure and label what confirms the return to service.",
+      "use_for": "Product turn: follow one billing process from mapping through repair and verification."
+    },
+    {
+      "idea": "Let a single neutral series span the chart field. Keep all five quarter positions, label both endpoints directly and give the final marker the only accent. Leave missing values unplotted rather than interpolating them.",
+      "use_for": "ARR peak from Q4 2025 through Q4 2026, with the sample-data label visible alongside the chart."
+    },
+    {
+      "idea": "Place the two geographies inside one shared market boundary and use a local marker to distinguish the commercial focus. Attach the estimate to the boundary, not to either region.",
+      "use_for": "Reachable market scope versus the North American sales expansion."
+    },
+    {
+      "idea": "Anchor the requested investment on the right and move through the work it funds toward a separate, outlined destination. Give the request and the ARR target different visual treatments and explicit labels.",
+      "use_for": "Seed ask: distinguish requested capital from the illustrative ARR forecast without implying the target has been reached."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#111923",
+    "--c-surface": "#1B2734",
+    "--c-text": "#F3F6F9",
+    "--c-muted": "#AAB8C6",
+    "--c-accent": "#D4F477",
+    "--f-display": "Secular One",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "132px",
+    "--s-title": "56px",
+    "--s-body": "32px",
+    "--s-caption": "24px",
+    "--w-display": "400",
+    "--w-title": "600",
+    "--w-body": "400",
+    "--w-caption": "500",
+    "--lh-display": "1.04",
+    "--lh-title": "1.12",
+    "--lh-body": "1.38",
+    "--lh-caption": "1.32",
+    "--grid-columns": "12",
+    "--grid-margin": "96px",
+    "--grid-gutter": "24px",
+    "--rail-width": "4px",
+    "--rail-gap": "24px"
+  }
+}

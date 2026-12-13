@@ -5,7 +5,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { DeckOutline, assignIds } from "./content.mjs";
 import { fontListForModel } from "./fonts.mjs";
+import { callJson } from "./llm.mjs";
+import { systemFor } from "./prompts.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const SRC = path.join(ROOT, "content", "full");
@@ -46,4 +49,51 @@ export function artDirectorInput(cfg, deck) {
     slides: deck.slides.map((s, i) => ({ order: i + 1, title: s.title, visual_brief: s.visual_brief })),
     allowed_fonts: fontListForModel(), canvas: "1920x1080",
   };
+}
+
+/**
+ * שני בריפים חדשים לניסוי השלישי בכרטיס ה-Art Director (out/ad-test-3/PLAN.md): מסמכי מקור מדומים שכתבתי, מסומנים ככאלה,
+ * בנושאים ובקהלים רחוקים מהמצגות של שלב 2. synthetic — המקור לא מ-Google Docs; sample — המספרים בו לדוגמה
+ */
+export const NEW_BRIEFS = {
+  garden: { doc: "brief-garden", audience: "נציגי העירייה ותושבי השכונה", goal: "שכנוע", sample: true, synthetic: true },
+  running: { doc: "brief-running", audience: "רצות מתחילות ושותפים להשקה", goal: "השראה", sample: true, synthetic: true },
+};
+
+const readJson = (p) => JSON.parse(fs.readFileSync(p, "utf8"));
+const writeJson = (p, v) => { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, JSON.stringify(v, null, 2) + "\n"); };
+
+/** הבקשה ל-Architect (הודעת המערכת והודעת המשתמש), כפי שנשלחה בשלב 2 */
+export function architectMessages(cfg) {
+  const request = {
+    count: 8, audience: cfg.audience, goal: cfg.goal,
+    source_document: { title: sourceTitle(cfg), content: sourceText(cfg) },
+    ...(cfg.sample ? { sample_data_note: "The source marks its numbers, names and team as sample data ('לדוגמה'). Keep that marking visible: every slide that shows them says so, for example in the source line of a stat or data block." } : {}),
+  };
+  return [{ role: "system", content: systemFor("architect") }, { role: "user", content: JSON.stringify(request) }];
+}
+
+/**
+ * ה-Architect: מסמך מקור ← תוכן המצגת (8 שקופיות), עם מזהים. נשמר ב-content/full/{key}.json, וקריאה חוזרת קוראת משם בלי מודל.
+ * פלט שלא עומד בסכמה מקבל ניסיון אחד נוסף עם השגיאות; שני הניסיונות נרשמים. אם גם השני לא תקין — זורק
+ */
+export async function architect(key, cfg, out) {
+  const file = path.join(SRC, `${key}.json`);
+  if (fs.existsSync(file)) return readJson(file);
+  const messages = architectMessages(cfg);
+  let { json } = await callJson({ outDir: out, meta: { role: "architect", arm: key, phase: "content" }, answerTokens: 9000, messages });
+  let parsed = DeckOutline.safeParse(json);
+  if (!parsed.success) {
+    // ניסיון אחד נוסף, עם שגיאות הסכמה. שני הניסיונות נרשמים
+    const errors = parsed.error.issues.slice(0, 12).map((i) => `${i.path.join(".")}: ${i.message}`);
+    ({ json } = await callJson({
+      outDir: out, meta: { role: "architect", arm: key, phase: "content-retry" }, answerTokens: 9000,
+      messages: [...messages, { role: "assistant", content: JSON.stringify(json) }, { role: "user", content: JSON.stringify({ schema_errors: errors, instruction: "Return the whole deck again as valid JSON in the schema, fixing only these errors." }) }],
+    }));
+    parsed = DeckOutline.safeParse(json);
+    if (!parsed.success) throw new Error(`${key}: architect output invalid twice: ${parsed.error.issues.slice(0, 3).map((i) => i.path.join(".") + " " + i.message).join("; ")}`);
+  }
+  const deck = { ...assignIds(parsed.data), deck_title: sourceTitle(cfg), audience: cfg.audience, goal: cfg.goal, source: cfg.synthetic ? { synthetic_source: cfg.doc } : { google_doc: cfg.doc }, sample_data: !!cfg.sample };
+  writeJson(file, deck);
+  return deck;
 }

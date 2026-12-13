@@ -1,0 +1,124 @@
+{
+  "name_he": "החלטה עם מגרעת",
+  "concept_he": "ההצעה נראית כמו טופס החלטה שנחתך משכבה אחת: חבילת ההקמה מקבלת מסגרת ברורה, ובשוליה נשארת מגרעת עד שיוסדר מימון התחזוקה.",
+  "rationale_he": "העירייה צריכה לקבל החלטה על קרקע, מים והשתתפות בהקמה; התושבים צריכים לראות מה יקבלו גם בלי ערוגה. שני צילומי ההמחשה נותנים לשימוש היומיומי מקום במצגת, והמגרעת שומרת על ההבחנה בין מה שמבקשים לאשר לבין מה שעוד צריך להסדיר. כך המצגת לא נראית כמו קמפיין ירוק ולא מציגה את הגינה כעובדה מוגמרת.",
+  "alternatives": [
+    {
+      "name_he": "לוח תורנויות פתוח",
+      "concept_he": "לוח עבודה שכונתי מפריד בין מי שתומך בגינה לבין מי שמתחייב לטפל בה, אבל נותן פחות משקל להחלטה העירונית על ההקמה."
+    },
+    {
+      "name_he": "מקום פנוי על הספסל",
+      "concept_he": "ספסל עם מקום פנוי מגלם את ההבטחה לציבור שאין לו ערוגה, אבל פחות מתאים להמחשת ההבדל בין הוצאה חד־פעמית להתחייבות שנתית."
+    }
+  ],
+  "mood": [
+    "Civic",
+    "Neighborly",
+    "Deliberate"
+  ],
+  "references": [
+    "Die-cut civic stationery",
+    "Observational neighborhood photo essays"
+  ],
+  "palette": {
+    "background": "#F5EBF5",
+    "surface": "#E6D7E9",
+    "text": "#25192B",
+    "text_muted": "#57465C",
+    "accent": "#32551E"
+  },
+  "type": {
+    "display_font": "Noto Serif Hebrew",
+    "text_font": "Heebo",
+    "scale": {
+      "display": 112,
+      "title": 64,
+      "body": 38,
+      "caption": 26
+    },
+    "weights": {
+      "display": 700,
+      "title": 600,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.08,
+      "title": 1.12,
+      "body": 1.38,
+      "caption": 1.32
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 96,
+    "gutter": 24
+  },
+  "motif": {
+    "description_he": "מגרעת מלבנית אחת נחתכת מהשפה התחתונה של משטח לילך, וחושפת את הרקע שמתחתיו. היא מסמנת מקום שההצעה משאירה פתוח להסדרה, לא חלקה חסרה בגינה.",
+    "usage": "Start the RTL reading path at the upper right. On quiet slides, keep the notch shallow and peripheral; it is a recurring silhouette, not another reading stop. At the public-use peak, scale the cut with the image field and keep faces and the bench clear. At the decision peak, deepen the cut to make room for the explicit maintenance condition. Reserve the green accent for that condition wherever it is stated explicitly."
+  },
+  "imagery": {
+    "style_he": "צילום המחשה תיעודי בגובה העיניים, באור יום טבעי ובצבע מאופק. במגרש, השביל מוביל את המבט והחניה והפסולת נשארות בשוליים. בגינה המוצעת, הספסל והשיחה בצל התאנה קודמים לערוגות. סמנו את שני הצילומים כ״תצלום המחשה״ מחוץ לפריים.",
+    "prompt_prefix_en": "Illustrative documentary photograph of an ordinary Israeli residential block, eye-level viewpoint, natural daylight, restrained color, unposed details, wide horizontal framing with room for a lower-edge crop; depict the specified scenario without implying documentation of the actual site.",
+    "avoid": [
+      "Before-and-after composites",
+      "Architectural render gloss",
+      "Exaggerated litter",
+      "Posed volunteers looking at camera",
+      "Oversaturated greenery",
+      "Embedded text or signage",
+      "Text over photography"
+    ]
+  },
+  "signature_move_he": "בשיא ההחלטה, הקרקע, המים וההשתתפות בהקמה מופיעים יחד על משטח אחד. דווקא טקסט תנאי התחזוקה יושב ברקע החשוף בתוך המגרעת: הוא נשאר קריא ובולט, אבל לא נראה כמו סעיף שכבר סוכם.",
+  "composition_range": [
+    {
+      "idea": "Lead from a short upper-right statement into two offset text lines on one field, without boxes or a center axis.",
+      "use_for": "Quiet partnership framing and division of responsibilities."
+    },
+    {
+      "idea": "Pair an upper-right title with an asymmetric photo field. Crop the everyday scene along the walking sightline; give the public-use scene more width and keep the bench whole.",
+      "use_for": "Observed tension and the public-benefit peak."
+    },
+    {
+      "idea": "Set one large, auto-width figure with its example-data label directly attached; place the maintenance commitment on a separate baseline with a clear gap.",
+      "use_for": "Proof that distinguishes signatures from operational commitments without implying a support rate."
+    },
+    {
+      "idea": "Build a right-to-left reading sequence on a shared baseline. Use aligned rows for concern and response; use staggered stations for conditional milestones.",
+      "use_for": "Operating rules and the illustrative schedule."
+    },
+    {
+      "idea": "Set the initial commitments on a continuous surface. Open its lower edge only far enough to give the unresolved condition a readable line of its own.",
+      "use_for": "The distinction between setup and annual funding, and the final decision request."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F5EBF5",
+    "--c-surface": "#E6D7E9",
+    "--c-text": "#25192B",
+    "--c-muted": "#57465C",
+    "--c-accent": "#32551E",
+    "--f-display": "Noto Serif Hebrew",
+    "--f-text": "Heebo",
+    "--s-display": "112px",
+    "--s-title": "64px",
+    "--s-body": "38px",
+    "--s-caption": "26px",
+    "--w-display": "700",
+    "--w-title": "600",
+    "--w-body": "400",
+    "--w-caption": "400",
+    "--lh-display": "1.08",
+    "--lh-title": "1.12",
+    "--lh-body": "1.38",
+    "--lh-caption": "1.32",
+    "--tracking-he": "normal",
+    "--grid-columns": "12",
+    "--grid-margin": "96px",
+    "--grid-gutter": "24px",
+    "--reading-direction": "rtl"
+  }
+}

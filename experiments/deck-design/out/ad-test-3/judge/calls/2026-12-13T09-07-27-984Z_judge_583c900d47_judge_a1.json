@@ -1,0 +1,58 @@
+{
+ "record": {
+  "id": "2026-12-13T09-07-27-984Z_judge_583c900d47_judge_a1",
+  "ts": "2026-12-13T09:07:31.611Z",
+  "role": "judge",
+  "arm": "583c900d47",
+  "phase": "judge",
+  "attempt": 1,
+  "model": "gpt-6.2-sol",
+  "request_model": "gpt-6.2-sol",
+  "ms": 3627,
+  "prompt_tokens": 1799,
+  "completion_tokens": 180,
+  "reasoning_tokens": 0,
+  "cached_tokens": 0,
+  "cache_write_tokens": 1796,
+  "cost_usd": 0.006296,
+  "finish_reason": "stop",
+  "ok": true,
+  "error": null,
+  "file": "calls/2026-12-13T09-07-27-984Z_judge_583c900d47_judge_a1.json"
+ },
+ "request": {
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "medium",
+  "max_completion_tokens": 26500,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "input": [
+  {
+   "role": "system",
+   "content": "You are an independent senior art director. You evaluate one proposed visual direction for a Hebrew presentation (1920×1080, right-to-left), against the content it was made for. You did not write it, and you do not know how it was produced.\n\nClassify and score:\n- world: the visual world the direction lives in, exactly one of: printed-paper, industrial-technical, architecture-space, nature-organic, cinematic-light, digital-screen, geometric-abstract, modernist-graphic, craft-material, luxury-fashion, other.\n  printed-paper = paper documents and print: forms, ledgers, receipts, tickets, stamps, letterpress, stationery, newspapers and print editorial. industrial-technical = machines, engineering drawings, instruments, control systems. architecture-space = buildings, interiors, streets, signage and wayfinding. nature-organic = plants, landscape, natural forms. cinematic-light = film, light and shadow, night, theatrical contrast. digital-screen = interfaces, screens, data displays, code, signals. geometric-abstract = pure shapes and abstract compositions. modernist-graphic = Swiss/International typographic style, posters, strict grids as a graphic system. craft-material = handmade objects and non-paper materials (ceramics, textile, wood, metal). luxury-fashion = premium, fashion and luxury editorial.\n- motif: the recurring graphic motif, exactly one of: line-rule, cut-tear-perforation, stamp-mark-label, grid-structure, geometric-shape, texture-grain, light-glow-gradient, numbering-sequence, photographic-crop, other.\n- fit (1–5): how specifically the concept grows out of THIS content, audience and goal. 5 = clearly derived from this content and would not fit another deck; 3 = plausible but generic for the category; 1 = unrelated, or could be pasted onto any deck.\n- quality (1–5): would a demanding senior art director approve this as the basis for the deck? Consider a coherent palette with clear roles, a type pairing that suits Hebrew and the concept, a motif that is meaningful and usable on both quiet and peak slides, a specific signature move, imagery consistent with the concept, and readability on a projected slide. 5 = strong and distinctive; 3 = competent but ordinary; 1 = weak, incoherent or generic.\n\nJSON only:\n{ \"world\": string, \"world_label_en\": string (3–6 words), \"motif\": string, \"fit\": number, \"fit_he\": string (one Hebrew sentence), \"quality\": number, \"quality_he\": string (one Hebrew sentence) }"
+  },
+  {
+   "role": "user",
+   "content": "{\"content\":{\"deck_title\":\"ספר נהלים ותפעול ארגוני — מדריך מחייב לעובדים\",\"audience\":\"עובדים\",\"goal\":\"לימוד\",\"governing_thought\":\"עבודה אמינה מתחילה בשלושה הרגלים: שומרים מידע בערוצים מאושרים, מתעדים החלטות ופניות, ומערבים את הגורם הנכון בזמן.\",\"slides\":[{\"title\":\"כשנוהל לא ברור, מבקשים הבהרה בכתב לפני שפועלים.\",\"role\":\"opening\",\"focal\":\"בקשת ההבהרה בכתב\"},{\"title\":\"בקליטה מתחילים באבטחת החשבונות ומשלימים את הלומדות עד סוף השבוע השני.\",\"role\":\"evidence\",\"focal\":\"הפעלת 2FA\"},{\"title\":\"בדחוף פונים ישירות; החלטות מתעדים גם אם התקבלו בעל פה.\",\"role\":\"evidence\",\"focal\":\"בחירת ערוץ לפי מטרת הפנייה\"},{\"title\":\"מידע רגיש נשאר בסביבה מאושרת, ועל דיוג מדווחים מיד.\",\"role\":\"turn\",\"focal\":\"כפתור הדיווח על דיוג\"},{\"title\":\"כל פנייה מתחילה בכרטיס, ורמת הדחיפות קובעת את זמן התגובה.\",\"role\":\"proof\",\"focal\":\"15 דקות\"},{\"title\":\"בודקים תוצר לפני פרסום ומשאירים למי שממשיך מידע שאפשר לעבוד איתו.\",\"role\":\"recap\",\"focal\":\"משימה פתוחה שאפשר להמשיך\"},{\"title\":\"מתכננים חופשה מראש, מודיעים על מחלה בבוקר ומטלפנים מיד בחירום.\",\"role\":\"evidence\",\"focal\":\"שיחת החירום המיידית\"},{\"title\":\"מתרגלים את הפעולות שנצטרך לבצע בזמן אמת.\",\"role\":\"ask\",\"focal\":\"פתיחת כרטיס לתקלה\"}]},\"direction\":{\"name_he\":\"הממסר התפעולי\",\"concept_he\":\"המצגת נראית כמו תרשים ממסרים: קו עבודה נקטע במקום שבו העובד צריך לעצור, לפעול או להעביר אחריות, וממשיך רק אחרי שהצעד הנדרש ברור.\",\"rationale_he\":\"במדריך מחייב העובדים צריכים לזהות מה לעשות ברגע נתון, לא רק לזכור כותרות. הפער בקו מסמן את רגע הפעולה. שלוחה קצרה מסמנת תיעוד שנשאר זמין גם אחרי שהעבודה ממשיכה. כך רואים ששיחה דחופה אינה תחליף לרישום, ושמסירה טובה משאירה למחליף נקודת התחלה ברורה. הצורה והתווית נושאות את המשמעות גם בלי צבע.\",\"mood\":[\"precise\",\"calm\",\"action-oriented\"],\"references\":[\"Electrical single-line diagrams\",\"Industrial wayfinding\"],\"palette\":{\"background\":\"#F4F7FC\",\"surface\":\"#E5ECF6\",\"text\":\"#101D30\",\"text_muted\":\"#46576E\",\"accent\":\"#1743C2\"},\"type\":{\"display_font\":\"Miriam Libre\",\"text_font\":\"IBM Plex Sans Hebrew\",\"scale\":{\"display\":120,\"title\":64,\"body\":36,\"caption\":26},\"weights\":{\"display\":700,\"title\":700,\"body\":400,\"caption\":500},\"line_height\":{\"display\":1.05,\"title\":1.12,\"body\":1.38,\"caption\":1.3}},\"motif\":{\"description_he\":\"קו יחיד נכנס מימין ונקטע בפער ישר. בתוך הפער מופיעה הפעולה הנדרשת. במקרה של תיעוד, שלוחה קצרה יורדת מהקו ומסתיימת בתווית שמציינת מה נשאר כתוב.\",\"usage\":\"On quiet slides, use a short neutral line and a modest gap. At peak energy, widen the gap and increase the label scale rather than adding more lines. Use cobalt only on the active step or its defining value. Never use a branch for decoration or to imply a second workflow when it represents a record.\"},\"imagery\":{\"style_he\":\"בלי תמונות. קווים ישרים, פערים ותוויות נבנים כווקטור. הודעה חשודה מופיעה כקטע טקסט מדומה, בלי לשחזר תיבת דואר; פעולת הדיווח היא הפקד היחיד שנראה לחיץ.\"},\"signature_move_he\":\"הפעולה עצמה מגשרת על הפער בקו. בשיא, ״15 דקות״ נכנס לפער יחד עם ״תגובה ראשונית לפנייה קריטית בלבד״, כיחידה טיפוגרפית אחת. הקו ממשיך מהתגובה עד הסגירה, כדי שאי אפשר יהיה לקרוא את המספר כזמן לפתרון.\",\"composition_range\":[{\"idea\":\"A short line ending at a labeled gap, with the next action beyond it and ample empty space around the stop.\",\"use_for\":\"Quiet openings and pause-before-action moments.\"},{\"idea\":\"An RTL sequence on one baseline; separate immediate steps from a later deadline with explicit time labels, not proportional spacing.\",\"use_for\":\"Onboarding milestones and reporting windows where timing changes the required action.\"},{\"idea\":\"A continuous line for the live exchange, with a lower branch holding the written record or the exact point where the next person resumes.\",\"use_for\":\"Spoken decisions, documentation and handoffs.\"},{\"idea\":\"A plain excerpt above an interrupted line, with one labeled action occupying the gap and no competing controls.\",\"use_for\":\"Decision moments with one correct first action, such as phishing reporting.\"},{\"idea\":\"An expanded junction holding one large metric and its qualifier as a single unit; the line visibly continues to a separate closure marker.\",\"use_for\":\"Peak evidence where a target applies to initial response rather than resolution.\"},{\"idea\":\"One scenario enters from the right and leads to a staggered set of labeled checkpoints, each paired with an observable result.\",\"use_for\":\"Live practice with multiple verifiable actions; keep the first action dominant without turning the exercise into three equal panels.\"}]}}"
+  }
+ ],
+ "output": "{\n  \"world\": \"industrial-technical\",\n  \"world_label_en\": \"Operational Relay Diagrams\",\n  \"motif\": \"line-rule\",\n  \"fit\": 5,\n  \"fit_he\": \"הפער בקו ממחיש מתי העובד נדרש לעצור ולפעול, והשלוחה מראה מה צריך להישאר מתועד גם לאחר שהעבודה ממשיכה או עוברת לאדם אחר.\",\n  \"quality\": 5,\n  \"quality_he\": \"הטיפוגרפיה העברית ברורה, הכחול מדגיש רק את מוקד הפעולה, והקו הקטוע עובד הן בשקפים שקטים והן בשקף השיא, שבו הצמדת ״15 דקות״ לסייג מבהירה שזהו זמן לתגובה ראשונית ולא לפתרון.\"\n}",
+ "usage": {
+  "prompt_tokens": 1799,
+  "completion_tokens": 180,
+  "total_tokens": 1979,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 1796,
+   "audio_tokens": 0
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 0,
+   "audio_tokens": 0,
+   "accepted_prediction_tokens": 0,
+   "rejected_prediction_tokens": 0
+  }
+ }
+}

@@ -1,0 +1,123 @@
+{
+  "name_he": "קו החזרה",
+  "concept_he": "המצגת בנויה סביב קו מסירה שנקטע ומתחבר מחדש: המחבר מסמן את הרגע שבו FlowPulse AI מחזירה תהליך לפעולה, ובהמשך את נקודות המדידה שבוחנות את העסק.",
+  "rationale_he": "המשקיעים רואים קודם מה המוצר מוכר: לא עוד התראה, אלא תהליך שחזר לעבוד. אחר כך הקו מתפקד כסרגל לקריאת הראיות, בלי להעמיד פנים שכל המספרים מספרים אותו סיפור. מדידה בפיילוט, אומדן ותחזית מובחנים במילים ליד הערך, לא באמצעות צבע בלבד.",
+  "alternatives": [
+    {
+      "name_he": "ספר החשבונות",
+      "concept_he": "גריד חשבונאי מפריד בין תוצאה, אומדן ותחזית; הוא מחדד את הקריאה הפיננסית, אבל פחות מתאים להמחשת התיקון עצמו."
+    },
+    {
+      "name_he": "שבוע שנחתך",
+      "concept_he": "רצועת זמן שנגרע ממנה מקטע ממחישה את מחיר התחזוקה הידנית; היא חזקה בפתיחה, אבל פחות טבעית כשעוברים ל־ARR ולבקשת ההשקעה."
+    }
+  ],
+  "mood": [
+    "measured",
+    "mechanical",
+    "assured"
+  ],
+  "references": [
+    "Industrial commissioning diagrams",
+    "Editorial financial graphics"
+  ],
+  "palette": {
+    "background": "#F6F2E9",
+    "text": "#20231F",
+    "text_muted": "#565951",
+    "accent": "#A42E25"
+  },
+  "type": {
+    "display_font": "Miriam Libre",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": 152,
+      "title": 60,
+      "body": 36,
+      "caption": 26
+    },
+    "weights": {
+      "display": 700,
+      "title": 600,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.04,
+      "body": 1.36
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 112,
+    "gutter": 24
+  },
+  "motif": {
+    "description_he": "קו אופקי דק עם מחבר מובחן: שתי מדרגות בזווית ישרה יוצרות גשר קצר מעל המרווח. קצה המחבר נשען על הגריד, לא על רוחב המספר.",
+    "usage": "Start the reading path at the upper right. On quiet slides, use a short monochrome rail and keep the connector subordinate to the value. In the repair sequence, make the interruption literal and color the connector only where service resumes. At peaks, extend the rail across the grid and place one accent at the decision-relevant point. On charts, keep the connector outside the plot so it cannot read as a value, a missing quarter, or a break in the axis."
+  },
+  "imagery": {
+    "style_he": "ללא תצלומים או איורי אווירה. השפה החזותית כולה וקטורית: קווים דקים, מחברים ישרי זווית וסימוני מדידה. תרשימי נתונים נבנים ידנית כדי לשמור על דיוק.",
+    "prompt_prefix_en": "Editorial vector schematic for an industrial commissioning report, warm ivory field, charcoal strokes, precise right-angle joints, at most one small oxide-red connector, generous negative space, flat front view, no text, no numbers, no fabricated data:",
+    "avoid": [
+      "Stock photography",
+      "AI glows and gradients",
+      "Decorative pulse waveforms",
+      "Fake dashboards",
+      "Generated chart values",
+      "Rounded icon cards"
+    ]
+  },
+  "signature_move_he": "ברגע שבו תהליך החיוב חוזר לפעול, המחבר נפרש על פני מפתח אחד בגריד וצובע בחלודה רק את הקטע שתוקן. בשקופיות הכספיות הוא חוזר כסימן שוליים קטן ליד נקודת הייחוס, מחוץ לשרטוט הנתונים.",
+  "composition_range": [
+    {
+      "idea": "Set one oversized figure against a short rail, with its definition and evidence status adjacent. Reserve width for variable-length figures; isolate numerals and currency as an LTR run inside the RTL slide.",
+      "use_for": "Opening traction and quiet pilot proof"
+    },
+    {
+      "idea": "Use a calibrated strip with a clearly marked segment or threshold. Preserve the denominator and frame of reference; do not rely on color to distinguish the marked interval.",
+      "use_for": "Manual maintenance burden and payback against the annual subscription"
+    },
+    {
+      "idea": "Build an RTL handoff sequence around one billing workflow. Interrupt the rail once, then reconnect it at the verified return to operation.",
+      "use_for": "Product turn and causal explanation"
+    },
+    {
+      "idea": "Give the plot most of the width. Plot every supplied quarter in chronological order from left to right within the RTL slide, with explicit quarter labels and emphasis on both endpoints. Do not interpolate unavailable values or smooth the curve.",
+      "use_for": "ARR peak and quarterly continuity"
+    },
+    {
+      "idea": "Use a shared bracket to bind both regions to the combined estimate. Mark North America alone as the expansion focus with a direct label and one accent.",
+      "use_for": "Reachable market versus sales focus"
+    },
+    {
+      "idea": "Set the requested amount first and at the largest scale. Use a quieter continuation to connect the work it funds to a separately labeled illustrative ARR target. Keep the two amounts off any shared scale.",
+      "use_for": "Seed ask and funded milestone"
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F6F2E9",
+    "--c-text": "#20231F",
+    "--c-muted": "#565951",
+    "--c-accent": "#A42E25",
+    "--f-display": "Miriam Libre",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "152px",
+    "--s-title": "60px",
+    "--s-body": "36px",
+    "--s-caption": "26px",
+    "--w-display": "700",
+    "--w-title": "600",
+    "--w-body": "400",
+    "--w-caption": "500",
+    "--lh-display": "1.04",
+    "--lh-title": "1.12",
+    "--lh-body": "1.36",
+    "--lh-caption": "1.32",
+    "--grid-columns": "12",
+    "--grid-margin": "112px",
+    "--grid-gutter": "24px",
+    "--rail-stroke": "2px",
+    "--connector-stroke": "4px"
+  }
+}

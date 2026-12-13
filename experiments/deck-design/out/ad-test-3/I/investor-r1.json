@@ -1,0 +1,120 @@
+{
+  "name_he": "חתך החזרה",
+  "concept_he": "המצגת משתמשת בחיתוך קולנועי כדי להראות בדיוק מה השתנה: תהליך חיוב שנקטע חוזר לעבוד באותו פריים, ואז המספרים תופסים את מקומו.",
+  "rationale_he": "משקיעים צריכים להבין מה המוצר עושה מעבר להתראה, ומה בנתונים מצדיק הרחבה מסחרית. לכן המתח נבנה בעריכה, לא באפקטים: מעבר ממקטע חשוך עם קו שנקטע לפריים רחב שבו רואים את התוצאה. רגעי השיא מקבלים יותר שטח וניגודיות, לא יותר צבע. תגית ״נתוני דוגמה״ נשארת קריאה גם בשקפים השקטים; לצד המדד מופיעה ההבחנה הרלוונטית בין אומדן, תוצאת פיילוט ותחזית.",
+  "alternatives": [
+    {
+      "name_he": "יומן משמרת",
+      "concept_he": "רישום תפעולי שמעמיד זה מול זה את העבודה הידנית ואת הפעולות שהמערכת משלימה; הוא חד בהצגת המוצר, אבל פחות מתאים לקצב של בקשת השקעה חיה."
+    },
+    {
+      "name_he": "ספר הכנסות פתוח",
+      "concept_he": "דף חשבונאי ערוך שמקדם את הקהל מלקוחות משלמים להכנסות ולבקשת הגיוס; הוא מחדד את הצד המסחרי, אבל משאיר את התיקון האוטונומי בהערת שוליים."
+    }
+  ],
+  "mood": [
+    "restrained",
+    "precise",
+    "cinematic"
+  ],
+  "references": [
+    "match-cut continuity editing",
+    "high-contrast financial editorial graphics"
+  ],
+  "palette": {
+    "background": "#101215",
+    "surface": "#22272D",
+    "text": "#F5F1E8",
+    "text_muted": "#BAC2CC",
+    "accent": "#FFAF69"
+  },
+  "type": {
+    "display_font": "Frank Ruhl Libre",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": 160,
+      "title": 64,
+      "body": 34,
+      "caption": 24
+    },
+    "weights": {
+      "display": 700,
+      "title": 600,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.05,
+      "body": 1.38
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 120,
+    "gutter": 24
+  },
+  "motif": {
+    "description_he": "קו תהליך דק עם פער יחיד: כשהוא קטוע, העבודה לא הושלמה; כשהוא רציף, רואים שהיא חזרה לפעול.",
+    "usage": "At 1920×1080, read from the top right and use the gutter after the eighth column from the right as the recurring edit point. Keep the line short and neutral on quiet slides. At peaks, widen the frame and reserve accent for one verified focal mark or the requested raise. Keep the motif outside quantitative plot areas; only the real data should draw the chart."
+  },
+  "imagery": {
+    "style_he": "בלי תמונות. כל החומר החזותי בנוי מטיפוגרפיה, קווי וקטור ומשטחי צבע שטוחים. התחושה הקולנועית נוצרת מחיתוך הפריים ומהמעבר בין תקריב לפריסה רחבה.",
+    "prompt_prefix_en": "Flat vector editorial graphics on near-black, warm ivory typography, a single hard-edged cut, selective amber emphasis, generous negative space, crisp data-first geometry; no photography, no generated text, no invented data.",
+    "avoid": [
+      "stock photography",
+      "server-room imagery",
+      "AI or robot illustrations",
+      "film grain and filmstrip borders",
+      "glow effects",
+      "decorative waveform traces"
+    ]
+  },
+  "signature_move_he": "ברגע שמציגים את התיקון, חותכים בין שני מצבים של אותו תהליך חיוב בלי להזיז את התרשים: הפער נסגר בדיוק באותה נקודה והקו ממשיך. השינוי היחיד בפריים הוא מה שהמוצר עשה.",
+  "composition_range": [
+    {
+      "idea": "Isolate one number in a tight frame. Place its definition and evidence status directly beside it, not in a detached footer. Size the frame for the final value rather than its sample digit count.",
+      "use_for": "Opening traction and quiet pilot proof."
+    },
+    {
+      "idea": "Use a bounded ruler where the denominator matters. Mark a measured share or a point in time without turning the scale into a decorative bar.",
+      "use_for": "Team time lost and CAC payback against a 12-month subscription."
+    },
+    {
+      "idea": "Use a fixed crop for cause and effect. Preserve anchors while changing only the repair state; use unequal nested fields when the distinction is scope rather than sequence.",
+      "use_for": "The billing repair sequence and the focus on North America within a North America-plus-Europe estimate."
+    },
+    {
+      "idea": "Open into a wide plot with a left-to-right chronological axis inside the RTL page. Retain all quarters, label the two endpoints, and use only supplied values.",
+      "use_for": "ARR growth from Q4 2025 to Q4 2026."
+    },
+    {
+      "idea": "Give the request and the projected milestone unequal weight. Keep the raise dominant, subordinate the forecast, and place the two workstreams between them so the funding logic is visible without implying the milestone has been reached.",
+      "use_for": "Seed ask and use of funds."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#101215",
+    "--c-surface": "#22272D",
+    "--c-text": "#F5F1E8",
+    "--c-muted": "#BAC2CC",
+    "--c-accent": "#FFAF69",
+    "--f-display": "Frank Ruhl Libre",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "160px",
+    "--s-title": "64px",
+    "--s-body": "34px",
+    "--s-caption": "24px",
+    "--w-display": "700",
+    "--w-title": "600",
+    "--w-body": "400",
+    "--w-caption": "500",
+    "--lh-display": "1.05",
+    "--lh-title": "1.12",
+    "--lh-body": "1.38",
+    "--lh-caption": "1.35",
+    "--grid-columns": "12",
+    "--grid-margin": "120px",
+    "--grid-gutter": "24px",
+    "--motif-stroke": "4px"
+  }
+}

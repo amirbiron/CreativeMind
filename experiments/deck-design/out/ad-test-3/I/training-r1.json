@@ -1,0 +1,115 @@
+{
+  "name_he": "קו המסירה",
+  "concept_he": "קו דק שנראה כמו סיב נייר נושא כל פעולה מימין לשמאל, ונקטע בדיוק במקום שבו העובד צריך לעצור, להשאיר רישום או להעביר אחריות.",
+  "rationale_he": "במקום להקרין ספר נהלים, מציגים את הרגע שבו צריך להחליט מה עושים עכשיו ומה צריך להישאר אחר כך. המינימליזם האורגני מופיע בקו עם סטייה עדינה, בחלל נדיב ובטיפוגרפיה שמזכירה דף מודפס. הטקסט והנתונים נשארים על גריד קשיח. כך קל לעקוב בהדרכה חיה גם כשצריך להבחין בין תגובה ראשונית לסגירה, או בין שיחה מהירה להחלטה מתועדת.",
+  "alternatives": [
+    {
+      "name_he": "פנקס בשני זמנים",
+      "concept_he": "כל מקרה מופיע כרישום כפול, ״מה עושים עכשיו״ מול ״מה נשאר אחר כך״; ההבחנה חדה, אבל המבנה פחות גמיש לתרגול ולרצפים עם כמה מועדים."
+    },
+    {
+      "name_he": "סימנייה בשוליים",
+      "concept_he": "הפעולה המחייבת בולטת מהשול הימני כמו סימנייה בספר; קל לאתר אותה, אבל קשה יותר להראות לאן הפנייה או המשימה ממשיכות."
+    }
+  ],
+  "mood": [
+    "calm",
+    "tactile",
+    "decisive"
+  ],
+  "references": [
+    "Organic Minimalism",
+    "Editorial field manuals"
+  ],
+  "palette": {
+    "background": "#F8F5EC",
+    "surface": "#EDE7DA",
+    "text": "#232821",
+    "text_muted": "#575D50",
+    "accent": "#963E2B"
+  },
+  "type": {
+    "display_font": "David Libre",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": 104,
+      "title": 64,
+      "body": 40,
+      "caption": 28
+    },
+    "weights": {
+      "display": 700,
+      "title": 700,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.08,
+      "body": 1.36
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 120,
+    "gutter": 24
+  },
+  "motif": {
+    "description_he": "קו פחם דק על רקע בגוון נייר. רק בתוך מקטעי הקו יש סטייה קלה שמזכירה סיב; הקצוות נצמדים לגריד. פער בקו מסמן פעולה שהעובד צריך לבצע לפני שממשיכים.",
+    "usage": "Start the reading path at the top right. Use one 2 px stroke and one short gap on quiet slides. At a peak, widen the gap to hold a display-size action or time; keep its qualifier adjacent and at body size. Use rust once, on the action or critical threshold, never on the full path. Pair each gap with a plain-language label so color is not required to understand it."
+  },
+  "imagery": {
+    "style_he": "בלי צילום ובלי איור. כשצריך להציג בקשה, הודעה חשודה או כרטיס, משתמשים בקטע טיפוגרפי שטוח ומסומן כדוגמה. משאירים רק את הפרטים הדרושים להחלטה, בלי לחקות מסך שלם.",
+    "prompt_prefix_en": "Flat editorial diagram on warm ivory, charcoal typography zones aligned to a strict right-to-left grid, one subtly irregular hairline interrupted at a single operational checkpoint, generous negative space, optional flat clay accent at the checkpoint only, no generated text;",
+    "avoid": [
+      "Photography and pictorial illustration",
+      "Botanical imagery and visible paper-grain overlays",
+      "Full interface replicas and decorative browser chrome",
+      "Rounded icon cards, gradients and shadows"
+    ]
+  },
+  "signature_move_he": "מציבים את הפעולה בתוך הפער בקו, לא מעליו: מימין רואים מה קרה, ומשמאל מה ממשיך אחריה. כשמופיע נתון כמו ״15 דקות״, ההגדרה ״תגובה ראשונית לפנייה קריטית בלבד״ יושבת בצמוד אליו, והקו ממשיך בנפרד עד לסגירה.",
+  "composition_range": [
+    {
+      "idea": "Give one gap most of the empty space beneath the title. Place a short written example there and let the outgoing line remain short.",
+      "use_for": "Quiet openings and moments that teach a pause before action."
+    },
+    {
+      "idea": "Use one right-to-left path with unequal spans and plain-language time labels. Separate the deadline from the starting actions by space rather than color.",
+      "use_for": "Onboarding and reporting sequences where when matters as much as what."
+    },
+    {
+      "idea": "Change elevation once across the gap: place the immediate contact on the right and the written record slightly lower on the left, joined by the same path.",
+      "use_for": "Distinguishing a fast conversation from durable documentation, or showing what another employee needs to continue."
+    },
+    {
+      "idea": "Set the example on an inset flat paper surface. Lead the line out of the surface to one labeled action, with no competing controls.",
+      "use_for": "Decision demonstrations where employees must recognize and rehearse one correct action."
+    },
+    {
+      "idea": "Give the checkpoint most of the horizontal span. Let a number dominate when timing is the lesson; for practice, place ordered actions on one stepped continuation rather than in equal panels.",
+      "use_for": "Critical response-time proof and live exercises with multiple checkable outcomes."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F8F5EC",
+    "--c-surface": "#EDE7DA",
+    "--c-text": "#232821",
+    "--c-muted": "#575D50",
+    "--c-accent": "#963E2B",
+    "--f-display": "David Libre",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "104px",
+    "--s-title": "64px",
+    "--s-body": "40px",
+    "--s-caption": "28px",
+    "--w-display": "700",
+    "--w-title": "700",
+    "--w-body": "400",
+    "--lh-display": "1.08",
+    "--lh-body": "1.36",
+    "--grid-columns": "12",
+    "--grid-margin": "120px",
+    "--grid-gutter": "24px",
+    "--motif-stroke": "2px"
+  }
+}

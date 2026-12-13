@@ -9,13 +9,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { chromium } from "../src/pw.mjs";
-import { DeckOutline, assignIds } from "../src/content.mjs";
 import { callImage, callJson } from "../src/llm.mjs";
 import { defectsFromReport } from "../src/measure.mjs";
 import { expectedStrings, fileSha, prepareDeck } from "../src/pipeline.mjs";
 import { analyzePptx, exportPptx, renderWithLibreOffice } from "../src/pptx.mjs";
 import { systemFor, writeGeneratedCards } from "../src/prompts.mjs";
-import { DECKS, SRC, artDirectorInput, sourceText, sourceTitle } from "../src/decks.mjs";
+import { DECKS, SRC, architect, artDirectorInput, sourceText, sourceTitle } from "../src/decks.mjs";
+import { deckForModel, designMessages, normalizeDesign } from "../src/design.mjs";
 import { renderPath1 } from "../src/render.mjs";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
@@ -31,32 +31,7 @@ const readJson = (p) => JSON.parse(fs.readFileSync(p, "utf8"));
 const writeJson = (p, v) => { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, JSON.stringify(v, null, 2) + "\n"); };
 const py = (...args) => execFileSync("python3", [path.join(ROOT, "scripts", "images.py"), ...args], { encoding: "utf8" }).trim();
 
-// ---------- 1. Architect ----------
-async function architect(key, cfg, out) {
-  const file = path.join(SRC, `${key}.json`);
-  if (fs.existsSync(file)) return readJson(file);
-  const request = {
-    count: 8, audience: cfg.audience, goal: cfg.goal,
-    source_document: { title: sourceTitle(cfg), content: sourceText(cfg) },
-    ...(cfg.sample ? { sample_data_note: "The source marks its numbers, names and team as sample data ('לדוגמה'). Keep that marking visible: every slide that shows them says so, for example in the source line of a stat or data block." } : {}),
-  };
-  const messages = [{ role: "system", content: systemFor("architect") }, { role: "user", content: JSON.stringify(request) }];
-  let { json } = await callJson({ outDir: out, meta: { role: "architect", arm: key, phase: "content" }, answerTokens: 9000, messages });
-  let parsed = DeckOutline.safeParse(json);
-  if (!parsed.success) {
-    // ניסיון אחד נוסף, עם שגיאות הסכמה. שני הניסיונות נרשמים
-    const errors = parsed.error.issues.slice(0, 12).map((i) => `${i.path.join(".")}: ${i.message}`);
-    ({ json } = await callJson({
-      outDir: out, meta: { role: "architect", arm: key, phase: "content-retry" }, answerTokens: 9000,
-      messages: [...messages, { role: "assistant", content: JSON.stringify(json) }, { role: "user", content: JSON.stringify({ schema_errors: errors, instruction: "Return the whole deck again as valid JSON in the schema, fixing only these errors." }) }],
-    }));
-    parsed = DeckOutline.safeParse(json);
-    if (!parsed.success) throw new Error(`${key}: architect output invalid twice: ${parsed.error.issues.slice(0, 3).map((i) => i.path.join(".") + " " + i.message).join("; ")}`);
-  }
-  const deck = { ...assignIds(parsed.data), deck_title: sourceTitle(cfg), audience: cfg.audience, goal: cfg.goal, source: { google_doc: cfg.doc }, sample_data: !!cfg.sample };
-  writeJson(file, deck);
-  return deck;
-}
+// ---------- 1. Architect (src/decks.mjs, משותף לבריפים החדשים של הניסוי השלישי) ----------
 
 /** בדיקת ה-Architect (בריף 4.1): לא מתקנים את הכרטיס, רק רושמים */
 function architectCheck(key, cfg, deck) {
@@ -128,18 +103,13 @@ async function assets(key, cfg, deck, dirJson, out, dir) {
 }
 
 // ---------- 4. עיצוב, רינדור, ביקורת, תיקון ----------
-const deckForModel = (deck) => ({
-  deck_title: deck.deck_title, audience: deck.audience, goal: deck.goal, governing_thought: deck.governing_thought, arc: deck.arc, live: deck.live, assumptions: deck.assumptions,
-  slides: deck.slides.map((s) => ({ id: s.id, title: s.title, blocks: s.blocks, notes: s.notes, visual_brief: s.visual_brief })),
-});
-const normalizeDesign = (json) => ({ css: typeof json?.css === "string" ? json.css : "", slides: (Array.isArray(json?.slides) ? json.slides : []).filter((s) => s && typeof s === "object" && typeof s.id === "string") });
 
 async function designV0(key, deck, dirJson, assetsForModel, out, dir) {
   const file = path.join(dir, "design.v0.json");
   if (fs.existsSync(file)) return readJson(file);
   const { json } = await callJson({
     outDir: out, meta: { role: "slide-designer", arm: key, phase: "design" }, answerTokens: 28000,
-    messages: [{ role: "system", content: systemFor("slide-designer", ARM) }, { role: "user", content: JSON.stringify({ art_direction: dirJson, deck: deckForModel(deck), assets: assetsForModel, canvas: { width: 1920, height: 1080 } }) }],
+    messages: designMessages(dirJson, deck, assetsForModel, ARM),
   });
   const d = normalizeDesign(json);
   writeJson(file, d);

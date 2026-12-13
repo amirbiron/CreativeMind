@@ -1,0 +1,121 @@
+{
+  "name_he": "העותק האחרון",
+  "concept_he": "המצגת נראית כמו פנקס קופי של עסק קטן: כשהצוות מפסיק להקליד שוב את מה שכבר נרשם, נשאר עותק אחד ברור.",
+  "rationale_he": "בעלי עסקים לא צריכים ללמוד איך אוטומציה עובדת כדי לזהות איפה היא תחסוך להם זמן. הם צריכים לזהות את הרגע שבו אותה הזמנה מוקלדת שוב במקום אחר. הד כפול מסמן את החזרה הידנית; רישום יחיד מסמן שהיא נחסכה. כך ההבדל נראה לעין בלי להציג ממשק או קוד.",
+  "alternatives": [
+    {
+      "name_he": "שעון נוכחות למשימות",
+      "concept_he": "במקום למדוד מתי העובדים נכנסים ויוצאים, כרטיס הנוכחות רושם כמה זמן כל משימה גובה מהם."
+    },
+    {
+      "name_he": "מרכזייה בעסק",
+      "concept_he": "המשימות נראות כמו שיחות במרכזייה ישנה: פעם מישהו היה צריך לחבר כל שיחה ביד, ועכשיו היא מגיעה ליעד בעצמה."
+    }
+  ],
+  "mood": [
+    "hands-on",
+    "matter-of-fact",
+    "relieved"
+  ],
+  "references": [
+    "Carbon-copy order books",
+    "Small-business documentary photography"
+  ],
+  "palette": {
+    "background": "#101D32",
+    "surface": "#1B2D48",
+    "text": "#F7F8FC",
+    "text_muted": "#AABBD0",
+    "accent": "#FFD45A"
+  },
+  "type": {
+    "display_font": "Secular One",
+    "text_font": "Assistant",
+    "scale": {
+      "display": 280,
+      "title": 62,
+      "body": 38,
+      "caption": 26
+    },
+    "weights": {
+      "display": 400,
+      "title": 400,
+      "body": 600,
+      "caption": 600
+    },
+    "line_height": {
+      "display": 1.02,
+      "title": 1.1,
+      "body": 1.36,
+      "caption": 1.3
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 96,
+    "gutter": 24,
+    "vertical_margin": 72,
+    "reading_order": "Start at the top-right and progress left. Anchor titles and explanations to the right grid edge. Keep each number and its percent sign together in an isolated LTR run."
+  },
+  "motif": {
+    "description_he": "העתק קופי אחד, מוסט מעט שמאלה ולמטה, מכפיל מקטע מרישום ההזמנה רק במקום שבו מישהו צריך להזין אותו שוב. זהו סימן לחזרה, לא מדד לכמות.",
+    "usage": "On quiet slides, confine the offset duplicate to a short non-text registration mark beside the manual action. In the before/after comparison, repeat several marks on the right and show a single clean impression on the left. At the peak, remove the duplicate entirely. Never duplicate readable labels, digits or chart bars."
+  },
+  "imagery": {
+    "style_he": "צילום תיעודי בגובה העיניים, עם אור בוקר טבעי וצבעים שקטים. במאפייה רואים את בעלת העסק באמצע הצמדת פתק ללוח השעם, בפריים רחב מספיק כדי להבין מה היא ממפה. הצילום מראה את העבודה עצמה; את סדר הצעדים מסבירה הגרפיקה.",
+    "prompt_prefix_en": "Observational documentary photograph inside a real small business, eye-level framing, owner absorbed in an everyday task, soft warm morning window light, subdued natural colors, tactile paper and pinboard details, work in progress, no posing:",
+    "avoid": [
+      "Staged smiles and handshakes",
+      "Software dashboards and futuristic overlays",
+      "Prominent brand marks",
+      "Generated text that the audience is expected to read",
+      "Decorative yellow color grading"
+    ]
+  },
+  "signature_move_he": "בפתיחה, 340% הוא ההטבעה היחידה בצהוב על הכחול הכהה. אין הד, מסגרת או איור. המשפט על החזר ההשקעה תוך חצי שנה מופיע מתחתיו בגודל כותרת רגוע, והמקור נשאר קריא. אם המקור מאמת את שני הנתונים, מבהירים מה ה־340% מודד ולא מציגים אותו כאילו הוא עצמו תקופת ההחזר.",
+  "composition_range": [
+    {
+      "idea": "A single oversized imprint anchored right, with room to grow left as the figure changes. Fit the figure by available width, not by a fixed digit count; reserve separate lines for the claim and its source.",
+      "use_for": "Peak claims that should register before the audience reads the explanation."
+    },
+    {
+      "idea": "A shared baseline for the same tasks on both sides. The manual side on the right gets the offset copies and more visual density; the automated side on the left keeps the same task labels and loses the copies.",
+      "use_for": "A before/after turn where the team and the tasks stay the same."
+    },
+    {
+      "idea": "A right-to-left sequence of numbered stops, paired with a documentary crop that shows the first action. Give the numerals and labels enough space to carry the sequence without the photo.",
+      "use_for": "Short processes where the audience needs to see both the order and what starting looks like."
+    },
+    {
+      "idea": "A ranked bar field with one shared yellow bracket for the three leading bars. Keep those bars in light ink and the rest in muted ink; separate the quote from the plot and leave all labels readable.",
+      "use_for": "Concentration evidence where the subtotal matters more than any individual bar."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#101D32",
+    "--c-surface": "#1B2D48",
+    "--c-text": "#F7F8FC",
+    "--c-muted": "#AABBD0",
+    "--c-accent": "#FFD45A",
+    "--f-display": "Secular One",
+    "--f-text": "Assistant",
+    "--s-display": "280px",
+    "--s-title": "62px",
+    "--s-body": "38px",
+    "--s-caption": "26px",
+    "--w-display": "400",
+    "--w-title": "400",
+    "--w-body": "600",
+    "--w-caption": "600",
+    "--lh-display": "1.02",
+    "--lh-title": "1.1",
+    "--lh-body": "1.36",
+    "--lh-caption": "1.3",
+    "--ls-he": "normal",
+    "--grid-columns": "12",
+    "--grid-margin": "96px",
+    "--grid-margin-y": "72px",
+    "--grid-gutter": "24px"
+  }
+}

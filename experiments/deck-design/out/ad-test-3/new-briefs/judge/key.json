@@ -1,0 +1,110 @@
+{
+  "ba2d79522e": {
+    "variant": "base",
+    "deck": "garden",
+    "rep": 1,
+    "seed": null
+  },
+  "7eaa3a70fd": {
+    "variant": "base",
+    "deck": "garden",
+    "rep": 2,
+    "seed": null
+  },
+  "0c03b426d8": {
+    "variant": "base",
+    "deck": "garden",
+    "rep": 3,
+    "seed": null
+  },
+  "7474fefa11": {
+    "variant": "base",
+    "deck": "running",
+    "rep": 1,
+    "seed": null
+  },
+  "cb823bc7ca": {
+    "variant": "base",
+    "deck": "running",
+    "rep": 2,
+    "seed": null
+  },
+  "3b65f687c1": {
+    "variant": "base",
+    "deck": "running",
+    "rep": 3,
+    "seed": null
+  },
+  "6ee155a189": {
+    "variant": "H",
+    "deck": "garden",
+    "rep": 1,
+    "seed": "Cinematic Contrast"
+  },
+  "8be1426d8a": {
+    "variant": "H",
+    "deck": "garden",
+    "rep": 2,
+    "seed": "Organic Minimalism"
+  },
+  "7d47d36a61": {
+    "variant": "H",
+    "deck": "garden",
+    "rep": 3,
+    "seed": "Expressive Geometry"
+  },
+  "5c483b602a": {
+    "variant": "H",
+    "deck": "running",
+    "rep": 1,
+    "seed": "Organic Minimalism"
+  },
+  "6c84627348": {
+    "variant": "H",
+    "deck": "running",
+    "rep": 2,
+    "seed": "Expressive Geometry"
+  },
+  "6889d8a812": {
+    "variant": "H",
+    "deck": "running",
+    "rep": 3,
+    "seed": "Cinematic Contrast"
+  },
+  "b448deda18": {
+    "variant": "J",
+    "deck": "garden",
+    "rep": 1,
+    "seed": null
+  },
+  "c77b641c47": {
+    "variant": "J",
+    "deck": "garden",
+    "rep": 2,
+    "seed": null
+  },
+  "f4941e2f16": {
+    "variant": "J",
+    "deck": "garden",
+    "rep": 3,
+    "seed": null
+  },
+  "efd31d269c": {
+    "variant": "J",
+    "deck": "running",
+    "rep": 1,
+    "seed": null
+  },
+  "b604de4c40": {
+    "variant": "J",
+    "deck": "running",
+    "rep": 2,
+    "seed": null
+  },
+  "0e5b8f5c32": {
+    "variant": "J",
+    "deck": "running",
+    "rep": 3,
+    "seed": null
+  }
+}

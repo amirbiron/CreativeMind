@@ -1,0 +1,132 @@
+{
+  "name_he": "הממסר התפעולי",
+  "concept_he": "המצגת נראית כמו תרשים ממסרים: קו עבודה נקטע במקום שבו העובד צריך לעצור, לפעול או להעביר אחריות, וממשיך רק אחרי שהצעד הנדרש ברור.",
+  "rationale_he": "במדריך מחייב העובדים צריכים לזהות מה לעשות ברגע נתון, לא רק לזכור כותרות. הפער בקו מסמן את רגע הפעולה. שלוחה קצרה מסמנת תיעוד שנשאר זמין גם אחרי שהעבודה ממשיכה. כך רואים ששיחה דחופה אינה תחליף לרישום, ושמסירה טובה משאירה למחליף נקודת התחלה ברורה. הצורה והתווית נושאות את המשמעות גם בלי צבע.",
+  "alternatives": [
+    {
+      "name_he": "אזור מעבר",
+      "concept_he": "ספים אדריכליים מסמנים מה נשאר בסביבה מאושרת ומה עובר לגורם אחר; הכיוון חד באבטחת מידע, אבל פחות מתאים להמחשת תיעוד שנשאר לאורך העבודה."
+    },
+    {
+      "name_he": "לוח קריאות",
+      "concept_he": "לוח שיגור מסדר פניות לפי מועד וערוץ; הוא מחדד דחיפות, אבל נותן לזמני תגובה משקל גדול מדי ביחס לבדיקות ולמסירה."
+    }
+  ],
+  "mood": [
+    "precise",
+    "calm",
+    "action-oriented"
+  ],
+  "references": [
+    "Electrical single-line diagrams",
+    "Industrial wayfinding"
+  ],
+  "palette": {
+    "background": "#F4F7FC",
+    "surface": "#E5ECF6",
+    "text": "#101D30",
+    "text_muted": "#46576E",
+    "accent": "#1743C2"
+  },
+  "type": {
+    "display_font": "Miriam Libre",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": 120,
+      "title": 64,
+      "body": 36,
+      "caption": 26
+    },
+    "weights": {
+      "display": 700,
+      "title": 700,
+      "body": 400,
+      "caption": 500
+    },
+    "line_height": {
+      "display": 1.05,
+      "title": 1.12,
+      "body": 1.38,
+      "caption": 1.3
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 96,
+    "gutter": 24,
+    "direction": "RTL; enter at the top right and follow the process right to left. Isolate Latin strings such as 2FA as LTR runs without reversing process order."
+  },
+  "motif": {
+    "description_he": "קו יחיד נכנס מימין ונקטע בפער ישר. בתוך הפער מופיעה הפעולה הנדרשת. במקרה של תיעוד, שלוחה קצרה יורדת מהקו ומסתיימת בתווית שמציינת מה נשאר כתוב.",
+    "usage": "On quiet slides, use a short neutral line and a modest gap. At peak energy, widen the gap and increase the label scale rather than adding more lines. Use cobalt only on the active step or its defining value. Never use a branch for decoration or to imply a second workflow when it represents a record."
+  },
+  "imagery": {
+    "style_he": "בלי תמונות. קווים ישרים, פערים ותוויות נבנים כווקטור. הודעה חשודה מופיעה כקטע טקסט מדומה, בלי לשחזר תיבת דואר; פעולת הדיווח היא הפקד היחיד שנראה לחיץ.",
+    "prompt_prefix_en": "Flat 2D vector diagram for a Hebrew RTL employee training deck, cool near-white ground, dark navy straight lines, one cobalt active junction, square ends, generous negative space, no generated text; add live Hebrew labels in layout.",
+    "avoid": [
+      "stock photography",
+      "literal circuit boards",
+      "mail-client screenshots",
+      "clickable-looking attachments",
+      "gradients",
+      "decorative icons"
+    ]
+  },
+  "signature_move_he": "הפעולה עצמה מגשרת על הפער בקו. בשיא, ״15 דקות״ נכנס לפער יחד עם ״תגובה ראשונית לפנייה קריטית בלבד״, כיחידה טיפוגרפית אחת. הקו ממשיך מהתגובה עד הסגירה, כדי שאי אפשר יהיה לקרוא את המספר כזמן לפתרון.",
+  "composition_range": [
+    {
+      "idea": "A short line ending at a labeled gap, with the next action beyond it and ample empty space around the stop.",
+      "use_for": "Quiet openings and pause-before-action moments."
+    },
+    {
+      "idea": "An RTL sequence on one baseline; separate immediate steps from a later deadline with explicit time labels, not proportional spacing.",
+      "use_for": "Onboarding milestones and reporting windows where timing changes the required action."
+    },
+    {
+      "idea": "A continuous line for the live exchange, with a lower branch holding the written record or the exact point where the next person resumes.",
+      "use_for": "Spoken decisions, documentation and handoffs."
+    },
+    {
+      "idea": "A plain excerpt above an interrupted line, with one labeled action occupying the gap and no competing controls.",
+      "use_for": "Decision moments with one correct first action, such as phishing reporting."
+    },
+    {
+      "idea": "An expanded junction holding one large metric and its qualifier as a single unit; the line visibly continues to a separate closure marker.",
+      "use_for": "Peak evidence where a target applies to initial response rather than resolution."
+    },
+    {
+      "idea": "One scenario enters from the right and leads to a staggered set of labeled checkpoints, each paired with an observable result.",
+      "use_for": "Live practice with multiple verifiable actions; keep the first action dominant without turning the exercise into three equal panels."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F4F7FC",
+    "--c-surface": "#E5ECF6",
+    "--c-text": "#101D30",
+    "--c-muted": "#46576E",
+    "--c-accent": "#1743C2",
+    "--f-display": "Miriam Libre",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "120px",
+    "--s-title": "64px",
+    "--s-body": "36px",
+    "--s-caption": "26px",
+    "--w-display": "700",
+    "--w-title": "700",
+    "--w-body": "400",
+    "--w-caption": "500",
+    "--lh-display": "1.05",
+    "--lh-title": "1.12",
+    "--lh-body": "1.38",
+    "--lh-caption": "1.30",
+    "--tracking-hebrew": "0",
+    "--canvas-width": "1920px",
+    "--canvas-height": "1080px",
+    "--grid-columns": "12",
+    "--grid-margin": "96px",
+    "--grid-gutter": "24px",
+    "--motif-stroke": "4px",
+    "--junction-min-gap": "48px"
+  }
+}

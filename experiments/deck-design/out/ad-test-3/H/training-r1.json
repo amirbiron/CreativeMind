@@ -1,0 +1,129 @@
+{
+  "name_he": "תפר שאפשר להמשיך",
+  "concept_he": "הנהלים נראים כמו תפר אחד שעובר בין אנשים: הוא נשאר בתוואי המאושר, משאיר סימן בכל החלטה ומראה איפה האדם הבא צריך להיכנס.",
+  "rationale_he": "העובדים לא צריכים לזכור את ספר הנהלים בעל פה. הם צריכים לזהות מה עושים עכשיו, מה חייב להישאר מתועד ומי נכנס לתמונה. התפר נותן לשלוש השאלות צורה קבועה: קו שמכוון לפעולה, תך שסוגר החלטה ולולאה פתוחה שמסמנת המשך. זה דימוי מוחשי שאפשר לקרוא מרחוק, בלי להפוך את ההדרכה לתרשים זרימה צפוף או לחיקוי של מערכת.",
+  "alternatives": [
+    {
+      "name_he": "משמרת על לוח התחנות",
+      "concept_he": "כל נוהל מקבל תחנה עם פעולה, מועד וגורם אחראי; ברור מה קורה מתי, אבל הלוח מדגיש זמנים יותר משהוא מדגיש מה נשאר מתועד."
+    },
+    {
+      "name_he": "ערוץ עם גדות",
+      "concept_he": "גדות מסמנות איפה מידע יכול לעבור והסתעפות מסמנת מתי מערבים גורם נוסף; הדימוי חד בנושא ערוצים מאושרים, אבל פחות חד ברגע המסירה."
+    }
+  ],
+  "mood": [
+    "grounded",
+    "precise",
+    "attentive"
+  ],
+  "references": [
+    "Textile construction diagrams",
+    "Swiss instructional graphics"
+  ],
+  "palette": {
+    "background": "#F2F7F4",
+    "text": "#132B23",
+    "text_muted": "#425D52",
+    "accent": "#A3224B"
+  },
+  "type": {
+    "display_font": "Miriam Libre",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": 88,
+      "title": 62,
+      "body": 38,
+      "caption": 26
+    },
+    "weights": {
+      "display": 700,
+      "title": 700,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.08,
+      "title": 1.12,
+      "body": 1.36,
+      "caption": 1.3
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": "108px inline / 84px block",
+    "gutter": "24px"
+  },
+  "motif": {
+    "description_he": "קו אחד נכנס מימין ומתקדם שמאלה. תך סגור מסמן החלטה או פעולה שכבר תועדו; לולאה פתוחה עוצרת ליד הפעולה הבאה או ליד האדם שמקבל אחריות. לכל סימן יש תווית קצרה, כך שלא צריך לזכור מקרא.",
+    "usage": "Start at the top right, align Hebrew flush right and preserve right-to-left reading order even when the seam bends. On quiet slides, use a short 4px seam segment with a single labelled loop or stitch. On peak slides, let the seam span the grid and enlarge one loop into the focal point. Use berry at most once per slide, only on the next action or response threshold; use dark green for every other mark. Never rely on color alone. Keep numbers and terms such as 2FA in correctly isolated bidirectional runs; use no Hebrew tracking or case-based hierarchy."
+  },
+  "imagery": {
+    "style_he": "אין תמונות במצגת. בונים את כל האיורים כווקטורים שטוחים: קו עם עיקול רך, תפרים ברורים והרבה שטח פנוי. דוגמאות להודעות ולכרטיסי פנייה הן קטעי טקסט סכמטיים, לא צילומי מסך; בדוגמת הדיוג, הדיווח הוא הפעולה היחידה שמקבלת סימון.",
+    "prompt_prefix_en": "Minimal flat vector instructional diagram, one continuous seam with a gently curved path, closed stitches for recorded states and one open loop for the next action, dark evergreen ink on a cool pale mint field, a single optional deep berry emphasis, generous negative space for right-aligned Hebrew labels added separately; depict:",
+    "avoid": [
+      "Photography or photorealistic fabric",
+      "Visible paper grain or printed forms",
+      "Literal needles, hands or sewing equipment",
+      "Rendered text, realistic inbox screenshots or live-looking links",
+      "Decorative stitches with no instructional meaning",
+      "Rounded card grids, generic icons, gradients or shadows"
+    ]
+  },
+  "signature_move_he": "ברגעי השיא הלולאה גדלה עד שהיא תופסת כמעט שליש מרוחב השקף ומקיפה דבר אחד בלבד: יעד תגובה או פעולה לביצוע. כשהמוקד הוא 15 דקות, מצמידים למספר את הכיתוב ״תגובה ראשונית לפנייה קריטית״ בתוך אותה לולאה. הסגירה מופיעה בהמשך הקו, מחוץ ללולאה, כדי שלא תיראה כחלק מהיעד.",
+  "composition_range": [
+    {
+      "idea": "A short seam stops at one open loop, with a concrete example aligned beside it and open space beyond it.",
+      "use_for": "Quiet openings and moments when the correct behavior is to pause before acting."
+    },
+    {
+      "idea": "A long seam carries unevenly spaced stages; each label pairs timing with action or channel. Spacing shows grouping, not elapsed time.",
+      "use_for": "Onboarding sequences and comparisons between advance notice, morning notice and immediate contact."
+    },
+    {
+      "idea": "One continuous seam bends between two offset text zones, placing the fast action in the first and the durable record in the second.",
+      "use_for": "Two moments in the same case, especially when a direct conversation does not replace documentation."
+    },
+    {
+      "idea": "An isolated excerpt sits above a single labelled loop; any other visible details stay unmarked and subordinate.",
+      "use_for": "Decision moments with only one action to demonstrate, such as reporting a suspicious message."
+    },
+    {
+      "idea": "A large loop interrupts the seam at the response threshold, with its qualifier locked to the metric. The remaining path continues separately. Let the loop grow with the content rather than fixing the width to a particular number.",
+      "use_for": "Peak proof moments where the audience must distinguish an initial response target from completion."
+    },
+    {
+      "idea": "The seam carries completed checks into a named handoff. In practice mode, the same path carries three unequal checkable actions from a single case, with only the starting action emphasized.",
+      "use_for": "Quiet handoff recaps and the final live exercise."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F2F7F4",
+    "--c-text": "#132B23",
+    "--c-muted": "#425D52",
+    "--c-accent": "#A3224B",
+    "--f-display": "Miriam Libre",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "88px",
+    "--s-title": "62px",
+    "--s-body": "38px",
+    "--s-caption": "26px",
+    "--w-display": "700",
+    "--w-title": "700",
+    "--w-body": "400",
+    "--w-caption": "500",
+    "--lh-display": "1.08",
+    "--lh-title": "1.12",
+    "--lh-body": "1.36",
+    "--lh-caption": "1.3",
+    "--grid-columns": "12",
+    "--grid-margin-inline": "108px",
+    "--grid-margin-block": "84px",
+    "--grid-gutter": "24px",
+    "--seam-stroke": "4px",
+    "--direction": "rtl",
+    "--contrast-text-on-bg": "13.9:1",
+    "--contrast-muted-on-bg": "6.6:1",
+    "--contrast-accent-on-bg": "6.7:1"
+  }
+}

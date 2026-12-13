@@ -1,0 +1,124 @@
+{
+  "name_he": "מִפְתַּח מעבר",
+  "concept_he": "ספר הנהלים הופך למערכת של מסלולים ומפתחים גאומטריים: כל פעולה עוברת הלאה רק במקום שבו מתקיים התנאי הנכון — בערוץ מאושר, עם תיעוד או מול הגורם המתאים.",
+  "rationale_he": "בהדרכה חיה העובדים צריכים לזהות מה עושים עכשיו, לא לשנן עמודי נוהל. לכן הגאומטריה מראה איפה עוצרים, מה מאפשר להמשיך ומה נשאר למי שמקבל את הטיפול. בשקפים שקטים זה חריץ אחד; ברגעי השיא הפתח גדל עד שהפעולה עצמה תופסת את הבמה. זו גאומטריה שמלמדת את ההבדל בין שליחת הודעה לסגירת טיפול, ובין תגובה ראשונית לפתרון.",
+  "alternatives": [
+    {
+      "name_he": "פס ייצור של עקבות",
+      "concept_he": "כל פעולה משאירה אחריה רישום שאפשר להמשיך ממנו; כיוון חזק לתיעוד ולחפיפה, אבל פחות חד בבחירת ערוץ ובזיהוי מצב דחוף."
+    },
+    {
+      "name_he": "חתך במערכת",
+      "concept_he": "שכבות גאומטריות מפרידות בין מידע, תקשורת וטיפול; כיוון טוב למיפוי אחריות, אבל פחות מיידי ברגע שבו צריך לבחור פעולה אחת."
+    }
+  ],
+  "mood": [
+    "decisive",
+    "practical",
+    "rhythmic"
+  ],
+  "references": [
+    "Swiss concrete art",
+    "Industrial routing diagrams"
+  ],
+  "palette": {
+    "background": "#F8F3E8",
+    "surface": "#E9E3D6",
+    "text": "#182521",
+    "text_muted": "#535C58",
+    "accent": "#A83220"
+  },
+  "type": {
+    "display_font": "Miriam Libre",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": 112,
+      "title": 64,
+      "body": 36,
+      "caption": 24
+    },
+    "weights": {
+      "display": 700,
+      "title": 700,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.06,
+      "body": 1.38
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 120,
+    "gutter": 24
+  },
+  "motif": {
+    "description_he": "מסילה כהה נקטעת במפתח מרובע. מה שמופיע במפתח הוא מה שמאפשר להתקדם: הבהרה בכתב, פעולה לביצוע, מועד או כתובת לטיפול. רק שפת המפתח הפעיל מקבלת צבע.",
+    "usage": "Start at the top right and read right to left. On quiet beats, use one small cut with ample empty space. On regular beats, extend the rail into a sequence; use a stepped offset for a change of channel. On peaks, enlarge the opening or split the rail into staggered routes. Use labels and position, not color alone, to distinguish actions, deadlines, and completed states."
+  },
+  "imagery": {
+    "style_he": "בלי תצלומים או איורים חיצוניים. את ההודעה, הכרטיס ודוגמת המסירה מציגים כקטעי טקסט שטוחים ועריכים על המסילה. בהדגמת דיוג, רק פעולת הדיווח מקבלת הדגשה. הצורות חדות, אטומות וללא עומק.",
+    "prompt_prefix_en": "Flat vector geometry only, warm ivory ground, near-black green routing bands, hard square cuts and stepped offsets, one restrained oxide-red edge marking the active opening, ample negative space, no generated text. Keep all Hebrew labels as editable RTL text.",
+    "avoid": [
+      "Photography or external illustrations",
+      "Fake full-screen product interfaces",
+      "Clickable-looking attachments or links in training mockups",
+      "Rounded cards and decorative icons",
+      "Gradients, shadows, and 3D geometry",
+      "Color-only status cues"
+    ]
+  },
+  "signature_move_he": "בשיא, המסילה הכהה נחתכת במפתח ברוחב כמה עמודות. בתוכו מופיע הדבר שצריך לזכור — לא מעליו כתגית. אם זה נתון זמן, ההסתייגות נשארת צמודה אליו באותו פתח: ״תגובה ראשונית לפנייה קריטית בלבד״.",
+  "composition_range": [
+    {
+      "idea": "Stopped rail: a short band ends at an open cut; one editable line of written clarification sits next to the stop.",
+      "use_for": "Quiet openings and moments when the correct action is to pause."
+    },
+    {
+      "idea": "Stepped sequence: one right-to-left route changes level where the deadline or channel changes; labels align with the transitions rather than filling equal columns.",
+      "use_for": "Onboarding milestones, reporting windows, and any sequence where timing changes the required behavior."
+    },
+    {
+      "idea": "Before-and-after offset: the same case appears at two positions along a stepped rail, with a short spoken contact upstream and a durable written record downstream.",
+      "use_for": "Separating immediate contact from documentation, and showing what survives a handoff."
+    },
+    {
+      "idea": "Action aperture: a narrow excerpt enters a wide opening; the prescribed action is the only element with an accent edge.",
+      "use_for": "Decision points where learners should identify one correct next step."
+    },
+    {
+      "idea": "Oversized timing aperture: a wide cut holds a large value and its qualifier as one block; downstream space remains for later stages. Reserve width for longer replacement values.",
+      "use_for": "Evidence peaks where initial response must not be mistaken for resolution."
+    },
+    {
+      "idea": "Staggered practice routes: a single case starts on the right and opens into three offset routes, each ending in an observable result. Use no implied order unless the procedure requires one.",
+      "use_for": "Live practice with one shared scenario and several actions to verify."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F8F3E8",
+    "--c-surface": "#E9E3D6",
+    "--c-text": "#182521",
+    "--c-muted": "#535C58",
+    "--c-accent": "#A83220",
+    "--f-display": "Miriam Libre",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "112px",
+    "--s-title": "64px",
+    "--s-body": "36px",
+    "--s-caption": "24px",
+    "--w-display": "700",
+    "--w-title": "700",
+    "--w-body": "400",
+    "--w-caption": "500",
+    "--lh-display": "1.06",
+    "--lh-title": "1.12",
+    "--lh-body": "1.38",
+    "--lh-caption": "1.35",
+    "--grid-columns": "12",
+    "--grid-margin": "120px",
+    "--grid-gutter": "24px",
+    "--direction": "rtl"
+  }
+}

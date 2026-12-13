@@ -1,0 +1,123 @@
+{
+  "name_he": "שביל עם מקום לעצור",
+  "concept_he": "שביל הקיצור שכבר חוצה את המגרש מתרחב למקום שאפשר לעצור בו, ונשאר פתוח בקצה התרשים עד שיוסדר מימון התחזוקה.",
+  "rationale_he": "ההצעה מתחילה בהרגל שכבר קיים: עוברים במגרש בדרך הביתה. הרחבה אחת בקו השביל מראה מה הגינה מוסיפה גם למי שאין לו ערוגה — מקום לשבת. אותה גאומטריה מחברת את התועלת לתושבים להחלטה העירונית, בלי לטשטש את ההבדל בין השתתפות בהקמה לבין מימון תחזוקה מדי שנה.",
+  "alternatives": [
+    {
+      "name_he": "חתך רחוב",
+      "concept_he": "חתך דמיוני מחבר בין פני הקרקע, שבהם יושבים ומגדלים, לתשתית המים שמתחתם; הוא מחדד את תפקיד העירייה, אבל נותן פחות מקום להליכה היומיומית."
+    },
+    {
+      "name_he": "שני צדדים, מגרש אחד",
+      "concept_he": "שתי צורות משלימות מייצגות את מה שהעירייה והוועד מביאים; הן מבהירות את חלוקת האחריות, אבל מספרות פחות על מה שיקבל מי שרק עובר במגרש."
+    }
+  ],
+  "mood": [
+    "neighborly",
+    "matter-of-fact",
+    "open"
+  ],
+  "references": [
+    "Pedestrian desire-line mapping",
+    "Expressive civic wayfinding"
+  ],
+  "palette": {
+    "background": "#F0F3F6",
+    "surface": "#FFFFFF",
+    "text": "#17232D",
+    "text_muted": "#4C5C6B",
+    "accent": "#1756A9"
+  },
+  "type": {
+    "display_font": "Miriam Libre",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": 104,
+      "title": 60,
+      "body": 38,
+      "caption": 28
+    },
+    "weights": {
+      "display": 700,
+      "title": 700,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.08,
+      "title": 1.12,
+      "body": 1.35,
+      "caption": 1.35
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 120,
+    "gutter": 24
+  },
+  "motif": {
+    "description_he": "קו שביל זוויתי שנכנס מימין ומתרחב פעם אחת למפרץ ישיבה. הוא מסמן מעבר, עצירה או תנאי — אף פעם לא מסגרת לקישוט.",
+    "usage": "Start the RTL reading path at the top right. On quiet slides, use a short 3 px graphite trace only where it connects a claim to a rule, role or dependency. At the public-benefit peak, expand the trace into a 12 px blue open outline that frames the seating pocket. At the decision peak, use blue only at the labeled break for unsecured maintenance funding. Do not color every stage or use the trace as a progress bar."
+  },
+  "imagery": {
+    "style_he": "שני תצלומי המחשה בגובה העיניים, באור יום טבעי ובאותו כיוון מבט. בראשון השביל מוביל פנימה והחניה והפסולת נשארות בשוליים. בשני השביל עדיין נראה, אבל מרכז הכובד עובר לתושבים על הספסל בצל התאנה, לצד הערוגות. הכיתובים מחוץ לתצלום מבדילים בין המחשת המצב בתרחיש להמחשת ההצעה.",
+    "prompt_prefix_en": "Illustrative documentary-style photograph of an ordinary Israeli residential neighborhood, eye-level 35 mm view from the right-hand approach, pedestrian route entering from the lower right and receding leftward, soft natural daylight, unstaged composition, realistic materials and planting, restrained color grading, no embedded text.",
+    "avoid": [
+      "Stock-photo posing or residents looking at the camera",
+      "Oversaturated planting, golden-hour sentimentality or luxury landscape renders",
+      "Exaggerated litter or visual cues of danger",
+      "Real street signs, logos or other details that imply a verified site photograph",
+      "Any treatment suggesting that the proposed garden has already opened"
+    ]
+  },
+  "signature_move_he": "במעבר בין שני תצלומי ההמחשה, פתח השביל נשאר באותה נקודה בפריים. בתצלום השני קו השביל מתרחב בשולי התמונה למפרץ שממסגר את הספסל: באותו מקום שבו קודם רק עברו, עכשיו אפשר לעצור.",
+  "composition_range": [
+    {
+      "idea": "Keep the shared action at the top right. Place each partner's contribution at a different stop along one short trace, not in mirrored cards.",
+      "use_for": "Quiet partnership framing and clear ownership."
+    },
+    {
+      "idea": "Carry the same right-hand entry and eye-level sightline across two asymmetric photo crops. Move the visual weight from the walking route to the bench; keep captions and the diagrammatic trace outside the photographic field.",
+      "use_for": "The shift from everyday tension to the public-benefit peak."
+    },
+    {
+      "idea": "Give the signature count a flexible typographic span. Attach its example-data label in the same reading block; place the separate maintenance commitment on its own baseline, without a chart or denominator.",
+      "use_for": "Neighborhood support without implying a participation rate or equating signatures with volunteers."
+    },
+    {
+      "idea": "Pair a short claim on the right with its concrete response on the left. For the cost comparison, render the proposed setup split as a finite span and the annual expense as a returning trace with its funding source explicitly marked as unassigned.",
+      "use_for": "Operational rules and the distinction between one-off setup and recurring maintenance."
+    },
+    {
+      "idea": "Build an RTL dependency chain with a labeled endpoint. For timing, keep spring visually downstream of planning, approvals and setup. For the decision, gather land, water and the setup contribution into one typographic block, and leave a labeled break at the maintenance funding condition.",
+      "use_for": "Conditional timing and the final bundled decision request."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F0F3F6",
+    "--c-surface": "#FFFFFF",
+    "--c-text": "#17232D",
+    "--c-muted": "#4C5C6B",
+    "--c-accent": "#1756A9",
+    "--f-display": "Miriam Libre",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "104px",
+    "--s-title": "60px",
+    "--s-body": "38px",
+    "--s-caption": "28px",
+    "--w-display": "700",
+    "--w-title": "700",
+    "--w-body": "400",
+    "--w-caption": "400",
+    "--lh-display": "1.08",
+    "--lh-title": "1.12",
+    "--lh-body": "1.35",
+    "--lh-caption": "1.35",
+    "--grid-columns": "12",
+    "--grid-margin": "120px",
+    "--grid-gutter": "24px",
+    "--grid-column-width": "118px",
+    "--motif-quiet-stroke": "3px",
+    "--motif-peak-stroke": "12px"
+  }
+}

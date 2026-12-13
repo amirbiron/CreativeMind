@@ -1,0 +1,8 @@
+[llm] slide-designer/investor/visual-base a1: 18016ms, in 4129 out 1493 (reasoning 292), $0.0213 ok
+[llm] slide-designer/training/visual-base a1: 19824ms, in 3951 out 1669 (reasoning 395), $0.0226 ok
+[llm] slide-designer/spike/visual-base a1: 22293ms, in 3930 out 1903 (reasoning 383), $0.0289 ok
+base: 6 slides
+[llm] slide-designer/investor/visual-J a1: 18284ms, in 3986 out 1569 (reasoning 300), $0.0217 ok
+[llm] slide-designer/spike/visual-J a1: 20496ms, in 3899 out 1772 (reasoning 273), $0.0235 ok
+[llm] slide-designer/training/visual-J a1: 22800ms, in 3913 out 1974 (reasoning 556), $0.0255 ok
+J: 6 slides

@@ -1,0 +1,128 @@
+{
+  "name_he": "דוגמית אריגה",
+  "concept_he": "המצגת בנויה כדוגמית אריגה: במקום להמחיש את התקלה כרעש, היא מראה איפה הרצף נפרם, איך הוא חוזר לעבוד ומה אפשר למדוד אחר כך.",
+  "rationale_he": "אריגה נותנת לתיקון האוטונומי דימוי מוחשי בלי להכניס את המשקיעים לעוד מסך ניטור. סימן אריגה אחד מחבר בין הסיפור התפעולי לראיות, אבל נשאר מחוץ לגרפים ולמספרים. סוג הנתון מופיע ליד הערך עצמו: אומדן, תוצאת פיילוט, ARR בנתוני הדוגמה או תחזית. כך אפשר להקרין את המצגת בחדר בלי שהקהל יצטרך לפענח הערות שוליים.",
+  "alternatives": [
+    {
+      "name_he": "שולחן עריכה",
+      "concept_he": "רצועת פריימים מציגה את תהליך החיוב לפני הכשל ואחרי התיקון; הרצף ברור, אבל השפה הקולנועית פחות מתאימה לנתונים הכספיים."
+    },
+    {
+      "name_he": "אטלס רזולוציות",
+      "concept_he": "אותה שפה קרטוגרפית עוברת מתהליך חיוב אחד לשוק אזורי; היא מחדדת את היקף המכירות, אבל נותנת למפה משקל גדול מדי ביחס לפיילוט ול־ARR."
+    }
+  ],
+  "mood": [
+    "precise",
+    "tactile",
+    "restrained"
+  ],
+  "references": [
+    "Jacquard weave notation",
+    "Editorial financial graphics"
+  ],
+  "palette": {
+    "background": "#E6F5EC",
+    "text": "#14281E",
+    "text_muted": "#465F51",
+    "accent": "#8D235F"
+  },
+  "type": {
+    "display_font": "Suez One",
+    "text_font": "Alef",
+    "scale": {
+      "display": "152px",
+      "title": "62px",
+      "body": "36px",
+      "caption": "26px"
+    },
+    "weights": {
+      "display": 400,
+      "title": 700,
+      "body": 400,
+      "caption": 400
+    },
+    "line_height": {
+      "display": 1.05,
+      "title": 1.12,
+      "body": 1.38,
+      "caption": 1.32
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 96,
+    "gutter": 24
+  },
+  "motif": {
+    "description_he": "סימן שתי וערב: בכל תא מופיע מקטע אופקי או אנכי, לסירוגין. בתיאור הכשל תא אחד נשאר ריק; בתיאור התיקון חוזרת אליו האוריינטציה הצפויה. הסימן מסמן מצב תפעולי, לא כמות.",
+    "usage": "Use a small, muted weave fragment in quiet evidence compositions, outside the data area. At a peak, enlarge the same fragment into a shallow strip of negative space beneath the main composition without increasing its cell count. Use the accent once at most per slide: on the restored cell when explaining the repair, or on a decision-critical value or endpoint elsewhere. Do not use a missing cell to indicate missing data or a completed weave to imply a forecast has been achieved."
+  },
+  "imagery": {
+    "style_he": "בלי צילום ובלי הדמיות בד. כל החומר החזותי בנוי מצורות וקטוריות שטוחות: מקטעי שתי וערב, תרשימים דקים ושטחי רקע פתוחים. האריגה ניכרת בסדר המקטעים, לא בטקסטורה.",
+    "prompt_prefix_en": "Flat vector artwork based on Jacquard weave notation, alternating short horizontal and vertical bars on a fixed square lattice, pale mint ground, near-black green marks, generous negative space, hard edges, no text, no numbers.",
+    "avoid": [
+      "Photorealistic fabric",
+      "Visible fibers or stitching",
+      "Full-slide pattern fills",
+      "Decorative illustrations",
+      "Generated charts or maps",
+      "Dashboard UI",
+      "Glowing AI imagery"
+    ]
+  },
+  "signature_move_he": "ברגע התיקון חוזר לאריג רק המקטע החסר, בצבע פטל. שום מקטע אחר לא זז ולא נצבע. זה הרגע שבו רואים את ההבדל בין לסמן תקלה לבין להחזיר תהליך לפעולה.",
+  "composition_range": [
+    {
+      "idea": "Right-anchored metric with its definition and evidence scope directly beneath it; leave open space to the left. Let the value field expand into that space for longer amounts without moving the definition.",
+      "use_for": "Opening conviction and quiet single-metric proof."
+    },
+    {
+      "idea": "A calibrated horizontal span beginning on the right, with either a measured share or one checkpoint against a visible total. Keep the weave outside the scale.",
+      "use_for": "Operational time burden or payback against a full subscription year."
+    },
+    {
+      "idea": "A right-to-left sequence with the same compact weave specimen shown before and after the repair; only the missing cell changes. Place the measurement label after restoration in the reading path.",
+      "use_for": "The product turn: make the difference between detection and repair visible."
+    },
+    {
+      "idea": "One wide plot with a conventional left-to-right time axis under an RTL headline. Keep all quarters on the line, label the endpoints directly, and put the weave below the plot rather than inside it.",
+      "use_for": "The ARR peak, anchored to Q4 2025 and Q4 2026 without hiding intermediate quarters."
+    },
+    {
+      "idea": "An outlined scope spanning both regions, with a commercial focus marker inside the North America portion only. Attach the estimate to the outer scope and the expansion label to the inner marker.",
+      "use_for": "Separating the combined addressable market from the chosen sales geography."
+    },
+    {
+      "idea": "An asymmetric funding-to-milestone composition: the requested raise leads from the right, the funded work occupies the interval, and the illustrative ARR target sits at the left with its forecast label attached.",
+      "use_for": "The closing decision, with a clear distinction between capital requested and revenue projected."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#E6F5EC",
+    "--c-text": "#14281E",
+    "--c-muted": "#465F51",
+    "--c-accent": "#8D235F",
+    "--f-display": "Suez One",
+    "--f-text": "Alef",
+    "--s-display": "152px",
+    "--s-title": "62px",
+    "--s-body": "36px",
+    "--s-caption": "26px",
+    "--w-display": "400",
+    "--w-title": "700",
+    "--w-body": "400",
+    "--w-caption": "400",
+    "--lh-display": "1.05",
+    "--lh-title": "1.12",
+    "--lh-body": "1.38",
+    "--lh-caption": "1.32",
+    "--canvas-width": "1920px",
+    "--canvas-height": "1080px",
+    "--grid-columns": "12",
+    "--grid-margin": "96px",
+    "--grid-gutter": "24px",
+    "--deck-direction": "rtl"
+  }
+}
