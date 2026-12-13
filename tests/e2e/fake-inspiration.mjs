@@ -3,6 +3,7 @@
  * save_inspiration_turn, ותשובת ההשראה של המודל המדומה. אותם כללים של המסד (supabase/schema.sql), בזיכרון: הפרויקט נגזר
  * מהשיחה, בדיוק 3 רעיונות או שגיאה, שם השיחה רק בתור הראשון, ועדכון רק של feedback ו-saved_at.
  */
+import { CREATIVE_PROFILE_MAX } from "../../lib/profile/creative.ts";
 import { RpcError } from "./fake-runs.mjs";
 
 export const PROJECT_CONVERSATION_ID = "77777777-7777-4777-8777-777777777777";
@@ -35,7 +36,7 @@ export function createInspirationStore({ userId, projectId, homeConversationId, 
   const rpc = {
     save_creative_profile: ({ p_base_version, p_text }) => {
       if (p_base_version !== profile.version) return { conflict: true, version: profile.version };
-      if ([...String(p_text)].length > 2000) throw new RpcError("new row for relation \"profiles\" violates check constraint \"profiles_creative_profile_length\"");
+      if ([...String(p_text)].length > CREATIVE_PROFILE_MAX) throw new RpcError("new row for relation \"profiles\" violates check constraint \"profiles_creative_profile_length\"");
       profile.text = p_text;
       profile.version += 1;
       return { conflict: false, version: profile.version };
