@@ -1,6 +1,7 @@
 /*
  * בדיקות לכיוון האמנותי (lib/studio/design/direction.ts) ולעיצוב שנשמר (lib/studio/design/design.ts): מה עובר ומה נדחה, הניקוי של
- * פלט המעצב, וניקוי חוזר של מה שהדפדפן שולח בשמירה.
+ * פלט המעצב, וניקוי חוזר של מה שהדפדפן שולח בשמירה. שלב 3ב: הבעיות שהדפדפן שולח לתיקון (parseFixIssues), והמועמד שנבנה מהתשובה
+ * של המעצב במצב תיקון (buildFixCandidate).
  *     npm test        (או: node --test tests/studio/design.test.ts)
  */
 import { test } from "node:test";
@@ -10,7 +11,8 @@ import { fileURLToPath } from "node:url";
 import { withOutlineIds, type DeckOutlineInput } from "../../lib/studio/deck-outline.ts";
 import { slideContentHash } from "../../lib/studio/deck-outline-hash.ts";
 import { contrastRatio, directionHash, validateDirection, type Direction } from "../../lib/studio/design/direction.ts";
-import { DESIGN_LIMITS, buildDesign, imageSlots, missingTexts, slideTexts, validateStoredDesign } from "../../lib/studio/design/design.ts";
+import { DESIGN_LIMITS, buildDesign, buildFixCandidate, imageSlots, missingTexts, parseFixIssues, slideTexts, validateStoredDesign } from "../../lib/studio/design/design.ts";
+import { FIX_LIMITS } from "../../lib/studio/design/types.ts";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
 const deck = withOutlineIds(JSON.parse(readFileSync(root + "tests/fixtures/deck-outline.json", "utf8")) as DeckOutlineInput);
@@ -164,4 +166,73 @@ test("buildDesign: missing ו-removed — אותו דבר כמו ההערות, �
   assert.ok(warnings.some((w) => w.includes(String(removed))), JSON.stringify(warnings));
   const clean = buildDesign({ css: "", slides: deck.slides.map((s) => ({ id: s.id, html: `<section><h1>${s.title}</h1></section>`, css: "" })) }, deck, direction);
   assert.deepEqual([clean.missing, clean.removed, clean.warnings], [[], 0, []]);
+});
+
+// התיקון (שלב 3ב)
+test("parseFixIssues: בקשה תקינה עוברת כמו שהיא; אלמנט ופירוט ריקים לא נשמרים", () => {
+  const ids = deck.slides.map((s) => s.id);
+  const raw = [
+    { slide_id: s1.id, checks: [{ check: "overflow", element: "title" }, { check: "content-missing", detail: s1.title }] },
+    { slide_id: s3.id, checks: [{ check: "not-designed", element: "", detail: "" }] },
+  ];
+  assert.deepEqual(parseFixIssues(raw, ids), [raw[0], { slide_id: s3.id, checks: [{ check: "not-designed" }] }]);
+});
+
+test("parseFixIssues: מה שהדפדפן לא אמור לשלוח — null (400), וטיפוס אחר לא זורק", () => {
+  const ids = deck.slides.map((s) => s.id);
+  const one = (checks: unknown, slide_id: unknown = s1.id) => parseFixIssues([{ slide_id, checks }], ids);
+  assert.equal(parseFixIssues([], ids), null, "רשימה ריקה");
+  assert.equal(parseFixIssues({ slide_id: s1.id }, ids), null, "לא רשימה");
+  assert.equal(parseFixIssues(deck.slides.concat(deck.slides).map((s) => ({ slide_id: s.id, checks: [{ check: "overflow" }] })), ids), null, "יותר בקשות משקופיות");
+  assert.equal(parseFixIssues([{ slide_id: s1.id, checks: [{ check: "overflow" }] }, { slide_id: s1.id, checks: [{ check: "clipped" }] }], ids), null, "אותה שקופית פעמיים");
+  assert.equal(one([{ check: "overflow" }], "99999999-9999-4999-8999-999999999999"), null, "שקופית שלא במצגת");
+  assert.equal(one([{ check: "stale" }]), null, "stale אינו פגם בעיצוב");
+  assert.equal(one([{ check: "overflow; drop table" }]), null, "בדיקה שאינה ברשימה");
+  assert.equal(one([{ check: ["overflow"] }]), null, "בדיקה שאינה מחרוזת");
+  assert.equal(one([]), null, "שקופית בלי בדיקות");
+  assert.equal(one(Array.from({ length: FIX_LIMITS.checksPerSlide + 1 }, () => ({ check: "overflow" }))), null, "יותר מדי בדיקות");
+  assert.equal(one([{ check: "overflow", element: "x".repeat(FIX_LIMITS.elementChars + 1) }]), null, "אלמנט ארוך מהתקרה — סירוב, לא חיתוך");
+  assert.equal(one([{ check: "overflow", detail: "א".repeat(FIX_LIMITS.detailChars + 1) }]), null, "פירוט ארוך מהתקרה");
+  assert.equal(one([{ check: "overflow", detail: 5 }]), null, "פירוט שאינו מחרוזת");
+  assert.ok(one(Array.from({ length: FIX_LIMITS.checksPerSlide }, () => ({ check: "overflow" }))), "בדיוק בתקרה — עובר");
+  assert.equal(parseFixIssues(null, ids), null);
+  assert.equal(parseFixIssues([null], ids), null);
+});
+
+test("buildFixCandidate: רק השקופיות שסומנו מוחלפות, אחרי ניקוי ועם טביעת האצבע של התוכן; CSS משותף ושקופית שלא סומנה — לא נכנסים", () => {
+  const { design } = buildDesign(designerOutput(), deck, direction);
+  const raw = {
+    css: ".slide{display:none}",
+    slides: [
+      { id: s1.id, html: `<section class="slide" data-slide="${s1.id}" dir="rtl"><h1>${s1.title}</h1><img src=x onerror=alert(1)></section>`, css: ".x{color:blue}", intent_he: "מתוקן" },
+      { id: s2.id, html: `<section class="slide" data-slide="${s2.id}" dir="rtl"><p>שינוי שלא ביקשו</p></section>`, css: "" },
+      { id: s1.id, html: "<section>כפילות</section>", css: "" },
+    ],
+  };
+  const r = buildFixCandidate(raw, deck, design, [s1.id, s3.id]);
+  assert.deepEqual(r.replaced, [s1.id], "s3 סומנה ולא חזרה — לא מוחלפת; s2 חזרה ולא סומנה — לא נכנסת");
+  assert.equal(r.design.css, design.css, "הגיליון המשותף נעול");
+  assert.deepEqual(r.design.slides[s2.id], design.slides[s2.id]);
+  const fixed = r.design.slides[s1.id];
+  assert.ok(fixed.html.includes(s1.title) && !/onerror|כפילות/.test(fixed.html), fixed.html);
+  assert.match(fixed.css, new RegExp(`section\\[data-slide="${s1.id}"\\] \\.x\\{color:blue\\}`), "ה-CSS מוצמד לשקופית");
+  assert.equal(fixed.content_hash, slideContentHash(s1));
+  assert.equal(fixed.intent_he, "מתוקן");
+  assert.ok(r.removed >= 1, "מה שהוסר בניקוי נספר");
+  assert.equal(r.design.direction_hash, design.direction_hash);
+});
+
+test("buildFixCandidate: שקופית ריקה או חורגת מהתקרה לא מוחלפת; שקופית שלא עוצבה מקבלת עיצוב; פלט שאינו { slides } זורק", () => {
+  const { design } = buildDesign(designerOutput(), deck, direction);
+  assert.ok(!(s3.id in design.slides), "s3 לא עוצבה בעיצוב הראשון");
+  const r = buildFixCandidate({ slides: [
+    { id: s1.id, html: "   ", css: "" },
+    { id: s2.id, html: `<section data-slide="${s2.id}">${"א".repeat(DESIGN_LIMITS.slideHtmlChars)}</section>`, css: "" },
+    { id: s3.id, html: `<section class="slide" data-slide="${s3.id}" dir="rtl"><h1>${s3.title}</h1></section>`, css: "" },
+  ] }, deck, design, [s1.id, s2.id, s3.id]);
+  assert.deepEqual(r.replaced, [s3.id]);
+  assert.deepEqual(r.design.slides[s1.id], design.slides[s1.id]);
+  assert.equal(r.design.slides[s3.id].content_hash, slideContentHash(s3));
+  assert.throws(() => buildFixCandidate({ css: "" }, deck, design, [s1.id]), /invalid fix/);
+  assert.throws(() => buildFixCandidate("טקסט", deck, design, [s1.id]), /invalid fix/);
 });

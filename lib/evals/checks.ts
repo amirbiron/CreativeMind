@@ -716,6 +716,25 @@ export const CHECKS = {
       return { pass: bad.length === 0, detail: bad.length ? `משבצות שלא ברשימה — ${bad.join(" · ")} (נכסים שנשלחו: ${known.size})` : `${images} תמונות, כולן מהרשימה (נכסים שנשלחו: ${known.size})` };
     },
   },
+  fix_only_flagged: {
+    suites: ["slide-designer"],
+    describe: "במצב תיקון (שלב 3ב): המעצב החזיר בדיוק את השקופיות שסומנו — כל אחת, פעם אחת, ובלי שקופית אחרת — וכולן נכנסו למועמד (buildFixCandidate: HTML לא ריק ובתוך התקרות). הכרטיס: \"Return only the flagged slides\". שקופית שסומנה ולא חזרה נשארת עם הפגם; שקופית שחזרה ולא סומנה נזרקת",
+    validate: isTrue,
+    run(ctx) {
+      const input = ctx.fixture.input;
+      if (input.suite !== "slide-designer" || !input.value.fix) return { pass: false, detail: "רק למקרה של Slide Designer במצב תיקון" };
+      const [returned, flagged, replaced] = ["returned", "flagged", "replaced"].map((k) => jsonField(ctx, k));
+      if (![returned, flagged, replaced].every((x) => Array.isArray(x) && x.every((y) => typeof y === "string"))) return { pass: false, detail: "אין מועמד — הפלט לא עבר את buildFixCandidate" };
+      const [r, f, p] = [returned, flagged, replaced] as string[][];
+      const number = (id: string) => designDeck(input.value.deck).slides.findIndex((s) => s.id === id) + 1;
+      const problems = [
+        ...f.filter((id) => !r.includes(id)).map((id) => `שקופית ${number(id)} סומנה ולא חזרה`),
+        ...r.filter((id, i) => !f.includes(id) || r.indexOf(id) !== i).map((id) => (f.includes(id) ? `שקופית ${number(id)} חזרה פעמיים` : `חזרה שקופית שלא סומנה (${number(id) || JSON.stringify(id.slice(0, 40))})`)),
+        ...f.filter((id) => r.includes(id) && !p.includes(id)).map((id) => `שקופית ${number(id)} חזרה ריקה או מעבר לתקרות`),
+      ];
+      return { pass: problems.length === 0, detail: problems.length ? problems.join(" · ") : `חזרו בדיוק ${f.length} השקופיות שסומנו` };
+    },
+  },
   size_supported: {
     suites: ["image"],
     describe: "הגודל שנשלח הוא גודל שהספק מקבל, לפי פרופיל הספק של המודל (lib/studio/image.ts)",

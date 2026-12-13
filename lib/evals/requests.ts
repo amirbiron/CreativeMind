@@ -6,10 +6,12 @@ import { fitHistory, readChatConfig } from "../ai/chat-config.ts";
 import { DOCUMENT_ACTIONS, customInstruction, documentActionMessages, documentAnswerTokens, documentPromptVersions, unwrapFence } from "../documents/ai-actions.ts";
 import { isDeckOutline, withOutlineIds, type DeckOutline, type DeckOutlineInput } from "../studio/deck-outline.ts";
 import { ART_DIRECTOR_ANSWER_TOKENS, ART_DIRECTOR_SYSTEM, artDirectorMessages } from "../studio/design/art-director-prompt.ts";
-import { buildDesign } from "../studio/design/design.ts";
-import { validateDirection } from "../studio/design/direction.ts";
+import { buildDesign, buildFixCandidate, fixPreviousSlides, validateStoredDesign } from "../studio/design/design.ts";
+import { directionHash, validateDirection } from "../studio/design/direction.ts";
+import { slideContentHash } from "../studio/deck-outline-hash.ts";
+import type { DeckDesign, FixIssue } from "../studio/design/types.ts";
 import { fontListForModel } from "../studio/design/fonts.ts";
-import { SLIDE_DESIGNER_ANSWER_TOKENS, SLIDE_DESIGNER_SYSTEM, slideDesignerMessages } from "../studio/design/slide-designer-prompt.ts";
+import { SLIDE_DESIGNER_ANSWER_TOKENS, SLIDE_DESIGNER_SYSTEM, slideDesignerFixMessages, slideDesignerMessages } from "../studio/design/slide-designer-prompt.ts";
 import { PRESENTATION_ANSWER_TOKENS, PRESENTATION_SYSTEM, presentationMessages } from "../studio/presentation-prompt.ts";
 import { JSON_OBJECT_FORMAT } from "../studio/response-format.ts";
 import { isStory } from "../studio/storyboard.ts";
@@ -25,7 +27,7 @@ import { INSPIRATION_ANSWER_TOKENS, inspirationSystemPrompt } from "../inspirati
 import { inspirationMessages } from "../inspiration/service.ts";
 import { inspirationPromptText, parseInspiration } from "../inspiration/ideas.ts";
 import type { EvalOutput } from "./checks.ts";
-import type { Fixture } from "./fixtures.ts";
+import type { Fixture, SlideDesignerInput } from "./fixtures.ts";
 import { VARIANTS, type VariantName } from "./variants.ts";
 
 /**
@@ -171,11 +173,16 @@ export function buildRequest(fixture: Fixture, variant: VariantName | null = nul
       };
     }
     case "slide-designer": {
-      // אותה בקשה של generateDesign: הכיוון (אחרי validateDirection, כמו בנתיב), המצגת עם המזהים, הקהל והנכסים
+      // אותה בקשה של generateDesign: הכיוון (אחרי validateDirection, כמו בנתיב), המצגת עם המזהים, הקהל והנכסים. במצב תיקון — של
+      // fixDesign: העיצוב הקודם אחרי validateStoredDesign, הגרסה הקודמת של השקופיות שסומנו (fixPreviousSlides) והבעיות
       const v = input.value;
+      const deck = designDeck(v.deck);
+      const fix = v.fix && fixContext(v, deck);
       return {
         kind: "chat", answerTokens: SLIDE_DESIGNER_ANSWER_TOKENS, responseFormat: JSON_OBJECT_FORMAT,
-        messages: slideDesignerMessages({ direction: v.direction, deck: designDeck(v.deck), audience: v.audience, assets: v.assets }),
+        messages: fix
+          ? slideDesignerFixMessages({ direction: fix.design.direction, deck, audience: v.audience, assets: v.assets, previous: { css: fix.design.css, slides: fixPreviousSlides(fix.design, fix.issues) }, issues: fix.issues })
+          : slideDesignerMessages({ direction: v.direction, deck, audience: v.audience, assets: v.assets }),
         promptVersions: SLIDE_DESIGNER_SYSTEM.versions,
       };
     }
@@ -206,6 +213,22 @@ export function directorDocuments(titles: readonly string[]): DirectorDocument[]
 export function designDeck(deck: DeckOutlineInput): DeckOutline {
   let n = 0;
   return withOutlineIds(deck, () => `00000000-0000-4000-8000-${String(++n).padStart(12, "0")}`);
+}
+
+/**
+ * מקרה במצב תיקון (שלב 3ב) ← מה שהנתיב מחזיק כשהוא קורא למעצב: העיצוב הקודם — הכיוון, הגליון והשקופיות שבמקרה, עם טביעת האצבע של
+ * התוכן — אחרי validateStoredDesign כמו בנתיב, והבעיות עם המזהים של המצגת (designDeck). עיצוב שלא עובר את הבדיקה — שגיאה במקרה עצמו
+ */
+export function fixContext(v: SlideDesignerInput, deck: DeckOutline): { design: DeckDesign; issues: FixIssue[] } {
+  if (!v.fix) throw new Error("המקרה אינו במצב תיקון");
+  const ids = deck.slides.map((s) => s.id);
+  const raw = {
+    v: 1, direction: v.direction, direction_hash: directionHash(v.direction), css: v.fix.css,
+    slides: Object.fromEntries(v.fix.slides.map((s) => [ids[s.slide - 1], { html: s.html, css: s.css, content_hash: slideContentHash(deck.slides[s.slide - 1]), ...(s.intent_he ? { intent_he: s.intent_he } : {}) }])),
+  };
+  const design = validateStoredDesign(raw, ids);
+  if (!design) throw new Error("העיצוב הקודם במקרה לא עובר את validateStoredDesign");
+  return { design, issues: v.fix.issues.map((i) => ({ slide_id: ids[i.slide - 1], checks: i.checks })) };
 }
 
 /** כל המחרוזות שבתוך ערך JSON, לפי הסדר — הטקסט של מצגת או לוח סיפור, בשביל בדיקות של מחרוזות */
@@ -303,6 +326,7 @@ export function routeOutcome(fixture: Fixture, content: string, finishReason: st
       // עיצוב שחסרות בו שקופיות מגיע למשתמש עם הערה — הוא מתקבל, והבדיקות (all_slides_designed) תופסות את החוסר
       const parsed = parseOrNull(content);
       if (parsed === undefined) return { accepted: false, reason: `JSON.parse נכשל${finishReason === "length" ? " (finish_reason=length)" : ""} — הנתיב מחזיר 500`, output: { kind: "json", raw: content, parsed: undefined, text: content } };
+      if (input.value.fix) return fixOutcome(input.value, parsed, content);
       let built: ReturnType<typeof buildDesign>;
       try {
         built = buildDesign(parsed, designDeck(input.value.deck), input.value.direction);
@@ -330,6 +354,30 @@ export function routeOutcome(fixture: Fixture, content: string, finishReason: st
 }
 
 // JSON.parse שמחזיר undefined על JSON לא תקין: הכשל הוא תוצאה של המקרה, ומדווח בו (routeOutcome), ולא חריגה ב-runner
+/**
+ * מצב תיקון (שלב 3ב), כמו fixDesign: buildFixCandidate על העיצוב הקודם — רק השקופיות שסומנו מוחלפות, אחרי ניקוי. פלט שאינו { slides } —
+ * זריקה, 500. הפלט שנבדק — רק השקופיות שהוחלפו (בדיקות התוכן, הניקוי והתמונות רצות על הגרסה החדשה), ולצידן מה שחזר ומה שסומן
+ * (fix_only_flagged). הקבלה שקופית אחרי שקופית בעורך נשענת על מדידה בדפדפן, שאין כאן — זה מה שההערכה לא בודקת
+ */
+const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+function fixOutcome(v: SlideDesignerInput, parsed: unknown, content: string): { accepted: boolean; reason: string; output: EvalOutput } {
+  const deck = designDeck(v.deck);
+  const fix = fixContext(v, deck);
+  const flagged = fix.issues.map((i) => i.slide_id);
+  let built: ReturnType<typeof buildFixCandidate>;
+  try {
+    built = buildFixCandidate(parsed, deck, fix.design, flagged);
+  } catch {
+    // buildFixCandidate זורקת רק על צורה שגויה — תוצאה שהבדיקה מדווחת עליה, לא תקלה ב-runner
+    return { accepted: false, reason: "התיקון לא בצורה { slides } — הנתיב מחזיר 500", output: { kind: "json", raw: content, parsed, text: content } };
+  }
+  const returned = isRecord(parsed) && Array.isArray(parsed.slides) ? parsed.slides.map((s: unknown) => (isRecord(s) && typeof s.id === "string" ? s.id : "")) : [];
+  const slides = Object.fromEntries(built.replaced.map((id) => [id, built.design.slides[id]]));
+  const output: EvalOutput = { kind: "json", raw: content, parsed: { design: { slides }, missing: [], removed: built.removed, replaced: built.replaced, returned, flagged },
+    text: Object.values(slides).map((s) => s.intent_he ?? "").join("\n") };
+  return { accepted: true, reason: "", output };
+}
+
 function parseOrNull(content: string): unknown {
   try {
     return JSON.parse(content || "{}");
