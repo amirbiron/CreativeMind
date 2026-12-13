@@ -8,7 +8,9 @@ import { projectContext } from "../../provenance/build.ts";
 import type { DeckOutline } from "../deck-outline.ts";
 import { JSON_OBJECT_FORMAT } from "../response-format.ts";
 import { ART_DIRECTOR_ANSWER_TOKENS, artDirectorMessages, type DesignAsset } from "./art-director-prompt.ts";
-import { buildDesign } from "./design.ts";
+import { slotKey } from "./assemble.ts";
+import { buildDesign, imageSlots } from "./design.ts";
+import { isUuid } from "../../uuid.ts";
 import { validateDirection } from "./direction.ts";
 import { fontListForModel } from "./fonts.ts";
 import { SLIDE_DESIGNER_ANSWER_TOKENS, slideDesignerMessages } from "./slide-designer-prompt.ts";
@@ -47,6 +49,29 @@ export async function projectAssets(db: SupabaseClient, userId: string, projectI
     const prompt = typeof row.metadata === "object" && row.metadata !== null ? (row.metadata as Record<string, unknown>).prompt : undefined;
     return typeof row.id === "string" && typeof prompt === "string" && prompt.trim() ? [{ slot: row.id, subject_he: prompt.trim().slice(0, ASSET_DESCRIPTION_CHARS) }] : [];
   });
+}
+
+/**
+ * הקישורים לתמונות שהעיצוב מציג (שלב 3א, ההרכבה): משבצת (מזהה הנכס) ← קישור חתום לשעה, כמו בעמוד התמונות (app/api/images). רק
+ * המשבצות שמופיעות ב-HTML, ורק נכסים של המשתמש ובפרויקט הזה (K12) — משבצת אחרת לא מקבלת קישור, וההרכבה מסתירה אותה. בלי פרויקט —
+ * אין. המפתחות לפי slotKey (אותיות קטנות), כמו בהרכבה. תקלה במסד או בחתימה — גם נתיב שנשלח לחתימה ולא חזר לו קישור — זריקה (הנתיב
+ * מחזיר 500): תמונה שנעלמת בשקט הייתה נראית כמו משבצת שהמעצב המציא
+ */
+export async function designImages(db: SupabaseClient, userId: string, projectId: string | null, design: DeckDesign): Promise<Map<string, string>> {
+  const slots = [...new Set(Object.values(design.slides).flatMap((s) => imageSlots(s.html)).map(slotKey))].filter(isUuid);
+  if (!projectId || !slots.length) return new Map();
+  const { data, error } = await db.from("assets").select("id, storage_path")
+    .eq("user_id", userId).eq("project_id", projectId).eq("asset_type", "image").in("id", slots);
+  if (error) throw error;
+  const rows = (Array.isArray(data) ? data : []).filter((r: { id: unknown; storage_path: unknown }) => typeof r.id === "string" && typeof r.storage_path === "string") as { id: string; storage_path: string }[];
+  if (!rows.length) return new Map();
+  const signed = await db.storage.from("creative-assets").createSignedUrls(rows.map((r) => r.storage_path), 3600);
+  if (signed.error) throw signed.error;
+  const byPath = new Map((signed.data ?? []).flatMap((x) => (x.path && x.signedUrl ? [[x.path, x.signedUrl] as const] : [])));
+  const unsigned = rows.filter((r) => !byPath.has(r.storage_path)).length;
+  // בלי הנתיבים עצמם בהודעה: הם כוללים את מזהי המשתמש והפרויקט (K7)
+  if (unsigned) throw new Error(`createSignedUrls: no signed URL for ${unsigned} of ${rows.length} images`);
+  return new Map(rows.map((r) => [slotKey(r.id), byPath.get(r.storage_path) as string] as const));
 }
 
 // קריאה אחת למודל, עם התקציב שלה: הזמנה לפני, סגירה אחרי — גם כשהקריאה נכשלת (העלות נשארת בהערכה)

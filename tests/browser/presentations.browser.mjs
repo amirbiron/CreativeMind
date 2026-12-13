@@ -50,6 +50,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 1366, height: 1024 } });
   const saves = [];
   const designs = [];
+  const renders = [];
   // כשמוצב — בקשת העיצוב הבאה נכשלת פעם אחת (500), כדי לבדוק שהתוכן נשאר ושאפשר לנסות שוב
   let failNextDesign = false;
   await page.route("**/api/**", async (route) => {
@@ -62,6 +63,8 @@ try {
       const body = JSON.parse(req.postData() || "{}");
       if (body.action === "generate") return json(200, { deck: GEN, warnings: [], manifest: null });
       if (body.action === "design" && failNextDesign) { failNextDesign = false; designs.push("design-failed"); return json(500, { error: "העיצוב נכשל" }); }
+      // התצוגה (render, שלב 3א) נספרת בנפרד: היא נשלחת שוב אחרי כל עריכה, ואינה חלק מסדר הבקשות של היצירה
+      if (body.action === "render") { renders.push(body); return json(200, designReply(body)); }
       if (designReply(body)) { designs.push(body.action); return json(200, designReply(body)); }
       saves.push(body);
       return json(200, { presentation: { id: "aaaaaaaa-0000-4000-8000-0000000000aa", revision: 1 } });
@@ -81,8 +84,11 @@ try {
     return saves.at(-1).deck;
   };
 
-  // שלוש הבקשות (שלב 2ב): אחרי התוכן — הכיוון, ואז העיצוב; העיצוב מוכן, ונשמר עם המצגת
-  await page.getByText(/^העיצוב מוכן: כיוון לבדיקה — 5 מתוך 5 שקופיות/).waitFor();
+  // שלוש הבקשות (שלב 2ב): אחרי התוכן — הכיוון, ואז העיצוב; העיצוב מוצג (שלב 3א), ונשמר עם המצגת
+  await page.getByRole("heading", { name: /^העיצוב: כיוון לבדיקה/ }).waitFor();
+  ok(await page.getByText("5 מתוך 5 שקופיות עוצבו", { exact: true }).isVisible(), "ליד שם הכיוון — כמה שקופיות עוצבו");
+  await page.locator('[data-stage="measured"]').waitFor();
+  ok(renders.length >= 1 && renders[0].design?.v === 1 && renders[0].deck?.slides?.length === 5, `התצוגה נבנית מהמצגת ומהעיצוב שבעורך (${renders.length})`);
   ok(designs.join(",") === "direction,design", `אחרי התוכן נשלחים הכיוון ואז העיצוב (${designs.join(",")})`);
   ok(await page.getByLabel("שלבי היצירה").count() === 0, "בסוף היצירה תצוגת השלבים נעלמת");
 
@@ -145,9 +151,9 @@ try {
   await page.getByLabel("נושא המצגת").fill("השקה שנייה");
   await page.getByRole("button", { name: "יצירה באמצעות AI" }).click();
   await page.getByText("העיצוב נכשל", { exact: true }).waitFor();
-  ok(await page.getByLabel("משפט (1)").isVisible() && await page.getByText(/^העיצוב מוכן/).count() === 0, "עיצוב שנכשל: התוכן נשאר בעורך, בלי עיצוב");
+  ok(await page.getByLabel("משפט (1)").isVisible() && await page.getByLabel("תצוגת העיצוב").count() === 0, "עיצוב שנכשל: התוכן נשאר בעורך, בלי עיצוב ובלי תצוגה");
   await page.getByRole("button", { name: "עיצוב", exact: true }).click();
-  await page.getByText(/^העיצוב מוכן/).waitFor();
+  await page.getByLabel("תצוגת העיצוב").waitFor();
   ok(designs.join(",") === "direction,design-failed,direction,design", `"עיצוב" שולח שוב את הכיוון ואת העיצוב (${designs.join(",")})`);
   ok(await page.getByRole("button", { name: "עיצוב", exact: true }).count() === 0, "כשיש עיצוב, הכפתור נעלם");
 } finally {

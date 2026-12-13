@@ -6,7 +6,8 @@ import {isDeckOutline,outlineColumns,withOutlineIds} from "@/lib/studio/deck-out
 import {generatePresentation} from "@/lib/studio/presentation-service";
 import {loadOwnedProject} from "@/lib/projects/context";
 import {verifyManifest} from "@/lib/provenance/build";
-import {generateDesign,generateDirection} from "@/lib/studio/design/design-service";
+import {designImages,generateDesign,generateDirection} from "@/lib/studio/design/design-service";
+import {assembleDeck} from "@/lib/studio/design/assemble";
 import {validateDirection} from "@/lib/studio/design/direction";
 import {validateStoredDesign} from "@/lib/studio/design/design";
 import {isUuid} from "@/lib/uuid";
@@ -40,6 +41,19 @@ export async function POST(req:NextRequest){
  // בדיקה שנכשלת היא הערה ליד התוצר, לא שגיאה (lib/studio/checks.ts). manifest — מה שנשלח למודל כהקשר (D3): הדפדפן מחזיק
  // אותו לצד המצגת ושולח אותו בשמירה הראשונה אחרי היצירה
  return NextResponse.json({deck:r.deck,warnings:r.warnings,manifest:r.manifest});
+ }
+ // התצוגה (Presentation Studio V2, שלב 3א): הדפדפן שולח את המצגת והעיצוב שבעורך — גם לפני שמירה — והשרת מרכיב מהם את המסמך של
+ // ה-iframe (lib/studio/design/assemble.ts). בלי מודל, ולכן בלי מכסה ותקציב. העיצוב נבדק ומנוקה שוב (validateStoredDesign): הדפדפן אינו
+ // מקור מהימן. התמונות — רק נכסים של המשתמש בפרויקט (designImages)
+ if(b.action==="render"){
+ if(!isDeckOutline(b.deck))return NextResponse.json({error:"מצגת לא תקינה"},{status:400});
+ const deck=withOutlineIds(b.deck);
+ const design=validateStoredDesign(b.design,deck.slides.map((s)=>s.id));
+ if(!design)return NextResponse.json({error:"עיצוב לא תקין"},{status:400});
+ const project=b.projectId?await loadOwnedProject(db,user.id,b.projectId):null;
+ if(b.projectId&&!project)return NextResponse.json({error:"פרויקט לא נמצא"},{status:404});
+ const r=assembleDeck({deck,design,images:await designImages(db,user.id,project?.id??null,design)});
+ return NextResponse.json({document:r.document,token:r.token,findings:r.findings});
  }
  // הכיוון האמנותי והעיצוב (Presentation Studio V2, שלב 2ב): הבקשה השנייה והשלישית אחרי התוכן (החלטה של אמיר: שלוש בקשות קצרות ולא
  // אחת ארוכה). הדפדפן שולח את התוכן — ובעיצוב גם את הכיוון — מהבקשות הקודמות, והם נבדקים שוב כאן: הדפדפן אינו מקור מהימן. מכסת

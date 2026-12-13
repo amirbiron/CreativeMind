@@ -35,6 +35,11 @@ export const OUTLINE_LIMITS = {
   dataSeries: { min: 1, max: 6 },
   /** נקודות בסדרה: הרבות ביותר שנמדדו — 5; 24 מכסה שנתיים של חודשים */
   dataPoints: { min: 1, max: 24 },
+  /**
+   * ערך של נקודה בגרף: מספר סופי בטווח הזה (U3 — מספרים: סופי וגם טווח). מעבר לו מספר שלם כבר לא מדויק, וההפרשים והסכומים בגרף
+   * (lib/studio/design/chart.ts) היו יכולים לגלוש ל-Infinity ולצייר NaN. 24 נקודות בתקרה הזו — עדיין סכום סופי
+   */
+  dataValueAbs: Number.MAX_SAFE_INTEGER,
   /** הנחות: הרבות ביותר שנמדדו — 4 */
   assumptions: { min: 0, max: 10 },
 } as const;
@@ -154,7 +159,7 @@ function checkBlock(p: Problems, v: unknown, at: string): void {
           const point = asRecord(p, pt, y);
           if (!point) return;
           checkText(p, `${pt}.label`, point.label, L.shortChars);
-          if (typeof point.value !== "number" || !Number.isFinite(point.value)) p.push(`${pt}.value: expected a finite number`);
+          if (typeof point.value !== "number" || !Number.isFinite(point.value) || Math.abs(point.value) > L.dataValueAbs) p.push(`${pt}.value: expected a finite number up to ${L.dataValueAbs} in absolute value`);
         });
       });
       return;

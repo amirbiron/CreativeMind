@@ -1,0 +1,63 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { DESIGN_FONTS } from "./fonts.ts";
+
+/**
+ * כללי @font-face למסמך השקופיות (Presentation Studio V2, שלב 3א) — **בשרת בלבד**. הקבצים נכנסים כ-data: URL של woff2, כי ה-iframe
+ * במקור אטום ("null"): טעינה של גופן מהשרת שלנו הייתה דורשת CORS, וה-CSP של המסמך מתיר font-src data: בלבד. התת-קבוצות hebrew
+ * ו-latin, עם ה-unicode-range שבקובץ ה-CSS של החבילה עצמה, כדי לא לנחש טווחים. מועבר מהניסוי (src/fonts.mjs, ‏fontFaceCss).
+ *
+ * כל המשקלים של המשפחה, ולא רק אלה שבשימוש: כותרות (h1–h6) מודגשות בברירת המחדל של הדפדפן, ומשקל חסר הופך ל"הדגשה מזויפת" שמשנה
+ * את המדידה. נמדד: שתי משפחות עם כל המשקלים — כ-300KB, כ-400KB אחרי base64.
+ *
+ * **הנחה:** התהליך רץ מתיקיית הפרויקט, שבה node_modules — כך ב-Render (‏render.yaml: ‏npm run start) וכך בבדיקות. גופן שהקובץ שלו חסר
+ * הוא שגיאת תצורה וזורק (הנתיב מחזיר 500), ולא נטען בשקט בלי הגופן.
+ */
+
+const FONTSOURCE = join(process.cwd(), "node_modules", "@fontsource");
+
+type Face = { family: string; weight: number; file: string; unicodeRange: string };
+
+// המטמון לכל משפחה: ה-CSS נבנה במשתנה מקומי ונכנס למפה רק כשהוא שלם (K15) — חריגה באמצע לא משאירה ערך חלקי
+const cache = new Map<string, string>();
+
+function facesFor(dir: string, weight: number): Face[] {
+  const cssPath = join(FONTSOURCE, dir, `${weight}.css`);
+  const css = readFileSync(cssPath, "utf8");
+  const faces: Face[] = [];
+  for (const b of css.split("@font-face").slice(1)) {
+    const file = b.match(/url\(\.\/files\/([^)]+?-(hebrew|latin)-\d+-normal\.woff2)\)/);
+    if (!file) continue; // latin-ext, ‏math, ‏symbols — לא נטענים
+    const range = b.match(/unicode-range:\s*([^;]+);/);
+    const fam = b.match(/font-family:\s*'([^']+)'/);
+    if (!range || !fam) throw new Error(`${cssPath}: @font-face without unicode-range or font-family`);
+    faces.push({ family: fam[1], weight, file: file[1], unicodeRange: range[1].trim() });
+  }
+  if (!faces.some((f) => f.file.includes("-hebrew-")) || !faces.some((f) => f.file.includes("-latin-"))) {
+    throw new Error(`${cssPath}: missing the hebrew or latin subset`);
+  }
+  return faces;
+}
+
+function familyCss(family: string): string {
+  const cached = cache.get(family);
+  if (cached !== undefined) return cached;
+  const font = DESIGN_FONTS.find((f) => f.family === family);
+  if (!font) throw new Error(`font outside the list: ${family}`);
+  const out: string[] = [];
+  for (const w of font.weights) {
+    for (const face of facesFor(font.dir, w)) {
+      const data = readFileSync(join(FONTSOURCE, font.dir, "files", face.file)).toString("base64");
+      // המשפחה מהרשימה הסגורה, וה-unicode-range מהחבילה: אין כאן קלט של משתמש או של המודל
+      out.push(`@font-face{font-family:'${face.family}';font-style:normal;font-weight:${w};font-display:block;src:url(data:font/woff2;base64,${data}) format('woff2');unicode-range:${face.unicodeRange};}`);
+    }
+  }
+  const css = out.join("\n");
+  cache.set(family, css);
+  return css;
+}
+
+/** ה-CSS של המשפחות (מהרשימה הסגורה, fonts.ts). משפחה שאינה ברשימה — זריקה */
+export function fontFaceCss(families: readonly string[]): string {
+  return families.map(familyCss).join("\n");
+}

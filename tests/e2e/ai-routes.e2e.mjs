@@ -603,6 +603,39 @@ async function designChecks(fake) {
   ok(saved.status === 200 && row?.design?.slides?.[firstId] && !/onerror/.test(row.design.slides[firstId].html), `עיצוב: נשמר עם המצגת, ומה שהדפדפן הוסיף מנוקה (${saved.status})`);
   const badSave = await read("/api/presentations", { action: "save", deck, design: { ...des.data.design, v: 2 } });
   ok(badSave.status === 400, `עיצוב: צורה לא תקינה בשמירה — 400 (${badSave.status})`);
+
+  // התצוגה (שלב 3א, פעולה render): ההרכבה האמיתית מהעיצוב שהנתיב החזיר. המעצב המדומה כותב רק את הכותרת וסקריפט — לכן בכל שקופית
+  // חסר טקסט (content-missing), והסקריפט שלו לא נכנס למסמך
+  const shown = await read("/api/presentations", { action: "render", deck, design: des.data.design });
+  const doc = typeof shown.data.document === "string" ? shown.data.document : "";
+  ok(shown.status === 200 && /^[0-9a-f]{32}$/.test(shown.data.token ?? "") && doc.includes(`token: "${shown.data.token}"`), `תצוגה: המסמך חוזר עם ה-token שבסקריפט (${shown.status})`);
+  ok((doc.match(/<script/g) ?? []).length === 1 && !doc.includes("alert(1)"), "תצוגה: רק הסקריפט שלנו — הסקריפט של המעצב לא במסמך");
+  ok(doc.includes("img-src data:;"), "תצוגה: בלי תמונות, ה-CSP לא מתיר אף מקור לתמונה");
+  ok(deck.slides.every((s) => shown.data.findings?.[s.id]?.some((f) => f.check === "content-missing")), "תצוגה: טקסט שחסר בעיצוב מדווח לכל שקופית");
+  // תמונות: רק נכס של המשתמש בפרויקט נחתם (K12); המקור של הקישור נכנס ל-CSP. נכס של משתמש אחר — מוסתר, ולא נשלח לחתימה בכלל
+  const OWN_ASSET = "33333333-3333-4333-8333-333333333301", FOREIGN_ASSET = "33333333-3333-4333-8333-333333333302";
+  fake.assets.push(
+    { id: OWN_ASSET, user_id: USER_ID, project_id: PROJECT_ID, asset_type: "image", storage_path: `${USER_ID}/${PROJECT_ID}/own.png` },
+    { id: FOREIGN_ASSET, user_id: "99999999-9999-4999-8999-999999999999", project_id: PROJECT_ID, asset_type: "image", storage_path: "other/foreign.png" },
+  );
+  const first = deck.slides[0].id;
+  const withImages = structuredClone(des.data.design);
+  withImages.slides[first].html = withImages.slides[first].html.replace("</section>", `<img data-asset="${OWN_ASSET}"><img data-asset="${FOREIGN_ASSET}"></section>`);
+  const signsBefore = fake.log.filter((l) => l.path === "/storage/v1/object/sign/creative-assets").length;
+  const imaged = await read("/api/presentations", { action: "render", deck, design: withImages, projectId: PROJECT_ID });
+  const imgDoc = typeof imaged.data.document === "string" ? imaged.data.document : "";
+  const signs = fake.log.filter((l) => l.path === "/storage/v1/object/sign/creative-assets").slice(signsBefore);
+  ok(imaged.status === 200 && imgDoc.includes(`src="http://127.0.0.1:${FAKE_PORT}/storage/v1/object/sign/creative-assets/${USER_ID}/${PROJECT_ID}/own.png?token=e2e"`), `תצוגה: נכס של המשתמש מקבל קישור חתום (${imaged.status})`);
+  ok(imgDoc.includes(`img-src data: http://127.0.0.1:${FAKE_PORT};`), "תצוגה: המקור של הקישור — ורק הוא — ב-CSP");
+  ok(signs.length === 1 && JSON.stringify(signs[0].body) === JSON.stringify({ expiresIn: 3600, paths: [`${USER_ID}/${PROJECT_ID}/own.png`] }), `תצוגה: רק הנכס של המשתמש נשלח לחתימה, לשעה (${JSON.stringify(signs.map((x) => x.body))})`);
+  ok(imaged.data.findings?.[first]?.some((f) => f.check === "unknown-asset" && f.detail === FOREIGN_ASSET), "תצוגה: נכס של משתמש אחר — מוסתר, עם ממצא");
+  // שגיאות: מצגת או עיצוב לא תקינים — 400; פרויקט שאינו של המשתמש — 404
+  const renderBad = [
+    await read("/api/presentations", { action: "render", deck: { ...deck, slides: [] }, design: des.data.design }),
+    await read("/api/presentations", { action: "render", deck, design: { ...des.data.design, v: 2 } }),
+    await read("/api/presentations", { action: "render", deck, design: des.data.design, projectId: OTHER_PROJECT_ID }),
+  ].map((r) => r.status);
+  ok(JSON.stringify(renderBad) === JSON.stringify([400, 400, 404]), `תצוגה: מצגת לא תקינה 400, עיצוב לא תקין 400, פרויקט זר 404 (${renderBad.join(",")})`);
 }
 
 const fake = await startFakeBackend(FAKE_PORT);

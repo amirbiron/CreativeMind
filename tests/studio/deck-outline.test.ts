@@ -62,11 +62,12 @@ test("isDeckOutline: שדות רשות — חסר עובר, ריק נדחה", ()
   assert.equal(isDeckOutline(changed((d) => { d.slides[1].visual_brief.data_note = null; })), false, "data_note null");
 });
 
-test("isDeckOutline: מספרים בגרף — רק סופיים", () => {
-  for (const value of [Number.NaN, Number.POSITIVE_INFINITY, "3"]) {
+test("isDeckOutline: מספרים בגרף — רק סופיים, ועד Number.MAX_SAFE_INTEGER בערך מוחלט (מעבר לו ההפרשים בגרף גולשים)", () => {
+  for (const value of [Number.NaN, Number.POSITIVE_INFINITY, "3", 1e308, -1e308, Number.MAX_SAFE_INTEGER + 2]) {
     assert.equal(isDeckOutline(changed((d) => { d.slides[4].blocks[0].series[0].points[0].value = value; })), false, String(value));
   }
   assert.equal(isDeckOutline(changed((d) => { d.slides[4].blocks[0].series[0].points[0].value = -2.5; })), true, "מספר שלילי עובר");
+  assert.equal(isDeckOutline(changed((d) => { d.slides[4].blocks[0].series[0].points[0].value = -Number.MAX_SAFE_INTEGER; })), true, "בדיוק בתקרה עובר");
 });
 
 test("התקרות: בדיוק בתקרה עובר, אחד מעליה נדחה — סירוב ולא חיתוך", () => {

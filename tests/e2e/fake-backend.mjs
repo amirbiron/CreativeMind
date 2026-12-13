@@ -455,6 +455,17 @@ export function startFakeBackend(port) {
         const reply = () => send(res, 200, { created: 0, data: [{ b64_json: PIXEL_PNG }] });
         return void (state.holdImages ? heldImages.push(reply) : reply());
       }
+      // חתימת קישורים לתמונות (שלב 3א, ההרכבה): storage-js 2.120 — createSignedUrls שולח POST /storage/v1/object/sign/<bucket> עם
+      // { expiresIn, paths }, ומצפה לרשימה של { error, path, signedURL } (node_modules/@supabase/storage-js/dist/index.d.mts)
+      if (url.pathname === "/storage/v1/object/sign/creative-assets" && req.method === "POST") {
+        const paths = Array.isArray(body?.paths) ? body.paths : [];
+        return send(res, 200, paths.map((p) => ({ error: null, path: p, signedURL: `/object/sign/creative-assets/${p}?token=e2e` })));
+      }
+      // הקישור החתום עצמו — התמונה, כמו ש-Storage מגיש אותה (התצוגה טוענת אותה מתוך ה-iframe)
+      if (url.pathname.startsWith("/storage/v1/object/sign/creative-assets/") && req.method === "GET") {
+        res.writeHead(200, { "content-type": "image/png" });
+        return void res.end(Buffer.from(PIXEL_PNG, "base64"));
+      }
       // העלאה ל-Storage (supabase-js: ‏POST /storage/v1/object/<bucket>/<path>)
       if (url.pathname.startsWith("/storage/v1/object/") && req.method === "POST") {
         return send(res, 200, { Id: "e2e", Key: url.pathname.replace("/storage/v1/object/", "") });
@@ -486,6 +497,8 @@ export function startFakeBackend(port) {
         return send(res, 201, single ? pick(row, url) : [pick(row, url)]);
       }
       if (req.method === "GET") {
+        // הנכסים — לתמונות של ההרכבה (designImages, שלב 3א): השורות שנשמרו, אחרי הסינון של הבקשה (משתמש, פרויקט, סוג, מזהים)
+        if (table === "assets") return send(res, 200, pgrstFilter(assets, url).map((r) => pick(r, url)));
         if (table === "messages") {
           // טעינת שיחה לתצוגה (loadMessages בוחר גם id ו-created_at) — ההודעות שנשמרו. ההיסטוריה שהמנוע שולח למודל (בוחר רק
           // role ו-content) נשארת ריקה בכוונה: בדיקות הנתיבים משוות את הקלט למודל לקלט בלי היסטוריה

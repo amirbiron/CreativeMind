@@ -8,7 +8,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { withOutlineIds, type DeckOutlineInput } from "../../lib/studio/deck-outline.ts";
-import { generateDesign, generateDirection, projectAssets } from "../../lib/studio/design/design-service.ts";
+import { designImages, generateDesign, generateDirection, projectAssets } from "../../lib/studio/design/design-service.ts";
+import type { DeckDesign } from "../../lib/studio/design/types.ts";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { validateDirection, type Direction } from "../../lib/studio/design/direction.ts";
 import { PROJECT, REPLY_COST, USER, fakeDb, model, quietly, resetEnv } from "../runs/fakes.ts";
 
@@ -86,4 +88,35 @@ test("generateDirection ו-generateDesign: תקציב שנגמר — ok: false �
   assert.deepEqual(d, { ok: false, code: "user" });
   assert.deepEqual(g, { ok: false, code: "user" });
   assert.equal(model.requests.length, 0);
+});
+
+// designImages (שלב 3א): מסד מדומה קטן — שאילתת הנכסים (select … in) ו-createSignedUrls. calls — מה שנשלח, לבדיקה
+function imagesDb(rows: { id: string; storage_path: string }[], signed: (paths: string[]) => { path: string; signedUrl: string | null }[]) {
+  const calls: { filters: [string, unknown][]; paths: string[] } = { filters: [], paths: [] };
+  const query = {
+    select: () => query,
+    eq: (col: string, v: unknown) => { calls.filters.push([col, v]); return query; },
+    in: async (col: string, v: unknown) => { calls.filters.push([col, v]); return { data: rows, error: null }; },
+  };
+  const db = {
+    from: () => query,
+    storage: { from: () => ({ createSignedUrls: async (paths: string[]) => { calls.paths = paths; return { data: signed(paths), error: null }; } }) },
+  } as unknown as SupabaseClient;
+  return { db, calls };
+}
+const A1 = "6f1c2a9e-3b7d-4c55-9a10-2e8b7f4d0c31", A2 = "7a2d3b0f-4c8e-4d66-8b21-3f9c8a5e1d42";
+const imgDesign = (slots: string[]) => ({ v: 1, css: "", slides: { s1: { html: `<section>${slots.map((x) => `<img data-asset="${x}">`).join("")}</section>`, css: "", content_hash: "0".repeat(64) } } }) as unknown as DeckDesign;
+
+test("designImages: רק משבצות של ה-HTML, מנורמלות (slotKey), בסינון לפי משתמש ופרויקט; המפתחות בתשובה — באותיות קטנות", async () => {
+  const { db, calls } = imagesDb([{ id: A1, storage_path: "u/p/a1.png" }], (paths) => paths.map((path) => ({ path, signedUrl: `https://s.example/${path}` })));
+  const map = await designImages(db, "user-1", "proj-1", imgDesign([A1.toUpperCase(), "not-a-uuid"]));
+  assert.deepEqual([...map], [[A1, "https://s.example/u/p/a1.png"]]);
+  assert.deepEqual(calls.filters, [["user_id", "user-1"], ["project_id", "proj-1"], ["asset_type", "image"], ["id", [A1]]]);
+  assert.deepEqual(await designImages(db, "user-1", null, imgDesign([A1])), new Map(), "בלי פרויקט — אין");
+});
+
+test("designImages: נתיב שנשלח לחתימה ולא חזר לו קישור — זריקה (500), ולא תמונה שנעלמת בשקט; בלי הנתיבים בהודעה (K7)", async () => {
+  const rows = [{ id: A1, storage_path: "u/p/a1.png" }, { id: A2, storage_path: "u/p/a2.png" }];
+  const { db } = imagesDb(rows, (paths) => paths.map((path, i) => ({ path, signedUrl: i === 0 ? `https://s.example/${path}` : null })));
+  await assert.rejects(designImages(db, "user-1", "proj-1", imgDesign([A1, A2])), (e: Error) => /no signed URL for 1 of 2 images/.test(e.message) && !e.message.includes("u/p/"));
 });
