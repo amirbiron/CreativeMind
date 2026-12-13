@@ -1,0 +1,58 @@
+{
+ "record": {
+  "id": "2026-12-13T10-14-44-425Z_judge_e0e67fa3e1_judge_a1",
+  "ts": "2026-12-13T10:14:47.253Z",
+  "role": "judge",
+  "arm": "e0e67fa3e1",
+  "phase": "judge",
+  "attempt": 1,
+  "model": "gpt-6.2-sol",
+  "request_model": "gpt-6.2-sol",
+  "ms": 2828,
+  "prompt_tokens": 1638,
+  "completion_tokens": 170,
+  "reasoning_tokens": 0,
+  "cached_tokens": 0,
+  "cache_write_tokens": 1635,
+  "cost_usd": 0.0057935,
+  "finish_reason": "stop",
+  "ok": true,
+  "error": null,
+  "file": "calls/2026-12-13T10-14-44-425Z_judge_e0e67fa3e1_judge_a1.json"
+ },
+ "request": {
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "medium",
+  "max_completion_tokens": 26500,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "input": [
+  {
+   "role": "system",
+   "content": "You are an independent senior art director. You evaluate one proposed visual direction for a Hebrew presentation (1920×1080, right-to-left), against the content it was made for. You did not write it, and you do not know how it was produced.\n\nClassify and score:\n- world: the visual world the direction lives in, exactly one of: printed-paper, industrial-technical, architecture-space, nature-organic, cinematic-light, digital-screen, geometric-abstract, modernist-graphic, craft-material, luxury-fashion, other.\n  printed-paper = paper documents and print: forms, ledgers, receipts, tickets, stamps, letterpress, stationery, newspapers and print editorial. industrial-technical = machines, engineering drawings, instruments, control systems. architecture-space = buildings, interiors, streets, signage and wayfinding. nature-organic = plants, landscape, natural forms. cinematic-light = film, light and shadow, night, theatrical contrast. digital-screen = interfaces, screens, data displays, code, signals. geometric-abstract = pure shapes and abstract compositions. modernist-graphic = Swiss/International typographic style, posters, strict grids as a graphic system. craft-material = handmade objects and non-paper materials (ceramics, textile, wood, metal). luxury-fashion = premium, fashion and luxury editorial.\n- motif: the recurring graphic motif, exactly one of: line-rule, cut-tear-perforation, stamp-mark-label, grid-structure, geometric-shape, texture-grain, light-glow-gradient, numbering-sequence, photographic-crop, other.\n- fit (1–5): how specifically the concept grows out of THIS content, audience and goal. 5 = clearly derived from this content and would not fit another deck; 3 = plausible but generic for the category; 1 = unrelated, or could be pasted onto any deck.\n- quality (1–5): would a demanding senior art director approve this as the basis for the deck? Consider a coherent palette with clear roles, a type pairing that suits Hebrew and the concept, a motif that is meaningful and usable on both quiet and peak slides, a specific signature move, imagery consistent with the concept, and readability on a projected slide. 5 = strong and distinctive; 3 = competent but ordinary; 1 = weak, incoherent or generic.\n\nJSON only:\n{ \"world\": string, \"world_label_en\": string (3–6 words), \"motif\": string, \"fit\": number, \"fit_he\": string (one Hebrew sentence), \"quality\": number, \"quality_he\": string (one Hebrew sentence) }"
+  },
+  {
+   "role": "user",
+   "content": "{\"content\":{\"deck_title\":\"אוטומציה בקלות — למה עסקים קטנים מפסידים 8 שעות בשבוע\",\"audience\":\"בעלי עסקים קטנים, עד 10 עובדים\",\"governing_thought\":\"עסק קטן מפסיד כ-8 שעות בשבוע על משימות שאפשר להעביר לאוטומציה, ומספיק להתחיל בשלוש מהן כדי להחזיר את ההשקעה מהר\",\"slides\":[{\"title\":\"עסק קטן שמכניס אוטומציה לשלוש משימות בלבד מחזיר את ההשקעה שלו תוך חצי שנה\",\"role\":\"peak\",\"focal\":\"המספר 340%\"},{\"title\":\"אותן משימות, אותו צוות; ההבדל הוא מי מקליד\",\"role\":\"turn\",\"focal\":\"ההבדל בין שני הצדדים\"},{\"title\":\"חמישה צעדים, ואף אחד מהם לא דורש מתכנת\",\"role\":\"evidence\",\"focal\":\"הדרך מימין לשמאל, מהצעד הראשון עד השחרור\"},{\"title\":\"שלוש משימות אוכלות יותר מ-80% מהזמן הידני\",\"role\":\"proof\",\"focal\":\"שלוש העמודות הראשונות, כגוש אחד\"}]},\"direction\":{\"name_he\":\"כרטיס העבודה המוחתם\",\"concept_he\":\"עולם של טפסי עבודה ויומני שעות מבית מלאכה אמיתי, שבהם הרעש הידני מתפנה ומשאיר נייר נקי עם חותמת אדומה אחת של 'בוצע'.\",\"rationale_he\":\"בעלי עסקים קטנים לא חיים בתוך מצגות הייטק אלא בין הזמנות, טפסים ומחברות עבודה. שפה שמדברת בשפת הנייר והדיו שלהם, ומראה איך קווי הרישום הצפופים נעלמים כשהאוטומציה נכנסת, הופכת את ההבטחה למוחשית ומיידית בלי להפחיד אותם בטכנולוגיה.\",\"mood\":[\"tactile\",\"grounded\",\"unhurried\"],\"references\":[\"Mid-century workshop job tickets and accounting ledgers\",\"Swiss editorial print typography on uncoated warm paper\"],\"palette\":{\"background\":\"#F4EFE6\",\"surface\":\"#E9E1D2\",\"text\":\"#191816\",\"text_muted\":\"#59544C\",\"accent\":\"#BC2E18\"},\"type\":{\"display_font\":\"Frank Ruhl Libre\",\"text_font\":\"IBM Plex Sans Hebrew\",\"scale\":{\"display\":144,\"title\":56,\"body\":28,\"caption\":18},\"weights\":{\"display\":900,\"title\":700,\"body\":400},\"line_height\":{\"display\":1.02,\"body\":1.38}},\"motif\":{\"description_he\":\"קווי רישום דקים של כרטיס עבודה עם שנתות מדידה זעירות וסימון אינדקס מוחתם בפינה הימנית העליונה. הקווים מסמנים עומס ותהליך ידני, ונעלמים כשמגיעים לתוצאה השקטה.\",\"usage\":\"On analytical and before-state slides, thin 1px ledger rules (#CFC6B6) structure zones and create subtle rhythmic density like a filled timecard. On peak slides and after-state zones, the rules drop away completely to leave open paper anchored by a single vermilion stamp mark or accent rule.\"},\"imagery\":{\"style_he\":\"צילום דוקומנטרי חם בפילם 35 מ\\\"מ באור בוקר טבעי מהחלון, שמתעד בעלי עסקים אמיתיים באמצע עבודה עם נייר, עץ וחומרים מוחשיים — בלי חיוכים מבוימים ובלי מסכים זוהרים.\"},\"signature_move_he\":\"מעבר הנייר המתנקה: האזורים שמייצגים עבודה ידנית מרושתים בקווי טופס דקים וצפופים כמו יומן עמוס, ואילו האזורים שמייצגים אוטומציה ותוצאה מוחקים את הקווים לגמרי ונפתחים למשטח נייר חם ורגוע עם נגיעה אדומה אחת שמסמנת 'טופל'.\",\"composition_range\":[{\"idea\":\"Monumental right-weighted focal number in ultra-bold serif surrounded by vast unruled paper, grounded by a calm single-line title beneath a thin hairline rule.\",\"use_for\":\"Peak slides and headline ROI statements\"},{\"idea\":\"Asymmetric RTL split canvas: a tightly ruled, surface-tinted manual zone on the right contrasting sharply with an open, unruled calm zone on the left.\",\"use_for\":\"Turn slides and before-and-after operational contrasts\"},{\"idea\":\"Horizontal RTL progression line with numbered ticket-notches spanning the lower half, paired with an unframed documentary photograph anchored cleanly along the left columns.\",\"use_for\":\"Evidence slides showing step-by-step processes\"},{\"idea\":\"Grouped ranking chart where the dominant cluster is bound together in solid vermilion accent while remaining items recede into faint graphite ledger lines, balanced by an editorial serif pull-quote in the open space.\",\"use_for\":\"Proof slides combining data dominance with a human voice\"},{\"idea\":\"Editorial margin layout: large serif statement aligned right across 8 columns with 4 columns of pure empty paper on the left and a small stamped section index at top-right.\",\"use_for\":\"Quiet transitions and closing takeaways\"}]}}"
+  }
+ ],
+ "output": "{\n  \"world\": \"printed-paper\",\n  \"world_label_en\": \"Stamped Workshop Time Cards\",\n  \"motif\": \"line-rule\",\n  \"fit\": 5,\n  \"fit_he\": \"קווי יומן השעות שנעלמים במעבר מעבודה ידנית לאוטומציה ממחישים את החיסכון בזמן בשפה מוכרת לבעלי עסקים קטנים.\",\n  \"quality\": 4,\n  \"quality_he\": \"הצמד הטיפוגרפי העברי, האדום השמור להדגשות והמעבר מטופס צפוף לנייר פתוח יוצרים שפה מובחנת וגמישה, אך קווי הרישום בעובי פיקסל אחד והשנתות הזעירות עלולים להיעלם בהקרנה.\"\n}",
+ "usage": {
+  "prompt_tokens": 1638,
+  "completion_tokens": 170,
+  "total_tokens": 1808,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 1635,
+   "audio_tokens": 0
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 0,
+   "audio_tokens": 0,
+   "accepted_prediction_tokens": 0,
+   "rejected_prediction_tokens": 0
+  }
+ }
+}

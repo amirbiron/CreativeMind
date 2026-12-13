@@ -68,3 +68,15 @@ test("CSS לא יוצר טקסט: content רק ריק (החלטה אחרי ה-Sp
   assert.match(r.css, /\.e::after\{content:none\}/);
   assert.match(r.css, /\.f::before\{content:""!important\}/);
 });
+
+// תגיות מבנה סמנטיות הן מכולות כמו div, ו-xmlns על svg אינו פעיל ב-HTML. שתיהן ברשימות הבטוחות של DOMPurify עצמו
+// (purify.es.mjs: ‏"aside", ‏"footer", ‏"header" בתגיות; ‏"xmlns" במאפייני html ו-svg). Gemini משתמש בהן; הרשימה שלנו, שנבנתה לפי
+// מה ש-GPT כתב, הסירה אותן יחד עם הטקסט שבתוכן — כותרות שלמות נעלמו מהשקופיות (הניסוי ב-Gemini, 13.12.2026)
+test("HTML: header, ‏footer ו-aside נשארים עם הטקסט שלהם, ו-xmlns על svg אינו הפרה", () => {
+  const r = sanitizeHtml(`<section class="slide" data-slide="sl_1"><header class="h"><h1>כותרת</h1></header><aside>הערת צד</aside><footer>מקור</footer><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><path d="M0 0L10 10"/></svg><script>alert(1)</script></section>`);
+  assert.match(r.html, /<header class="h"><h1>כותרת<\/h1><\/header>/);
+  assert.match(r.html, /<aside>הערת צד<\/aside>/);
+  assert.match(r.html, /<footer>מקור<\/footer>/);
+  assert.ok(!/script|alert/.test(r.html), "script must still be removed");
+  assert.deepEqual(r.violations.map((v) => v.what ?? v).filter((v) => /xmlns|header|footer|aside/.test(JSON.stringify(v))), []);
+});

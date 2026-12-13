@@ -1,0 +1,111 @@
+{
+  "name_he": "אוגדן תקנים הנדסי",
+  "concept_he": "מדריך תפעול בנוי כמו אוגדן תקנים מחייב: גריד מספרי קשיח, קווי הפרדה דקים וסימון אדום שמור רק לרגעי אמת.",
+  "rationale_he": "עובדים לומדים נהלים מחייבים טוב יותר כשהעיצוב משדר דיוק ואמינות ולא קישוטיות. הנייר הטכני הבהיר, הטיפוגרפיה הגאומטרית והצבע התקני יוצרים סמכות ברורה ומבדילים מיד בין שגרה לבין פעולה דחופה.",
+  "alternatives": [
+    {
+      "name_he": "חדר בקרה כהה",
+      "concept_he": "ממשק לילה של תחנת שיגור עם מדדים זוהרים ולוחות מצב כהים שמדגישים התראות קריטיות."
+    },
+    {
+      "name_he": "ארכיון כרטיסיות פיזי",
+      "concept_he": "כרטיסיות תיוק מקרטון קראפט עם לשוניות סימון וחותמות דיו שממחישות מסירת משימות ותיעוד."
+    }
+  ],
+  "mood": [
+    "authoritative",
+    "precise",
+    "uncluttered"
+  ],
+  "references": [
+    "Massimo Vignelli NYC Transit Graphics Standards Manual",
+    "Braun / Dieter Rams technical operating instructions"
+  ],
+  "palette": {
+    "background": "#F4F3EE",
+    "surface": "#EAE8E0",
+    "text": "#12161B",
+    "text_muted": "#4E5661",
+    "accent": "#C93617",
+    "secondary": "#1F4E79"
+  },
+  "type": {
+    "display_font": "Miriam Libre",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": 72,
+      "title": 44,
+      "body": 24,
+      "caption": 16
+    },
+    "weights": {
+      "display": 700,
+      "title": 700,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.08,
+      "body": 1.38
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 88,
+    "gutter": 24
+  },
+  "motif": {
+    "description_he": "מספור תקני דו-ספרתי (01–08) לצד קו תוחם דק (1px) בראש כל שקף ובצמתים של החלטה.",
+    "usage": "On quiet slides, the hairline rule and section index sit discreetly in the top-right corner with muted ink. On turn and peak slides, the hairline thickens into a solid 4px signal bar in the accent color to anchor the critical action or SLA metric."
+  },
+  "imagery": {
+    "style_he": "ללא תצלומים; המחשות של מסמכים, הודעות מערכת וכרטיסי פנייה מוצגות כתרשימים שטוחים ונקיים עם קווים חדים.",
+    "prompt_prefix_en": "Flat Swiss technical diagram on warm off-white paper #F4F3EE, crisp 1px dark ink #12161B lines, minimal geometric UI wireframe, single signal vermilion #C93617 highlight, no shadows, no gradients",
+    "avoid": [
+      "Stock photos of office workers or handshakes",
+      "3D isometric illustrations",
+      "Soft drop shadows or glassmorphism",
+      "Decorative icons inside rounded cards"
+    ]
+  },
+  "signature_move_he": "תגית פעולה מלבנית חדה (כמו חותמת תקן) שמופיעה אך ורק על הצעד המחייב באותו רגע — למשל 'דיווח מיד' או '15 דקות' — בעוד כל שאר הממשק נשאר במונוכרום.",
+  "composition_range": [
+    {
+      "idea": "Top-right governing rule with wide negative space and a single isolated message artifact",
+      "use_for": "quiet opening or recap slides (slides 1, 6)"
+    },
+    {
+      "idea": "Two-beat horizontal split comparing immediate channel vs documented record on a shared timeline",
+      "use_for": "before/after or dual-moment evidence slides (slide 3)"
+    },
+    {
+      "idea": "Left-to-right (RTL right-to-left) stepped sequence strip with a hard vertical deadline bar",
+      "use_for": "onboarding or escalation progression (slides 2, 7)"
+    },
+    {
+      "idea": "Simulated single-message frame occupying 40% width with one highlighted action button",
+      "use_for": "turn slide decision point (slide 4)"
+    },
+    {
+      "idea": "Oversized typographic metric anchor (72px+) paired with a compact 3-stage ticket rail",
+      "use_for": "peak proof and drill slides (slides 5, 8)"
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F4F3EE",
+    "--c-surface": "#EAE8E0",
+    "--c-text": "#12161B",
+    "--c-muted": "#4E5661",
+    "--c-accent": "#C93617",
+    "--c-secondary": "#1F4E79",
+    "--f-display": "Miriam Libre",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "72px",
+    "--s-title": "44px",
+    "--s-body": "24px",
+    "--s-caption": "16px",
+    "--g-columns": "12",
+    "--g-margin": "88px",
+    "--g-gutter": "24px"
+  }
+}

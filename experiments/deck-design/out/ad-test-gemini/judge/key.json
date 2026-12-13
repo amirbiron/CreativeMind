@@ -1,0 +1,182 @@
+{
+  "cedc555c45": {
+    "variant": "gpt",
+    "deck": "investor",
+    "rep": 1,
+    "seed": null
+  },
+  "7bb301f622": {
+    "variant": "gemini-4-hydrogen",
+    "deck": "investor",
+    "rep": 1,
+    "seed": null
+  },
+  "97ecbbf399": {
+    "variant": "gemini-4-neon",
+    "deck": "investor",
+    "rep": 1,
+    "seed": null
+  },
+  "bbd0bde069": {
+    "variant": "gpt",
+    "deck": "investor",
+    "rep": 2,
+    "seed": null
+  },
+  "b3f678eba4": {
+    "variant": "gemini-4-hydrogen",
+    "deck": "investor",
+    "rep": 2,
+    "seed": null
+  },
+  "5da7d07c43": {
+    "variant": "gemini-4-neon",
+    "deck": "investor",
+    "rep": 2,
+    "seed": null
+  },
+  "92d238f138": {
+    "variant": "gpt",
+    "deck": "investor",
+    "rep": 3,
+    "seed": null
+  },
+  "8c3ee8a5b8": {
+    "variant": "gemini-4-hydrogen",
+    "deck": "investor",
+    "rep": 3,
+    "seed": null
+  },
+  "1b8600c004": {
+    "variant": "gemini-4-neon",
+    "deck": "investor",
+    "rep": 3,
+    "seed": null
+  },
+  "ee9cd05df5": {
+    "variant": "gpt",
+    "deck": "training",
+    "rep": 1,
+    "seed": null
+  },
+  "96ea271fe4": {
+    "variant": "gemini-4-hydrogen",
+    "deck": "training",
+    "rep": 1,
+    "seed": null
+  },
+  "041b592d61": {
+    "variant": "gemini-4-neon",
+    "deck": "training",
+    "rep": 1,
+    "seed": null
+  },
+  "53273f1722": {
+    "variant": "gpt",
+    "deck": "training",
+    "rep": 2,
+    "seed": null
+  },
+  "54a882e5b1": {
+    "variant": "gemini-4-hydrogen",
+    "deck": "training",
+    "rep": 2,
+    "seed": null
+  },
+  "c36dedee30": {
+    "variant": "gemini-4-neon",
+    "deck": "training",
+    "rep": 2,
+    "seed": null
+  },
+  "137db656fb": {
+    "variant": "gpt",
+    "deck": "training",
+    "rep": 3,
+    "seed": null
+  },
+  "0ce903b40d": {
+    "variant": "gemini-4-hydrogen",
+    "deck": "training",
+    "rep": 3,
+    "seed": null
+  },
+  "4d5811ed2d": {
+    "variant": "gemini-4-neon",
+    "deck": "training",
+    "rep": 3,
+    "seed": null
+  },
+  "42de85914f": {
+    "variant": "gpt",
+    "deck": "spike",
+    "rep": 1,
+    "seed": null
+  },
+  "b6bb4bfc5c": {
+    "variant": "gemini-4-hydrogen",
+    "deck": "spike",
+    "rep": 1,
+    "seed": null
+  },
+  "b59d54dd61": {
+    "variant": "gemini-4-neon",
+    "deck": "spike",
+    "rep": 1,
+    "seed": null
+  },
+  "eb8678a820": {
+    "variant": "gpt",
+    "deck": "spike",
+    "rep": 2,
+    "seed": null
+  },
+  "d346308899": {
+    "variant": "gemini-4-hydrogen",
+    "deck": "spike",
+    "rep": 2,
+    "seed": null
+  },
+  "e0e67fa3e1": {
+    "variant": "gemini-4-neon",
+    "deck": "spike",
+    "rep": 2,
+    "seed": null
+  },
+  "13183c3b0f": {
+    "variant": "gpt",
+    "deck": "spike",
+    "rep": 3,
+    "seed": null
+  },
+  "bc915ddaa0": {
+    "variant": "gemini-4-hydrogen",
+    "deck": "spike",
+    "rep": 3,
+    "seed": null
+  },
+  "072c6658a5": {
+    "variant": "gemini-4-neon",
+    "deck": "spike",
+    "rep": 3,
+    "seed": null
+  },
+  "3de6947a03": {
+    "variant": "gpt",
+    "deck": "cafe",
+    "rep": 1,
+    "seed": null
+  },
+  "8a976616eb": {
+    "variant": "gemini-4-hydrogen",
+    "deck": "cafe",
+    "rep": 1,
+    "seed": null
+  },
+  "daa96f7c89": {
+    "variant": "gemini-4-neon",
+    "deck": "cafe",
+    "rep": 1,
+    "seed": null
+  }
+}

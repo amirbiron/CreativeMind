@@ -1,0 +1,116 @@
+{
+  "name_he": "ספר בד״ח ארגוני",
+  "concept_he": "מדריך תפעול חיוני בהשראת ספר בד״ח תעופתי — כל שקף הוא עמוד הוראות מדויק שאפשר לסמוך עליו ברגע האמת.",
+  "rationale_he": "נהלי עבודה נופלים כמעט תמיד לאסתטיקה בירוקרטית יבשה של משאבי אנוש. שפת ספר בד״ח הופכת את התוכן ממסמך חובה לכלי עבודה חד: נייר מט חם שמקל על צפייה בהדרכה חיה, קווי הפרדה טכניים, היררכיה טיפוגרפית ברורה וצבע התרעה אחד שמסמן רק פעולות קריטיות. היות שאין תמונות במצגת, המבנה הגרפי והטיפוגרפיה מחזיקים את כל הדרמה.",
+  "alternatives": [
+    {
+      "name_he": "לוח בקרה תעשייתי",
+      "concept_he": "מסך כהה בסגנון חדר בקרה עם נוריות חיווי ענבריות — דרמטי למצבי חירום, אך מעייף מדי להדרכת עובדים מוארת."
+    },
+    {
+      "name_he": "יומן משמרת כרוך",
+      "concept_he": "מחברת תיעוד עם טיפוגרפיה ספרותית וחותמות דיו — חם ואנושי, אך נוסטלגי מדי לפעולות דיגיטליות בזמן אמת כמו 2FA ודיווח דיוג."
+    }
+  ],
+  "mood": [
+    "authoritative",
+    "operational",
+    "calm-under-pressure"
+  ],
+  "references": [
+    "Aviation Quick Reference Handbooks (QRH)",
+    "Swiss technical manuals & Israeli modernist signage"
+  ],
+  "palette": {
+    "background": "#F3F0E8",
+    "surface": "#E7E2D6",
+    "text": "#16181A",
+    "text_muted": "#52575C",
+    "accent": "#C83714",
+    "secondary": "#2B4C59"
+  },
+  "type": {
+    "display_font": "Miriam Libre",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": "76px",
+      "title": "48px",
+      "body": "26px",
+      "caption": "18px"
+    },
+    "weights": {
+      "display": 700,
+      "title": 700,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.08,
+      "body": 1.38
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": "88px",
+    "gutter": "28px"
+  },
+  "motif": {
+    "description_he": "קווי הפרדה טכניים חדים ללא עיגול פינות בשילוב מספור נוהל טבלאי (01–08) ושדות טופס שקועים.",
+    "usage": "Quiet slides use thin 1px muted rules and generous open paper; normal slides use structured 2px dividers with secondary petrol markers for approved states; peak slides escalate to a bold 6px vermilion signal bar and high-contrast framed action blocks."
+  },
+  "imagery": {
+    "style_he": "המצגת מבוססת טיפוגרפיה ודיאגרמות ממשק נקיות ללא צילומים. במקרה שיתווספו המחשות בעתיד — איור טכני שטוח בקו דיו פחמי על רקע נייר חם עם סימון כתום-אדום בודד.",
+    "prompt_prefix_en": "Flat technical manual schematic illustration, crisp carbon-black linework on warm off-white matte paper (#F3F0E8), single signal-vermilion (#C83714) callout highlight, orthographic precision, zero gradients, no shadows, editorial aviation handbook style",
+    "avoid": [
+      "corporate stock photography",
+      "3D renders and glossy icons",
+      "rounded SaaS cards",
+      "gradients and drop shadows",
+      "decorative emojis"
+    ]
+  },
+  "signature_move_he": "סרגל לשוניות אינדקס אנכי לאורך השול הימני (01–08) — בכל שקף הלשונית הפעילה בולטת פנימה כבלוק חד וכהה (או כתום-אדום בשקפי שיא), ומעניקה לעובדים התמצאות מיידית במדריך.",
+  "composition_range": [
+    {
+      "idea": "Quiet Pause Frame — title anchored top-right over wide open paper, with a single recessed form slip below a crisp hairline rule",
+      "use_for": "opening, recap, quiet energy"
+    },
+    {
+      "idea": "RTL Linear Checklist Track — horizontal right-to-left step line with sharp milestone ticks and one highlighted deadline or immediate-action node",
+      "use_for": "evidence, sequential procedures, time continuums"
+    },
+    {
+      "idea": "Split-Moment Ledger — asymmetric 5:7 vertical split divided by a solid rule contrasting immediate action on the right with permanent written record on the left",
+      "use_for": "evidence, comparing two moments or channels"
+    },
+    {
+      "idea": "Single-Action Alert Frame — stripped-down simulated specimen isolated on the left paired with one unambiguous vermilion action trigger on the right",
+      "use_for": "turn, security and decision moments"
+    },
+    {
+      "idea": "Peak Metric & Protocol Blueprint — oversized Miriam Libre figure or single trigger scenario on the right wired via orthogonal guide lines to the exact response steps on the left",
+      "use_for": "proof, ask, peak energy"
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F3F0E8",
+    "--c-surface": "#E7E2D6",
+    "--c-text": "#16181A",
+    "--c-muted": "#52575C",
+    "--c-accent": "#C83714",
+    "--c-secondary": "#2B4C59",
+    "--f-display": "'Miriam Libre', sans-serif",
+    "--f-text": "'IBM Plex Sans Hebrew', sans-serif",
+    "--s-display": "76px",
+    "--s-title": "48px",
+    "--s-body": "26px",
+    "--s-caption": "18px",
+    "--w-display": "700",
+    "--w-title": "700",
+    "--w-body": "400",
+    "--lh-display": "1.08",
+    "--lh-body": "1.38",
+    "--g-margin": "88px",
+    "--g-gutter": "28px"
+  }
+}

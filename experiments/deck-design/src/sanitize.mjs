@@ -11,17 +11,20 @@ import { JSDOM } from "jsdom";
 import postcss from "postcss";
 import { FONT_FAMILIES } from "./fonts.mjs";
 
+// header, ‏footer ו-aside: מכולות סמנטיות כמו div, ברשימה הבטוחה של DOMPurify עצמו. הרשימה נבנתה לפי מה ש-GPT כתב, ו-Gemini
+// משתמש בהן; בלעדיהן הן הוסרו יחד עם הטקסט שבתוכן (הניסוי ב-Gemini, 13.12.2026; tests/sanitize.test.mjs)
 const HTML_TAGS = [
   "section", "div", "span", "p", "h1", "h2", "h3", "h4", "h5", "h6", "figure", "figcaption", "img",
-  "ul", "ol", "li", "blockquote", "strong", "em", "b", "i", "small", "br", "bdi",
+  "ul", "ol", "li", "blockquote", "strong", "em", "b", "i", "small", "br", "bdi", "header", "footer", "aside",
 ];
 // SVG: צורות ונתיבים בלבד. בלי text, ‏foreignObject, ‏use, ‏a, ‏image, ‏script, ‏style (בריף 2.2)
 const SVG_TAGS = ["svg", "g", "path", "rect", "circle", "ellipse", "line", "polyline", "polygon", "defs", "linearGradient", "radialGradient", "stop"];
 
 // alt — טקסט חלופי לתמונה; לא מוצג ואינו כתובת. בלעדיו v0 דיווח "alt נדחה" כהפרה, וה-Critic קיבל אותה כ-blocker
 const DIALECT_ATTR = ["alt", "class", "dir", "aria-hidden", "data-el", "data-bind", "data-repeat", "data-fit", "data-asset", "data-focus", "data-chart", "data-spec", "data-slide"];
+// xmlns: הצהרת מרחב שמות; ב-svg שבתוך HTML אין לה השפעה. ברשימות הבטוחות של DOMPurify ל-html ול-svg
 const SVG_ATTR = [
-  "id", "viewBox", "preserveAspectRatio", "d", "x", "y", "x1", "y1", "x2", "y2", "cx", "cy", "r", "rx", "ry", "fx", "fy",
+  "xmlns", "id", "viewBox", "preserveAspectRatio", "d", "x", "y", "x1", "y1", "x2", "y2", "cx", "cy", "r", "rx", "ry", "fx", "fy",
   "width", "height", "points", "fill", "stroke", "stroke-width", "stroke-linecap", "stroke-linejoin", "stroke-dasharray",
   "stroke-dashoffset", "stroke-miterlimit", "opacity", "fill-opacity", "stroke-opacity", "fill-rule", "clip-rule",
   "transform", "offset", "stop-color", "stop-opacity", "gradientUnits", "gradientTransform", "vector-effect",

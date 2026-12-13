@@ -1,0 +1,117 @@
+{
+  "name_he": "כרטיס הבטיחות של תא הטייס",
+  "concept_he": "המצגת בנויה כמו כרטיס תפעול ובטיחות קשיח מתא הטייס: כל נוהל מופיע כסעיף ממוספר עם תג דחיפות ברור, בלי קישוטים ובלי ניחושים.",
+  "rationale_he": "ספר נהלים מחייב נוטה להיראות כמו מסמך אפור שקשה לזכור בזמן אמת. שפה של כרטיס תפעול תעופתי מתאימה להדרכה חיה לעובדים: היא משדרת סמכות מעשית, מבדילה בשנייה בין שגרה לחירום, ומחזיקה מצבים יומיומיים כמו 2FA, דיווח דיוג ותיעוד החלטות.",
+  "alternatives": [
+    {
+      "name_he": "שילוט מסוף תחבורה",
+      "concept_he": "שפה גרפית בהשראת מדריך הרכבת התחתית של ניו יורק — פסים שחורים עבים, חיצים כיווניים והיררכיה קשיחה להתמצאות מהירה."
+    },
+    {
+      "name_he": "יומן חדר בקרה",
+      "concept_he": "דפי רשת טכניים של מרכז ניטור עם חותמות סטטוס ותיעוד כרונולוגי של תקלות ומסירות משמרת."
+    }
+  ],
+  "mood": [
+    "authoritative",
+    "tactile",
+    "urgent-when-needed"
+  ],
+  "references": [
+    "Aviation Quick Reference Handbook (QRH) & Safety Cards",
+    "Massimo Vignelli NYC Transit Graphics Standards Manual"
+  ],
+  "palette": {
+    "background": "#F5F3EE",
+    "surface": "#EAE6DC",
+    "text": "#14181F",
+    "text_muted": "#4E5866",
+    "accent": "#C93B1B",
+    "secondary": "#1D426A"
+  },
+  "type": {
+    "display_font": "Miriam Libre",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": "68px",
+      "title": "40px",
+      "body": "24px",
+      "caption": "16px"
+    },
+    "weights": {
+      "display": 700,
+      "title": 700,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.08,
+      "body": 1.38
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": "72px 96px",
+    "gutter": "24px"
+  },
+  "motif": {
+    "description_he": "פס הפרדה אופקי חד בראש השקף שיוצא מצד ימין ומסתיים בתגית קוד נוהל ממוסגרת (OP-01 עד OP-08).",
+    "usage": "On quiet slides the rule stays 1px muted slate with wide whitespace; on normal slides it anchors the sequence or specimen in secondary navy; on peak slides it thickens to 3px and the procedure tag flips to solid signal vermilion."
+  },
+  "imagery": {
+    "style_he": "ללא תמונות אווירה; בעת הצורך, צילומי תקריב עיליים חדים של פריטי עבודה פיזיים או ממשקים נקיים על רקע נייר חם, בתאורת סטודיו שטוחה וללא פילטרים.",
+    "prompt_prefix_en": "Overhead flat-lay studio photography on warm off-white matte paper (#F5F3EE), crisp natural shadows, utilitarian operational object, high contrast, editorial technical manual aesthetic, no text overlay",
+    "avoid": [
+      "Stock photos of smiling employees or handshakes",
+      "People pointing at laptops or whiteboards",
+      "Glowing cyber locks, shields, or neon phishing hooks",
+      "3D isometric illustrations or generic flat vector characters"
+    ]
+  },
+  "signature_move_he": "תגית קוד נוהל ממוסגרת (OP-01 עד OP-08) שמחליפה צבע בין שגרה כחולה-אפורה לפעולת חירום כתומה-אדומה, ומפרידה ויזואלית בין הרגל יומיומי לתגובה מיידית.",
+  "composition_range": [
+    {
+      "idea": "Asymmetric right-anchored statement paired with one framed operational specimen box and generous left breathing room",
+      "use_for": "quiet / opening / recap"
+    },
+    {
+      "idea": "Horizontal stepped sequence bar with clear day/time markers and a separated deadline callout",
+      "use_for": "evidence / onboarding & SLA timelines"
+    },
+    {
+      "idea": "Two-beat split canvas comparing an immediate verbal trigger on the right against a permanent written log on the left",
+      "use_for": "evidence / channel selection"
+    },
+    {
+      "idea": "Isolated interface simulation on a recessed surface panel with a single high-contrast action button",
+      "use_for": "turn / critical single-action decision"
+    },
+    {
+      "idea": "Oversized typographic anchor (40% width) beside a compact three-stage status track",
+      "use_for": "peak / proof with critical time metric"
+    },
+    {
+      "idea": "One routine incident block branching into three numbered, verifiable action rows",
+      "use_for": "peak / ask & live drill"
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F5F3EE",
+    "--c-surface": "#EAE6DC",
+    "--c-text": "#14181F",
+    "--c-muted": "#4E5866",
+    "--c-accent": "#C93B1B",
+    "--c-secondary": "#1D426A",
+    "--f-display": "'Miriam Libre', sans-serif",
+    "--f-text": "'IBM Plex Sans Hebrew', sans-serif",
+    "--s-display": "68px",
+    "--s-title": "40px",
+    "--s-body": "24px",
+    "--s-caption": "16px",
+    "--lh-display": "1.08",
+    "--lh-body": "1.38",
+    "--g-columns": "12",
+    "--g-margin": "72px 96px",
+    "--g-gutter": "24px"
+  }
+}

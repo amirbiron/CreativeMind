@@ -1,0 +1,120 @@
+{
+  "name_he": "ספר תפעול לתא טייס",
+  "concept_he": "מדריך תפעול מהיר (QRH) בסגנון תא טייס: נייר עבודה מאט, אינדקס לשוניות ממוספר וסימון כתום-איתות אחד שמבודד את פעולת החובה ברגע האמת.",
+  "rationale_he": "ספרי נהלים נכשלים כשהם נראים כמו מסמך משפטי יבש או מצגת משאבי אנוש גנרית. שפה של ספר בד״ח ותפעול הופכת את שלושת ההרגלים — ערוצים מאושרים, תיעוד ומעורבות בזמן — לכלי עבודה חד שסורקים בשנייה ופועלים לפיו בלי היסוס.",
+  "alternatives": [
+    {
+      "name_he": "יומן משמרת וחותמות ארכיון",
+      "concept_he": "דפי יומן תפעולי עם קווי רישום דקים וחותמות דיו שמבדילות בין החלטה מתועדת, פנייה פתוחה ופעולה דחופה."
+    },
+    {
+      "name_he": "שילוט הכוונה בתחבורה ציבורית",
+      "concept_he": "מערכת הכוונה שווייצרית מבוססת מסלולים ממוספרים וצבע איתות שמנתבת כל תקלה או בקשה לערוץ הנכון."
+    }
+  ],
+  "mood": [
+    "authoritative",
+    "tactile",
+    "unhurried-precision"
+  ],
+  "references": [
+    "Aviation Quick Reference Handbook (QRH) checklists",
+    "Dieter Rams / Braun technical instruction manuals"
+  ],
+  "palette": {
+    "background": "#F4F2EC",
+    "surface": "#E7E3D9",
+    "text": "#16191D",
+    "text_muted": "#525863",
+    "accent": "#C93218",
+    "secondary": "#1E3A5F"
+  },
+  "type": {
+    "display_font": "Miriam Libre",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": 88,
+      "title": 48,
+      "body": 26,
+      "caption": 18
+    },
+    "weights": {
+      "display": 700,
+      "title": 700,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.05,
+      "body": 1.4
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 88,
+    "gutter": 28
+  },
+  "motif": {
+    "description_he": "לשונית אינדקס ממוספרת (01–08) בשול הימני של השקף יחד עם קו תיחום טכני דק (1px) שממסגר את שטח העבודה כמו עמוד בספר בד״ח.",
+    "usage": "On quiet slides, keep the 1px hairline and index tab subtle in muted slate over generous open paper. On normal evidence slides, use hairlines to divide moments, timelines, or fields cleanly. On peak slides (such as the 15-minute SLA or final live drill), invert the focal zone or header band into deep carbon ink (#16191D) with signal vermilion (#C93218) reserved strictly for the critical metric or mandatory action."
+  },
+  "imagery": {
+    "style_he": "צילום תיעודי נקי באור יום ניטרלי של ידיים בסביבת עבודה אמיתית או צילומי תקריב טכניים מלמעלה על נייר מאט, ללא פילטרים וללא ביומים משרדיים מאולצים.",
+    "prompt_prefix_en": "Editorial documentary photography, flat matte daylight, crisp architectural framing, warm off-white and charcoal tones with a single muted vermilion accent, tactile paper and hardware textures, zero gloss, no shallow depth-of-field blur, ",
+    "avoid": [
+      "corporate stock handshakes or smiling people pointing at monitors",
+      "glowing cyber-security padlocks or blue matrix code",
+      "isometric 3D vector illustrations",
+      "generic flat icon packs"
+    ]
+  },
+  "signature_move_he": "לשונית אינדקס פיזית בצד ימין של השקף שיורדת מטה שלב אחר שלב משקף 01 ועד 08, לצד הצגת כל נוהל באמצעות תוצר תפעולי אותנטי וחד-פינות (כרטיס פנייה, בקשת הבהרה, הודעת דיוג או פתק חפיפה) שבו פעולת החובה היחידה מסומנת בכתום-איתות.",
+  "composition_range": [
+    {
+      "idea": "Asymmetric RTL split: governing title anchored top-right across 5 columns, facing a single crisp operational slip (clarification note or handover log) on the left 6 columns with generous paper margin.",
+      "use_for": "quiet opening and recap slides"
+    },
+    {
+      "idea": "Horizontal stepped track running right-to-left with hairline vertical ticks separating immediate Day-1 steps or escalation tiers from later deadlines.",
+      "use_for": "sequential onboarding and urgency-spectrum evidence slides"
+    },
+    {
+      "idea": "Two-moment diptych separated by a single 1px vertical rule: left/right comparison of the same event (verbal call vs. written log) using identical metadata headers to prove continuity.",
+      "use_for": "channel-choice and contrast evidence slides"
+    },
+    {
+      "idea": "Single isolated decision artifact centered-left in a recessed putty surface (#E7E3D9), where every element is muted except one signal-vermilion action trigger.",
+      "use_for": "turn slide with one unambiguous real-time action (phishing report)"
+    },
+    {
+      "idea": "High-contrast inverted carbon-ink focal block (#16191D) pairing an oversized display metric (88px) with a slim horizontal ticket-lifecycle bar and a muted caveat footnote underneath.",
+      "use_for": "peak proof slide (15-minute critical SLA)"
+    },
+    {
+      "idea": "Scenario anchor bar across the top-right feeding into an asymmetric 1-to-3 checklist matrix with square manual checkboxes and numbered action codes (A, B, C).",
+      "use_for": "peak closing ask and live practice drill"
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F4F2EC",
+    "--c-surface": "#E7E3D9",
+    "--c-text": "#16191D",
+    "--c-muted": "#525863",
+    "--c-accent": "#C93218",
+    "--c-secondary": "#1E3A5F",
+    "--f-display": "'Miriam Libre', sans-serif",
+    "--f-text": "'IBM Plex Sans Hebrew', sans-serif",
+    "--s-display": "88px",
+    "--s-title": "48px",
+    "--s-body": "26px",
+    "--s-caption": "18px",
+    "--w-display": "700",
+    "--w-title": "700",
+    "--w-body": "400",
+    "--lh-display": "1.05",
+    "--lh-body": "1.4",
+    "--g-columns": "12",
+    "--g-margin": "88px",
+    "--g-gutter": "28px"
+  }
+}

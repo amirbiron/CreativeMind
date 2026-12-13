@@ -1,0 +1,112 @@
+{
+  "name_he": "מדריך תפעול מהיר",
+  "concept_he": "ספרון הוראות תפעול ממוספר בסגנון מדריכי בטיחות וטיסה, שבו כל כלל הוא פרוטוקול פעולה חד.",
+  "rationale_he": "מדריך מחייב לעובדים בהדרכה חיה דורש בהירות מיידית וסמכות שקטה בלי עומס תאגידי גנרי. עולם התוכן של מדריכי תפעול מהירים הופך כל שקופית ממצגת תאורטית לדף פרוטוקול מעשי שקל לסרוק ולזכור בזמן אמת.",
+  "alternatives": [
+    {
+      "name_he": "לוח שיגור של מוקד תפעול",
+      "concept_he": "ממשק בקרה כהה עם חיווי ענבר דחוף המדמה מרכז שליטה בזמן אמת."
+    },
+    {
+      "name_he": "תיק מדורג עם חותמות תקינה",
+      "concept_he": "תיקיית ארכיון משרדית בגווני נייר מנילה, כחול נייבי וחותמות דיו אדומות."
+    }
+  ],
+  "mood": [
+    "authoritative",
+    "precise",
+    "tactile"
+  ],
+  "references": [
+    "Swiss Technical Manuals (Braun / Rams)",
+    "Aviation Quick Reference Handbook (QRH)"
+  ],
+  "palette": {
+    "background": "#F6F4EF",
+    "surface": "#EAE6DD",
+    "text": "#14181D",
+    "text_muted": "#525B66",
+    "accent": "#BF3612",
+    "secondary": "#234B6E"
+  },
+  "type": {
+    "display_font": "IBM Plex Sans Hebrew",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": 68,
+      "title": 40,
+      "body": 24,
+      "caption": 16
+    },
+    "weights": {
+      "display": 700,
+      "title": 700,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.08,
+      "body": 1.38
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": "72px 88px",
+    "gutter": 24
+  },
+  "motif": {
+    "description_he": "קו תקן עליון ואינדקס פרוטוקול ממוספר (01–08) בפינה הימנית העליונה, הממסגר כל שקופית כסעיף מחייב.",
+    "usage": "בשקופיות שקטות הקו דק (1px) באפור גרפיט והאינדקס מאופק; בשקופיות שיא הקו מתעבה (3px) בכתום אזהרה ומוביל ישירות לנתון או לפעולה המרכזית."
+  },
+  "imagery": {
+    "style_he": "צילום שולחן נקי מלמעלה או הדמיה טכנית חדה על נייר מט חם, ללא צללים רכים או איורי אווירה.",
+    "prompt_prefix_en": "Overhead flat-lay technical studio photography on warm matte off-white paper, sharp directional lighting, crisp geometric shadows, utilitarian industrial design aesthetic, minimal color palette with carbon black and safety vermilion accents",
+    "avoid": [
+      "handshakes and posed office teams",
+      "glowing cyber shields or padlocks",
+      "rounded 3D cartoon icons",
+      "purple-blue gradients"
+    ]
+  },
+  "signature_move_he": "תיבת פעולה חדת-פינות (0px) המסומנת בפס אנכי בעובי 4px בצבע כתום בטיחות בצידה הימני, המפרידה מיד בין הרקע לבין הצעד שהעובד חייב לבצע.",
+  "composition_range": [
+    {
+      "idea": "Numbered gate stop with generous negative space",
+      "use_for": "Opening and quiet slides requiring a clear pause before action"
+    },
+    {
+      "idea": "Stepped horizontal sequence rail with fixed deadline marker",
+      "use_for": "Evidence slides showing onboarding steps or escalation timelines"
+    },
+    {
+      "idea": "Two-moment asymmetrical split contrasting channel vs documentation",
+      "use_for": "Evidence slides showing immediate action paired with mandatory logging"
+    },
+    {
+      "idea": "Isolated simulated UI alert frame with a single highlighted trigger",
+      "use_for": "Turn slides training recognition and one-click response"
+    },
+    {
+      "idea": "Process track anchored by an oversized tabular SLA numeral",
+      "use_for": "Peak proof slides where one time metric defines urgency"
+    },
+    {
+      "idea": "Single routine scenario branching into three verifiable action strips",
+      "use_for": "Closing peak ask slides focused on live practice"
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F6F4EF",
+    "--c-surface": "#EAE6DD",
+    "--c-text": "#14181D",
+    "--c-muted": "#525B66",
+    "--c-accent": "#BF3612",
+    "--c-secondary": "#234B6E",
+    "--f-display": "IBM Plex Sans Hebrew",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "68px",
+    "--s-title": "40px",
+    "--s-body": "24px",
+    "--s-caption": "16px"
+  }
+}

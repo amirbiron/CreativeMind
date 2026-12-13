@@ -1,0 +1,58 @@
+{
+ "record": {
+  "id": "2026-12-13T10-14-32-793Z_judge_d346308899_judge_a1",
+  "ts": "2026-12-13T10:14:37.021Z",
+  "role": "judge",
+  "arm": "d346308899",
+  "phase": "judge",
+  "attempt": 1,
+  "model": "gpt-6.2-sol",
+  "request_model": "gpt-6.2-sol",
+  "ms": 4228,
+  "prompt_tokens": 1544,
+  "completion_tokens": 211,
+  "reasoning_tokens": 0,
+  "cached_tokens": 0,
+  "cache_write_tokens": 1541,
+  "cost_usd": 0.0059685,
+  "finish_reason": "stop",
+  "ok": true,
+  "error": null,
+  "file": "calls/2026-12-13T10-14-32-793Z_judge_d346308899_judge_a1.json"
+ },
+ "request": {
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "medium",
+  "max_completion_tokens": 26500,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "input": [
+  {
+   "role": "system",
+   "content": "You are an independent senior art director. You evaluate one proposed visual direction for a Hebrew presentation (1920×1080, right-to-left), against the content it was made for. You did not write it, and you do not know how it was produced.\n\nClassify and score:\n- world: the visual world the direction lives in, exactly one of: printed-paper, industrial-technical, architecture-space, nature-organic, cinematic-light, digital-screen, geometric-abstract, modernist-graphic, craft-material, luxury-fashion, other.\n  printed-paper = paper documents and print: forms, ledgers, receipts, tickets, stamps, letterpress, stationery, newspapers and print editorial. industrial-technical = machines, engineering drawings, instruments, control systems. architecture-space = buildings, interiors, streets, signage and wayfinding. nature-organic = plants, landscape, natural forms. cinematic-light = film, light and shadow, night, theatrical contrast. digital-screen = interfaces, screens, data displays, code, signals. geometric-abstract = pure shapes and abstract compositions. modernist-graphic = Swiss/International typographic style, posters, strict grids as a graphic system. craft-material = handmade objects and non-paper materials (ceramics, textile, wood, metal). luxury-fashion = premium, fashion and luxury editorial.\n- motif: the recurring graphic motif, exactly one of: line-rule, cut-tear-perforation, stamp-mark-label, grid-structure, geometric-shape, texture-grain, light-glow-gradient, numbering-sequence, photographic-crop, other.\n- fit (1–5): how specifically the concept grows out of THIS content, audience and goal. 5 = clearly derived from this content and would not fit another deck; 3 = plausible but generic for the category; 1 = unrelated, or could be pasted onto any deck.\n- quality (1–5): would a demanding senior art director approve this as the basis for the deck? Consider a coherent palette with clear roles, a type pairing that suits Hebrew and the concept, a motif that is meaningful and usable on both quiet and peak slides, a specific signature move, imagery consistent with the concept, and readability on a projected slide. 5 = strong and distinctive; 3 = competent but ordinary; 1 = weak, incoherent or generic.\n\nJSON only:\n{ \"world\": string, \"world_label_en\": string (3–6 words), \"motif\": string, \"fit\": number, \"fit_he\": string (one Hebrew sentence), \"quality\": number, \"quality_he\": string (one Hebrew sentence) }"
+  },
+  {
+   "role": "user",
+   "content": "{\"content\":{\"deck_title\":\"אוטומציה בקלות — למה עסקים קטנים מפסידים 8 שעות בשבוע\",\"audience\":\"בעלי עסקים קטנים, עד 10 עובדים\",\"governing_thought\":\"עסק קטן מפסיד כ-8 שעות בשבוע על משימות שאפשר להעביר לאוטומציה, ומספיק להתחיל בשלוש מהן כדי להחזיר את ההשקעה מהר\",\"slides\":[{\"title\":\"עסק קטן שמכניס אוטומציה לשלוש משימות בלבד מחזיר את ההשקעה שלו תוך חצי שנה\",\"role\":\"peak\",\"focal\":\"המספר 340%\"},{\"title\":\"אותן משימות, אותו צוות; ההבדל הוא מי מקליד\",\"role\":\"turn\",\"focal\":\"ההבדל בין שני הצדדים\"},{\"title\":\"חמישה צעדים, ואף אחד מהם לא דורש מתכנת\",\"role\":\"evidence\",\"focal\":\"הדרך מימין לשמאל, מהצעד הראשון עד השחרור\"},{\"title\":\"שלוש משימות אוכלות יותר מ-80% מהזמן הידני\",\"role\":\"proof\",\"focal\":\"שלוש העמודות הראשונות, כגוש אחד\"}]},\"direction\":{\"name_he\":\"לוח התכנון של פתיחת הבוקר\",\"concept_he\":\"מחברת העבודה ולוח השעם של בעל העסק רגע לפני שהלקוחות נכנסים, שבהם סימון אחד בעיפרון אדום מפריד בין מה שדורש ידיים למה שיכול לרוץ לבד.\",\"rationale_he\":\"בעלי עסקים קטנים לא חושבים במונחים של קוד וממשקים, אלא במונחים של בוקר שקט, הזמנות על נייר וזמן שבורח בין הידיים. שפה של נייר חם, פונט סריפי אנושי ודיו חותמת אדום-חמרה משדרת שליטה מעשית ומכובדת בלי להיראות כמו מצגת הייטק מנוכרת.\",\"mood\":[\"tactile\",\"grounded\",\"decisive\"],\"references\":[\"Editorial print ledger\",\"Swiss typographic grid with warm craft paper\"],\"palette\":{\"background\":\"#F6F2EA\",\"surface\":\"#EDE6D8\",\"text\":\"#1C1917\",\"text_muted\":\"#5C544B\",\"accent\":\"#B83B18\",\"secondary\":\"#2E4A3E\"},\"type\":{\"display_font\":\"Frank Ruhl Libre\",\"text_font\":\"IBM Plex Sans Hebrew\",\"scale\":{\"display\":\"176px\",\"title\":\"54px\",\"body\":\"26px\",\"caption\":\"18px\"},\"weights\":{\"display\":900,\"title\":700,\"body\":400},\"line_height\":{\"display\":1,\"body\":1.38}},\"motif\":{\"description_he\":\"קווי פנקס דקים ברוחב 1px שמארגנים שלבים ונתונים על גבי הנייר, לצד קו סימון עבה בדיו אדום-חמרה שמדגיש רק את קבוצת המשימות שמעבירים לאוטומציה.\",\"usage\":\"On normal and evidence slides, thin hairline ledger rules separate rows, steps, or before/after columns, while a 4px terracotta bar marks only the automated group. On peak slides, the ledger rules disappear completely so the monumental number stands alone in open paper space.\"},\"imagery\":{\"style_he\":\"צילום דוקומנטרי חם באור בוקר טבעי בתוך עסקים קטנים אמיתיים, עם טקסטורות של נייר, עץ ושעם, עומק שדה רדוד וללא העמדה מלאכותית מול המצלמה.\"},\"signature_move_he\":\"הכול חי בגווני נייר חם ודיו פחם שקט, ורק הממצא המכריע של השקף נצבע או ממוסגר בדיו חותמת אדום-חמרה — כאילו בעל העסק סימן בעצמו בעיפרון אדום את שלוש המשימות שמתחילים איתן הבוקר.\",\"composition_range\":[{\"idea\":\"Monumental solo figure anchored top-right with 70% open paper space and a quiet explanatory title\",\"use_for\":\"peak\"},{\"idea\":\"Asymmetric vertical ledger split contrasting a dense, tightly-spaced side against a spacious, single-line quiet side\",\"use_for\":\"turn\"},{\"idea\":\"Right-to-left five-station horizontal ledger track paired with a tall, sharp-cornered documentary photo window\",\"use_for\":\"evidence\"},{\"idea\":\"Grouped-bar ranking where the top three items are bound under one accent bracket while the rest fade into muted stone, leaving a clear margin for a serif quote\",\"use_for\":\"proof\"},{\"idea\":\"Clean margin-aligned index separated by 1px hairline rules with generous vertical breathing room\",\"use_for\":\"quiet\"}]}}"
+  }
+ ],
+ "output": "{\n  \"world\": \"printed-paper\",\n  \"world_label_en\": \"Small Business Work Ledger\",\n  \"motif\": \"line-rule\",\n  \"fit\": 4,\n  \"fit_he\": \"פנקס העבודה מדבר בשפה מוכרת לבעלי עסקים קטנים, והקו האדום הופך את בחירת שלוש המשימות הראשונות לאוטומציה לפעולה מוחשית, אף שהעולם החזותי יכול להתאים גם למצגת על שיפור תפעולי.\",\n  \"quality\": 4,\n  \"quality_he\": \"צמד הגופנים העבריים יוצר היררכיה ברורה, צבע החמרה מבליט את הממצא המרכזי והוויתור על קווי הפנקס בשקף השיא נותן ל־340% לעמוד לבדו, אך קווים בעובי פיקסל אחד וכיתובים בגודל 18 פיקסלים עלולים להיבלע בהקרנה.\"\n}",
+ "usage": {
+  "prompt_tokens": 1544,
+  "completion_tokens": 211,
+  "total_tokens": 1755,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 1541,
+   "audio_tokens": 0
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 0,
+   "audio_tokens": 0,
+   "accepted_prediction_tokens": 0,
+   "rejected_prediction_tokens": 0
+  }
+ }
+}

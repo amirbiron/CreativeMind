@@ -1,0 +1,117 @@
+{
+  "name_he": "שולחן העבודה שלפני הפתיחה",
+  "concept_he": "הרגע השקט שלפני פתיחת העסק בבוקר — נייר עבודה חם, סדר ידני מדויק וחותמת אחת שמסמנת מה כבר עובד לבד.",
+  "rationale_he": "בעלי עסקים קטנים נרתעים מאסתטיקה של חברות הייטק וגרדיאנטים כחולים. עולם של נייר גולמי, דיו כהה וחותמת טרקוטה אחת משדר כבוד למלאכה שלהם, ומציג את האוטומציה ככלי עבודה שקט ולא כמהפכה טכנולוגית מאיימת.",
+  "alternatives": [
+    {
+      "name_he": "סרט הקופה והפנקס",
+      "concept_he": "אסתטיקה של קבלה תרמית ופנקס חשבונות עם קווי תלישה ומספרים טבלאיים, שמתמקדת נטו בשורה התחתונה."
+    },
+    {
+      "name_he": "לוח המשמרות המגנטי",
+      "concept_he": "לוח תכנון ממתכת מוברשת עם פסים שמתיישרים לבד — משדר יעילות תפעולית, אך קר מדי עבור עסק קטן."
+    }
+  ],
+  "mood": [
+    "tactile",
+    "unhurried",
+    "authoritative"
+  ],
+  "references": [
+    "Kinfolk editorial warmth",
+    "Swiss tabular docket clarity"
+  ],
+  "palette": {
+    "background": "#F6F2EA",
+    "surface": "#EDE6D8",
+    "text": "#1B1815",
+    "text_muted": "#5E574E",
+    "accent": "#B8421E",
+    "secondary": "#2B4C48"
+  },
+  "type": {
+    "display_font": "Frank Ruhl Libre",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": "180px",
+      "title": "52px",
+      "body": "24px",
+      "caption": "16px"
+    },
+    "weights": {
+      "display": 900,
+      "title": 700,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.05,
+      "body": 1.4
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": "96px",
+    "gutter": "32px"
+  },
+  "motif": {
+    "description_he": "קו הזמנה דק (1px) שמלווה את הדף כמו פנקס עבודה, עם סימון מקטע חד בפינה הימנית העליונה. בשקפים רגילים הקו מפריד אזורים או ממספר שלבים; בשקף השיא הקו מתכווץ לבסיס שקט אחד שנושא את המספר הענק.",
+    "usage": "Structural 1px hairline rules and small tabular index markers at top-right on normal/evidence slides; reduced to a single horizontal anchor line on peak slides."
+  },
+  "imagery": {
+    "style_he": "צילום דוקומנטרי באור בוקר טבעי וחם, מתוך סביבת עבודה אמיתית של עסק קטן. עומק שדה רדוד, חומרים מוחשיים כמו נייר, עץ ושעם, בלי מסכים זוהרים או העמדת פנים.",
+    "prompt_prefix_en": "Editorial documentary photography, warm early morning natural window light, shallow depth of field, authentic small business workshop atmosphere, tactile paper and wood textures, 35mm film grain, muted warm tones, candid unposed moment,",
+    "avoid": [
+      "glowing holographic screens",
+      "people pointing at laptops",
+      "sterile white office stock photos",
+      "handshakes and posed smiles",
+      "neon blue or purple lighting"
+    ]
+  },
+  "signature_move_he": "ניגוד חד בין מספרים אדירים בדיו טרקוטה (כמו חותמת עסק מאושרת) לבין מרחב נייר נקי וכותרות מאופקות שנשענות לימין.",
+  "composition_range": [
+    {
+      "idea": "Hero metric anchored at bottom-right with 70% open paper margin and calm explanatory title tucked beside it",
+      "use_for": "Peak slides with a single overwhelming number"
+    },
+    {
+      "idea": "Asymmetric RTL split separated by a 1px hairline: dense, overlapping text texture on the right versus wide, quiet breathing room on the left",
+      "use_for": "Turn or before/after contrast slides"
+    },
+    {
+      "idea": "Horizontal 5-station RTL docket line across the upper two-thirds, paired with a cropped documentary window on the far left",
+      "use_for": "Evidence or process slides with imagery"
+    },
+    {
+      "idea": "Grouped data cluster highlighted as a single terracotta block while trailing bars fade into surface tone, anchored by a pull-quote column",
+      "use_for": "Proof slides combining ranking data with a human voice"
+    },
+    {
+      "idea": "Full-bleed surface tint band running horizontally behind a single bold statement, leaving top and bottom paper margins untouched",
+      "use_for": "Quiet transition or framing statements"
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F6F2EA",
+    "--c-surface": "#EDE6D8",
+    "--c-text": "#1B1815",
+    "--c-muted": "#5E574E",
+    "--c-accent": "#B8421E",
+    "--c-secondary": "#2B4C48",
+    "--f-display": "Frank Ruhl Libre",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "180px",
+    "--s-title": "52px",
+    "--s-body": "24px",
+    "--s-caption": "16px",
+    "--w-display": "900",
+    "--w-title": "700",
+    "--w-body": "400",
+    "--lh-display": "1.05",
+    "--lh-body": "1.4",
+    "--g-columns": "12",
+    "--g-margin": "96px",
+    "--g-gutter": "32px"
+  }
+}

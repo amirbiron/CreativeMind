@@ -1,0 +1,117 @@
+{
+  "name_he": "פנקס ההזמנות של הבוקר",
+  "concept_he": "פנקס עבודה פיזי של בית עסק קטן שמתנקה מרעש הניירת ונשאר רק עם השורות החשובות וחותמת דיו אחת.",
+  "rationale_he": "בעלי עסקים קטנים לא מרגישים בבית מול עיצוב הייטק קר עם גרדיאנטים כחולים; הם חיים בעולם של פנקסים, הזמנות ושולחן עבודה של שש בבוקר. השפה מדברת מתוך העולם המוחשי שלהם — נייר לא מצופה, שורות דקות וחותמת אדום-דיו — ומראה שאוטומציה היא לא טכנולוגיה מאיימת אלא פשוט שולחן עבודה נקי ושקט יותר.",
+  "alternatives": [
+    {
+      "name_he": "מפת קווים שכונתית",
+      "concept_he": "דיאגרמת תחבורה סכמטית על רקע לבן חד שהופכת מסלול מפותל של משימות לקו ישיר וקצר."
+    },
+    {
+      "name_he": "שולחן נגרייה באור ראשון",
+      "concept_he": "רקע עץ כהה ואבן צפחה עם רישומי גיר לבנים והדגשות פליז שמשדר מלאכת יד מדויקת."
+    }
+  ],
+  "mood": [
+    "grounded",
+    "uncluttered",
+    "decisive"
+  ],
+  "references": [
+    "Mid-century commercial ledger and receipt typography",
+    "Swiss editorial minimalism on warm uncoated paper"
+  ],
+  "palette": {
+    "background": "#F5F0E6",
+    "surface": "#EAE2D3",
+    "text": "#1A1917",
+    "text_muted": "#59544C",
+    "accent": "#B8321A",
+    "secondary": "#234B45"
+  },
+  "type": {
+    "display_font": "Frank Ruhl Libre",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": "160px",
+      "title": "54px",
+      "body": "28px",
+      "caption": "20px"
+    },
+    "weights": {
+      "display": 900,
+      "title": 700,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1,
+      "body": 1.4
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": "96px",
+    "gutter": "32px"
+  },
+  "motif": {
+    "description_he": "קו שוליים ימני דק (1px) שמעגן את הקריאה מימין לשמאל, יחד עם קווי שורה עדינים של פנקס ומספור תחנות בסגנון חותמת (01, 02, 03).",
+    "usage": "On quiet, process, and proof slides, hairline horizontal ledger rules structure lists, steps, and rankings while stamped index numbers sit along the right margin. On peak slides, the horizontal rules clear away completely, leaving only the right-margin anchor and open paper around a single vermilion figure."
+  },
+  "imagery": {
+    "style_he": "צילום דוקומנטרי חם באור בוקר טבעי בתוך עסקים קטנים אמיתיים — טקסטורות של נייר, עץ ושולחנות עבודה לפני פתיחת היום. קומפוזיציה רגועה, עומק שדה רך וגוונים טבעיים שמתמזגים עם נייר הפנקס בלי העמדה מבוימת.",
+    "prompt_prefix_en": "Editorial documentary photography in warm early-morning natural window light, real small independent business interior, tactile paper wood and cork textures, muted warm palette harmonizing with cream uncoated paper and deep charcoal, shallow depth of field, candid unposed concentration, subtle 35mm film grain, no glowing screens, no corporate staging",
+    "avoid": [
+      "Stock-photo handshakes or forced smiles",
+      "Glowing blue holograms, floating UI, or neon tech circuits",
+      "Sterile glass-walled corporate offices",
+      "Oversaturated HDR lighting",
+      "People pointing at laptops or tablets"
+    ]
+  },
+  "signature_move_he": "בכל רגע מכריע קווי הפנקס נעלמים והנייר מתרוקן כמעט לגמרי, כדי שנתון אחד או קבוצת משימות אחת יוטבעו באדום-חותמת עז מול כותרת רגועה בדיו שחור.",
+  "composition_range": [
+    {
+      "idea": "Monumental single figure stamped in vermilion across open paper, balanced by a calm, unhurried explanatory headline anchored at the bottom right",
+      "use_for": "Peak slides driven by one room-stopping number"
+    },
+    {
+      "idea": "Asymmetric before/after split separated by a vertical hairline: dense, tightly ruled lines on the right ('before') releasing into wide, uncluttered paper on the left ('after')",
+      "use_for": "Turn and contrast slides showing manual clutter versus automated calm"
+    },
+    {
+      "idea": "Horizontal RTL ledger track with five stamped station markers connected by a thin rule, paired with a tall documentary photo cropped cleanly into the left columns",
+      "use_for": "Process and evidence slides grounding steps in real-world work"
+    },
+    {
+      "idea": "Unified-mass ranking chart where the top three bars fuse visually in vermilion while remaining items recede into muted hairline rules, paired with a human quote set beside the right margin",
+      "use_for": "Proof slides combining sharp data focus with a business owner's voice"
+    },
+    {
+      "idea": "Right-anchored editorial statement hugged against the vertical margin line with at least half the canvas left as deliberate empty paper",
+      "use_for": "Quiet transition moments or closing takeaways"
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F5F0E6",
+    "--c-surface": "#EAE2D3",
+    "--c-text": "#1A1917",
+    "--c-muted": "#59544C",
+    "--c-accent": "#B8321A",
+    "--c-secondary": "#234B45",
+    "--c-rule": "rgba(26, 25, 23, 0.18)",
+    "--f-display": "'Frank Ruhl Libre', serif",
+    "--f-text": "'IBM Plex Sans Hebrew', sans-serif",
+    "--s-display": "160px",
+    "--s-title": "54px",
+    "--s-body": "28px",
+    "--s-caption": "20px",
+    "--w-display": "900",
+    "--w-title": "700",
+    "--w-body": "400",
+    "--lh-display": "1.0",
+    "--lh-body": "1.4",
+    "--grid-margin": "96px",
+    "--grid-gutter": "32px"
+  }
+}

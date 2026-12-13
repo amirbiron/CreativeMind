@@ -1,0 +1,42 @@
+{
+  "role": "slide-designer",
+  "arm": "investor",
+  "phase": "visual-gemini-4-neon",
+  "slides": [
+    {
+      "order": 1,
+      "id": "sl_94731b",
+      "title": "FlowPulse AI כבר מוכרת תיקון אוטונומי לארגונים, וכעת מבקשת להרחיב את המכירות.",
+      "measured": [],
+      "pipeline": []
+    },
+    {
+      "order": 2,
+      "id": "sl_765e66",
+      "title": "ההכנסה השנתית החוזרת גדלה בכל רבעון ב־2026 בנתוני הדוגמה.",
+      "measured": [
+        {
+          "check": "contrast",
+          "el": "span#7",
+          "detail": "1 < 4.5"
+        },
+        {
+          "check": "contrast",
+          "el": "span#11",
+          "detail": "2.12 < 4.5"
+        },
+        {
+          "check": "contrast",
+          "el": "p#14",
+          "detail": "1 < 4.5"
+        },
+        {
+          "check": "contrast",
+          "el": "p#19",
+          "detail": "2.12 < 4.5"
+        }
+      ],
+      "pipeline": []
+    }
+  ]
+}

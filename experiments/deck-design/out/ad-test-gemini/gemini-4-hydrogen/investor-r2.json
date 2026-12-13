@@ -1,0 +1,120 @@
+{
+  "name_he": "שרטוט מערכת של מהנדס ראשי",
+  "concept_he": "לוח מפרט הנדסי על נייר טכני חם, שבו קווי תשתית דקים מתארכים, נקטעים ומתחברים מחדש בדיוק כמו מנוע התיקון האוטונומי של FlowPulse AI.",
+  "rationale_he": "משקיעי Seed מחפשים אמינות תפעולית לפני הבטחות שיווקיות. במקום מצגת סטארט-אפ כהה ורוויה באפקטים, השפה של שרטוט הנדסי בהיר מציבה את הנתונים, המספרים ורצף התיקון בחזית, ומשדרת שליטה, דיוק ומוצר שכבר עובד בארגונים.",
+  "alternatives": [
+    {
+      "name_he": "מסוף טלמטריה לילי",
+      "concept_he": "ממשק ניטור כהה בסגנון חדר בקרה, עם קווי נתונים זורמים באור ירוק על רקע פחם."
+    },
+    {
+      "name_he": "ספר קופה של בנק השקעות",
+      "concept_he": "טיפוגרפיה סריפית רשמית על נייר שמנת עם טבלאות פיננסיות קלאסיות שממסגרות את התשואה."
+    }
+  ],
+  "mood": [
+    "precise",
+    "industrial",
+    "composed"
+  ],
+  "references": [
+    "Braun / Dieter Rams technical instrument manuals",
+    "Swiss typographic engineering grids"
+  ],
+  "palette": {
+    "background": "#F4F3EF",
+    "surface": "#EAE8E1",
+    "text": "#14171A",
+    "text_muted": "#555C63",
+    "accent": "#C93B1B",
+    "secondary": "#1F4E5F"
+  },
+  "type": {
+    "display_font": "IBM Plex Sans Hebrew",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": "128px",
+      "title": "44px",
+      "body": "24px",
+      "caption": "16px"
+    },
+    "weights": {
+      "display": 600,
+      "title": 600,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.05,
+      "body": 1.38
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": "80px",
+    "gutter": "32px"
+  },
+  "motif": {
+    "description_he": "קו פולס רציף בעובי 1.5px עם צמתים מרובעים זעירים (6px) המחבר בין כותרת השקף לנתון המרכזי — נקטע במקטעים מקווקווים בשקפי בעיה, ומתייצב לקו שלם בצבע ההדגשה ברגעי תיקון ושיא.",
+    "usage": "Quiet slides (proof, payback) use a single unbroken hairline anchored to the top-right coordinate; tension slides break the line into dashed segments; peak slides (ARR, Seed ask) thicken the active segment to 3px in the accent color to mark trajectory."
+  },
+  "imagery": {
+    "style_he": "המצגת מבוססת כולה על טיפוגרפיה, שרטוטי תהליך ונתונים ללא תמונות אווירה; במידת הצורך בשקפי הרחבה, יש להשתמש באיורי קו איזומטריים טכניים בלבד על רקע נייר חם.",
+    "prompt_prefix_en": "Minimalist Swiss technical schematic diagram on warm off-white paper #F4F3EF, crisp 1.5px charcoal #14171A vector lines, single vermilion #C93B1B active node, flat orthographic precision, no shadows, no gradients",
+    "avoid": [
+      "3D glowing glassmorphic nodes",
+      "Stock photos of engineers or handshakes",
+      "Neon purple-blue AI brain clichés",
+      "Decorative rounded icon cards"
+    ]
+  },
+  "signature_move_he": "עיגון כל נתון מרכזי לקו קואורדינטה אנכי דק שיורד מפינת האינדקס הימנית העליונה, ללא כרטיסיות או מסגרות רקע סביב המספרים.",
+  "composition_range": [
+    {
+      "idea": "Asymmetric hero metric anchored to a top-right vertical hairline, leaving 60% of the canvas open",
+      "use_for": "Opening traction and quiet proof slides (slides 1, 4)"
+    },
+    {
+      "idea": "Proportional horizontal bar or segmented grid split by a dashed fracture line",
+      "use_for": "Tension slide showing lost operational time (slide 2)"
+    },
+    {
+      "idea": "Horizontal RTL causal node sequence connected by a self-healing pulse line",
+      "use_for": "Turn slide demonstrating autonomous repair flow (slide 3)"
+    },
+    {
+      "idea": "Full-width clean coordinate chart with emphasized start/end anchor nodes and muted interim ticks",
+      "use_for": "Peak ARR trajectory and CAC payback timeline (slides 5, 6)"
+    },
+    {
+      "idea": "Nested proportional framing comparing broader addressable market against one highlighted regional focus",
+      "use_for": "North America go-to-market focus (slide 7)"
+    },
+    {
+      "idea": "Two-stage capital-to-milestone bridge across a thick accent vector",
+      "use_for": "Seed ask and ARR target closing slide (slide 8)"
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F4F3EF",
+    "--c-surface": "#EAE8E1",
+    "--c-text": "#14171A",
+    "--c-muted": "#555C63",
+    "--c-accent": "#C93B1B",
+    "--c-secondary": "#1F4E5F",
+    "--f-display": "'IBM Plex Sans Hebrew', sans-serif",
+    "--f-text": "'IBM Plex Sans Hebrew', sans-serif",
+    "--s-display": "128px",
+    "--s-title": "44px",
+    "--s-body": "24px",
+    "--s-caption": "16px",
+    "--w-display": "600",
+    "--w-title": "600",
+    "--w-body": "400",
+    "--lh-display": "1.05",
+    "--lh-body": "1.38",
+    "--g-cols": "12",
+    "--g-margin": "80px",
+    "--g-gutter": "32px"
+  }
+}

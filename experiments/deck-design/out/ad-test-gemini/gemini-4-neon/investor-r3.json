@@ -1,0 +1,120 @@
+{
+  "name_he": "מפת מעגל הנדסית",
+  "concept_he": "המצגת בנויה כשרטוט תפעולי של מערכת בקרה תעשייתית — קו תהליך רציף שנשבר בנקודת הכשל ומתאחה באמצעות תיקון אוטונומי, על נייר טכני בהיר עם סימון אות יחיד בכתום־ורמיליון.",
+  "rationale_he": "משקיעים רואים עשרות מצגות AI כהות עם גרדיאנטים זרחניים שנראות זהות זו לזו. שפה של שרטוט הנדסי בהיר ומאופק מבדלת את FlowPulse AI מיד ומשדרת משמעת תפעולית ומוצר שכבר נמכר ל־42 ארגונים, תוך שהיא משרתת מצגת מבוססת מספרים ונתונים ללא תמונות.",
+  "alternatives": [
+    {
+      "name_he": "פנקס ביקורת פיננסי",
+      "concept_he": "דו״ח מודפס באסתטיקה של ספר חשבונות וטיפוגרפיה סריפית חדה, שמציב את הנתונים כראיה מבוקרת אך פחות מחבר לדינמיקה של תיקון מערכות בזמן אמת."
+    },
+    {
+      "name_he": "אוסצילוסקופ חדר בקרה",
+      "concept_he": "מסך כהה עם גריד מדידה וגלי דופק זרחניים שמתכתבים מילולית עם השם FlowPulse, אך מתקרבים מדי לקלישאת הדארק־מוד של מצגות טכנולוגיה."
+    }
+  ],
+  "mood": [
+    "Engineered",
+    "Decisive",
+    "Tactile"
+  ],
+  "references": [
+    "Dieter Rams / Braun industrial instrumentation",
+    "Swiss technical schematic manuals"
+  ],
+  "palette": {
+    "background": "#F3F1EB",
+    "surface": "#E8E5DC",
+    "text": "#14171A",
+    "text_muted": "#525860",
+    "accent": "#C93616",
+    "secondary": "#1F4E5F"
+  },
+  "type": {
+    "display_font": "Miriam Libre",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": "128px",
+      "title": "48px",
+      "body": "26px",
+      "caption": "18px"
+    },
+    "weights": {
+      "display": 700,
+      "title": 700,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.05,
+      "body": 1.38
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": "96px",
+    "gutter": "24px"
+  },
+  "motif": {
+    "description_he": "קו מערכת דק בעובי 1.5px בגרפיט המלווה כל שקף כציר מדידה, עם נקודת צומת עגולה בכתום־אות שמסמנת נקודת כשל, תיקון או ערך יעד.",
+    "usage": "On quiet and evidence slides, the line sits calmly as a top technical rule with an index stamp (e.g., 04 / 08) and a single anchor dot. On tension, turn, and peak slides, the line enters the composition itself—fracturing to show manual drag, reconnecting across a causal sequence, or rising as the continuous ARR curve with a vermilion terminal node."
+  },
+  "imagery": {
+    "style_he": "המצגת נשענת על טיפוגרפיה, שרטוטים ונתונים ללא תמונות; אם ישולב צילום בעתיד, יהיה זה צילום מקרו טכני של חומרים ורכיבי בקרה פיזיים (אלומיניום מוברש, מחברים מדויקים) בתאורת אולפן שטוחה ובפלטת נייר־גרפיט עם נקודת כתום־אות יחידה.",
+    "prompt_prefix_en": "Overhead architectural macro photograph of precision industrial hardware and matte anodized aluminum control surfaces on warm off-white technical paper, flat diffused studio lighting, monochrome graphite and bone palette with one tiny signal-vermilion indicator dot, Dieter Rams aesthetic, ultra-sharp, minimal composition",
+    "avoid": [
+      "Dark-mode neon dashboards or glowing holographic interfaces",
+      "Abstract 3D blobs, neural network webs, or glowing brains",
+      "Stock photos of office teams pointing at laptops or shaking hands",
+      "Decorative icons inside rounded cards"
+    ]
+  },
+  "signature_move_he": "קו השבר המתאחה: ציר אופקי עקבי שנקטע פיזית עם סימון כשל כתום בשקף הבעיה ונסגר מחדש לקו רציף בשקף המוצר, כך שצורת השקף עצמה ממחישה תיקון אוטונומי בלי להוסיף קישוט.",
+  "composition_range": [
+    {
+      "idea": "Monumental single metric anchored to the right margin on open technical paper, balanced by a short left-aligned definition and a single hairline datum rule",
+      "use_for": "Opening and quiet proof slides with one focal number (42 paying orgs, 78% reduction)"
+    },
+    {
+      "idea": "Proportional horizontal fracture bar spanning 12 columns, splitting a workweek into active output vs. a vermilion-flagged manual maintenance deficit",
+      "use_for": "Tension slide illustrating 41% operational time drain"
+    },
+    {
+      "idea": "Right-to-left schematic circuit sequence using a single continuous hairline and 4 minimal circular nodes (no boxes or cards) that bridges a highlighted break",
+      "use_for": "Turn slide demonstrating detection-to-autonomous-remediation flow"
+    },
+    {
+      "idea": "Full-width precision trend band on the recessed surface tint, plotting a continuous quarterly line with hairline vertical ticks and a bold vermilion terminal callout",
+      "use_for": "Peak traction slide showing quarterly 2026 ARR progression to $680,400"
+    },
+    {
+      "idea": "Single-axis threshold ruler or nested proportional field where the active target (9.2-month payback or North America focus) sits in high-contrast ink against a recessed broader context",
+      "use_for": "Quiet and normal evidence slides (CAC payback, go-to-market scope)"
+    },
+    {
+      "idea": "Asymmetric ledger split: the $2.5M Seed ask anchored top-right, linked by a single directional schematic line to one ARR milestone and concise execution priorities on the left",
+      "use_for": "Peak closing ask slide"
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F3F1EB",
+    "--c-surface": "#E8E5DC",
+    "--c-text": "#14171A",
+    "--c-muted": "#525860",
+    "--c-accent": "#C93616",
+    "--c-secondary": "#1F4E5F",
+    "--f-display": "'Miriam Libre', sans-serif",
+    "--f-text": "'IBM Plex Sans Hebrew', sans-serif",
+    "--s-display": "128px",
+    "--s-title": "48px",
+    "--s-body": "26px",
+    "--s-caption": "18px",
+    "--w-display": "700",
+    "--w-title": "700",
+    "--w-body": "400",
+    "--lh-display": "1.05",
+    "--lh-body": "1.38",
+    "--g-cols": "12",
+    "--g-margin": "96px",
+    "--g-gutter": "24px"
+  }
+}
