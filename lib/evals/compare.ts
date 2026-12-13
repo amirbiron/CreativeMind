@@ -106,8 +106,8 @@ export function displayMarkdown(c: CaseResult): string {
     const slides = Array.isArray(d.slides) ? d.slides.filter(isRecord) : [];
     slides.forEach((s, i) => {
       out.push(`### ${i + 1}. ${str(s.title)}`);
-      const bullets = Array.isArray(s.bullets) ? s.bullets.map(str) : [];
-      if (bullets.length) out.push(bullets.map((b) => `- ${b}`).join("\n"));
+      const blocks = Array.isArray(s.blocks) ? s.blocks.filter(isRecord) : [];
+      for (const b of blocks) out.push(blockMarkdown(b));
       if (str(s.notes)) out.push(`> **הערות מרצה:** ${str(s.notes).replace(/\n+/g, " ")}`);
     });
   } else {
@@ -190,4 +190,27 @@ export function tally(key: Record<string, KeyEntry>, votes: Record<string, Vote>
   }
   for (const t of rounds.values()) t.winRateB = t.voted ? (t.b + t.ties / 2) / t.voted : null;
   return [...rounds.values()];
+}
+
+/**
+ * בלוק של שקופית (DeckOutline v2, ‏lib/studio/deck-outline.ts) כ-Markdown לדף ההשוואה: מה שהשופט צריך לקרוא — הטקסט של כל בלוק לפי
+ * הסוג שלו — בלי העיצוב (שלב 2ב). הנתונים חיצוניים (תשובת המודל), ולכן כל שדה נקרא דרך str ומבנים נבדקים לפני שעוברים עליהם
+ */
+function blockMarkdown(b: Record<string, unknown>): string {
+  const list = (v: unknown) => (Array.isArray(v) ? v.filter(isRecord) : []);
+  switch (b.type) {
+    case "statement": return str(b.text);
+    case "points": return list(b.items).map((it) => `- ${str(it.text)}`).join("\n");
+    case "quote": return `> ${str(b.text)}${str(b.attribution) ? ` — ${str(b.attribution)}` : ""}`;
+    case "stat": return `**${str(b.value)}** ${str(b.label)}${str(b.context) ? ` (${str(b.context)})` : ""}${str(b.source) ? ` · מקור: ${str(b.source)}` : ""}`;
+    case "comparison":
+      return [...list(b.columns).map((c) => `**${str(c.label)}:** ${list(c.items).map((it) => str(it.text)).join("; ")}`), ...(str(b.verdict) ? [`מסקנה: ${str(b.verdict)}`] : [])].join("\n");
+    case "process": return list(b.steps).map((st, i) => `${i + 1}. ${str(st.label)}${str(st.detail) ? ` — ${str(st.detail)}` : ""}`).join("\n");
+    case "data":
+      return [
+        ...list(b.series).map((se) => `**${str(se.label)}** (${str(b.unit)}): ${list(se.points).map((p) => `${str(p.label)} ${typeof p.value === "number" ? p.value : ""}`).join(", ")}`),
+        ...(str(b.takeaway) ? [`מסקנה: ${str(b.takeaway)}`] : []), ...(str(b.source) ? [`מקור: ${str(b.source)}`] : []),
+      ].join("\n");
+    default: return "";
+  }
 }

@@ -5,7 +5,7 @@ import { charCount } from "../documents/limits.ts";
 import { loadOwnedProject, type ProjectContext } from "../projects/context.ts";
 import { deckWarnings } from "../studio/checks.ts";
 import { createImageAsset } from "../studio/image-service.ts";
-import { deckForModel, isDeck, type DeckInput } from "../studio/presentation.ts";
+import { deckFromColumns, isDeckOutline, outlineColumns, outlineForModel, type DeckOutlineInput } from "../studio/deck-outline.ts";
 import { contentHash } from "../provenance/build.ts";
 import { generatePresentation } from "../studio/presentation-service.ts";
 import { isUuid } from "../uuid.ts";
@@ -96,8 +96,8 @@ async function runStep(db: SupabaseClient, userId: string, runId: string, step: 
 
 const byKey = (steps: readonly StepRow[], key: string) => steps.find((s) => s.key === key);
 
-/** ה-hash של מצגת כפי שהיא נשלחת למודל (בלי מזהי השקופיות) — מה שהביקורת רואה, ומה שסבב התיקון משווה אליו (D6) */
-const deckHash = (deck: DeckInput) => contentHash(deckForModel(deck));
+/** ה-hash של מצגת כפי שהיא נשלחת למודל (בלי מזהים) — מה שהביקורת רואה, ומה שסבב התיקון משווה אליו (D6) */
+const deckHash = (deck: DeckOutlineInput) => contentHash(outlineForModel(deck));
 
 /** שמות — הכותב בזרימה עם ה-Playbook של השמות. התוצר: מסמך בפרויקט. אחריו הריצה עוצרת עד שהמשתמש בוחר (requires_approval) */
 async function namesStep(db: SupabaseClient, userId: string, step: ClaimedStep, ctx: StepContext, route: string): Promise<StepResult> {
@@ -147,7 +147,7 @@ async function deckStep(db: SupabaseClient, userId: string, ctx: StepContext, ro
     ok: true, cost: made.cost,
     output: { title: made.deck.title, slides: made.deck.slides.length, warnings: made.warnings },
     // מה שנשלח למודל כהקשר (D3) — הבריף, ובמצגת ממסמך גם המסמך — נשמר עם המצגת, באותה פעולה של הסיום
-    artifact: { type: "presentation", title: made.deck.title, slides: made.deck.slides, source_manifest: made.manifest },
+    artifact: { type: "presentation", ...outlineColumns(made.deck), source_manifest: made.manifest },
   };
 }
 
@@ -166,16 +166,18 @@ async function imageStep(db: SupabaseClient, userId: string, step: ClaimedStep, 
 }
 
 /** המצגת שהריצה יצרה (התוצר של שלב deck), של המשתמש ובפרויקט של הריצה. סבב התיקון מעדכן את אותה שורה, ולכן גם הביקורת השנייה קוראת ממנה */
-async function loadRunDeck(db: SupabaseClient, userId: string, ctx: StepContext): Promise<{ id: string; deck: DeckInput } | null> {
+async function loadRunDeck(db: SupabaseClient, userId: string, ctx: StepContext): Promise<{ id: string; deck: DeckOutlineInput } | null> {
   const deckStep = byKey(ctx.steps, "deck");
   if (!deckStep || deckStep.artifact_type !== "presentation" || !isUuid(deckStep.artifact_id)) return null;
-  const { data, error } = await db.from("presentations").select("id, title, slides")
+  const { data, error } = await db.from("presentations").select("id, title, slides, outline")
     .eq("id", deckStep.artifact_id).eq("user_id", userId).eq("project_id", ctx.project.id).maybeSingle();
   if (error) throw error;
   if (!data) return null;
-  const row = data as { id: unknown; title: unknown; slides: unknown };
-  const deck = { title: row.title, slides: row.slides };
-  return isDeck(deck) ? { id: String(row.id), deck } : null;
+  const row = data as { id: unknown; title: unknown; slides: unknown; outline: unknown };
+  // המצגת מהעמודות שלה (title, ‏slides, ‏outline); מצגת שלא עוברת את הבדיקה — כמו מצגת שלא נמצאה (deck_missing). השקופיות הן
+  // אותו ערך שנקרא מהמסד, ולכן ה-base של סבב התיקון (D6) שווה בדיוק למה ששמור
+  const deck = deckFromColumns(row);
+  return isDeckOutline(deck) ? { id: String(row.id), deck } : null;
 }
 
 /**
@@ -226,6 +228,6 @@ async function fixStep(db: SupabaseClient, userId: string, ctx: StepContext, rou
     ok: true, cost: made.cost,
     output: { title: made.deck.title, slides: made.deck.slides.length, warnings: made.warnings, fixed: issues.length },
     // base — המצגת כפי שנקראה: המסד מעדכן רק אם היא לא השתנתה בזמן שהמודל עבד (finish_workflow_step), ואחרת השלב מדולג
-    artifact: { type: "presentation", id: run.id, title: made.deck.title, slides: made.deck.slides, base: { title: run.deck.title, slides: run.deck.slides } },
+    artifact: { type: "presentation", id: run.id, ...outlineColumns(made.deck), base: { title: run.deck.title, slides: run.deck.slides } },
   };
 }

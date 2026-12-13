@@ -1,7 +1,8 @@
 /*
  * D1 בדפדפן: מזהה יציב לכל שקופית ולכל סצנה בעורכים (/presentations, ‏/storyboards), מול API מדומה ב-Playwright. מה שנבדק הוא מה
- * שנשלח בשמירה — המזהה נשאר עם התוכן שלו אחרי עריכה, מחיקה והזזה, שקופית או סצנה חדשה מקבלת מזהה בדפדפן, ומצגת ישנה (מלפני
- * D1, בלי מזהים) מקבלת מזהים כשהיא נפתחת.
+ * שנשלח בשמירה — המזהה נשאר עם התוכן שלו אחרי עריכה, מחיקה והזזה, וסצנה חדשה מקבלת מזהה בדפדפן. במצגות (Presentation Studio V2,
+ * מבנה הבלוקים): מצגת שנוצרה מקבלת מזהים לשקופיות, לבלוקים ולפריטים כבר בדפדפן, מצגת שמורה שחסרים בה מזהים מקבלת אותם כשהיא נפתחת,
+ * ומצגת במבנה הקודם (בלי outline) לא נפתחת.
  *
  * D3: ה-manifest שהיצירה מחזירה נשלח בשמירה הראשונה אחריה בלבד — לא בשמירה הבאה, ולא אחרי שנפתח תוצר שמור או חדש — ותמונת סצנה
  * מחוברת לסצנה לפי המזהה ונשלחת עם מזהה הסיפור (null כשהסיפור עוד לא נשמר).
@@ -10,6 +11,8 @@
  *     npm run build && npx next start -p 3100
  *     node tests/browser/studio-ids.browser.mjs            # או BASE=http://127.0.0.1:PORT
  */
+import { readFileSync } from "node:fs";
+import { designReply } from "./design-mocks.mjs";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
@@ -35,12 +38,20 @@ const ASSETS = [
 // D3: ה-manifest שהיצירה המדומה מחזירה — הדפדפן לא קורא אותו, רק מחזיק ושולח בשמירה; לכן מספיק שהוא יחזור כמו שהוא
 const MANIFEST_P = { v: 1, entries: [{ kind: "brief", id: "44444444-4444-4444-8444-444444444444", revision: 3, contentHash: "a".repeat(64), parts: ["goal"] }] };
 const MANIFEST_S = { v: 1, entries: [{ kind: "brief", id: "44444444-4444-4444-8444-444444444444", revision: 5, contentHash: "c".repeat(64), parts: ["tone"] }] };
-const GEN_DECK = { title: "מצגת שנוצרה", slides: [{ title: "נוצרה א", bullets: ["נקודה"], notes: "" }, { title: "נוצרה ב", bullets: ["נקודה"], notes: "" }] };
+// מצגת במבנה DeckOutline v2, מהדוגמה המשותפת (tests/fixtures/deck-outline.json): שלוש שקופיות, בלי מזהים — כמו שה-Architect מחזיר
+const SAMPLE = JSON.parse(readFileSync(new URL("../fixtures/deck-outline.json", import.meta.url), "utf8"));
+const GEN_DECK = { ...SAMPLE, title: "מצגת שנוצרה", slides: SAMPLE.slides.map((s, i) => ({ ...s, title: ["נוצרה א", "נוצרה ב", "נוצרה ג"][i] })) };
 const GEN_SCENE = "55555555-0000-4000-8000-000000000001";
 const GEN_STORY = { title: "סיפור שנוצר", characters: "", scenes: [{ id: GEN_SCENE, title: "נוצרה", description: "", dialogue: "", visual: "מגדלור בערפל" }] };
 
-// מצגת שנשמרה לפני D1 — בלי מזהי שקופיות
-const LEGACY = { id: "11111111-1111-4111-8111-111111111111", title: "מצגת ישנה", theme: "light", project_id: null, slides: [{ title: "ישנה א", bullets: [], notes: "" }, { title: "ישנה ב", bullets: [], notes: "" }] };
+// מצגת שמורה במבנה החדש (העמודות title, ‏slides ו-outline), שחסרים בה מזהים — לשקופית הראשונה יש, לשנייה ולבלוקים אין
+const OUTLINE = { governing_thought: SAMPLE.governing_thought, arc: SAMPLE.arc, live: SAMPLE.live, assumptions: SAMPLE.assumptions };
+const SAVED_ID = "11111111-1111-4111-8111-111111111111";
+const SAVED_SLIDE_ID = "66666666-0000-4000-8000-000000000001";
+const SAVED = { id: SAVED_ID, title: "מצגת שמורה", project_id: null, revision: 2, outline: OUTLINE,
+  slides: [{ ...SAMPLE.slides[0], id: SAVED_SLIDE_ID, title: "שמורה א" }, { ...SAMPLE.slides[1], title: "שמורה ב" }] };
+// מצגת במבנה הקודם (כותרת ונקודות, בלי outline) — העורך החדש לא פותח אותה
+const LEGACY = { id: "77777777-7777-4777-8777-777777777777", title: "מצגת ישנה", project_id: null, revision: 1, outline: null, slides: [{ title: "ישנה א", bullets: [], notes: "" }] };
 
 const browser = await chromium.launch();
 try {
@@ -53,12 +64,13 @@ try {
     if (path === "/api/projects") return json(200, { projects: [] });
     if (path === "/api/images" && req.method() === "GET") return json(200, { images: ASSETS });
     if (path === "/api/images") { saves.images.push(JSON.parse(req.postData() || "{}")); return json(200, { ok: true, warnings: [] }); }
-    if (path === "/api/presentations" && req.method() === "GET") return json(200, { presentations: [LEGACY] });
+    if (path === "/api/presentations" && req.method() === "GET") return json(200, { presentations: [SAVED, LEGACY] });
     if (path === "/api/storyboards" && req.method() === "GET") return json(200, { stories: [SAVED_STORY] });
     if (path === "/api/presentations" || path === "/api/storyboards") {
       const body = JSON.parse(req.postData() || "{}");
       if (body.action === "generate") return json(200, path === "/api/presentations" ? { deck: GEN_DECK, warnings: [], manifest: MANIFEST_P } : { story: GEN_STORY, warnings: [], manifest: MANIFEST_S });
-      if (path === "/api/presentations") { saves.presentations.push(body); return json(200, { presentation: { id: "p1", ...body.deck, theme: body.theme, project_id: null } }); }
+      if (path === "/api/presentations" && designReply(body)) return json(200, designReply(body));
+      if (path === "/api/presentations") { saves.presentations.push(body); return json(200, { presentation: { id: body.id || "p1", revision: 1 } }); }
       saves.storyboards.push(body);
       return json(200, { story: { id: "s1", ...body.story, project_id: null } });
     }
@@ -67,32 +79,45 @@ try {
 
   // ---------- מצגות ----------
   await page.goto(BASE + "/presentations");
-  await page.getByLabel("כותרת", { exact: true }).waitFor();
+  await page.getByLabel("נושא המצגת").waitFor();
   const save = async () => { await page.getByRole("button", { name: "שמירה" }).click(); await page.getByText("המצגת נשמרה").waitFor(); return saves.presentations.at(-1).deck.slides; };
   const titleBox = page.getByLabel("כותרת", { exact: true });
-  await page.getByRole("button", { name: "שקופית", exact: true }).click();
-  await titleBox.fill("שנייה");
-  await page.getByRole("button", { name: "שקופית", exact: true }).click();
-  await titleBox.fill("שלישית");
+  // כל המזהים בשקופית (השקופית, הבלוקים והפריטים)
+  const idsIn = (v) => (Array.isArray(v) ? v.flatMap(idsIn) : v && typeof v === "object" ? Object.entries(v).flatMap(([k, x]) => (k === "id" ? [x] : idsIn(x))) : []);
+  await page.getByLabel("נושא המצגת").fill("השקה של בית קפה");
+  await page.getByRole("button", { name: "יצירה באמצעות AI" }).click();
+  await page.getByRole("button", { name: /נוצרה ג/ }).waitFor();
   const first = await save();
   const ids = first.map((s) => s.id);
-  ok(first.length === 3 && ids.every((x) => UUID.test(x)) && new Set(ids).size === 3, `מצגת: לכל שקופית מזהה ייחודי כבר בדפדפן (${ids.map((x) => x?.slice(0, 8)).join(", ")})`);
-  ok(first.map((s) => s.title).join(",") === "שקופית ראשונה,שנייה,שלישית", "מצגת: הכותרות במקום");
+  const all = idsIn(first);
+  ok(first.length === 3 && all.length > 3 && all.every((x) => UUID.test(x)) && new Set(all).size === all.length,
+    `מצגת שנוצרה: לכל שקופית, בלוק ופריט מזהה ייחודי כבר בדפדפן (${all.length} מזהים)`);
+  ok(first.map((s) => s.title).join(",") === "נוצרה א,נוצרה ב,נוצרה ג", "מצגת: הכותרות במקום");
 
   // עריכה ומחיקה: מוחקים את השנייה, ועורכים את השלישית אחרי המחיקה — המזהים והתוכן של השאר לא מתערבבים
-  await page.getByRole("button", { name: /שנייה/ }).click();
+  await page.getByRole("button", { name: /נוצרה ב/ }).click();
   await page.getByRole("button", { name: "הסרת שקופית" }).click();
-  await page.getByRole("button", { name: /שלישית/ }).click();
+  await page.getByRole("button", { name: /נוצרה ג/ }).click();
   await titleBox.fill("שלישית אחרי עריכה");
   const second = await save();
   ok(JSON.stringify(second.map((s) => s.id)) === JSON.stringify([ids[0], ids[2]]), "מצגת: אחרי מחיקה — המזהים של השקופיות שנשארו לא השתנו");
-  ok(second.map((s) => s.title).join(",") === "שקופית ראשונה,שלישית אחרי עריכה", "מצגת: העריכה נכנסה לשקופית הנכונה, עם המזהה שלה");
+  ok(second.map((s) => s.title).join(",") === "נוצרה א,שלישית אחרי עריכה", "מצגת: העריכה נכנסה לשקופית הנכונה, עם המזהה שלה");
+  ok(JSON.stringify(idsIn(second[1].blocks)) === JSON.stringify(idsIn(first[2].blocks)), "מצגת: המזהים של הבלוקים והפריטים נשארו עם השקופית שלהם");
 
-  // מצגת ישנה בלי מזהים — מקבלת מזהים כשהיא נפתחת
+  // מצגת שמורה שחסרים בה מזהים — המזהה הקיים נשמר, והחסרים מתמלאים כשהיא נפתחת
+  await page.getByLabel("מצגות שמורות").selectOption(SAVED_ID);
+  await page.getByRole("button", { name: /שמורה ב/ }).waitFor();
+  const reopened = await save();
+  const reIds = idsIn(reopened);
+  ok(reopened[0].id === SAVED_SLIDE_ID && reIds.every((x) => UUID.test(x)) && new Set(reIds).size === reIds.length,
+    "מצגת שמורה: המזהה הקיים נשמר, והשקופית והבלוקים בלי מזהה מקבלים מזהים כשהיא נפתחת");
+  ok(saves.presentations.at(-1).id === SAVED_ID && saves.presentations.at(-1).baseRevision === 2, "מצגת שמורה: נשמרת לאותה מצגת, עם מונה השמירות שלה");
+
+  // מצגת במבנה הקודם — לא נפתחת: הודעה, והעורך נשאר עם מה שהיה בו
   await page.getByLabel("מצגות שמורות").selectOption(LEGACY.id);
-  await page.getByRole("button", { name: /ישנה ב/ }).waitFor();
-  const legacy = await save();
-  ok(legacy.length === 2 && legacy.every((s) => UUID.test(s.id)) && legacy[0].id !== legacy[1].id, "מצגת ישנה בלי מזהים: נפתחת עם מזהים, ונשמרת איתם");
+  await page.getByText("את המצגת הזו אי אפשר לפתוח: היא לא במבנה של הסטודיו החדש.").waitFor();
+  ok(await page.getByRole("button", { name: /שמורה ב/ }).isVisible() && !(await page.getByRole("button", { name: /ישנה א/ }).count()),
+    "מצגת במבנה הקודם: לא נפתחת, והעורך נשאר עם המצגת שהייתה פתוחה");
 
   // ---------- D3: ה-manifest של מצגת — בשמירה הראשונה אחרי היצירה בלבד ----------
   // מחכים לבקשה עצמה (ולא רק להודעה), כדי שהגוף שנבדק יהיה של השמירה הזו בוודאות
@@ -113,12 +138,14 @@ try {
   const again = await saveBody("/api/presentations", "המצגת נשמרה");
   ok(!("manifest" in again), "D3 מצגת: שמירה נוספת — בלי manifest (כך שהעדכון לא נוגע במה שנרשם)");
   await generateDeck();
-  await page.getByLabel("מצגות שמורות").selectOption(LEGACY.id);
-  await page.getByRole("button", { name: /ישנה ב/ }).waitFor();
+  await page.getByLabel("מצגות שמורות").selectOption(SAVED_ID);
+  await page.getByRole("button", { name: /שמורה ב/ }).waitFor();
   ok(!("manifest" in await saveBody("/api/presentations", "המצגת נשמרה")), "D3 מצגת: יצירה ואז פתיחה של מצגת שמורה — השמירה בלי ה-manifest של היצירה");
+  // "מצגת חדשה" מנקה את העורך (מצגת נוצרת ביצירה, שלב 2א): אין מה לשמור, ולכן גם אין manifest שיישלח
   await generateDeck();
   await page.getByRole("button", { name: "מצגת חדשה" }).click();
-  ok(!("manifest" in await saveBody("/api/presentations", "המצגת נשמרה")), "D3 מצגת: יצירה ואז מצגת חדשה — השמירה בלי ה-manifest של היצירה");
+  await page.getByText("כתבו נושא ולחצו על יצירה, או פתחו מצגת שמורה.").waitFor();
+  ok(await page.getByRole("button", { name: "שמירה" }).isDisabled(), "מצגת חדשה: העורך ריק, וכפתור השמירה כבוי");
 
   // ---------- לוחות סיפור ----------
   await page.goto(BASE + "/storyboards");

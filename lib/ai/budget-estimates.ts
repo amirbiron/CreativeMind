@@ -4,7 +4,7 @@
  */
 
 /** סוגי הקריאות — זהים ל-check של העמודה kind בטבלה ai_cost_events */
-export const BUDGET_KINDS = ["chat", "document", "presentation", "storyboard", "image", "workflow", "director", "writer", "review", "inspiration"] as const;
+export const BUDGET_KINDS = ["chat", "document", "presentation", "storyboard", "image", "workflow", "director", "writer", "review", "inspiration", "art_direction", "slide_design"] as const;
 export type BudgetKind = (typeof BUDGET_KINDS)[number];
 
 /**
@@ -23,7 +23,9 @@ export type BudgetKind = (typeof BUDGET_KINDS)[number];
 export const BUDGET_ESTIMATES: Readonly<Record<BudgetKind, number>> = {
   chat: 25_000,
   document: 10_000,
-  presentation: 25_000,
+  // מצגת (Presentation Studio V2, ‏presentation@4): ה-Architect מחזיר מבנה של בלוקים, ארוך מהמבנה הקודם. הכי יקרה שנמדדה בניסוי
+  // 0.049$ (מצגת המשקיעים, 8 שקופיות; out/full/costs.md בענף של PR #27), פי 1.5 ומעוגל למעלה. ניסיון חוזר, כשנדרש, נספר באותה הזמנה
+  presentation: 75_000,
   storyboard: 70_000,
   image: 60_000,
   workflow: 25_000,
@@ -32,6 +34,10 @@ export const BUDGET_ESTIMATES: Readonly<Record<BudgetKind, number>> = {
   review: 20_000,
   // השראה — הכי יקרה שנמדדה 0.0103$ (insp-006, ‏evals/runs/2026-12-10-stage-inspiration; ממוצע 0.0073$), פי 1.5 ומעוגל למעלה
   inspiration: 16_000,
+  // Presentation Studio V2, שלב 2ב — מהמדידה בניסוי (out/full/costs.md בענף של PR #27), פי 1.5 ומעוגל למעלה: ה-Art Director — הכי יקר
+  // שנמדד 0.028$ (בית הקפה, עם מסמך המותג); ה-Slide Designer — 0.056$ (8 שקופיות, קריאה אחת לכל המצגת)
+  art_direction: 45_000,
+  slide_design: 85_000,
 };
 
 /**

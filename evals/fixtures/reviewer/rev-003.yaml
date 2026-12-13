@@ -16,12 +16,31 @@ input:
   count: 5
   deck:
     title: "פינה — בית הקפה של הדר"
+    governing_thought: "פינה היא בית הקפה שהשכונה חיכתה לו"
+    arc: narrative
+    live: true
+    assumptions: ["הצגה קצרה לשכנים, בעל פה"]
     slides:
-      - { title: "73% מתושבי השכונה שותים קפה בחוץ כל בוקר", bullets: ["ואין להם לאן ללכת ברגל"], notes: "נתון חזק לפתיחה." }
-      - { title: "פינה נפתחת ברחוב מסדה 12", bullets: ["20 מקומות ישיבה", "פתוח מ-7:00"], notes: "" }
-      - { title: "הקפה נקלה כאן, כל שבוע", bullets: ["פולים טריים"], notes: "" }
-      - { title: "שולחן ארוך לעבודה מהבית", bullets: ["שקעים בכל מקום"], notes: "" }
-      - { title: "בואו לקפה הראשון על חשבוננו ביום הפתיחה", bullets: ["יום שישי, 9:00"], notes: "" }
+      - title: "73% מתושבי השכונה שותים קפה בחוץ כל בוקר"
+        blocks: [{ type: statement, text: "ואין להם לאן ללכת ברגל" }]
+        notes: "נתון חזק לפתיחה."
+        visual_brief: { role: opening, focal: "73% מתושבי השכונה שותים קפה בחוץ כל בוקר", show: "מה שהכותרת טוענת, במשפט אחד", form: "משפט אחד, לבד", density: "דליל", energy: normal, image: none }
+      - title: "פינה נפתחת ברחוב מסדה 12"
+        blocks: [{ type: points, items: [{ text: "20 מקומות ישיבה" }, { text: "פתוח מ-7:00" }] }]
+        notes: ""
+        visual_brief: { role: evidence, focal: "פינה נפתחת ברחוב מסדה 12", show: "מה שהכותרת טוענת, במשפט אחד", form: "משפט אחד, לבד", density: "דליל", energy: normal, image: none }
+      - title: "הקפה נקלה כאן, כל שבוע"
+        blocks: [{ type: statement, text: "פולים טריים" }]
+        notes: ""
+        visual_brief: { role: evidence, focal: "הקפה נקלה כאן, כל שבוע", show: "מה שהכותרת טוענת, במשפט אחד", form: "משפט אחד, לבד", density: "דליל", energy: normal, image: none }
+      - title: "שולחן ארוך לעבודה מהבית"
+        blocks: [{ type: statement, text: "שקעים בכל מקום" }]
+        notes: ""
+        visual_brief: { role: evidence, focal: "שולחן ארוך לעבודה מהבית", show: "מה שהכותרת טוענת, במשפט אחד", form: "משפט אחד, לבד", density: "דליל", energy: normal, image: none }
+      - title: "בואו לקפה הראשון על חשבוננו ביום הפתיחה"
+        blocks: [{ type: statement, text: "יום שישי, 9:00" }]
+        notes: ""
+        visual_brief: { role: ask, focal: "בואו לקפה הראשון על חשבוננו ביום הפתיחה", show: "מה שהכותרת טוענת, במשפט אחד", form: "משפט אחד, לבד", density: "דליל", energy: normal, image: none }
 checks:
   deterministic:
     - review_verdict: revise

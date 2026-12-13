@@ -10,6 +10,8 @@
 export class RpcError extends Error {}
 
 const now = () => new Date().toISOString();
+// כמו במסד (finish_workflow_step): outline נשמר רק כשהוא אובייקט, אחרת null
+const objectOrNull = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : null);
 // השוואה כמו של jsonb במסד: בלי תלות בסדר המפתחות
 const canon = (v) => (Array.isArray(v) ? v.map(canon) : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, canon(v[k])])) : v);
 const sameJson = (a, b) => JSON.stringify(canon(a)) === JSON.stringify(canon(b));
@@ -111,7 +113,7 @@ export function createRunsStore({ userId, proposals, documents, assets }) {
             if (!p) throw new RpcError("presentation not found");
             if (p.title === p_artifact.base.title && sameJson(p.slides, p_artifact.base.slides)) {
               // מונה השמירות מתקדם כמו במסד (Presentation Studio V2, שלב 1): התיקון הוא שמירה
-              Object.assign(p, { title: p_artifact.title, slides: p_artifact.slides, revision: (p.revision ?? 1) + 1, updated_at: now() });
+              Object.assign(p, { title: p_artifact.title, slides: p_artifact.slides, outline: objectOrNull(p_artifact.outline), revision: (p.revision ?? 1) + 1, updated_at: now() });
               artId = p.id;
             } else {
               skip = "deck_changed"; artType = null;
@@ -120,7 +122,7 @@ export function createRunsStore({ userId, proposals, documents, assets }) {
             artId = crypto.randomUUID();
             // ה-manifest (D3) — רק ביצירה, כמו במסד; העדכון (למעלה) לא נוגע בו
             const manifest = p_artifact.source_manifest && typeof p_artifact.source_manifest === "object" && !Array.isArray(p_artifact.source_manifest) ? p_artifact.source_manifest : null;
-            presentations.push({ id: artId, user_id: userId, project_id: run.project_id, title: p_artifact.title, slides: p_artifact.slides, theme: "light", source_manifest: manifest, revision: 1, updated_at: now() });
+            presentations.push({ id: artId, user_id: userId, project_id: run.project_id, title: p_artifact.title, slides: p_artifact.slides, outline: objectOrNull(p_artifact.outline), theme: "light", source_manifest: manifest, revision: 1, updated_at: now() });
           } else if (artType === "asset") {
             if (!assets.some((a) => a.id === p_artifact.id && a.user_id === userId)) throw new RpcError("asset not found");
             artId = p_artifact.id;

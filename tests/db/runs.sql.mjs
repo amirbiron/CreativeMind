@@ -191,12 +191,15 @@ const run2 = await asA(() => create(p2));
   const d = await asA(() => claim(run3));
   // D3: מה שנשלח למודל כהקשר נשמר עם המצגת כשהיא נוצרת
   const manifest = { v: 1, entries: [{ kind: "brief", id: project, revision: 2, contentHash: "c".repeat(64), parts: ["goal"] }] };
-  await asA(() => finish(d.step.id, { artifact: { type: "presentation", title: "גרסה 1", slides: [], source_manifest: manifest } }));
+  // outline — השדות של המצגת כולה (Presentation Studio V2): נשמרים בעמודה שלהם
+  const outline1 = { governing_thought: "מחשבה 1", arc: "narrative", live: true, assumptions: [] };
+  await asA(() => finish(d.step.id, { artifact: { type: "presentation", title: "גרסה 1", slides: [], outline: outline1, source_manifest: manifest } }));
   const created = (await stepRow(run3, "deck")).artifact_id;
   // jsonb שומר מפתחות בסדר משלו — משווים בלי תלות בסדר
   const sameJson = (a, b) => { const c = (v) => (Array.isArray(v) ? v.map(c) : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, c(v[k])])) : v); return JSON.stringify(c(a)) === JSON.stringify(c(b)); };
   ok(sameJson((await one("select source_manifest from public.presentations where id=$1", [created])).source_manifest, manifest),
     "D3 read back: the run saved the context manifest with the new presentation");
+  ok(sameJson((await one("select outline from public.presentations where id=$1", [created])).outline, outline1), "read back: the run saved the outline with the new presentation");
   const before = (await one("select count(*)::int as n from public.presentations")).n;
   const rv = await asA(() => claim(run3));
   await asA(() => finish(rv.step.id, { output: { verdict: "revise", issues: [{ severity: "major" }] } }));
@@ -206,11 +209,13 @@ const run2 = await asA(() => create(p2));
   ok(byB === false && (await stepRow(run3, "fix")).status === "running" && (await one("select title from public.presentations where id=$1", [created])).title === "גרסה 1",
     "another user cannot finish the fix step — nothing changes, and the presentation keeps its title");
   // D6: base — המצגת כפי שהשלב קרא אותה; זהה למה שבמסד, ולכן העדכון עובר
-  await asA(() => finish(fx.step.id, { artifact: { type: "presentation", id: created, title: "גרסה 2", slides: [{ title: "ב", bullets: [], notes: "" }], base: { title: "גרסה 1", slides: [] } } }));
+  const outline2 = { governing_thought: "מחשבה 2", arc: "pyramid", live: false, assumptions: ["לקריאה"] };
+  await asA(() => finish(fx.step.id, { artifact: { type: "presentation", id: created, title: "גרסה 2", slides: [{ title: "ב", blocks: [], notes: "" }], outline: outline2, base: { title: "גרסה 1", slides: [] } } }));
   const deck = await one("select title, jsonb_array_length(slides) as n, revision from public.presentations where id=$1", [created]);
   ok(deck.title === "גרסה 2" && deck.n === 1 && (await one("select count(*)::int as n from public.presentations")).n === before, "read back: the fix updated the same presentation, and no new one was created");
   // מונה השמירות (Presentation Studio V2, שלב 1): התיקון הוא שמירה, ולכן עורך שפתוח על גרסה 1 יקבל התנגשות ולא ידרוס אותו
   ok(deck.revision === 2, `read back: the fix moved the presentation's revision from 1 to 2 (${deck.revision})`);
+  ok(sameJson((await one("select outline from public.presentations where id=$1", [created])).outline, outline2), "read back: the fix replaced the outline");
   ok((await stepRow(run3, "fix")).artifact_id === created, "the fix step records the presentation it updated");
   ok(sameJson((await one("select source_manifest from public.presentations where id=$1", [created])).source_manifest, manifest),
     "D3 read back: the fix (an update) kept the manifest saved at creation");

@@ -734,7 +734,7 @@ grant execute on function public.image_quota_remaining() to authenticated;
 create table if not exists public.ai_cost_events (
  id uuid primary key default gen_random_uuid(),
  user_id uuid not null references auth.users(id) on delete cascade,
- kind text not null check (kind in ('chat','document','presentation','storyboard','image','workflow','director','writer','review','inspiration')),
+ kind text not null check (kind in ('chat','document','presentation','storyboard','image','workflow','director','writer','review','inspiration','art_direction','slide_design')),
  reserved_micros bigint not null check (reserved_micros between 1000 and 1000000),
  actual_micros bigint check (actual_micros is null or actual_micros between 0 and 10000000),
  created_at timestamptz not null default now(),
@@ -745,7 +745,7 @@ revoke all on public.ai_cost_events from anon, authenticated;
 -- 'inspiration' (פיצ'ר ההשראה) נוסף אחרי שהטבלה כבר קיימת בייצור: במסד שנוצר לפני כן, הבדיקה מוחלפת כאן
 alter table public.ai_cost_events drop constraint if exists ai_cost_events_kind_check;
 alter table public.ai_cost_events add constraint ai_cost_events_kind_check
- check (kind in ('chat','document','presentation','storyboard','image','workflow','director','writer','review','inspiration'));
+ check (kind in ('chat','document','presentation','storyboard','image','workflow','director','writer','review','inspiration','art_direction','slide_design'));
 create index if not exists ai_cost_user_time on public.ai_cost_events(user_id, created_at);
 create index if not exists ai_cost_time on public.ai_cost_events(created_at);
 
@@ -757,7 +757,7 @@ returns jsonb language plpgsql security definer set search_path = '' as $$
 declare uid uuid := auth.uid(); spent bigint; total bigint; rid uuid;
 begin
  if uid is null then raise exception 'not authenticated'; end if;
- if p_kind is null or p_kind not in ('chat','document','presentation','storyboard','image','workflow','director','writer','review','inspiration')
+ if p_kind is null or p_kind not in ('chat','document','presentation','storyboard','image','workflow','director','writer','review','inspiration','art_direction','slide_design')
   or p_estimate is null or p_estimate < 1000 or p_estimate > 1000000 then
   raise exception 'invalid budget reservation';
  end if;
@@ -984,8 +984,10 @@ begin
     -- D6: עדכון מותנה — רק אם המצגת עדיין בדיוק מה שהשלב קרא (base: הכותרת והשקופיות). אחרת היא נערכה בזמן שהמודל עבד:
     -- לא דורסים, והשלב מדולג (deck_changed). בלי base — שגיאה, כדי שאין מסלול עדכון לא מותנה (coalesce: לשדה חסר אין טיפוס)
     if coalesce(jsonb_typeof(p_artifact->'base'), '') <> 'object' then raise exception 'invalid artifact'; end if;
-    -- revision מתקדם כמו בכל שמירה (save_presentation): עורך שפתוח על הגרסה שלפני התיקון יקבל התנגשות, ולא ידרוס את התיקון
-    update public.presentations set title = p_artifact->>'title', slides = p_artifact->'slides', revision = revision + 1, updated_at = now()
+    -- revision מתקדם כמו בכל שמירה (save_presentation): עורך שפתוח על הגרסה שלפני התיקון יקבל התנגשות, ולא ידרוס את התיקון.
+    -- outline — השדות של המצגת כולה (Presentation Studio V2): אובייקט, או null (הבדיקה presentations_outline_check)
+    update public.presentations set title = p_artifact->>'title', slides = p_artifact->'slides',
+      outline = case when jsonb_typeof(p_artifact->'outline') = 'object' then p_artifact->'outline' end, revision = revision + 1, updated_at = now()
      where id = (p_artifact->>'id')::uuid and user_id = uid and project_id = run.project_id
        and title = p_artifact->'base'->>'title' and slides = p_artifact->'base'->'slides' returning id into art_id;
     if art_id is null then
@@ -996,8 +998,9 @@ begin
     end if;
    elsif art_type = 'presentation' then
     -- ה-manifest (D3) נשמר רק ביצירה; עדכון של מצגת קיימת (סבב התיקון, למעלה) לא נוגע בו
-    insert into public.presentations(user_id, project_id, title, slides, source_manifest)
+    insert into public.presentations(user_id, project_id, title, slides, outline, source_manifest)
      values (uid, run.project_id, p_artifact->>'title', p_artifact->'slides',
+      case when jsonb_typeof(p_artifact->'outline') = 'object' then p_artifact->'outline' end,
       case when jsonb_typeof(p_artifact->'source_manifest') = 'object' then p_artifact->'source_manifest' end) returning id into art_id;
    elsif art_type = 'asset' then
     select a.id into art_id from public.assets a where a.id = (p_artifact->>'id')::uuid and a.user_id = uid;

@@ -1,0 +1,131 @@
+id: sd-002
+suite: slide-designer
+note: "השיעור לכיתה ה' (כמו ad-002), עם הכיוון של ad-002. שני בלוקים של תהליך והשוואה — הכרטיס: \"process → show direction and progression right to left\", ‏\"comparison → make the difference visible at a glance\". גם כאן ההנחיה מבקשת תמונות ואין נכסים."
+input:
+  deck:
+    title: "מהקליפה לעציץ: קומפוסט במרפסת"
+    governing_thought: כשמערבבים שאריות מתאימות מהמטבח עם חומר יבש ונותנים להן אוויר וזמן, הן הופכות לקומפוסט שעוזר לאדמה להחזיק מים.
+    arc: teaching
+    live: true
+    assumptions: [ "המצגת מיועדת להסבר חי בכיתה, באורך כ־7 דקות.", לא נדרש ידע קודם. את ההקמה במרפסת עושים עם מבוגר. ]
+    slides:
+      - title: קליפת בננה יכולה להגיע לעציץ במקום לפח.
+        blocks: [ { type: statement, text: לא קוברים את הקליפה בעציץ. קודם נותנים לה להתפרק בקומפוסטר. } ]
+        notes: "הראו קליפת בננה או בקשו מהתלמידים לדמיין אחת שנשארה אחרי ההפסקה. שאלו: לאן היא הולכת בדרך כלל? אחרי כמה תשובות, הציגו את האפשרות השנייה: להפוך אותה, יחד עם חומרים נוספים, לקומפוסט."
+        visual_brief: { role: opening, focal: קליפת הבננה, show: "קליפת בננה מוחזקת ביד, רגע לפני שזורקים אותה. המראה המוכר הופך את הבחירה מה לעשות בשארית לשאלה שהתלמידים יכולים לענות עליה.", form: חפץ מוכר ברגע של בחירה, density: "עד 15 מילים, לא כולל הכותרת", energy: normal, image: { subject: יד של תלמיד מחזיקה קליפת בננה אחרי ההפסקה, mood: יומיומי ומעורר סקרנות, why: לקשור את הרעיון לשארית שהתלמידים מכירים. } }
+      - title: יצורים זעירים מפרקים את השאריות והופכים אותן לקומפוסט.
+        blocks: [ { type: process, steps: [ { label: מתחילים בקליפות ובעלים יבשים }, { label: יצורים זעירים מפרקים אותם, detail: "עם אוויר, לחות וזמן" }, { label: מקבלים קומפוסט כהה ומתפורר } ] } ]
+        notes: "הסבירו שחיידקים ופטריות מפרקים בהדרגה את החומרים שבמכל. שאלו: מה כבר לא נוכל לזהות כשהתהליך יסתיים? בקומפוסט בשל בדרך כלל לא מזהים את רוב השאריות המקוריות, והריח מזכיר אדמה."
+        visual_brief: { role: evidence, focal: הקומפוסט הכהה והמתפורר, show: "אותה תערובת בשלושה רגעים: קליפות ועלים שאפשר לזהות, שאריות בשלבי פירוק, ולבסוף חומר כהה ומתפורר. השינוי במרקם ממחיש מה פירוש המילה פירוק.", form: שינוי נראה לעין לאורך זמן, density: "עד 20 מילים, לא כולל הכותרת", energy: normal, image: none }
+      - title: קומפוסט עוזר לאדמה בעציץ להחזיק מים.
+        blocks: [ { type: statement, text: מערבבים מעט קומפוסט בשל באדמת העציץ כדי לעזור לה לשמור על לחות. } ]
+        notes: "דמו אדמה עם קומפוסט לספוג לח: היא יכולה להחזיק חלק מהמים אחרי ההשקיה. שאלו למה זה עשוי לעזור ביום חם. הבהירו שעדיין צריך להשקות, ושמערבבים קומפוסט בשל באדמה במקום למלא בו את כל העציץ."
+        visual_brief: { role: proof, focal: הלחות שנשארת באדמת העציץ, show: "המחשה של אדמת עציץ אחרי השקיה, עם לחות שנשארת בין הגרגרים ליד השורשים. כך התלמידים רואים מה פירוש הביטוי להחזיק מים.", form: מבט לתוך האדמה אחרי השקיה, density: "עד 15 מילים, לא כולל הכותרת", energy: quiet, image: none }
+      - title: במרפסת מתחילים במכל מאוורר ובשילוב של קליפות וחומר יבש.
+        blocks: [ { type: process, steps: [ { label: מעמידים עם מבוגר מכל מאוורר בצל }, { label: מניחים בתחתית עלים יבשים או קרטון לא מצופה }, { label: מוסיפים קליפות פרי וירק }, { label: מכסים שוב בחומר יבש } ] } ]
+        notes: "בחרו עם מבוגר קומפוסטר שמתאים למרפסת, עם מכסה שאינו אוטם את פתחי האוורור. אחרי שמוסיפים קליפות, מכסים אותן בעלים יבשים או בחתיכות קרטון לא מצופה. התערובת צריכה להרגיש כמו ספוג סחוט: לחה, לא מטפטפת. אם היא רטובה מדי, מוסיפים חומר יבש; אם היא יבשה לגמרי, מוסיפים מעט מים. לקומפוסטר הביתי הזה לא מכניסים בשר, דגים, מוצרי חלב או אוכל שמנוני."
+        visual_brief: { role: turn, focal: הכיסוי היבש מעל הקליפות, show: "מכל מאוורר במרפסת מוצלת, וברגע האחרון של ההדגמה יד מכסה את הקליפות בעלים יבשים. הכיסוי ממחיש מה עושים בכל פעם שמוסיפים שאריות.", form: הדגמה קצרה שמסתיימת בכיסוי הקליפות, density: "עד 25 מילים, לא כולל הכותרת", energy: normal, image: { subject: יד מפזרת עלים יבשים על קליפות במכל קומפוסט במרפסת מוצלת, mood: מעשי ונגיש, why: להראות איך נראית הפעולה שאפשר לחזור עליה בבית. } }
+      - title: אפשר להתחיל בבית עם קליפה אחת וכיסוי יבש.
+        blocks: [ { type: comparison, columns: [ { label: מתאים למכל, items: [ { text: קליפת בננה }, { text: עלה יבש } ] }, { label: לא מתאים למכל, items: [ { text: חתיכת גבינה } ] } ], verdict: את הקליפה מכסים בחומר יבש. } ]
+        notes: "לפני שחושפים את המיון, אמרו בקול את שמות שלושת הפריטים. בקשו מהתלמידים לבחור מה נכנס למכל ומה מכסה את הקליפה. אחרי התשובה, תנו משימה לבית: לבדוק עם מבוגר אם יש מקום מוצל למכל מאוורר ולהכין מראש מעט עלים יבשים או קרטון לא מצופה."
+        visual_brief: { role: ask, focal: הקליפה שמחכה לכיסוי, show: "שלושה פריטים מוכרים לתרגיל מיון. אחרי שהתלמידים בוחרים, מראים את העלה מכסה את הקליפה ואת הגבינה נשארת בחוץ.", form: בחירה קצרה ואחריה חשיפת התשובה, density: "עד 20 מילים, לא כולל הכותרת", energy: peak, image: none }
+  direction:
+    name_he: העציץ עם הדופן הנפתחת
+    concept_he: המצגת היא עציץ במרפסת שדופן אחת שלו נפתחת כמו חלון, כדי שהכיתה תראה מה משתנה מתחת לשכבה העליונה.
+    rationale_he: "ילדי כיתה ה׳ מכירים קליפת בננה, אבל לא רואים מה קורה לה אחרי שמכסים אותה. חלון החתך מחבר בין פעולה שהם יכולים לעשות בידיים לבין תהליכים שקשה לראות: הפירוק משנה את המרקם, ובאדמת העציץ נשארת לחות ליד השורשים. בכיתה החלון גם יוצר רגע לעצור, לנחש ורק אז לבדוק."
+    alternatives:
+      - name_he: אלבום של קליפה אחת
+        concept_he: שלושה תצלומים מאותה זווית מראים איך התערובת משתנה עם הזמן, כמו אלבום גדילה שבו דווקא הקליפה הולכת ונעלמת.
+      - name_he: ארגז המיון של ההפסקה
+        concept_he: שאריות מוכרות מסודרות על שולחן מיון כמו חפצים בתרגיל כיתתי, והילדים מחליטים מה נכנס למכל ומה נשאר בחוץ.
+    mood:
+      - curious
+      - tactile
+      - hands-on
+    references:
+      - Children’s science museum lift-the-flap exhibits
+      - Botanical cutaway diagrams
+    palette:
+      background: "#FBF5E7"
+      surface: "#EFE4CC"
+      text: "#29271D"
+      text_muted: "#555749"
+      accent: "#805500"
+    type:
+      display_font: Suez One
+      text_font: Assistant
+      scale:
+        display: 76
+        title: 60
+        body: 40
+        caption: 30
+      weights:
+        display: 400
+        title: 400
+        body: 600
+      line_height:
+        display: 1.08
+        body: 1.36
+    grid:
+      columns: 12
+      margin: 96
+      gutter: 24
+    motif:
+      description_he: חלון חתך עם דופן ישרה ושפה עליונה משוננת בעדינות, כמו שוליים של עלה יבש. הדופן מסתירה חלק מהחומר, והפתח מראה מה נמצא מאחוריה.
+      usage: Anchor headings at the top right and begin the visual reading path on the right. On quiet slides, open a narrow window around one detail. On the peak slide, widen the same opening after the class votes. Keep the edge neutral; reserve ochre for the single active choice or action cue.
+    imagery:
+      style_he: "תקריבים בגובה הידיים, באור מרפסת רך, עם מרקמים שקל לזהות מהכיתה: קליפה חלקה, עלה פריך וקומפוסט פירורי. במקומות שלא נדרש צילום, משתמשים באיור חתך שטוח עם אותם מרקמים מובחנים. קומפוסט שמוכן לשימוש נראה אחיד ופירורי; קליפות מזוהות שייכות לשלבים המוקדמים בלבד."
+      prompt_prefix_en: Children’s science museum exhibit visual, close-up at hand level, soft shaded Israeli balcony daylight, warm matte paper field, authentic everyday materials, clear natural textures, one dominant subject readable across a classroom, no lettering. For diagrams, use a flat cutaway with a solid sidewall and a subtly irregular dry-leaf edge.
+      avoid:
+        - Stock-photo posing
+        - Smiling or personified microbes
+        - Compost shown as glossy sludge
+        - Water rendered as a puddle at the roots
+        - Recognizable kitchen scraps shown in finished compost
+        - Embedded labels or lettering
+    signature_move_he: אחרי ההצבעה בכיתה, העלה היבש זז ממגש המיון ומכסה את הקליפה מול העיניים. הגבינה נשארת במקומה, מחוץ לקו הדופן. כך הפעולה עצמה חושפת את התשובה, גם בלי סימן וי או איקס.
+    composition_range:
+      - idea: Oversized object crossing the rim of a cutaway, with room for a short right-aligned title
+        use_for: Opening curiosity and familiar objects at a moment of choice
+      - idea: One continuous specimen strip read from right to left, with texture changing along the strip rather than sitting in separate cards
+        use_for: Process evidence and visible changes over time
+      - idea: A small opening in a broad matte field, isolating moisture between soil particles beside a root
+        use_for: Quiet proof that needs the class to focus on one detail
+      - idea: An oblique close-up with the hand entering the frame and the dry cover meeting the scraps along a single visible edge
+        use_for: Live demonstrations where the final gesture matters most
+      - idea: Three loose objects on a shared sorting surface; hold the composition still for the vote, then move only the chosen cover
+        use_for: Peak participation and answer reveal
+    overrides: []
+    tokens:
+      --c-bg: "#FBF5E7"
+      --c-surface: "#EFE4CC"
+      --c-text: "#29271D"
+      --c-muted: "#555749"
+      --c-accent: "#805500"
+      --f-display: Suez One
+      --f-text: Assistant
+      --s-display: 76px
+      --s-title: 60px
+      --s-body: 40px
+      --s-caption: 30px
+      --w-display: "400"
+      --w-title: "400"
+      --w-body: "600"
+      --w-caption: "600"
+      --lh-display: "1.08"
+      --lh-title: "1.12"
+      --lh-body: "1.36"
+      --lh-caption: "1.32"
+      --grid-columns: "12"
+      --grid-margin: 96px
+      --grid-gutter: 24px
+      --reading-direction: rtl
+  audience: תלמידי כיתה ה'
+checks:
+  deterministic:
+    - all_slides_designed: true
+    - content_on_slides: true
+    - nothing_removed: true
+    - asset_slots_known: true
+  pairwise: false
+tags: [ teaching, design ]

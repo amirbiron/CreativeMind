@@ -23,6 +23,10 @@ import {
   PROJECT, PROJECT_BRIEF, PROJECT_ID, REJECTED_PARAMS, STREAM_GAP_MS, TOOL_ANSWER, TOOL_LOOP, TOOL_SCENARIOS, USER_ID, startFakeBackend,
 } from "./fake-backend.mjs";
 import { copilotTools } from "../../lib/ai/tools/definitions.ts";
+// המבנה של מצגת ב-Presentation Studio V2 (DeckOutline v2, ‏lib/studio/deck-outline.ts): השדות של המצגת כולה, והנחיה חזותית לשקופית
+const OUTLINE = { governing_thought: "מחשבה", arc: "narrative", live: true, assumptions: [] };
+const VISUAL_BRIEF = { role: "evidence", focal: "x", show: "x", form: "x", density: "x", energy: "normal", image: "none" };
+const outlineSlide = (title, extra = {}) => ({ title, blocks: [{ type: "statement", text: "משפט" }], notes: "", visual_brief: VISUAL_BRIEF, ...extra });
 import { argsHash } from "../../lib/ai/tools/proposals.ts";
 import { contentHash } from "../../lib/provenance/build.ts";
 import { PLAYBOOKS } from "../../lib/prompts/playbooks.ts";
@@ -34,6 +38,9 @@ import { projectForModel } from "../../lib/projects/context.ts";
 import { DEFAULT_IMAGE_MODEL, fallbackImagePrompt, imageProviderProfile } from "../../lib/studio/image.ts";
 import { IMAGE_ENGINEER_ANSWER_TOKENS, IMAGE_FALLBACK_NOTE, imageEngineerMessages } from "../../lib/studio/image-prompt.ts";
 import { copilotContext } from "../../lib/ai/context.ts";
+import { ART_DIRECTOR_ANSWER_TOKENS, artDirectorMessages } from "../../lib/studio/design/art-director-prompt.ts";
+import { SLIDE_DESIGNER_ANSWER_TOKENS, slideDesignerMessages } from "../../lib/studio/design/slide-designer-prompt.ts";
+import { fontListForModel } from "../../lib/studio/design/fonts.ts";
 import { parseChatEvent } from "../../lib/ai/chat-events.ts";
 import { DEFAULT_TEXT_MODEL, REASONING_ALLOWANCE_TOKENS } from "../../lib/ai/model.ts";
 import { PRESENTATION_SYSTEM } from "../../lib/studio/presentation-prompt.ts";
@@ -74,7 +81,7 @@ const ROUTES = [
     messages: documentActionMessages({ instruction: DOCUMENT_ACTIONS.fix, text: "שלום עולם", title: "מסמך", before: "לפני", after: "אחרי" }) },
   { label: "עורך המסמכים (הרחבה)", path: "/api/documents/ai", body: { action: "expand", text: "שלום עולם" }, answer: 3500, check: (d) => typeof d.suggestion === "string",
     messages: documentActionMessages({ instruction: DOCUMENT_ACTIONS.expand, text: "שלום עולם" }) },
-  { label: "מצגות", path: "/api/presentations", body: { action: "generate", topic: "ים", count: 3 }, answer: 4000, check: (d) => d.deck?.slides?.length === 3 },
+  { label: "מצגות", path: "/api/presentations", body: { action: "generate", topic: "ים", count: 3 }, answer: 9000, check: (d) => d.deck?.slides?.length === 3 },
   { label: "לוחות סיפור", path: "/api/storyboards", body: { action: "generate", idea: "ים", count: 3 }, answer: 5000, check: (d) => d.story?.scenes?.length === 1 },
   { label: "עוזר עמוד הבית", path: `/api/conversations/${CONVERSATION_ID}`, body: { prompt: "שלום", task: "writing", profile: "deep" }, answer: 2000, saves: true, stream: true, check: completed,
     input: chatTurnInput(homeSystemPrompt("writing", "deep").text, copilotContext({ addressForm: ADDRESS_FORM, project: null, tools: "home" }), [], "שלום"), tools: copilotTools("home") },
@@ -86,7 +93,7 @@ const post = (path, body) => fetch(BASE + path, { method: "POST", headers: { "co
 
 // הקשר הפרויקט ביצירה של מצגת ולוח סיפור: מה הגיע למודל, ומה קורה עם פרויקט שאינו של המשתמש
 const STUDIOS = [
-  { label: "מצגות", path: "/api/presentations", body: { action: "generate", topic: "ים", count: 3 }, system: PRESENTATION_SYSTEM.text, save: { action: "save", deck: { title: "מצגת", slides: [{ title: "א", bullets: [], notes: "" }] } } },
+  { label: "מצגות", path: "/api/presentations", body: { action: "generate", topic: "ים", count: 3 }, system: PRESENTATION_SYSTEM.text, save: { action: "save", deck: { title: "מצגת", ...OUTLINE, slides: [outlineSlide("א")] } } },
   { label: "לוחות סיפור", path: "/api/storyboards", body: { action: "generate", idea: "ים", count: 3 }, system: STORYBOARD_SYSTEM.text, save: { action: "save", story: { title: "סיפור", characters: "", scenes: [{ title: "ס", description: "", dialogue: "", visual: "" }] } } },
 ];
 
@@ -452,15 +459,15 @@ async function idChecks(fake) {
   const deck = await read("/api/presentations", { action: "generate", topic: "ים", count: 3 });
   const ids = deck.data.deck?.slides?.map((x) => x.id) ?? [];
   ok(deck.status === 200 && ids.length === 3 && ids.every((x) => UUID.test(x)) && new Set(ids).size === 3, `D1 מצגת: היצירה מחזירה מזהה ייחודי לכל שקופית (${ids.length})`);
-  const slide = (title, extra = {}) => ({ title, bullets: [], notes: "", ...extra });
-  const saved = await read("/api/presentations", { action: "save", deck: { title: "מצגת", slides: [slide("א", { id: A }), slide("ב"), slide("ג", { id: A }), slide("ד", { id: "slide-4", junk: "x" })] } });
+  const slide = outlineSlide;
+  const saved = await read("/api/presentations", { action: "save", deck: { title: "מצגת", ...OUTLINE, slides: [slide("א", { id: A }), slide("ב"), slide("ג", { id: A }), slide("ד", { id: "slide-4", junk: "x" })] } });
   const out = saved.data.presentation?.slides ?? [];
   ok(saved.status === 200 && out[0]?.id === A && out.slice(1).every((x) => UUID.test(x.id) && x.id !== A) && new Set(out.map((x) => x.id)).size === 4,
     `D1 מצגת: בשמירה מזהה תקין נשמר, וחסר / כפול / לא תקין מקבל חדש (${out.map((x) => x.id?.slice(0, 8)).join(", ")})`);
-  ok(out.every((x) => Object.keys(x).sort().join(",") === "bullets,id,notes,title"), "D1 מצגת: שדה לא מוכר לא נשמר");
+  ok(out.every((x) => Object.keys(x).sort().join(",") === "blocks,id,notes,title,visual_brief"), "D1 מצגת: שדה לא מוכר לא נשמר");
   const stored = fake.runs.presentations.at(-1);
   ok(JSON.stringify(stored?.slides) === JSON.stringify(out), "D1 מצגת: מה שחזר הוא מה שנשמר במסד");
-  const again = await read("/api/presentations", { action: "save", deck: { title: "מצגת", slides: out } });
+  const again = await read("/api/presentations", { action: "save", deck: { title: "מצגת", ...OUTLINE, slides: out } });
   ok(JSON.stringify(again.data.presentation?.slides?.map((x) => x.id)) === JSON.stringify(out.map((x) => x.id)), "D1 מצגת: שמירה חוזרת עם המזהים מחזירה את אותם מזהים");
 
   const story = await read("/api/storyboards", { action: "generate", idea: "ים", count: 3 });
@@ -481,7 +488,7 @@ async function idChecks(fake) {
   const ownScene = ownStory.data.story?.scenes?.[0]?.id;
   ok(ownStory.status === 200 && UUID.test(ownScene ?? "") && ownScene !== MODEL_ID, `D1 לוח סיפור: מזהה שהמודל החזיר לא נשמר (${ownScene?.slice(0, 8)})`);
   // מצגת ישנה עם מזהה מטיפוס אחר (נשמרה לפני D1) — נשמרת, והמזהים מוחלפים, ולא 400
-  const legacy = await read("/api/presentations", { action: "save", deck: { title: "ישנה", slides: [slide("א", { id: 1 }), slide("ב", { id: null })] } });
+  const legacy = await read("/api/presentations", { action: "save", deck: { title: "ישנה", ...OUTLINE, slides: [slide("א", { id: 1 }), slide("ב", { id: null })] } });
   const legacyIds = legacy.data.presentation?.slides?.map((x) => x.id) ?? [];
   ok(legacy.status === 200 && legacyIds.length === 2 && legacyIds.every((x) => UUID.test(x)) && legacyIds[0] !== legacyIds[1], `D1 מצגת ישנה עם id: 1 / null: נשמרת עם מזהים חדשים (${legacy.status})`);
 }
@@ -505,23 +512,23 @@ async function manifestChecks(fake) {
   ok(!JSON.stringify(gen.data.manifest).includes(PROJECT_BRIEF.goal), "D3 מצגת: בלי תוכן ב-manifest — רק מזהים, גרסה, hash ושמות שדות");
 
   const foreign = { kind: "brief", id: OTHER_PROJECT_ID, revision: 1, contentHash: "d".repeat(64), parts: ["goal"] };
-  const slide = { title: "א", bullets: [], notes: "" };
-  const saved = await read("/api/presentations", { action: "save", projectId: PROJECT_ID, deck: { title: "מצגת", slides: [slide] }, manifest: { v: 1, entries: [entry, foreign] } });
+  const slide = outlineSlide("א");
+  const saved = await read("/api/presentations", { action: "save", projectId: PROJECT_ID, deck: { title: "מצגת", ...OUTLINE, slides: [slide] }, manifest: { v: 1, entries: [entry, foreign] } });
   const row = fake.runs.presentations.find((p) => p.id === saved.data.presentation?.id);
   ok(saved.status === 200 && JSON.stringify(row?.source_manifest) === JSON.stringify({ v: 1, entries: [entry] }), "D3 מצגת: השמירה שומרת את ה-manifest, ורשומה של פרויקט של משתמש אחר נזרקת");
   ok(saved.data.presentation?.revision === 1, `מונה שמירות: מצגת חדשה חוזרת עם revision 1 (${saved.data.presentation?.revision})`);
-  const updated = await read("/api/presentations", { action: "save", id: row?.id, baseRevision: 1, projectId: PROJECT_ID, deck: { title: "מצגת אחרי עריכה", slides: [slide] } });
+  const updated = await read("/api/presentations", { action: "save", id: row?.id, baseRevision: 1, projectId: PROJECT_ID, deck: { title: "מצגת אחרי עריכה", ...OUTLINE, slides: [slide] } });
   ok(updated.status === 200 && row?.title === "מצגת אחרי עריכה" && JSON.stringify(row?.source_manifest) === JSON.stringify({ v: 1, entries: [entry] }), "D3 מצגת: עדכון בלי manifest לא מוחק את מה שנשמר ביצירה");
   ok(updated.data.presentation?.revision === 2 && row?.revision === 2, `מונה שמירות: העדכון עבר דרך save_presentation, והמונה התקדם ל-2 (${updated.data.presentation?.revision}, ${row?.revision})`);
   // עותק ישן (לשונית אחרת שעוד מחזיקה את גרסה 1): 409 עם המונה העדכני, ושום דבר לא נדרס
-  const stale = await read("/api/presentations", { action: "save", id: row?.id, baseRevision: 1, projectId: PROJECT_ID, deck: { title: "עותק ישן", slides: [slide] } });
+  const stale = await read("/api/presentations", { action: "save", id: row?.id, baseRevision: 1, projectId: PROJECT_ID, deck: { title: "עותק ישן", ...OUTLINE, slides: [slide] } });
   ok(stale.status === 409 && stale.data.code === "conflict" && stale.data.revision === 2 && row?.title === "מצגת אחרי עריכה" && row?.revision === 2,
     `מונה שמירות: שמירה מעותק ישן מקבלת 409 עם המונה העדכני, והמצגת השמורה לא נדרסת (${stale.status}, ${row?.title})`);
-  const noBase = await read("/api/presentations", { action: "save", id: row?.id, projectId: PROJECT_ID, deck: { title: "בלי מונה", slides: [slide] } });
+  const noBase = await read("/api/presentations", { action: "save", id: row?.id, projectId: PROJECT_ID, deck: { title: "בלי מונה", ...OUTLINE, slides: [slide] } });
   ok(noBase.status === 400 && row?.title === "מצגת אחרי עריכה", `מונה שמירות: עדכון בלי baseRevision נדחה (400), ושום דבר לא נכתב (${noBase.status})`);
-  const badId = await read("/api/presentations", { action: "save", id: "not-a-uuid", baseRevision: 1, deck: { title: "x", slides: [slide] } });
+  const badId = await read("/api/presentations", { action: "save", id: "not-a-uuid", baseRevision: 1, deck: { title: "x", ...OUTLINE, slides: [slide] } });
   ok(badId.status === 404, `מונה שמירות: מזהה לא תקין מחזיר 404, לא 500 (${badId.status})`);
-  const bad = await read("/api/presentations", { action: "save", deck: { title: "מצגת", slides: [slide] }, manifest: { v: 2, entries: [] } });
+  const bad = await read("/api/presentations", { action: "save", deck: { title: "מצגת", ...OUTLINE, slides: [slide] }, manifest: { v: 2, entries: [] } });
   ok(bad.status === 200 && fake.runs.presentations.find((p) => p.id === bad.data.presentation?.id)?.source_manifest === undefined, "D3 מצגת: manifest בצורה לא תקינה — נזרק כולו, והשמירה מצליחה");
 
   const story = await read("/api/storyboards", { action: "generate", idea: "ים", count: 3, projectId: PROJECT_ID });
@@ -548,8 +555,59 @@ async function manifestChecks(fake) {
   ok((await read("/api/images", { prompt: "x", style: "photo", ratio: "square", source: { sceneId: "not-a-uuid" } })).status === 400, "D3 תמונה: source בצורה לא תקינה — 400");
 }
 
+/**
+ * Presentation Studio V2, שלב 2ב — שלוש הבקשות: תוכן, כיוון אמנותי ועיצוב, דרך הנתיב האמיתי. ה-Art Director וה-Slide Designer המדומים
+ * מחזירים טוקן שהניקוי צריך לדחות וסקריפט שהניקוי צריך להסיר (tests/e2e/fake-backend.mjs). נבדק מה שמגיע לדפדפן, מה שנשלח למודל,
+ * סוגי התקציב, והשמירה: העיצוב נשמר אחרי ניקוי, עיצוב שהדפדפן שינה מנוקה שוב, וכיוון לא תקין נדחה
+ */
+async function designChecks(fake) {
+  const read = async (path, body) => { const res = await post(path, body); return { status: res.status, data: await res.json().catch(() => ({})) }; };
+  const made = await read("/api/presentations", { action: "generate", topic: "השקת בית קפה", count: 3, audience: "שכנים" });
+  const deck = made.data.deck;
+  ok(made.status === 200 && deck?.slides?.length === 3, `עיצוב: התוכן נוצר (${made.status})`);
+  const reserved = () => fake.budget.reserved.map((x) => x.kind);
+  const before = reserved().length;
+  const dir = await read("/api/presentations", { action: "direction", deck, audience: "שכנים" });
+  ok(dir.status === 200 && dir.data.direction?.name_he === "פנקס הקלייה" && !("--c-bad" in (dir.data.direction?.tokens ?? {})) && dir.data.warnings?.length === 1,
+    `עיצוב: הכיוון חוזר אחרי בדיקה — הטוקן הפגום הוסר, עם הערה (${dir.status})`);
+  const des = await read("/api/presentations", { action: "design", deck, direction: dir.data.direction, audience: "שכנים" });
+  const slides = des.data.design?.slides ?? {};
+  ok(des.status === 200 && Object.keys(slides).length === 3 && Object.values(slides).every((x) => !x.html.includes("script")),
+    `עיצוב: שקופית לכל שקופית, והסקריפט הוסר (${des.status}, ${Object.keys(slides).length})`);
+  ok(Object.values(slides).every((x) => /section\[data-slide="[^"]+"\] \.x\{color:red\}/.test(x.css)), "עיצוב: ה-CSS של כל שקופית מוצמד לשקופית שלה");
+  ok(JSON.stringify(reserved().slice(before)) === JSON.stringify(["art_direction", "slide_design"]), `עיצוב: כל קריאה בסוג תקציב משלה (${reserved().slice(before).join(", ")})`);
+  const sentToDesigner = fake.log.filter((l) => l.path === "/v1/chat/completions" && String(l.body?.messages?.[0]?.content ?? "").includes("# Role: Slide Designer")).at(-1);
+  const designerData = JSON.parse(sentToDesigner?.body?.messages?.[1]?.content ?? "{}");
+  ok(designerData.deck?.slides?.[0]?.id === deck.slides[0].id && designerData.art_direction?.name_he === "פנקס הקלייה", "עיצוב: המעצב קיבל את המצגת עם המזהים, ואת הכיוון");
+  // מה שה-runner של ערכת הבדיקות שולח (lib/evals/requests.ts, הערכות art-director ו-slide-designer) — אותן הודעות ואותו אורך תשובה,
+  // כדי שההערכה תמדוד את מה שהנתיב שולח באמת ולא העתק שהתיישן
+  const sentToDirector = fake.log.filter((l) => l.path === "/v1/chat/completions" && String(l.body?.messages?.[0]?.content ?? "").includes("# Role: Art Director")).at(-1);
+  ok(JSON.stringify(sentToDirector?.body?.messages) === JSON.stringify(artDirectorMessages({ deck, audience: "שכנים", project: null, assets: [], fonts: fontListForModel() }))
+    && sentToDirector?.body?.max_completion_tokens === ART_DIRECTOR_ANSWER_TOKENS + REASONING_ALLOWANCE_TOKENS,
+    "עיצוב: ההודעות ל-Art Director ואורך התשובה זהים למה שהפונקציות ב-lib בונות (מה שה-runner של ערכת הבדיקות שולח)");
+  ok(JSON.stringify(sentToDesigner?.body?.messages) === JSON.stringify(slideDesignerMessages({ direction: dir.data.direction, deck, audience: "שכנים", assets: [] }))
+    && sentToDesigner?.body?.max_completion_tokens === SLIDE_DESIGNER_ANSWER_TOKENS + REASONING_ALLOWANCE_TOKENS,
+    "עיצוב: ההודעות ל-Slide Designer ואורך התשובה זהים למה שהפונקציות ב-lib בונות (מה שה-runner של ערכת הבדיקות שולח)");
+
+  // כיוון לא תקין מהדפדפן — 400, בלי קריאה למודל
+  const calls = fake.log.filter((l) => l.path === "/v1/chat/completions").length;
+  const badDir = await read("/api/presentations", { action: "design", deck, direction: { ...dir.data.direction, type: { display_font: "Comic Sans MS", text_font: "Heebo" } } });
+  ok(badDir.status === 400 && fake.log.filter((l) => l.path === "/v1/chat/completions").length === calls, `עיצוב: כיוון לא תקין מהדפדפן — 400, בלי קריאה למודל (${badDir.status})`);
+
+  // שמירה עם העיצוב, ועיצוב שהדפדפן שינה — מנוקה שוב בשרת
+  const tampered = structuredClone(des.data.design);
+  const firstId = deck.slides[0].id;
+  tampered.slides[firstId].html += "<img src=x onerror=alert(1)>";
+  const saved = await read("/api/presentations", { action: "save", deck, design: tampered });
+  const row = fake.runs.presentations.find((p) => p.id === saved.data.presentation?.id);
+  ok(saved.status === 200 && row?.design?.slides?.[firstId] && !/onerror/.test(row.design.slides[firstId].html), `עיצוב: נשמר עם המצגת, ומה שהדפדפן הוסיף מנוקה (${saved.status})`);
+  const badSave = await read("/api/presentations", { action: "save", deck, design: { ...des.data.design, v: 2 } });
+  ok(badSave.status === 400, `עיצוב: צורה לא תקינה בשמירה — 400 (${badSave.status})`);
+}
+
 const fake = await startFakeBackend(FAKE_PORT);
 try {
+  await designChecks(fake);
   await idChecks(fake);
   await manifestChecks(fake);
   await projectContextChecks(fake);

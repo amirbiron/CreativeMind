@@ -115,7 +115,7 @@ test("run_workflow: יוצר ריצה עם השלבים וההערכה מהקו�
   assert.deepEqual(call?.args.p_steps, planSteps(plan.value as WorkPlan));
   assert.equal(call?.args.p_estimate, planEstimateMicros(plan.value as WorkPlan));
   const versions = call?.args.p_versions as string[];
-  assert.ok(["creative-director@1", "presentation@3", "quality-reviewer@1"].every((v) => versions.includes(v)), versions.join(", "));
+  assert.ok(["creative-director@1", "presentation@4", "quality-reviewer@1"].every((v) => versions.includes(v)), versions.join(", "));
   assert.ok(!versions.includes("flow-writer@1"), "במצגת ממסמך אין שלב שמות");
 });
 

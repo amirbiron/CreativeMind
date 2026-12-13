@@ -6,6 +6,8 @@
  *     npm run build && npx next start -p 3100
  *     node tests/browser/studio-project.browser.mjs            # או BASE=http://127.0.0.1:PORT
  */
+import { readFileSync } from "node:fs";
+import { designReply } from "./design-mocks.mjs";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
@@ -14,13 +16,15 @@ const { chromium } = require("playwright");
 const BASE = process.env.BASE || "http://127.0.0.1:3100";
 const ok = (cond, msg) => { if (!cond) { console.error("FAIL:", msg); process.exitCode = 1; } else console.log("ok  -", msg); };
 
+// מצגת במבנה DeckOutline v2, מהדוגמה המשותפת (tests/fixtures/deck-outline.json)
+const SAMPLE = JSON.parse(readFileSync(new URL("../fixtures/deck-outline.json", import.meta.url), "utf8"));
 const PROJECT_ID = "22222222-2222-4222-8222-222222222222";
 const STUDIOS = [
   {
     label: "מצגות", path: "/presentations", api: "/api/presentations", list: { presentations: [] },
     fill: async (page) => { await page.getByLabel("נושא המצגת").fill("ים"); },
     button: /יצירה באמצעות AI/,
-    reply: { deck: { title: "מצגת", slides: [{ title: "א", bullets: [], notes: "" }] } },
+    reply: { deck: { ...SAMPLE, title: "מצגת", slides: [{ ...SAMPLE.slides[0], title: "א" }] } },
   },
   {
     label: "לוחות סיפור", path: "/storyboards", api: "/api/storyboards", list: { stories: [] },
@@ -45,6 +49,7 @@ try {
       if (path === studio.api) {
         const body = JSON.parse(req.postData() || "{}");
         if (body.action === "generate") generated.push(body);
+        if (path === "/api/presentations" && designReply(body)) return json(200, designReply(body));
         return json(200, studio.reply);
       }
       return json(404, { error: "לא נמצא" });

@@ -3,6 +3,8 @@ import { DOCUMENT_BLOCKS } from "../documents/ai-actions.ts";
 import { IMAGE_ENGINEER_ROLE } from "../studio/image-prompt.ts";
 import { PRESENTATION_ROLE } from "../studio/presentation-prompt.ts";
 import { STORYBOARD_ROLE } from "../studio/storyboard-prompt.ts";
+import { ART_DIRECTOR_ROLE } from "../studio/design/art-director-prompt.ts";
+import { SLIDE_DESIGNER_ROLE } from "../studio/design/slide-designer-prompt.ts";
 import type { PromptBlock } from "./compose.ts";
 import { HEBREW_LAYERS } from "./experiments/hebrew-instructions.ts";
 import { PLAYBOOK_BLOCKS } from "./playbooks.ts";
@@ -22,6 +24,8 @@ export const PROMPT_BLOCKS: readonly PromptBlock[] = [
   ...LAYER_ORDER.map((name) => LAYERS[name]),
   ...ASSISTANT_ROLE_BLOCKS,
   PRESENTATION_ROLE,
+  ART_DIRECTOR_ROLE,
+  SLIDE_DESIGNER_ROLE,
   STORYBOARD_ROLE,
   IMAGE_ENGINEER_ROLE,
   ...DOCUMENT_BLOCKS,

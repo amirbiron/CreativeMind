@@ -1,5 +1,7 @@
 import type { Idea } from "../inspiration/ideas.ts";
-import { stringsOf } from "./requests.ts";
+import { designDeck, stringsOf } from "./requests.ts";
+import { imageSlots, missingTexts } from "../studio/design/design.ts";
+import { contrastRatio } from "../studio/design/direction.ts";
 import { TOOL_NAMES } from "../ai/tools/definitions.ts";
 import { charCount } from "../documents/limits.ts";
 import { countLetters } from "../markdown/file-name.ts";
@@ -138,6 +140,25 @@ function inspirationIdeas(ctx: CheckContext): Idea[] {
 function jsonField(ctx: CheckContext, key: string): unknown {
   const parsed = ctx.output.kind === "json" ? ctx.output.parsed : undefined;
   return typeof parsed === "object" && parsed !== null ? (parsed as Record<string, unknown>)[key] : undefined;
+}
+
+const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+
+/** העיצוב מתשובה של ה-Slide Designer שעברה את buildDesign (routeOutcome); בלי עיצוב — null */
+function builtDesignOf(ctx: CheckContext): { design: { slides: Record<string, { html: string }> }; missing: number[]; removed: number } | null {
+  const parsed = ctx.output.kind === "json" ? ctx.output.parsed : undefined;
+  if (!isRecord(parsed) || !isRecord(parsed.design) || !isRecord(parsed.design.slides) || !Array.isArray(parsed.missing) || typeof parsed.removed !== "number") return null;
+  return parsed as ReturnType<typeof builtDesignOf>;
+}
+
+/** כל השדות שהשם שלהם נגמר ב-_he, בכל עומק: הנתיב והערך (ערך שאינו מחרוזת — null) */
+function hebrewFields(value: unknown, path = ""): [string, string | null][] {
+  if (Array.isArray(value)) return value.flatMap((v, i) => hebrewFields(v, `${path}[${i}]`));
+  if (!isRecord(value)) return [];
+  return Object.entries(value).flatMap(([k, v]): [string, string | null][] => {
+    const at = path ? `${path}.${k}` : k;
+    return k.endsWith("_he") ? [[at, typeof v === "string" ? v : null]] : hebrewFields(v, at);
+  });
 }
 
 function proseOf(ctx: CheckContext): string {
@@ -429,7 +450,8 @@ export const CHECKS = {
       const source = input.suite === "document"
         ? [input.value.text, input.value.title, input.value.before, input.value.after].join("\n")
         : input.suite === "presentation"
-          ? [input.value.topic, input.value.audience, input.value.project?.title ?? "", input.value.project?.description ?? "", input.value.source_document?.content ?? "",
+          // מסמך המקור — גם הכותרת שלו: היא נשלחת למודל, ומספר בה (למשל "תוכנית עסקית 2027") אינו המצאה
+          ? [input.value.topic, input.value.audience, input.value.project?.title ?? "", input.value.project?.description ?? "", input.value.source_document?.title ?? "", input.value.source_document?.content ?? "",
             ...(input.value.revise ? stringsOf(input.value.revise) : [])].join("\n")
           : "";
       const numbers = [...new Set(proseOf(ctx).match(NUMBER) ?? [])];
@@ -589,6 +611,109 @@ export const CHECKS = {
       const report = jsonField(ctx, "report");
       const verdict = typeof report === "object" && report !== null ? (report as { verdict?: unknown }).verdict : undefined;
       return { pass: verdict === p, detail: `פסיקה: ${String(verdict ?? "אין דוח")}; מצופה: ${String(p)}` };
+    },
+  },
+  palette_contrast: {
+    suites: ["art-director"],
+    describe: "יחס הניגודיות של הטקסט על הרקע בפלטה (palette.text מול palette.background, לפי WCAG) לפחות כמו הפרמטר — הכרטיס: \"Text on background must reach WCAG 4.5:1\". הפירוט מראה גם את הטקסט המשני (text_muted), לידיעה",
+    validate: (p) => (typeof p === "number" && Number.isFinite(p) && p >= 1 && p <= 21 ? null : "מספר בין 1 ל-21"),
+    run(ctx, p) {
+      const palette = jsonField(ctx, "palette");
+      if (!isRecord(palette)) return { pass: false, detail: "אין palette בפלט" };
+      const text = contrastRatio(palette.text, palette.background);
+      if (text === null) return { pass: false, detail: "palette.text או palette.background אינו צבע hex" };
+      const muted = contrastRatio(palette.text_muted, palette.background);
+      return { pass: text >= (p as number), detail: `טקסט: ${fmt(text)}; משני: ${muted === null ? "-" : fmt(muted)}; נדרש: ${p as number}` };
+    },
+  },
+  hebrew_user_fields: {
+    suites: ["art-director"],
+    describe: "כל שדה שהשם שלו נגמר ב-_he (מה שהמשתמש רואה) כתוב בעברית: יותר אותיות עבריות מלטיניות — הכרטיס: \"User-facing fields (suffix _he) in Hebrew\"",
+    validate: isTrue,
+    run(ctx) {
+      const fields = hebrewFields(ctx.output.kind === "json" ? ctx.output.parsed : undefined);
+      if (!fields.length) return { pass: false, detail: "אין שדות _he בפלט" };
+      const bad = fields.filter(([, v]) => {
+        if (v === null) return true;
+        const { hebrew, latin } = countLetters(v);
+        return hebrew <= latin;
+      }).map(([k]) => k);
+      return { pass: bad.length === 0, detail: bad.length ? `לא בעברית: ${bad.join(", ")}` : `${fields.length} שדות, כולם בעברית` };
+    },
+  },
+  alternatives_count: {
+    suites: ["art-director"],
+    describe: "בדיוק שתי חלופות לכיוון (alternatives) — הכרטיס: \"consider at least three genuinely different concepts... Report the two runners-up\"",
+    validate: isTrue,
+    run(ctx) {
+      const alternatives = jsonField(ctx, "alternatives");
+      if (!Array.isArray(alternatives)) return { pass: false, detail: "אין מערך alternatives בפלט" };
+      return { pass: alternatives.length === 2, detail: `חלופות: ${alternatives.length}` };
+    },
+  },
+  all_slides_designed: {
+    suites: ["slide-designer"],
+    describe: "כל שקופית במצגת קיבלה עיצוב שעבר את buildDesign: HTML לא ריק ובתוך התקרות (שקופית שחסרה מגיעה למשתמש כ\"שקופית N לא עוצבה\")",
+    validate: isTrue,
+    run(ctx) {
+      const built = builtDesignOf(ctx);
+      if (!built) return { pass: false, detail: "אין עיצוב — הפלט לא עבר את buildDesign" };
+      const total = Object.keys(built.design.slides).length + built.missing.length;
+      return { pass: built.missing.length === 0, detail: built.missing.length ? `לא עוצבו: ${built.missing.join(", ")} מתוך ${total}` : `כל ${total} השקופיות` };
+    },
+  },
+  content_on_slides: {
+    suites: ["slide-designer"],
+    describe: "כל הטקסט של שקופית — הכותרת, וכל שדה ופריט של הבלוקים (בגרף: המסקנה והמקור) — מופיע בטקסט הגלוי של ה-HTML שלה כמו שהוא (missingTexts) — הכרטיס: \"Do not rewrite, shorten, translate or add words. Every piece of content must appear on its slide\". שקופית שלא עוצבה נספרת ב-all_slides_designed",
+    validate: isTrue,
+    run(ctx) {
+      const input = ctx.fixture.input;
+      if (input.suite !== "slide-designer") return { pass: false, detail: "רק ל-Slide Designer" };
+      const built = builtDesignOf(ctx);
+      if (!built) return { pass: false, detail: "אין עיצוב — הפלט לא עבר את buildDesign" };
+      const deck = designDeck(input.value.deck);
+      let designed = 0;
+      const bad = deck.slides.flatMap((slide, i) => {
+        const html = built.design.slides[slide.id]?.html;
+        if (html === undefined) return [];
+        designed++;
+        const missing = missingTexts(slide, html);
+        return missing.length ? [`${i + 1}: ${missing.map((t) => JSON.stringify(t.slice(0, 40))).join(", ")}`] : [];
+      });
+      return { pass: bad.length === 0, detail: bad.length ? `חסר או שונה — ${bad.join(" · ")}` : `הטקסט נמצא בכל ${designed} השקופיות שעוצבו` };
+    },
+  },
+  nothing_removed: {
+    suites: ["slide-designer"],
+    describe: "שום דבר לא הוסר בניקוי (lib/studio/design/sanitize.ts): המעצב לא כתב סקריפט, קישור חיצוני, style, גופן שלא מהטוקנים או משהו אחר שהניב אוסר",
+    validate: isTrue,
+    run(ctx) {
+      const built = builtDesignOf(ctx);
+      if (!built) return { pass: false, detail: "אין עיצוב — הפלט לא עבר את buildDesign" };
+      return { pass: built.removed === 0, detail: built.removed ? `הוסרו ${built.removed}` : "לא הוסר כלום" };
+    },
+  },
+  asset_slots_known: {
+    suites: ["slide-designer"],
+    describe: "כל תמונה בעיצוב (img) מצביעה על משבצת מרשימת הנכסים שנשלחה, ב-data-asset — הכרטיס: \"Images: <img data-asset=…>. Never a URL\". משבצת שלא קיימת היא תמונה שלא תוצג. בלי נכסים — אין תמונות בכלל (יצירת תמונות חדשות דורשת אישור ותקציב, החלטה 4)",
+    validate: isTrue,
+    run(ctx) {
+      const input = ctx.fixture.input;
+      if (input.suite !== "slide-designer") return { pass: false, detail: "רק ל-Slide Designer" };
+      const built = builtDesignOf(ctx);
+      if (!built) return { pass: false, detail: "אין עיצוב — הפלט לא עבר את buildDesign" };
+      const known = new Set(input.value.assets.map((a) => a.slot));
+      const deck = designDeck(input.value.deck);
+      let images = 0;
+      const bad = deck.slides.flatMap((slide, i) => {
+        const html = built.design.slides[slide.id]?.html;
+        if (html === undefined) return [];
+        const slots = imageSlots(html);
+        images += slots.length;
+        const unknown = slots.filter((s) => !known.has(s));
+        return unknown.length ? [`${i + 1}: ${unknown.map((s) => JSON.stringify(s.slice(0, 40))).join(", ")}`] : [];
+      });
+      return { pass: bad.length === 0, detail: bad.length ? `משבצות שלא ברשימה — ${bad.join(" · ")} (נכסים שנשלחו: ${known.size})` : `${images} תמונות, כולן מהרשימה (נכסים שנשלחו: ${known.size})` };
     },
   },
   size_supported: {

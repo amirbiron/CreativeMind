@@ -24,7 +24,6 @@ import { DOCUMENT_BLOCKS, DOCUMENT_SYSTEM, documentPromptVersions } from "../../
 import { PRESENTATION_ROLE, PRESENTATION_SYSTEM } from "../../lib/studio/presentation-prompt.ts";
 import { STORYBOARD_ROLE, STORYBOARD_SYSTEM } from "../../lib/studio/storyboard-prompt.ts";
 import { IMAGE_ENGINEER_ROLE, IMAGE_ENGINEER_SYSTEM } from "../../lib/studio/image-prompt.ts";
-import { MAX_BULLETS_PER_SLIDE } from "../../lib/studio/presentation.ts";
 import { DOCUMENT_ACTION_IDS } from "../../lib/documents/ai-action-ids.ts";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
@@ -64,17 +63,15 @@ test("compose: שורה ריקה בין בלוקים, tail צמוד לסוף, ו
  * העוזרים הוחלפו לגמרי ב-Copilot v2 בשלב 4; מה שנשאר מהם הוא המשפט של הכלי בעמוד הבית, מילה במילה (החלטה של אמיר).
  */
 test("כרטיסי הסטודיו (שלב 5): מספריית הפרומפטים, עם השינויים שמתועדים בקוד — ולא יותר", () => {
-  // מצגות — 9.9. התקרה של הנקודות נגזרת מהקבוע של השרת והעורך, וכלל האמת של התחום בפנים. גרסה 3 (שלב 7): שני משפטים
-  // לריצות — מצגת ממסמך, וסבב תיקון — ממש לפני השורה האחרונה, ושום דבר אחר לא זז
-  assert.equal(PRESENTATION_ROLE.version, 3);
+  // מצגות — גרסה 4 (Presentation Studio V2, שלב 2א): הכרטיס המשודרג מ-Ck (deck-role-cards-v2.md, סעיף 1), עם ארבע התוספות של
+  // הפרודקשן; שתי האחרונות — מצגת ממסמך וסבב תיקון — בסוף. הבדיקה המלאה של התוספות: tests/studio/presentation.test.ts
+  assert.equal(PRESENTATION_ROLE.version, 4);
   const lines = PRESENTATION_ROLE.text.split("\n");
-  assert.match(lines.at(-3)!, /^When source_document is present/);
-  assert.match(lines.at(-2)!, /^When revise is present/);
-  assert.equal(lines.at(-1), "Never claim a file was created; the Presentation Studio renders it.");
+  assert.match(lines.at(-2)!, /^When source_document is present/);
+  assert.match(lines.at(-1)!, /^When revise is present/);
   assert.ok(PRESENTATION_ROLE.text.startsWith("# Role: Presentation Architect\n"));
-  assert.ok(PRESENTATION_ROLE.text.includes(`Up to ${MAX_BULLETS_PER_SLIDE} short bullets per slide.`));
   assert.ok(PRESENTATION_ROLE.text.includes("Data without sources in context → placeholder [נתון: ...], never invented numbers or charts."));
-  assert.doesNotMatch(PRESENTATION_ROLE.text, /visual brief|Clarify:/i, "בסכמה שלנו אין visual brief, והסטודיו לא יכול לשאול");
+  assert.ok(PRESENTATION_ROLE.text.includes("Never claim a file was created; the Presentation Studio renders it."));
 
   // לוחות סיפור — 9.8: בלי logline ובלי רשימת רצף בפלט, ו-Voice לא חל על הדיאלוג
   assert.equal(STORYBOARD_ROLE.version, 3);
@@ -114,6 +111,8 @@ const EXPECTED_TABLE: Record<string, LayerName[]> = {
   // פיצ'ר ההשראה (אמיר, 10.12.2026): מדבר עם המשתמש, ולכן שלוש השכבות — שורה חדשה גם בטבלה במפרט
   inspiration: ["base", "voice", "conversation"],
   "visual-language": ["base", "voice"],
+  // Presentation Studio V2, שלב 2ב: ה-Slide Designer — Base ו-Voice, כמו בניסוי (cards/CHANGES.md בענף claude/presentation-v2-ad-test)
+  "slide-designer": ["base", "voice"],
   "document-actions": [],
 };
 
@@ -138,7 +137,7 @@ const ROUTES = [
   { name: "עוזר הבית — פרופיל ביקורת", role: "copilot", system: homeSystemPrompt("writing", "critique"), cards: ["copilot@1", "home-focus-writing@1", "profile-critique@1"] },
   { name: "עוזר הפרויקט", role: "copilot", system: projectSystemPrompt(), cards: ["copilot@1"] },
   { name: "עוזר הפרויקט — פרופיל עבודה עמוקה", role: "copilot", system: projectSystemPrompt("deep"), cards: ["copilot@1", "profile-deep@1"] },
-  { name: "מצגות", role: "presentation", system: PRESENTATION_SYSTEM, cards: ["presentation@3"] },
+  { name: "מצגות", role: "presentation", system: PRESENTATION_SYSTEM, cards: ["presentation@4"] },
   { name: "לוחות סיפור", role: "storyboard", system: STORYBOARD_SYSTEM, cards: ["storyboard@3"] },
   { name: "מוח התמונות", role: "image", system: IMAGE_ENGINEER_SYSTEM, cards: ["image-prompt-engineer@1"] },
   { name: "פעולות העורך", role: "document-actions", system: DOCUMENT_SYSTEM, cards: ["document-editor@3"] },

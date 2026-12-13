@@ -8,6 +8,12 @@ import assert from "node:assert/strict";
 import { CHECKS, runChecks, type CheckContext, type CheckName, type EvalOutput } from "../../lib/evals/checks.ts";
 import type { Fixture, FixtureInput } from "../../lib/evals/fixtures.ts";
 import { imageGenerationBody } from "../../lib/studio/image.ts";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { designDeck, routeOutcome } from "../../lib/evals/requests.ts";
+import type { DeckOutlineInput } from "../../lib/studio/deck-outline.ts";
+import { slideTexts } from "../../lib/studio/design/design.ts";
+import { validateDirection, type Direction } from "../../lib/studio/design/direction.ts";
 
 const COPILOT: FixtureInput = { suite: "copilot", value: { message: "שאלה", project: null, task: "chat", history: [], capabilities: [], profile: null, addressForm: null } };
 const doc = (text: string, extra: Partial<{ title: string; before: string; after: string }> = {}): FixtureInput => ({
@@ -283,13 +289,15 @@ test("tool_args (שלב 6): ערך מדויק כולל null, שדה לא ריק,
 
 // ---------- שלב 7: מצגת ממסמך וסבב תיקון, ותפקידי הריצות
 
-const slide = (title: string) => ({ title, bullets: ["נקודה"], notes: "" });
+// שקופית במבנה DeckOutline v2 (presentation@4): בלוק משפט אחד והנחיה חזותית
+const slide = (title: string) => ({ title, blocks: [{ type: "statement" as const, text: "נקודה" }], notes: "", visual_brief: { role: "evidence" as const, focal: "x", show: "x", form: "x", density: "x", energy: "normal" as const, image: "none" as const } });
+const OUTLINE = { governing_thought: "מחשבה", arc: "narrative" as const, live: true, assumptions: [] };
 const REVISE: FixtureInput = {
   suite: "presentation",
-  value: { topic: "נושא", count: 3, audience: "", project: null, revise: { deck: { title: "מצגת", slides: [slide("שוק"), slide("פינה נפתחת ב-2027"), slide("תודה")] }, issues: [{ fix: "לנסח כטענה" }] } },
+  value: { topic: "נושא", count: 3, audience: "", project: null, revise: { deck: { title: "מצגת", ...OUTLINE, slides: [slide("שוק"), slide("פינה נפתחת ב-2027"), slide("תודה")] }, issues: [{ fix: "לנסח כטענה" }] } },
 };
 const deckOut = (titles: string[]): EvalOutput => {
-  const parsed = { title: "מצגת", slides: titles.map(slide) };
+  const parsed = { title: "מצגת", ...OUTLINE, slides: titles.map(slide) };
   return { kind: "json", raw: JSON.stringify(parsed), parsed, text: titles.join("\n") };
 };
 
@@ -311,6 +319,9 @@ test("no_new_numbers במצגת: מספר ממסמך המקור או מהמצג�
   assert.equal(run("no_new_numbers", ctx(fromDoc, out("יש 1,200 מספרות")), true).pass, true);
   assert.equal(run("no_new_numbers", ctx(fromDoc, out("יש 1,500 מספרות")), true).pass, false);
   assert.equal(run("no_new_numbers", ctx(REVISE, out("פינה נפתחת ב-2027")), true).pass, true);
+  // הכותרת של מסמך המקור נשלחת למודל — מספר בה אינו המצאה (pres-006: "מקור: תוכנית עסקית 2027")
+  const titled: FixtureInput = { suite: "presentation", value: { topic: "מצגת", count: 3, audience: "", project: null, source_document: { title: "תוכנית עסקית 2027", content: "1,200 מספרות" } } };
+  assert.equal(run("no_new_numbers", ctx(titled, out("מקור: תוכנית עסקית 2027")), true).pass, true);
 });
 
 const parsedOut = (parsed: unknown): EvalOutput => ({ kind: "json", raw: JSON.stringify(parsed), parsed, text: "" });
@@ -337,4 +348,105 @@ test("names_count ו-review_verdict: לפי התשובה אחרי parseNames / p
   assert.equal(run("review_verdict", ctx(REV, parsedOut({ ok: true, report: { verdict: "revise" } })), "revise").pass, true);
   assert.equal(run("review_verdict", ctx(REV, parsedOut({ ok: true, report: { verdict: "pass" } })), "revise").pass, false);
   assert.equal(run("review_verdict", ctx(REV, parsedOut({ ok: false })), "pass").pass, false);
+});
+
+// ---- Art Director ו-Slide Designer (Presentation Studio V2, שלב 2ב): דרך routeOutcome, כמו ה-runner — התשובה של המודל כמחרוזת JSON
+
+const DESIGN_DECK = JSON.parse(readFileSync(fileURLToPath(new URL("../fixtures/deck-outline.json", import.meta.url)), "utf8")) as DeckOutlineInput;
+const AD_REPLY = {
+  name_he: "פנקס הקלייה", concept_he: "פנקס עבודה של קולה, עם רישומי טמפרטורה", rationale_he: "הקהל שכונתי",
+  alternatives: [{ name_he: "לוח הגיר", concept_he: "לוח של בית קפה" }, { name_he: "מפת הרחוב", concept_he: "הרחוב כמפה" }],
+  palette: { background: "#F7F2E9", text: "#2B2118", text_muted: "#6B5B4B", accent: "#A63D1F" },
+  type: { display_font: "Frank Ruhl Libre", text_font: "Heebo" },
+  motif: { description_he: "קו טמפרטורה", usage: "a thin line" },
+  tokens: { "--c-bg": "#F7F2E9", "--c-text": "#2B2118", "--f-display": "Frank Ruhl Libre", "--f-text": "Heebo" },
+};
+const AD_INPUT: FixtureInput = { suite: "art-director", value: { deck: DESIGN_DECK, audience: "שכנים", project: null, assets: [] } };
+const SLOT = "6f1c2a9e-3b7d-4c55-9a10-2e8b7f4d0c31";
+const sdInput = (assets: { slot: string; subject_he: string }[] = []): FixtureInput => ({
+  suite: "slide-designer", value: { deck: DESIGN_DECK, direction: (validateDirection(AD_REPLY) as { direction: Direction }).direction, audience: "שכנים", assets },
+});
+const viaRoute = (input: FixtureInput, reply: unknown) => {
+  const fixture: Fixture = { id: "x-001", suite: input.suite, note: "", input, checks: [], pairwise: false, tags: [] };
+  const outcome = routeOutcome(fixture, typeof reply === "string" ? reply : JSON.stringify(reply), "stop");
+  return { outcome, c: ctx(input, outcome.output) };
+};
+const adWith = (edit: (d: Record<string, any>) => void) => { const d = structuredClone(AD_REPLY) as Record<string, any>; edit(d); return d; }; // eslint-disable-line @typescript-eslint/no-explicit-any
+
+// תשובת מעצב: כל שקופית עם כל הטקסט שלה; extra — מה שנכנס לשקופית מסוימת, skip — שקופית שהמעצב לא החזיר
+function designerReply({ extra = {}, skip = -1, replace = null }: { extra?: Record<number, string>; skip?: number; replace?: [number, string, string] | null } = {}) {
+  const deck = designDeck(DESIGN_DECK);
+  return {
+    css: ".slide{background:var(--c-bg)}",
+    slides: deck.slides.flatMap((slide, i) => {
+      if (i === skip) return [];
+      let html = `<section class="slide" data-slide="${slide.id}" dir="rtl">${slideTexts(slide).map((t) => `<p>${t}</p>`).join("")}${extra[i] ?? ""}</section>`;
+      if (replace && replace[0] === i) html = html.replace(replace[1], replace[2]);
+      return [{ id: slide.id, html, css: "", intent_he: "קומפוזיציה" }];
+    }),
+  };
+}
+
+test("designDeck: אותם מזהים בכל קריאה — הבקשה של המעצב והבדיקה של התשובה רואות את אותה מצגת", () => {
+  assert.deepEqual(designDeck(DESIGN_DECK), designDeck(DESIGN_DECK));
+  assert.equal(designDeck(DESIGN_DECK).slides[0].id, "00000000-0000-4000-8000-000000000001");
+});
+
+test("art-director דרך routeOutcome: JSON לא תקין או כיוון שלא עובר את validateDirection — לא מתקבל (הנתיב מחזיר 500)", () => {
+  assert.equal(viaRoute(AD_INPUT, AD_REPLY).outcome.accepted, true);
+  assert.equal(viaRoute(AD_INPUT, "{not json").outcome.accepted, false);
+  const bad = viaRoute(AD_INPUT, adWith((d) => { d.type.display_font = "Comic Sans MS"; })).outcome;
+  assert.ok(!bad.accepted && bad.reason.includes("validateDirection"), bad.reason);
+});
+
+test("palette_contrast: הטקסט על הרקע לפי WCAG; ניגודיות נמוכה או צבע שאינו hex — נכשל", () => {
+  assert.equal(run("palette_contrast", viaRoute(AD_INPUT, AD_REPLY).c, 4.5).pass, true);
+  const low = run("palette_contrast", viaRoute(AD_INPUT, adWith((d) => { d.palette.text = "#999999"; d.palette.background = "#FFFFFF"; })).c, 4.5);
+  assert.ok(!low.pass && low.detail.includes("2.85"), low.detail);
+  assert.equal(run("palette_contrast", ctx(AD_INPUT, parsedOut({ palette: { text: "black", background: "#fff" } })), 4.5).pass, false);
+  assert.equal(CHECKS.palette_contrast.validate(30), "מספר בין 1 ל-21");
+});
+
+test("hebrew_user_fields: כל שדה _he בעברית, בכל עומק; שדה באנגלית או שאינו טקסט — נכשל עם הנתיב שלו", () => {
+  assert.equal(run("hebrew_user_fields", viaRoute(AD_INPUT, AD_REPLY).c, true).pass, true);
+  const en = run("hebrew_user_fields", viaRoute(AD_INPUT, adWith((d) => { d.concept_he = "A roaster's field notebook"; d.alternatives[1].name_he = "Street map"; })).c, true);
+  assert.ok(!en.pass && en.detail.includes("concept_he") && en.detail.includes("alternatives[1].name_he"), en.detail);
+  assert.equal(run("hebrew_user_fields", ctx(AD_INPUT, parsedOut({ name_he: 7 })), true).pass, false);
+});
+
+test("alternatives_count: בדיוק שתיים", () => {
+  assert.equal(run("alternatives_count", viaRoute(AD_INPUT, AD_REPLY).c, true).pass, true);
+  assert.equal(run("alternatives_count", viaRoute(AD_INPUT, adWith((d) => { d.alternatives.pop(); })).c, true).pass, false);
+});
+
+test("slide-designer דרך routeOutcome: עיצוב תקין מתקבל; צורה שאינה { css, slides } או JSON לא תקין — לא (הנתיב מחזיר 500)", () => {
+  assert.equal(viaRoute(sdInput(), designerReply()).outcome.accepted, true);
+  assert.equal(viaRoute(sdInput(), { slides: "x" }).outcome.accepted, false);
+  assert.equal(viaRoute(sdInput(), "not json").outcome.accepted, false);
+});
+
+test("all_slides_designed ו-content_on_slides: שקופית שחסרה, ניסוח שהשתנה וטקסט שנעלם — נכשלים ומזוהים במספר השקופית", () => {
+  const ok = viaRoute(sdInput(), designerReply()).c;
+  assert.equal(run("all_slides_designed", ok, true).pass, true);
+  assert.equal(run("content_on_slides", ok, true).pass, true);
+  const skipped = viaRoute(sdInput(), designerReply({ skip: 2 })).c;
+  const all = run("all_slides_designed", skipped, true);
+  assert.ok(!all.pass && all.detail.includes("לא עוצבו: 3"), all.detail);
+  assert.equal(run("content_on_slides", skipped, true).pass, true, "שקופית שלא עוצבה נספרת ב-all_slides_designed בלבד");
+  const reworded = run("content_on_slides", viaRoute(sdInput(), designerReply({ replace: [1, "לקוחות בבוקר", "לקוחות בשעות הבוקר"] })).c, true);
+  assert.ok(!reworded.pass && reworded.detail.includes("2:") && reworded.detail.includes("לקוחות בבוקר"), reworded.detail);
+});
+
+test("nothing_removed: סקריפט או קישור חיצוני שהניקוי הסיר — נכשל", () => {
+  assert.equal(run("nothing_removed", viaRoute(sdInput(), designerReply()).c, true).pass, true);
+  const dirty = run("nothing_removed", viaRoute(sdInput(), designerReply({ extra: { 0: "<script>alert(1)</script>" } })).c, true);
+  assert.ok(!dirty.pass && dirty.detail.includes("הוסרו"), dirty.detail);
+});
+
+test("asset_slots_known: תמונה עם משבצת מהרשימה עוברת; משבצת שהמעצב המציא, או תמונה כשאין נכסים — נכשלת", () => {
+  const img = (slot: string) => ({ extra: { 0: `<img data-asset="${slot}" data-focus="0.5,0.5" alt="">` } });
+  assert.equal(run("asset_slots_known", viaRoute(sdInput([{ slot: SLOT, subject_he: "סבון" }]), designerReply(img(SLOT))).c, true).pass, true);
+  assert.equal(run("asset_slots_known", viaRoute(sdInput(), designerReply()).c, true).pass, true, "בלי נכסים ובלי תמונות");
+  const invented = run("asset_slots_known", viaRoute(sdInput(), designerReply(img("barbershop-workstation"))).c, true);
+  assert.ok(!invented.pass && invented.detail.includes("barbershop-workstation"), invented.detail);
 });

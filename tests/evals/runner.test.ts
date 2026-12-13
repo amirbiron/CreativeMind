@@ -43,7 +43,9 @@ let fixturesDir = "";
 let mode: "ok" | "bad-image" | "error-doc" | "truncated-doc" | "tool" | "failed" | "playbook-fail" = "ok";
 let bodies: Record<string, unknown>[] = [];
 
-const deck = { title: "השקה", slides: Array.from({ length: 6 }, (_, i) => ({ title: `אדמה ${i + 1}`, bullets: ["נקודה"], notes: "" })) };
+// מצגת במבנה DeckOutline v2 (presentation@4), שש שקופיות — מהדוגמה המשותפת (tests/fixtures/deck-outline.json)
+const outline = JSON.parse(readFileSync(fileURLToPath(new URL("../fixtures/deck-outline.json", import.meta.url)), "utf8"));
+const deck = { ...outline, title: "השקה", slides: Array.from({ length: 6 }, (_, i) => ({ ...outline.slides[0], title: `אדמה ${i + 1}` })) };
 const story = { title: "נועה", characters: "נועה", scenes: Array.from({ length: 4 }, (_, i) => ({ title: `סצנה ${i}`, description: "תחנה", dialogue: "אוי", visual: "נועה במעיל צהוב בגשם" })) };
 const IMAGE_ANSWER = 'Minimalist poster for a clothing store, plain light background, large bold Hebrew headline reading "מבצע סוף עונה" centered';
 const DOC_ANSWER = "## מה חדש ב-Taskly\n\nהשקנו תזכורות חכמות ב-Taskly: הן לומדות מתי אתם מסיימים משימות ומזכירות בזמן הנכון. זמין בתוכנית Pro (₪39 לחודש). מדריך: https://taskly.example/smart-reminders";

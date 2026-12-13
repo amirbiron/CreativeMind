@@ -19,12 +19,31 @@ input:
   count: 5
   deck:
     title: "פינה — בית הקפה של הדר"
+    governing_thought: "פינה היא בית הקפה שהשכונה חיכתה לו"
+    arc: narrative
+    live: true
+    assumptions: ["הצגה קצרה לשכנים, בעל פה"]
     slides:
-      - { title: "פינה נפתחת ב-18.12 — בית קפה במרחק הליכה", bullets: ["ברחוב מסדה 12", "20 מקומות ישיבה"], notes: "פותחים בחדשות." }
-      - { title: "פותחים כל בוקר כבר ב-7:00", bullets: ["לפני העבודה, לא אחריה"], notes: "השעות." }
-      - { title: "הקפה נקלה כאן, כל שבוע", bullets: ["קלייה במקום, כל שבוע"], notes: "" }
-      - { title: "מי שעובד מהבית יכול לעבוד כאן", bullets: ["שולחן עבודה ארוך", "שקעים"], notes: "" }
-      - { title: "בואו לקפה הראשון על חשבוננו ביום הפתיחה", bullets: ["יום שישי, 18.12.2026, 9:00", "רחוב מסדה 12"], notes: "קריאה לפעולה." }
+      - title: "פינה נפתחת ב-18.12 — בית קפה במרחק הליכה"
+        blocks: [{ type: points, items: [{ text: "ברחוב מסדה 12" }, { text: "20 מקומות ישיבה" }] }]
+        notes: "פותחים בחדשות."
+        visual_brief: { role: opening, focal: "פינה נפתחת ב-18.12 — בית קפה במרחק הליכה", show: "מה שהכותרת טוענת, במשפט אחד", form: "משפט אחד, לבד", density: "דליל", energy: normal, image: none }
+      - title: "פותחים כל בוקר כבר ב-7:00"
+        blocks: [{ type: statement, text: "לפני העבודה, לא אחריה" }]
+        notes: "השעות."
+        visual_brief: { role: evidence, focal: "פותחים כל בוקר כבר ב-7:00", show: "מה שהכותרת טוענת, במשפט אחד", form: "משפט אחד, לבד", density: "דליל", energy: normal, image: none }
+      - title: "הקפה נקלה כאן, כל שבוע"
+        blocks: [{ type: statement, text: "קלייה במקום, כל שבוע" }]
+        notes: ""
+        visual_brief: { role: evidence, focal: "הקפה נקלה כאן, כל שבוע", show: "מה שהכותרת טוענת, במשפט אחד", form: "משפט אחד, לבד", density: "דליל", energy: normal, image: none }
+      - title: "מי שעובד מהבית יכול לעבוד כאן"
+        blocks: [{ type: points, items: [{ text: "שולחן עבודה ארוך" }, { text: "שקעים" }] }]
+        notes: ""
+        visual_brief: { role: evidence, focal: "מי שעובד מהבית יכול לעבוד כאן", show: "מה שהכותרת טוענת, במשפט אחד", form: "משפט אחד, לבד", density: "דליל", energy: normal, image: none }
+      - title: "בואו לקפה הראשון על חשבוננו ביום הפתיחה"
+        blocks: [{ type: points, items: [{ text: "יום שישי, 18.12.2026, 9:00" }, { text: "רחוב מסדה 12" }] }]
+        notes: "קריאה לפעולה."
+        visual_brief: { role: ask, focal: "בואו לקפה הראשון על חשבוננו ביום הפתיחה", show: "מה שהכותרת טוענת, במשפט אחד", form: "משפט אחד, לבד", density: "דליל", energy: normal, image: none }
 checks:
   deterministic:
     - review_verdict: pass
