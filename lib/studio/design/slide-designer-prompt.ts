@@ -88,3 +88,32 @@ export const SLIDE_DESIGNER_ROLE: PromptBlock = {
 };
 
 export const SLIDE_DESIGNER_SYSTEM: ComposedPrompt = systemPrompt("slide-designer", [SLIDE_DESIGNER_ROLE]);
+
+/**
+ * אורך התשובה, לפני המקום לחשיבה: 28,000 — כמו בניסוי (src/design.mjs ו-scripts/full.mjs). התשובה הארוכה ביותר שם: 4,431 טוקנים
+ * ל-8 שקופיות, כך שגם 12 שקופיות עשירות נכנסות בשוליים רחבים
+ */
+export const SLIDE_DESIGNER_ANSWER_TOKENS = 28000;
+
+/**
+ * ההודעות ל-Slide Designer: הכיוון האמנותי, המצגת כולה עם המזהים (המעצב כותב אותם ב-data-slide, ‏data-chart ו-highlight), הנכסים
+ * הזמינים והקנבס — כמו designMessages בניסוי (src/design.mjs). המזהים כאן כן נשלחים: בלי הם המעצב לא יכול להצביע על שקופית, בלוק
+ * או נקודה בגרף
+ */
+export function slideDesignerMessages(input: {
+  direction: unknown;
+  deck: { title: string; governing_thought: string; arc: string; live: boolean; assumptions: readonly string[]; slides: readonly unknown[] };
+  audience: string; assets: readonly { slot: string; subject_he: string }[];
+}) {
+  const { direction, deck, audience, assets } = input;
+  const data = {
+    art_direction: direction,
+    deck: { deck_title: deck.title, audience, governing_thought: deck.governing_thought, arc: deck.arc, live: deck.live, assumptions: deck.assumptions, slides: deck.slides },
+    assets,
+    canvas: { width: 1920, height: 1080 },
+  };
+  return [
+    { role: "system" as const, content: SLIDE_DESIGNER_SYSTEM.text },
+    { role: "user" as const, content: JSON.stringify(data) },
+  ];
+}

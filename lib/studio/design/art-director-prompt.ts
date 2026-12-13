@@ -1,4 +1,5 @@
 import type { ComposedPrompt, PromptBlock } from "../../prompts/compose.ts";
+import type { ProjectForModel } from "../../projects/context.ts";
 import { systemPrompt } from "../../prompts/roles.ts";
 
 /**
@@ -91,3 +92,32 @@ export const ART_DIRECTOR_ROLE: PromptBlock = {
 };
 
 export const ART_DIRECTOR_SYSTEM: ComposedPrompt = systemPrompt("visual-language", [ART_DIRECTOR_ROLE]);
+
+/** אורך התשובה, לפני המקום לחשיבה ש-textRequest מוסיף: 5,000 — כמו בניסוי (התשובה הארוכה ביותר שם: 2,087 טוקנים) */
+export const ART_DIRECTOR_ANSWER_TOKENS = 5000;
+
+/** נכס שזמין בפועל (החלטה 4): תמונה מהפרויקט. slot — המזהה שלה, שהמעצב כותב ב-data-asset; subject_he — התיאור שלה */
+export type DesignAsset = { slot: string; subject_he: string };
+
+/**
+ * ההודעות ל-Art Director: הבקשה כנתונים בהודעת המשתמש, ב-JSON — כמו בניסוי (artDirectorInput ב-src/decks.mjs), עם ההקשר של הפרודקשן:
+ * הבריף של הפרויקט (project, כמו ב-Architect) במקום מסמך המותג של הניסוי, ותמונות הפרויקט כנכסים הזמינים (assets). השקופיות — הכותרת
+ * וההנחיה החזותית בלבד: ה-Art Director מעצב את המערכת, לא את השקופיות
+ */
+export function artDirectorMessages(input: {
+  deck: { title: string; governing_thought: string; live: boolean; slides: readonly { title: string; visual_brief: unknown }[] };
+  audience: string; project: ProjectForModel | null; assets: readonly DesignAsset[]; fonts: readonly unknown[];
+}) {
+  const { deck, audience, project, assets, fonts } = input;
+  const data = {
+    project_brief: { deck_title: deck.title, audience, live: deck.live, ...(project ? { project } : {}) },
+    governing_thought: deck.governing_thought,
+    slides: deck.slides.map((s, i) => ({ order: i + 1, title: s.title, visual_brief: s.visual_brief })),
+    ...(assets.length ? { assets } : {}),
+    allowed_fonts: fonts, canvas: "1920x1080",
+  };
+  return [
+    { role: "system" as const, content: ART_DIRECTOR_SYSTEM.text },
+    { role: "user" as const, content: JSON.stringify(data) },
+  ];
+}

@@ -1,6 +1,7 @@
 import { slideContentHash } from "../deck-outline-hash.ts";
 import type { DeckOutline } from "../deck-outline.ts";
-import { directionHash, validateDirection, type Direction } from "./direction.ts";
+import { directionHash, validateDirection } from "./direction.ts";
+import type { DeckDesign, Direction, SlideDesign } from "./types.ts";
 import { domWindow, sanitizeCss, sanitizeHtml } from "./sanitize.ts";
 
 /**
@@ -16,8 +17,7 @@ import { domWindow, sanitizeCss, sanitizeHtml } from "./sanitize.ts";
 
 export const DESIGN_LIMITS = { sharedCssChars: 20_000, slideHtmlChars: 10_000, slideCssChars: 10_000, intentChars: 300 } as const;
 
-export type SlideDesign = { html: string; css: string; content_hash: string; intent_he?: string };
-export type DeckDesign = { v: 1; direction: Direction; direction_hash: string; css: string; slides: Record<string, SlideDesign> };
+export type { DeckDesign, SlideDesign } from "./types.ts";
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const HASH = /^[0-9a-f]{64}$/;

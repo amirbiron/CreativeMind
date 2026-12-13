@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { canonicalJson } from "../../provenance/manifest.ts";
 import { FONT_FAMILIES } from "./fonts.ts";
 import { sanitizeTokens } from "./sanitize.ts";
+import type { Direction } from "./types.ts";
 
 /**
  * הכיוון האמנותי שה-Art Director מחזיר (Presentation Studio V2, שלב 2ב; הסכמה ב-"## Output" של הכרטיס, art-director-prompt.ts) — הבדיקה
@@ -12,13 +13,7 @@ import { sanitizeTokens } from "./sanitize.ts";
  * טווח הקומפוזיציות — הם הנחיה למעצב, ונשמרים כמו שהם, תחת תקרת אורך לכל הכיוון.
  */
 
-export type Direction = Record<string, unknown> & {
-  name_he: string;
-  concept_he: string;
-  palette: Record<string, string>;
-  type: Record<string, unknown> & { display_font: string; text_font: string };
-  tokens: Record<string, string>;
-};
+export type { Direction } from "./types.ts";
 
 /** תקרת האורך של הכיוון כולו, כ-JSON. התשובה הארוכה ביותר של ה-Art Director בניסוי: 2,087 טוקנים (בית הקפה); בערך פי 4 */
 export const MAX_DIRECTION_CHARS = 30_000;

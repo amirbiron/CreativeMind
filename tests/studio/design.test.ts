@@ -1,0 +1,123 @@
+/*
+ * בדיקות לכיוון האמנותי (lib/studio/design/direction.ts) ולעיצוב שנשמר (lib/studio/design/design.ts): מה עובר ומה נדחה, הניקוי של
+ * פלט המעצב, וניקוי חוזר של מה שהדפדפן שולח בשמירה.
+ *     npm test        (או: node --test tests/studio/design.test.ts)
+ */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { withOutlineIds, type DeckOutlineInput } from "../../lib/studio/deck-outline.ts";
+import { slideContentHash } from "../../lib/studio/deck-outline-hash.ts";
+import { directionHash, validateDirection, type Direction } from "../../lib/studio/design/direction.ts";
+import { DESIGN_LIMITS, buildDesign, validateStoredDesign } from "../../lib/studio/design/design.ts";
+
+const root = fileURLToPath(new URL("../..", import.meta.url));
+const deck = withOutlineIds(JSON.parse(readFileSync(root + "tests/fixtures/deck-outline.json", "utf8")) as DeckOutlineInput);
+// כיוון אמנותי בצורה של הכרטיס (art-director@1), עם השדות שהקוד נשען עליהם
+const DIRECTION = {
+  name_he: "פנקס הקלייה", concept_he: "פנקס עבודה של קולה, עם רישומי טמפרטורה", rationale_he: "הקהל שכונתי",
+  alternatives: [{ name_he: "א", concept_he: "א" }, { name_he: "ב", concept_he: "ב" }],
+  palette: { background: "#F7F2E9", text: "#2B2118", text_muted: "#6B5B4B", accent: "#A63D1F" },
+  type: { display_font: "Frank Ruhl Libre", text_font: "Heebo", scale: { display: 120, title: 64, body: 34, caption: 24 } },
+  tokens: { "--c-bg": "#F7F2E9", "--c-text": "#2B2118", "--c-accent": "#A63D1F", "--f-display": "Frank Ruhl Libre", "--f-text": "Heebo" },
+};
+const changed = (edit: (d: Record<string, any>) => void) => { const d = structuredClone(DIRECTION) as Record<string, any>; edit(d); return d; }; // eslint-disable-line @typescript-eslint/no-explicit-any
+
+test("validateDirection: כיוון תקין עובר, והשדות התיאוריים נשמרים כמו שהם", () => {
+  const r = validateDirection(DIRECTION);
+  assert.equal(r.ok, true);
+  assert.ok(r.ok && r.direction.rationale_he === "הקהל שכונתי" && Array.isArray(r.direction.alternatives));
+});
+
+test("validateDirection: טוקן שלא עובר את הניקוי מוסר, עם הערה; הכיוון עדיין תקין", () => {
+  const r = validateDirection(changed((d) => { d.tokens["--c-x"] = "red;}body{display:none"; d.tokens["--f-display"] = "Comic Sans"; }));
+  assert.ok(r.ok, JSON.stringify(r));
+  assert.ok(r.ok && !("--c-x" in r.direction.tokens) && !("--f-display" in r.direction.tokens) && r.direction.tokens["--f-text"] === "Heebo");
+  assert.ok(r.ok && r.warnings.length === 1 && r.warnings[0].includes("2"));
+});
+
+test("validateDirection: גופן מחוץ לרשימה, צבע שאינו hex, שדה חסר או ענק — נדחים, וטיפוס אחר לא זורק", () => {
+  const bad = (d: unknown, what: RegExp) => { const r = validateDirection(d); assert.ok(!r.ok && r.problems.some((p) => what.test(p)), JSON.stringify(r)); };
+  bad(changed((d) => { d.type.display_font = "Comic Sans MS"; }), /type\.display_font/);
+  bad(changed((d) => { d.type.text_font = ["Heebo"]; }), /type\.text_font/);
+  bad(changed((d) => { d.palette.accent = "red"; }), /palette\.accent/);
+  bad(changed((d) => { d.palette.surface = "url(x)"; }), /palette\.surface/);
+  bad(changed((d) => { delete d.name_he; }), /name_he/);
+  bad(changed((d) => { d.tokens = { bad: "#000" }; }), /tokens/);
+  bad(changed((d) => { d.motif = "א".repeat(40_000); }), /characters, at most/);
+  bad(null, /expected an object/);
+  bad([], /expected an object/);
+});
+
+test("directionHash: אותו כיוון — אותו hash, בלי תלות בסדר המפתחות; שינוי — hash אחר", () => {
+  const a = (validateDirection(DIRECTION) as { direction: Direction }).direction;
+  const reordered = Object.fromEntries(Object.entries(a).reverse()) as Direction;
+  assert.equal(directionHash(reordered), directionHash(a));
+  assert.notEqual(directionHash({ ...a, name_he: "אחר" }), directionHash(a));
+});
+
+const direction = (validateDirection(DIRECTION) as { direction: Direction }).direction;
+const [s1, s2, s3] = deck.slides;
+const designerOutput = () => ({
+  css: ".slide{background:var(--c-bg)} .t{font-family:var(--f-display)}",
+  slides: [
+    { id: s1.id, html: `<section class="slide s-open" data-slide="${s1.id}" dir="rtl"><h1 class="t">${s1.title}</h1><script>alert(1)</script></section>`, css: ".s-open .t{color:red} .t{background:url(http://evil/x)}", intent_he: "כותרת לבד" },
+    { id: s2.id, html: `<section class="slide" data-slide="${s2.id}" dir="rtl"><p>נתון</p></section>`, css: "" },
+    { id: "לא-במצגת", html: "<section>x</section>", css: "" },
+  ],
+});
+
+test("buildDesign: HTML ו-CSS עוברים ניקוי, CSS של שקופית מוצמד לשקופית, ושקופית שלא במצגת לא נשמרת", () => {
+  const { design, warnings } = buildDesign(designerOutput(), deck, direction);
+  const one = design.slides[s1.id];
+  assert.ok(!one.html.includes("script") && one.html.includes(s1.title), one.html);
+  assert.match(one.css, new RegExp(`section\\[data-slide="${s1.id}"\\]\\.s-open \\.t\\{color:red\\}`), "s-open הוא ה-section עצמו");
+  assert.doesNotMatch(one.css, /url\(/);
+  assert.equal(one.intent_he, "כותרת לבד");
+  assert.deepEqual(Object.keys(design.slides).sort(), [s1.id, s2.id].sort());
+  assert.equal(design.slides[s1.id].content_hash, slideContentHash(s1));
+  assert.equal(design.direction_hash, directionHash(direction));
+  assert.ok(warnings.some((w) => w === "שקופית 3 לא עוצבה."), JSON.stringify(warnings));
+  assert.ok(warnings.some((w) => /הוסרו/.test(w)), "מה שהוסר בניקוי מדווח");
+  void s3;
+});
+
+test("buildDesign: שקופית שחורגת מהתקרה לא נשמרת ומדווחת; פלט שאינו { css, slides } זורק", () => {
+  const out = designerOutput();
+  out.slides[1].html = `<section data-slide="${s2.id}">${"א".repeat(DESIGN_LIMITS.slideHtmlChars)}</section>`;
+  const { design, warnings } = buildDesign(out, deck, direction);
+  assert.ok(!(s2.id in design.slides) && warnings.some((w) => /שקופיות 2, 3 לא עוצבו/.test(w)), JSON.stringify(warnings));
+  assert.throws(() => buildDesign({ slides: [] }, deck, direction), /invalid design/);
+  assert.throws(() => buildDesign("טקסט", deck, direction), /invalid design/);
+});
+
+test("validateStoredDesign: עיצוב שנבנה בשרת חוזר בדיוק כמו שהוא (ניקוי חוזר לא משנה פלט נקי)", () => {
+  const { design } = buildDesign(designerOutput(), deck, direction);
+  assert.deepEqual(validateStoredDesign(structuredClone(design), deck.slides.map((s) => s.id)), design);
+});
+
+test("validateStoredDesign: מה שהדפדפן שינה — סקריפט, שקופית זרה, hash של כיוון — לא עובר כמו שהוא", () => {
+  const { design } = buildDesign(designerOutput(), deck, direction);
+  const tampered = structuredClone(design) as unknown as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+  tampered.slides[s1.id].html += "<img src=x onerror=alert(1)><script>alert(2)</script>";
+  tampered.slides[s1.id].css += " .x{background:url(http://evil)}";
+  tampered.slides["99999999-9999-4999-8999-999999999999"] = { html: "<p>זר</p>", css: "", content_hash: "a".repeat(64) };
+  tampered.direction_hash = "b".repeat(64);
+  const out = validateStoredDesign(tampered, deck.slides.map((s) => s.id));
+  assert.ok(out, "הצורה תקינה — העיצוב נשמר אחרי ניקוי");
+  assert.ok(out && !/onerror|script|evil/.test(out.slides[s1.id].html + out.slides[s1.id].css), JSON.stringify(out?.slides[s1.id]));
+  assert.ok(out && !("99999999-9999-4999-8999-999999999999" in out.slides), "שקופית שלא במצגת לא נשמרת");
+  assert.equal(out?.direction_hash, directionHash(direction), "ה-hash של הכיוון מחושב בשרת, לא נלקח מהדפדפן");
+});
+
+test("validateStoredDesign: צורה לא תקינה — null (השמירה נדחית)", () => {
+  const { design } = buildDesign(designerOutput(), deck, direction);
+  const ids = deck.slides.map((s) => s.id);
+  const bad = (edit: (d: Record<string, any>) => void) => { const d = structuredClone(design) as unknown as Record<string, any>; edit(d); return validateStoredDesign(d, ids); }; // eslint-disable-line @typescript-eslint/no-explicit-any
+  assert.equal(bad((d) => { d.v = 2; }), null, "גרסה לא מוכרת");
+  assert.equal(bad((d) => { d.slides[s1.id].content_hash = "x"; }), null, "content_hash לא תקין");
+  assert.equal(bad((d) => { d.direction.type.display_font = "Comic Sans MS"; }), null, "כיוון לא תקין");
+  assert.equal(bad((d) => { d.slides[s1.id].html = "א".repeat(DESIGN_LIMITS.slideHtmlChars + 1); }), null, "HTML ארוך מהתקרה");
+  assert.equal(validateStoredDesign(null, ids), null);
+});
