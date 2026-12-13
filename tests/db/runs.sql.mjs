@@ -207,8 +207,10 @@ const run2 = await asA(() => create(p2));
     "another user cannot finish the fix step — nothing changes, and the presentation keeps its title");
   // D6: base — המצגת כפי שהשלב קרא אותה; זהה למה שבמסד, ולכן העדכון עובר
   await asA(() => finish(fx.step.id, { artifact: { type: "presentation", id: created, title: "גרסה 2", slides: [{ title: "ב", bullets: [], notes: "" }], base: { title: "גרסה 1", slides: [] } } }));
-  const deck = await one("select title, jsonb_array_length(slides) as n from public.presentations where id=$1", [created]);
+  const deck = await one("select title, jsonb_array_length(slides) as n, revision from public.presentations where id=$1", [created]);
   ok(deck.title === "גרסה 2" && deck.n === 1 && (await one("select count(*)::int as n from public.presentations")).n === before, "read back: the fix updated the same presentation, and no new one was created");
+  // מונה השמירות (Presentation Studio V2, שלב 1): התיקון הוא שמירה, ולכן עורך שפתוח על גרסה 1 יקבל התנגשות ולא ידרוס אותו
+  ok(deck.revision === 2, `read back: the fix moved the presentation's revision from 1 to 2 (${deck.revision})`);
   ok((await stepRow(run3, "fix")).artifact_id === created, "the fix step records the presentation it updated");
   ok(sameJson((await one("select source_manifest from public.presentations where id=$1", [created])).source_manifest, manifest),
     "D3 read back: the fix (an update) kept the manifest saved at creation");
@@ -240,9 +242,10 @@ const run2 = await asA(() => create(p2));
     const { run, deck, fx } = await setup();
     await asA(() => db.query("update public.presentations set title = 'עריכה ידנית' where id = $1", [deck]));
     const r = await asA(() => finish(fx.step.id, { cost: 2500, output: { fixed: 1 }, artifact: { type: "presentation", id: deck, title: "גרסה 2", slides: [], base } }));
-    const after = await one("select title, jsonb_array_length(slides) as n from public.presentations where id=$1", [deck]);
+    const after = await one("select title, jsonb_array_length(slides) as n, revision from public.presentations where id=$1", [deck]);
     const fix = await stepRow(run, "fix"); const r2 = await stepRow(run, "review_2");
     ok(r === true && after.title === "עריכה ידנית" && after.n === 1, "D6: the presentation changed while the fix ran — the update is refused, and the user's edit stays");
+    ok(after.revision === 1, `D6: a refused fix does not move the revision (${after.revision})`);
     ok(fix.status === "skipped" && fix.error_code === "deck_changed" && fix.artifact_id === null && Number(fix.cost_micros) === 2500,
       `D6: the fix step is skipped with deck_changed, and its cost is still recorded (${fix.status}/${fix.error_code}/${fix.cost_micros})`);
     ok(r2.status === "skipped" && r2.error_code === "deck_changed" && (await runRow(run)).status === "succeeded", "D6: the second review is skipped too, and the run finishes");

@@ -1,12 +1,13 @@
 "use client";
 import {Suspense,useEffect,useRef,useState} from "react";
 import {useSearchParams} from "next/navigation";
-import {Download, FilePlus2, Plus, Save, Sparkles, Trash2} from "lucide-react";
+import {Download, FilePlus2, Plus, Save, Sparkles, Trash2, TriangleAlert} from "lucide-react";
 import {AiWarnings, Loading, Notice, PageIntro, Spinner, StudioHeader, warningsFrom} from "@/components/ui";
 import {useProposalPrefill} from "@/components/studio/useProposalPrefill";
 import {MAX_BULLETS_PER_SLIDE, bulletsFromText, withSlideIds, type Deck, type DeckInput, type Slide} from "@/lib/studio/presentation";
-// מצגת שמורה כפי שהיא מגיעה מהשרת — מצגות מלפני D1 בלי מזהי שקופיות; העורך מצמיד אותם כשהיא נפתחת (openSaved)
-type Saved=DeckInput&{id:string;theme:string;project_id:string|null};
+// מצגת שמורה כפי שהיא מגיעה מהשרת — מצגות מלפני D1 בלי מזהי שקופיות; העורך מצמיד אותם כשהיא נפתחת (openSaved).
+// revision — מונה השמירות; נשלח בחזרה בשמירה הבאה, כדי שעותק ישן לא ידרוס מצגת שנשמרה אחריו (save_presentation)
+type Saved=DeckInput&{id:string;theme:string;project_id:string|null;revision:number};
 // שקופית חדשה שנוצרת בעורך מקבלת מזהה כבר כאן (D1); השרת מקבל אותו בשמירה, כי הוא תקין
 const newSlide=(title:string):Slide=>({id:crypto.randomUUID(),title,bullets:[],notes:""});
 const newDeck=():Deck=>({title:"מצגת חדשה",slides:[newSlide("שקופית ראשונה")]});
@@ -18,6 +19,9 @@ function PresentationsStudio(){
  // מה שנשלח למודל כהקשר כשהמצגת נוצרה (D3) — נשלח בשמירה הראשונה אחרי היצירה, ומתאפס אחריה: עדכון בלי יצירה חדשה לא נוגע בו.
  // מתאפס גם כשנטענת מצגת אחרת או חדשה, כדי שלא יישמר עם מצגת שלא נוצרה ממנו
  const [manifest,setManifest]=useState<unknown>(null);
+ // מונה השמירות של המצגת הפתוחה (null — מצגת שעוד לא נשמרה), והמונה העדכני שהשרת החזיר ב-409: כל עוד הוא לא null מוצגת ההתנגשות,
+ // והמשתמש בוחר בין טעינת השמורה לבין שמירת העותק שלו בכל זאת. בלי היסטוריית גרסאות למצגות, באחת מהן עותק אחד נמחק
+ const [revision,setRevision]=useState<number|null>(null);const [conflict,setConflict]=useState<number|null>(null);
  // פתיחה מהצעה של העוזר (?proposal=): הנושא, מספר השקופיות, הקהל והפרויקט של השיחה נכנסים לטופס; "יצירה" נשארת לחיצה שלכם
  // prefilling — המילוי בדרך: השדות שהוא כותב אליהם, בחירת מצגת שמורה והפרויקט נעולים עד שהוא מסתיים
  const prefilling=useProposalPrefill("presentations",(p,project)=>{setTopic(p.topic);setCount(p.count);setAudience(p.audience);if(project)setProjectId(project);setMessage("הטופס מולא מההצעה של העוזר. בדקו את הפרטים ולחצו על יצירה.");},setMessage);
@@ -26,8 +30,16 @@ function PresentationsStudio(){
  const openId=useSearchParams().get("id");const opened=useRef<string|null>(null);const [listLoaded,setListLoaded]=useState(false);
  useEffect(()=>{if(!openId||!listLoaded||opened.current===openId)return;opened.current=openId;const s=saved.find(x=>x.id===openId);if(s)openSaved(s);else setMessage("המצגת מהקישור לא נמצאה ברשימת המצגות השמורות.");},[openId,listLoaded,saved]);
  const slide=deck.slides[index];const colors=themes[theme]||themes.light;
- async function refresh(){const res=await fetch("/api/presentations");const d=await res.json();if(!res.ok)throw Error(d.error);setSaved(d.presentations);setListLoaded(true);}
- function openSaved(s:Saved){setWarnings([]);setManifest(null);setDeck(withSlideIds({title:s.title,slides:s.slides}));setTheme(s.theme);setProjectId(s.project_id||"");setId(s.id);setIndex(0);}
+ async function refresh():Promise<Saved[]>{const res=await fetch("/api/presentations");const d=await res.json();if(!res.ok)throw Error(d.error);setSaved(d.presentations);setListLoaded(true);return d.presentations;}
+ function openSaved(s:Saved){setWarnings([]);setManifest(null);setConflict(null);setDeck(withSlideIds({title:s.title,slides:s.slides}));setTheme(s.theme);setProjectId(s.project_id||"");setId(s.id);setRevision(s.revision);setIndex(0);}
+ // שמירה. מצגת קיימת נשלחת עם מונה השמירות שהעורך מחזיק; 409 — היא נשמרה במקום אחר (לשונית, מכשיר או ריצה) אחרי שנפתחה כאן.
+ // base — רק ב"שמירת העותק שלי בכל זאת": המונה העדכני מה-409, כך שהשמירה עוברת. אם שוב נשמרה בינתיים — שוב 409
+ async function save(base?:number){const res=await fetch("/api/presentations",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"save",id,deck,theme,projectId,...(id?{baseRevision:base??revision}:{}),...(manifest?{manifest}:{})})});const d=await res.json();
+  if(res.status===409&&d.code==="conflict"&&Number.isInteger(d.revision)){setConflict(d.revision);return;}
+  if(!res.ok)throw Error(d.error);
+  setConflict(null);setManifest(null);setId(d.presentation.id);setRevision(Number.isInteger(d.presentation.revision)?d.presentation.revision:null);await refresh();setMessage("המצגת נשמרה");}
+ // "טעינת הגרסה השמורה" אחרי התנגשות: השינויים שכאן נמחקים, והעורך מקבל את מה שבמסד (כולל המונה העדכני)
+ async function loadSaved(){const list=await refresh();const s=list.find(x=>x.id===id);if(!s){setConflict(null);setMessage("המצגת לא נמצאה ברשימת המצגות השמורות.");return;}openSaved(s);setMessage("נטענה הגרסה השמורה");}
  useEffect(()=>{refresh().catch(e=>setMessage(e.message));fetch("/api/projects").then(r=>r.json()).then(d=>setProjects(d.projects||[])).catch(()=>{});},[]);
  async function run(fn:()=>Promise<void>){setBusy(true);setMessage("");try{await fn();}catch(e){setMessage(e instanceof Error?e.message:"שגיאה");}finally{setBusy(false);}}
  async function request(body:object){const res=await fetch("/api/presentations",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const d=await res.json();if(!res.ok)throw Error(d.error);return d;}
@@ -37,7 +49,7 @@ function PresentationsStudio(){
  <StudioHeader/>
  <main className="mx-auto max-w-7xl px-4 py-10 md:px-8 md:py-12">
  <PageIntro title="סטודיו המצגות" description="נושא וקהל יעד, והעוזר בונה שלד של מצגת שאפשר לערוך ולייצא."/>
- <form onSubmit={e=>{e.preventDefault();void run(async()=>{setWarnings([]);const d=await request({action:"generate",topic,audience,count,projectId});setDeck(withSlideIds(d.deck));setManifest(d.manifest??null);setWarnings(warningsFrom(d.warnings));setIndex(0);setId("");});}} className="mk-panel space-y-4 p-4 md:p-5">
+ <form onSubmit={e=>{e.preventDefault();void run(async()=>{setWarnings([]);const d=await request({action:"generate",topic,audience,count,projectId});setDeck(withSlideIds(d.deck));setManifest(d.manifest??null);setWarnings(warningsFrom(d.warnings));setIndex(0);setId("");setRevision(null);setConflict(null);});}} className="mk-panel space-y-4 p-4 md:p-5">
   <label className="block"><span className="mk-label">נושא המצגת</span><textarea required disabled={prefilling} maxLength={3000} value={topic} onChange={e=>setTopic(e.target.value)} placeholder="נושא המצגת" aria-label="נושא המצגת" className="mk-input min-h-24"/></label>
   <div className="flex flex-wrap items-end gap-3">
    <label className="block min-w-[200px] flex-1"><span className="mk-label">קהל יעד</span><input disabled={prefilling} value={audience} onChange={e=>setAudience(e.target.value)} placeholder="קהל יעד" aria-label="קהל יעד" className="mk-input"/></label>
@@ -47,17 +59,25 @@ function PresentationsStudio(){
  </form>
  {prefilling&&<Notice className="mt-4">ממלאים את הטופס מההצעה של העוזר...</Notice>}
  {message&&<Notice className="mt-4">{message}</Notice>}
+ {conflict!==null&&<div role="alert" className="mk-pop mt-4 rounded-xl border border-mk-accent/30 bg-mk-accent/10 p-4">
+  <p className="flex items-center gap-2 text-sm font-semibold text-mk-accent-ink"><TriangleAlert size={16} aria-hidden/>המצגת נשמרה במקום אחר אחרי שנפתחה כאן — בלשונית אחרת, במכשיר אחר או בריצה</p>
+  <p className="mt-1 text-sm text-mk-fg-body">כדי שאף שינוי לא יידרס בשקט, השמירה נעצרה. טעינת הגרסה השמורה מוחקת את השינויים שכאן; שמירת העותק שלכם מוחקת את מה שנשמר במקום האחר.</p>
+  <div className="mt-3 flex flex-wrap gap-2">
+   <button type="button" disabled={busy} onClick={()=>run(loadSaved)} className="mk-btn mk-btn-secondary mk-btn-sm">טעינת הגרסה השמורה</button>
+   <button type="button" disabled={busy} onClick={()=>run(()=>save(conflict))} className="mk-btn mk-btn-primary mk-btn-sm">שמירת העותק שלי בכל זאת</button>
+  </div>
+ </div>}
  <AiWarnings warnings={warnings} className="mt-4"/>
 
  <div className="mk-card my-5 flex flex-wrap items-center gap-2 p-3">
   <select aria-label="מצגות שמורות" disabled={prefilling} value={id} onChange={e=>{const s=saved.find(x=>x.id===e.target.value);if(s)openSaved(s);}} className="mk-input w-auto min-w-[170px]"><option value="">מצגות שמורות</option>{saved.map(s=><option key={s.id} value={s.id}>{s.title}</option>)}</select>
-  <button disabled={busy} onClick={()=>{setWarnings([]);setManifest(null);setId("");setDeck(newDeck());setIndex(0);}} className="mk-btn mk-btn-ghost"><FilePlus2 size={15}/>מצגת חדשה</button>
+  <button disabled={busy} onClick={()=>{setWarnings([]);setManifest(null);setId("");setRevision(null);setConflict(null);setDeck(newDeck());setIndex(0);}} className="mk-btn mk-btn-ghost"><FilePlus2 size={15}/>מצגת חדשה</button>
   <span className="mx-1 hidden h-6 w-px bg-mk-border sm:block" aria-hidden/>
   <select aria-label="פרויקט" disabled={prefilling} value={projectId} onChange={e=>setProjectId(e.target.value)} className="mk-input w-auto min-w-[150px]"><option value="">ללא פרויקט</option>{projects.map(p=><option key={p.id} value={p.id}>{p.title}</option>)}</select>
   <select aria-label="ערכת עיצוב" value={theme} onChange={e=>setTheme(e.target.value)} className="mk-input w-auto min-w-[110px]"><option value="light">בהיר</option><option value="dark">כהה</option><option value="warm">חם</option></select>
   <div className="ms-auto flex flex-wrap gap-2">
    <button disabled={busy} onClick={()=>run(exportDeck)} className="mk-btn mk-btn-secondary"><Download size={15}/>ייצוא PowerPoint</button>
-   <button disabled={busy} onClick={()=>run(async()=>{const d=await request({action:"save",id,deck,theme,projectId,...(manifest?{manifest}:{})});setManifest(null);setId(d.presentation.id);await refresh();setMessage("המצגת נשמרה");})} className="mk-btn mk-btn-primary"><Save size={15}/>שמירה</button>
+   <button disabled={busy} onClick={()=>run(()=>save())} className="mk-btn mk-btn-primary"><Save size={15}/>שמירה</button>
   </div>
  </div>
 

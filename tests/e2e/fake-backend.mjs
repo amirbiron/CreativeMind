@@ -366,6 +366,16 @@ export function startFakeBackend(port) {
       budget.settled.push({ id: p_id, actual: p_actual });
       return true;
     },
+    // כמו save_presentation במסד (Presentation Studio V2, שלב 1): מצגת של המשתמש בלבד (אחרת null), ההשוואה למונה, החלפת השדות
+    // וקידום המונה. source_manifest לא נוגע — הוא נכתב רק ביצירה (D3)
+    save_presentation: ({ p_presentation_id, p_base_revision, p_title, p_slides, p_theme, p_project_id, p_outline = null, p_design = null }) => {
+      const cur = runsStore.presentations.find((p) => p.id === p_presentation_id && p.user_id === USER_ID);
+      if (!cur) return null;
+      const revision = cur.revision ?? 1;
+      if (p_base_revision !== revision) return { conflict: true, revision };
+      Object.assign(cur, { title: p_title, slides: p_slides, theme: p_theme, project_id: p_project_id, outline: p_outline, design: p_design, revision: revision + 1, updated_at: new Date().toISOString() });
+      return { conflict: false, revision: cur.revision, updated_at: cur.updated_at };
+    },
     ...runsStore.rpc,
     ...inspiration.rpc,
   };
@@ -523,7 +533,8 @@ export function startFakeBackend(port) {
       // שמירה של מצגת או לוח סיפור מהסטודיו (insert … select().single()): השורה נשמרת ומוחזרת כמו ש-PostgREST מחזיר אותה.
       // המצגות באותה רשימה של הריצות (fake-runs.mjs), כדי שקריאה אחת תראה את כולן
       if (req.method === "POST" && (table === "presentations" || table === "storyboards")) {
-        const row = { id: crypto.randomUUID(), created_at: "2026-12-09T00:00:00Z", ...body };
+        // revision — ברירת המחדל של העמודה במסד (מצגות בלבד; ללוחות הסיפור אין מונה)
+        const row = { id: crypto.randomUUID(), created_at: "2026-12-09T00:00:00Z", ...(table === "presentations" ? { revision: 1 } : {}), ...body };
         (table === "presentations" ? runsStore.presentations : storyboards).push(row);
         return send(res, 201, single ? pick(row, url) : [pick(row, url)]);
       }
