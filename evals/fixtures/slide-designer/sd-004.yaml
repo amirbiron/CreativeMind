@@ -1,0 +1,166 @@
+id: sd-004
+suite: slide-designer
+note: "מצב תיקון (שלב 3ב): משבצות תמונה שהומצאו. העיצוב הקודם הוא מה שכרטיס v1 החזיר במקרה sd-001 בהרצה stage2b-slide-designer — בשקופיות 1 ו-2 תמונות עם משבצות שלא נשלחו (barbershop-workstation, appointment-ledger), כשאין נכסים בכלל. הבעיות הן מה שהעורך היה שולח: ההרכבה (assembleDeck), המדידה בכרום ו-fixIssues על העיצוב הזה. נבדק שהמעצב מחזיר רק את שתי השקופיות שסומנו (fix_only_flagged), בלי תמונה ממשבצת שלא קיימת (asset_slots_known), עם כל הטקסט (content_on_slides) ובלי שהניקוי מסיר דבר (nothing_removed). הקבלה בעורך נשענת גם על מדידה בדפדפן, שאין בהערכה."
+input:
+  deck:
+    title: גיוס סיד לאפליקציה לניהול תורים במספרות
+    governing_thought: עם 1,200 מספרות משלמות והכנסה חודשית של ₪96,000, האפליקציה כבר מוכיחה שמספרות מוכנות לשלם על ניהול תורים; שאלת ההשקעה היא אם אפשר להרחיב את בסיס הלקוחות באופן רווחי.
+    arc: pyramid
+    live: true
+    assumptions: [ המצגת מיועדת לפגישה חיה עם משקיעי אנג'ל בשלב סיד. משך הפגישה לא נמסר., המצגת מניחה שהמשקיעים ירצו להבחין בין ביקוש שכבר מתבטא בתשלום לבין היכולת להמשיך לצמוח ביעילות., לא נמסר מהו המדד שצומח ב־8% בחודש או באיזו תקופה נמדדה הצמיחה., "סכום הגיוס, השימוש המתוכנן בכסף ואבני הדרך לא נמסרו. סיום המצגת מכוון לפגישת המשך." ]
+    slides:
+      - title: מספרות כבר משלמות על ניהול תורים.
+        blocks: [ { type: statement, text: אנחנו מגייסים סיד כדי לבדוק איך להרחיב את בסיס המספרות המשלמות. } ]
+        notes: "פתחו בטענה, לא בסיפור הקמה: יש מוצר שמספרות משלמות עליו. בפגישה נראה מה התשלום כבר מוכיח, ואילו נתונים נדרשים כדי להעריך אם אפשר להרחיב את הפעילות."
+        visual_brief: { role: opening, focal: מספרות שכבר משלמות, show: "הציגו מספרה כמקום עבודה פעיל, כדי לחבר מיד בין ההשקעה לבין העסק שמשלם על המוצר.", form: מקום עבודה אחד וטענה אחת, density: עד 16 מילים מעבר לכותרת, energy: normal, image: { subject: ספר עובד בעמדת תספורת במספרה פעילה, mood: יומיומי ותכליתי, why: ממחיש מי הלקוח בלי להציג עסק מצולם כלקוח בפועל. } }
+      - title: "המוצר מתמקד במשימה אחת: ניהול יומן התורים במספרה."
+        blocks: [ { type: statement, text: מי מגיע ומתי? } ]
+        notes: "המחישו את המשימה בשאלה פשוטה: מי הלקוח הבא ומתי הוא מגיע? זו דוגמה לצורך התפעולי, לא טענה לגבי הדרך שבה מספרות מנהלות תורים כיום או לגבי יכולות מוצר שלא תוארו."
+        visual_brief: { role: tension, focal: יומן התורים, show: "המחישו את הרגע שבו צריך לדעת מה התור הבא, כדי להבהיר איזו משימה האפליקציה נועדה לשרת.", form: רגע עבודה אחד שממחיש את המשימה, density: עד 5 מילים מעבר לכותרת, energy: quiet, image: { subject: "יד של ספר מעיינת ביומן תורים על דלפק מספרה, ללא פרטי לקוחות גלויים", mood: ענייני, why: ממחיש את המשימה בלי להמציא מסך מוצר. } }
+      - title: 1,200 מספרות כבר משלמות על האפליקציה.
+        blocks: [ { type: stat, value: "1,200", label: מספרות משלמות, source: נתון שנמסר בבקשת המצגת } ]
+        notes: הדגישו שהספירה מתייחסת למספרות משלמות, לא להורדות או להרשמות. זהו בסיס הלקוחות המשלמים כיום. המספר לבדו לא מלמד כמה זמן הלקוחות נשארים.
+        visual_brief: { role: proof, focal: "1,200 מספרות משלמות", show: תנו לקהל לקלוט את גודל בסיס הלקוחות המשלמים בלי להסיח את הדעת במדדי שימוש אחרים., form: מספר אחד עם הגדרה קצרה, density: עד 6 מילים מעבר לכותרת, energy: normal, image: none, data_note: הבליטו את המילה ׳משלמות׳. אין בסיס להשוואה למספר הנרשמים או לנתח השוק. }
+      - title: הפעילות כבר מכניסה ₪96,000 בחודש.
+        blocks: [ { type: stat, value: "₪96,000", label: הכנסה חודשית, source: נתון שנמסר בבקשת המצגת } ]
+        notes: עברו ממספר העסקים המשלמים להכנסה בפועל. הציגו את הנתון כהכנסה חודשית, בלי לסווג אותו כהכנסה חוזרת או להסיק ממנו רווחיות.
+        visual_brief: { role: evidence, focal: "₪96,000 בחודש", show: הציגו את ההכנסה החודשית כדי לתת לבסיס הלקוחות הקשר עסקי., form: סכום אחד עם יחידת זמן ברורה, density: עד 5 מילים מעבר לכותרת, energy: normal, image: none, data_note: הדגישו שמדובר בהכנסה לחודש. אין להציג תחזית שנתית או לכנות את הסכום הכנסה חוזרת. }
+      - title: הצמיחה המדווחת היא 8% בחודש.
+        blocks: [ { type: stat, value: 8%, label: צמיחה חודשית, context: "[נתון: המדד שצמח ותקופת המדידה]", source: נתון שנמסר בבקשת המצגת } ]
+        notes: זה רגע השיא בפגישה. לפני ההצגה, השלימו מה צמח, על פני אילו חודשים ואיך חושב השיעור. עד שהנתון מוגדר, אל תייחסו את ה־8% להכנסות או למספרות משלמות ואל תציגו אותו כתחזית.
+        visual_brief: { role: peak, focal: 8% צמיחה חודשית מדווחת, show: "הציגו את קצב הצמיחה כנתון מדווח, עם הגדרת המדד ותקופת המדידה ברגע שיהיו זמינות.", form: שיעור אחד עם הקשר מדידה קצר, density: עד 12 מילים מעבר לכותרת, energy: peak, image: none, data_note: הבליטו את השיעור החודשי. בלי סדרת נתונים אין בסיס לגרף מגמה או לתחזית. }
+      - title: יש ביקוש בתשלום; יעילות הצמיחה עדיין דורשת בדיקה.
+        blocks: [ { type: comparison, columns: [ { label: מה כבר ידוע, items: [ { text: מספרות משלמות על המוצר. } ] }, { label: מה צריך לבדוק, items: [ { text: כמה עולה לגייס מספרה משלמת? }, { text: כמה מהמספרות נשארות לאורך זמן? } ] } ] } ]
+        notes: הפרידו בין מה שכבר הוכח לבין שאלת ההשקעה. מספר המספרות המשלמות מוכיח נכונות לשלם, אבל לא עונה על עלות גיוס לקוחה או על שימור לאורך זמן. אלה הנתונים שצריך להביא לבדיקה.
+        visual_brief: { role: turn, focal: יעילות הצמיחה, show: "המחישו את ההבדל בין ראיה שכבר קיימת לבין השאלות שעדיין פתוחות, כדי שהקהל יראה מה דרוש להחלטה.", form: הבחנה בין עובדה לשאלת השקעה, density: עד 25 מילים מעבר לכותרת, energy: quiet, image: none }
+      - title: הסיד נועד לבדוק אם אפשר לגייס מספרות נוספות ביעילות.
+        blocks: [ { type: process, steps: [ { label: לבחור ערוץ גיוס מספרות }, { label: למדוד עלות גיוס ושימור }, { label: להרחיב רק אם התוצאות מצדיקות זאת } ] } ]
+        notes: "הציגו את הרצף כתוכנית מוצעת, לא כתוכנית שכבר תוקצבה. לפני הפגישה השלימו [נתון: סכום הגיוס], [נתון: שימוש מתוכנן בכסף] ו[נתון: אבן דרך מדידה]. חברו את אבן הדרך להחלטה אם להמשיך להשקיע בערוץ הגיוס."
+        visual_brief: { role: proof, focal: החלטה אם להרחיב את ערוץ הגיוס, show: "הראו איך בדיקה של ערוץ גיוס מובילה להחלטה אם להשקיע בו יותר, כדי להמחיש מה הסיד אמור לאפשר.", form: רצף קצר שמסתיים בהחלטה מותנית, density: עד 20 מילים מעבר לכותרת, energy: normal, image: none }
+      - title: אנחנו מזמינים אתכם לבחון השקעת סיד.
+        blocks: [ { type: statement, text: נקבע פגישת המשך לבדיקת נתוני הצמיחה והשימור ולדיון בתנאי הסבב. } ]
+        notes: בקשו לקבוע מועד לפגישת המשך. אשרו אילו נתונים המשקיעים רוצים לבדוק, והכינו לפגישה את הגדרת מדד הצמיחה, נתוני השימור ופרטי הסבב.
+        visual_brief: { role: ask, focal: פגישת המשך, show: "השאירו למשקיעים צעד אחד ברור: לקבוע פגישה עם סדר יום שמאפשר להתקדם להחלטת השקעה.", form: הזמנה ישירה במשפט אחד, density: עד 15 מילים מעבר לכותרת, energy: normal, image: none }
+  direction:
+    name_he: המשבצת הפתוחה
+    concept_he: "המצגת בנויה כמו יומן תורים של מספרה: מה שכבר ידוע מקבל שורת רישום, ומה שהסיד נועד לברר נשאר במשבצת פתוחה."
+    rationale_he: יומן התורים הוא גם הדבר שהמוצר מנהל וגם דרך להפריד בין הוכחה להחלטה. מספר המספרות המשלמות וההכנסה החודשית מוכיחים נכונות לשלם; הם לא מוכיחים שאפשר לגייס עוד מספרות ברווחיות. השפה החזותית מבהירה את ההבדל הזה במבט אחד, גם בהצגה חיה.
+    alternatives:
+      - name_he: על דלפק הקופה
+        concept_he: פנקס תקבולים ממקם את ההכנסה במרכז, אבל פחות חד בהצגת מה שהסיד עוד צריך לבדוק.
+      - name_he: בין שני תורים
+        concept_he: רצף רגעי עבודה במספרה ממחיש היטב את הצורך במוצר, אבל משאיר פחות מקום למעבר מהנתונים להחלטת השקעה.
+    mood:
+      - practical
+      - tactile
+      - restrained
+    references:
+      - Appointment ledger ruling
+      - Editorial financial typography
+    palette:
+      background: "#F7F3EB"
+      surface: "#EDE6D9"
+      text: "#242522"
+      text_muted: "#5C574F"
+      accent: "#8C342A"
+    type:
+      display_font: Frank Ruhl Libre
+      text_font: IBM Plex Sans Hebrew
+      scale:
+        display: 144
+        title: 64
+        body: 38
+        caption: 26
+      weights:
+        display: 700
+        title: 700
+        body: 400
+      line_height:
+        display: 1.08
+        body: 1.38
+    grid:
+      columns: 12
+      margin: 96
+      gutter: 24
+    motif:
+      description_he: קו רישום אופקי עם שנת אנכית קצרה בקצה הימני, כמו התחלה של משבצת ביומן. בלי שעות, בלי תאריכים מומצאים ובלי טבלת יומן מלאה.
+      usage: Start the reading path at the top right. Use the tick and a short rule on quiet slides. Extend the rule across the active measure at the peak, keeping the large figure above it and its qualifier immediately adjacent. At the investment turn, split the rule into a completed entry on the right and an open slot on the left. Reserve the rust accent for the open end at that turn; keep other rules neutral. Rule length never encodes quantity.
+    imagery:
+      style_he: "צילום תיעודי בגובה העיניים, באור עבודה טבעי ובגוונים מאופקים. באותה שפה מצלמים שני מרחקים: מבט על עמדת תספורת פעילה ותקריב על יד מעל יומן בדלפק. משאירים שטח נקי לטקסט מימין, בלי להניח אותו על התצלום."
+      prompt_prefix_en: "Documentary editorial photograph inside an everyday Israeli barbershop during business hours, natural work light, warm neutral tones, unstaged working gesture, realistic tools and surfaces, eye-level framing, subject positioned to the left for a separate right-hand Hebrew text area, illustrative scene with no implication of customer endorsement, no legible personal information:"
+      avoid:
+        - Stock-photo poses, handshakes, or people pointing at screens
+        - Luxury grooming campaign lighting or retro barber-pole graphics
+        - Visible names, phone numbers, logos, or testimonials
+        - Fabricated app screens
+        - Photography behind metrics or on decision slides
+    signature_move_he: "בנקודת המפנה, קו הרישום שמחזיק את הנתונים נקטע. מימין נשארת הראיה: מספרות משלמות. משמאל, קצה פתוח בצבע חלודה מסמן את מה שעוד אין לו תשובה: האם אפשר לגייס מספרות נוספות ברווחיות."
+    composition_range:
+      - idea: Offset documentary crop on the left and one right-aligned claim on the paper field. Change the crop from a working station to a hand at the ledger to drop the energy without repeating the opening composition.
+        use_for: Opening and quiet problem framing
+      - idea: Single wide ledger entry with a large value and its qualifier as one reading unit. Use a measured right alignment, not a centered stack. Isolate numeric strings as LTR runs and let the value take more columns before reducing its size.
+        use_for: Paying-customer and monthly-income evidence; keep the qualifiers visually prominent and do not imply recurring or annualized revenue
+      - idea: Peak entry with extra white space and the longest rule. Keep the reported figure and its qualifier together; reserve a nearby line for the metric definition and measurement period once available.
+        use_for: Reported monthly growth; no trend chart or projection
+      - idea: Interrupted rule with a compact completed entry on the right and a wider open field on the left. Distinguish them with both labels and the break, not color alone.
+        use_for: Quiet turn from paid demand to the unresolved acquisition economics
+      - idea: "Uneven right-to-left sequence on the rule: channel test, evaluation, then a conditional decision. Give the decision the most space without boxing the stages into cards."
+        use_for: Seed-funded acquisition test; expansion is conditional, not presented as approved
+      - idea: One unboxed appointment line with a direct invitation and enough room for the meeting agenda. Leave the rest of the canvas quiet.
+        use_for: Closing ask for a follow-up meeting, without a fabricated date or funding amount
+    overrides: []
+    tokens:
+      --c-bg: "#F7F3EB"
+      --c-surface: "#EDE6D9"
+      --c-text: "#242522"
+      --c-muted: "#5C574F"
+      --c-accent: "#8C342A"
+      --f-display: Frank Ruhl Libre
+      --f-text: IBM Plex Sans Hebrew
+      --s-display: 144px
+      --s-title: 64px
+      --s-body: 38px
+      --s-caption: 26px
+      --w-display: "700"
+      --w-title: "700"
+      --w-body: "400"
+      --w-caption: "400"
+      --lh-display: "1.08"
+      --lh-title: "1.12"
+      --lh-body: "1.38"
+      --lh-caption: "1.38"
+      --track-hebrew: "0"
+      --grid-columns: "12"
+      --grid-margin: 96px
+      --grid-gutter: 24px
+      --rule-weight: 2px
+      --rule-weight-peak: 4px
+      --reading-direction: rtl
+  audience: משקיעי אנג'ל בשלב סיד
+  assets: []
+  fix:
+    css: .slide{position:relative;width:1920px;height:1080px;overflow:hidden;box-sizing:border-box;background:var(--c-bg);color:var(--c-text);font-family:var(--f-text);font-size:var(--s-body);font-weight:var(--w-body);line-height:var(--lh-body);text-align:right}.slide *, .slide *::before,.slide *::after{box-sizing:border-box}.slide h1,.slide p,.slide h2,.slide ol,.slide ul{margin:0}.slide h1,.slide h2{font-family:var(--f-display);font-weight:var(--w-title);line-height:var(--lh-title);text-wrap:balance}.slide h1{font-size:var(--s-title)}.slide .field{position:absolute;inset-inline:var(--grid-margin)}.slide .rule{position:relative;height:var(--rule-weight);background:var(--c-muted)}.slide .rule::after{content:'';position:absolute;right:0;bottom:0;width:var(--rule-weight);height:22px;background:inherit}.slide .short-rule{width:132px;margin-bottom:38px}.slide .photo{position:absolute;overflow:hidden;background:var(--c-surface)}.slide .photo img{display:block;width:100%;height:100%;object-fit:cover}.slide .metric-head{top:127px}.slide .entry{top:373px}.slide .metric-line{display:flex;align-items:baseline;gap:62px;min-height:226px}.slide .value{font-family:var(--f-display);font-size:calc(var(--s-display) * 1.56);font-weight:var(--w-display);line-height:var(--lh-display);white-space:nowrap}.slide .qualifier{font-size:calc(var(--s-body) * 1.37);font-weight:var(--w-title);line-height:var(--lh-title)}.slide .source{margin-top:28px;font-size:var(--s-caption);line-height:var(--lh-caption);color:var(--c-muted)}
+    slides:
+      - slide: 1
+        html: <section class="slide opening" data-slide="00000000-0000-4000-8000-000000000001" dir="rtl"><div class="photo"><img data-asset="barbershop-workstation" data-focus="0.42,0.46" alt=""></div><div class="opening-copy"><div class="rule short-rule" aria-hidden="true"></div><h1>מספרות כבר משלמות על ניהול תורים.</h1><p>אנחנו מגייסים סיד כדי לבדוק איך להרחיב את בסיס המספרות המשלמות.</p></div></section>
+        css: section[data-slide="00000000-0000-4000-8000-000000000001"].opening .photo{left:0;top:112px;width:826px;height:856px}section[data-slide="00000000-0000-4000-8000-000000000001"].opening .photo img{object-position:42% 46%}section[data-slide="00000000-0000-4000-8000-000000000001"].opening .opening-copy{position:absolute;top:219px;right:var(--grid-margin);width:892px}section[data-slide="00000000-0000-4000-8000-000000000001"].opening h1{font-size:104px}section[data-slide="00000000-0000-4000-8000-000000000001"].opening p{max-width:745px;margin-top:42px}
+      - slide: 2
+        html: '<section class="slide ledger-detail" data-slide="00000000-0000-4000-8000-000000000003" dir="rtl"><div class="field detail-head"><div class="rule short-rule" aria-hidden="true"></div><h1>המוצר מתמקד במשימה אחת: ניהול יומן התורים במספרה.</h1></div><div class="photo"><img data-asset="appointment-ledger" data-focus="0.51,0.57" alt=""></div><p class="detail-question">מי מגיע ומתי?</p></section>'
+        css: section[data-slide="00000000-0000-4000-8000-000000000003"].ledger-detail .detail-head{top:126px}section[data-slide="00000000-0000-4000-8000-000000000003"].ledger-detail h1{max-width:1440px}section[data-slide="00000000-0000-4000-8000-000000000003"].ledger-detail .photo{left:var(--grid-margin);top:403px;width:1000px;height:492px}section[data-slide="00000000-0000-4000-8000-000000000003"].ledger-detail .photo img{object-position:51% 57%}section[data-slide="00000000-0000-4000-8000-000000000003"].ledger-detail .detail-question{position:absolute;right:var(--grid-margin);top:582px;width:610px;color:var(--c-muted);font-size:50px}
+    issues:
+      - slide: 1
+        checks:
+          - check: unknown-asset
+            detail: barbershop-workstation
+      - slide: 2
+        checks:
+          - check: unknown-asset
+            detail: appointment-ledger
+checks:
+  deterministic:
+    - fix_only_flagged: true
+    - content_on_slides: true
+    - nothing_removed: true
+    - asset_slots_known: true
+  pairwise: false
+tags: [ investor-pitch, design, fix ]

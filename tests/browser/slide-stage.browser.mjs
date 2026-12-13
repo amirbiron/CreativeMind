@@ -5,7 +5,8 @@
  *
  * נבדק: המדידה מגיעה ומוצאת פגם אמיתי (כותרת שגולשת בשקופית 2, מ-CSS שהבדיקה מוסיפה) — ורק בה; הערה ונקודה מעבירות שקופית; הודעה
  * מזויפת מהעמוד עצמו או מ-iframe אחר נדחית; עריכה אחרי העיצוב מסמנת את השקופית, ושולחת הרכבה אחת אחרי שההקלדה נרגעת; והמסגרת ממלאת
- * את הרוחב.
+ * את הרוחב. הגלישה בשקופית 2 מפעילה גם את התיקון האוטומטי (שלב 3ב); כאן הוא לא משפר כלום (design-mocks.mjs), והעיצוב נשאר — הזרימה שלו
+ * נבדקת ב-fix-flow.browser.mjs.
  *     node tests/browser/slide-stage.browser.mjs        (מול שרת שרץ על 3100 — ראו tests/browser/README)
  */
 import { designReply, mockDesign } from "./design-mocks.mjs";
@@ -87,7 +88,7 @@ try {
   // הודעה מזויפת — מהעמוד עצמו ומ-iframe אחר, עם ה-token הנכון ועם גלישה בשקופית 3 — לא נכנסת
   const token = srcdoc.match(/token: "([0-9a-f]+)"/)?.[1];
   const slide3 = renders.at(-1).deck.slides[2].id;
-  const fake = { type: "cm-measure", token, report: { slides: [{ id: slide3, overlaps: [], bleed: [], texts: [{ id: "h1#0", tag: "h1", text: "x", box: null, textBox: null, inkBox: null, fontSize: 10, fontWeight: "400", overflow: true, clipped: false, outOfBounds: false, contrast: { status: "unchecked", reason: "x" }, font: { family: "Heebo", loaded: true, faces: 1 } }] }], fonts: [] } };
+  const fake = { type: "cm-measure", token, report: { slides: [{ id: slide3, overlaps: [], bleed: [], shown: "סיום", texts: [{ id: "h1#0", tag: "h1", text: "x", box: null, textBox: null, inkBox: null, fontSize: 10, fontWeight: "400", overflow: true, clipped: false, outOfBounds: false, contrast: { status: "unchecked", reason: "x" }, font: { family: "Heebo", loaded: true, faces: 1 } }] }], fonts: [] } };
   await page.evaluate((msg) => {
     // אות השלמה: מאזין של הבדיקה, שנרשם אחרי המאזין של SlideStage (שנרשם ב-mount) — ולכן כל הודעה מגיעה אליו אחרי שהרכיב כבר
     // טיפל בה. שתי ההודעות נספרות כאן, ואז ממתינים שהעדכונים של React ייכנסו לפני הבדיקה

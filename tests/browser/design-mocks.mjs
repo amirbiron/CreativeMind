@@ -1,5 +1,6 @@
 /*
- * תשובות מדומות לבקשות של העיצוב (Presentation Studio V2): הכיוון האמנותי והעיצוב (שלב 2ב), והתצוגה (render, שלב 3א). עורך המצגות
+ * תשובות מדומות לבקשות של העיצוב (Presentation Studio V2): הכיוון האמנותי והעיצוב (שלב 2ב), התצוגה (render, שלב 3א) והתיקון (fix, שלב
+ * 3ב — העורך שולח אותו בעצמו כשהמדידה מוצאת פגם). עורך המצגות
  * שולח אותן מיד אחרי התוכן, ולכן כל בדיקת דפדפן שמדמה יצירה צריכה לענות עליהן — במקום אחד, כדי שכל הבדיקות יענו אותו דבר.
  *
  * העיצוב: לכל שקופית section עם הטקסט שלה (slideTexts) וטביעת האצבע האמיתית של התוכן — כך התצוגה לא מסמנת אותה כ"השתנתה אחרי
@@ -17,19 +18,39 @@ export const MOCK_DIRECTION = {
   tokens: { "--c-bg": "#FFFFFF", "--c-text": "#111111", "--f-text": "Heebo" },
 };
 
-/** העיצוב המדומה של מצגת (השקופיות עם המזהים שהעורך שלח). css — CSS לשקופית לפי מספר (מ-0), למשל כדי לייצר פגם */
-export function mockDesign(deck, css = {}) {
-  const slides = Array.isArray(deck?.slides) ? deck.slides : [];
+/** העיצוב המדומה של שקופית אחת: section עם הטקסט שלה, וטביעת האצבע האמיתית של התוכן */
+export function mockSlide(s, css = "") {
   return {
-    v: 1, direction: MOCK_DIRECTION, direction_hash: "0".repeat(64), css: "",
-    slides: Object.fromEntries(slides.map((s, i) => [s.id, {
-      html: `<section class="slide" data-slide="${s.id}" dir="rtl">${slideTexts(s).map((t, j) => (j === 0 ? `<h1>${t}</h1>` : `<p>${t}</p>`)).join("")}</section>`,
-      css: css[i] ?? "", content_hash: slideContentHash(s),
-    }])),
+    html: `<section class="slide" data-slide="${s.id}" dir="rtl">${slideTexts(s).map((t, j) => (j === 0 ? `<h1>${t}</h1>` : `<p>${t}</p>`)).join("")}</section>`,
+    css, content_hash: slideContentHash(s),
   };
 }
 
-/** התשובה לבקשה (body) אם היא כיוון, עיצוב או תצוגה; אחרת null — והבדיקה ממשיכה לטפל בבקשה בעצמה */
+/** העיצוב המדומה של מצגת (השקופיות עם המזהים שהעורך שלח). css — CSS לשקופית לפי מספר (מ-0), למשל כדי לייצר פגם */
+export function mockDesign(deck, css = {}) {
+  const slides = Array.isArray(deck?.slides) ? deck.slides : [];
+  return { v: 1, direction: MOCK_DIRECTION, direction_hash: "0".repeat(64), css: "", slides: Object.fromEntries(slides.map((s, i) => [s.id, mockSlide(s, css[i] ?? "")])) };
+}
+
+/**
+ * התשובה לתיקון (שלב 3ב), כמו של הנתיב: העיצוב שהעורך שלח, כשכל שקופית שסומנה מוחלפת במה ש-replace(slide, previous) מחזיר — או
+ * חוזרת כמו שהייתה (כמו מעצב שלא הצליח; שקופית שלא עוצבה — מקבלת עיצוב); והמסמך והממצאים של ההרכבה האמיתית על המועמד
+ */
+export function fixReply(body, replace = () => null) {
+  const flagged = new Set((body?.issues ?? []).map((i) => i.slide_id));
+  const slides = { ...body.design.slides };
+  const replaced = [];
+  for (const s of body.deck.slides) {
+    if (!flagged.has(s.id)) continue;
+    slides[s.id] = replace(s, slides[s.id]) ?? slides[s.id] ?? mockSlide(s);
+    replaced.push(s.id);
+  }
+  const design = { ...body.design, slides };
+  const r = assembleDeck({ deck: body.deck, design, images: new Map() });
+  return { design, replaced, document: r.document, token: r.token, findings: r.findings };
+}
+
+/** התשובה לבקשה (body) אם היא כיוון, עיצוב, תצוגה או תיקון (שום דבר לא משתפר); אחרת null — והבדיקה ממשיכה לטפל בבקשה בעצמה */
 export function designReply(body) {
   if (body?.action === "direction") return { direction: MOCK_DIRECTION, warnings: [] };
   if (body?.action === "design") return { design: mockDesign(body.deck), warnings: [] };
@@ -37,5 +58,6 @@ export function designReply(body) {
     const r = assembleDeck({ deck: body.deck, design: body.design, images: new Map() });
     return { document: r.document, token: r.token, findings: r.findings };
   }
+  if (body?.action === "fix") return fixReply(body);
   return null;
 }

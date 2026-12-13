@@ -7,7 +7,8 @@
  * - שדה חובה ריק: הודעה, ושום בקשה לא יוצאת;
  * - התקרות בשדות הן של המבנה (OUTLINE_LIMITS): 200, ‏500 ו-3000 תווים;
  * - ערך בגרף מתעדכן רק כשהוקלד מספר סופי;
- * - בלי ייצוא ובלי ערכת צבעים עד שלבים 3–4 (החלטה של אמיר, 13.12.2026).
+ * - בלי ייצוא ובלי ערכת צבעים עד שלבים 3–4 (החלטה של אמיר, 13.12.2026);
+ * - אחרי העיצוב, כשהמדידה מוצאת פגם — תיקון אחד (שלב 3ב; הזרימה עצמה — fix-flow.browser.mjs).
  *
  * הרצה (דורש Playwright ו-Chromium; בסשנים בענן הם מותקנים מראש):
  *     npm run build && npx next start -p 3100
@@ -89,7 +90,11 @@ try {
   ok(await page.getByText("5 מתוך 5 שקופיות עוצבו", { exact: true }).isVisible(), "ליד שם הכיוון — כמה שקופיות עוצבו");
   await page.locator('[data-stage="measured"]').waitFor();
   ok(renders.length >= 1 && renders[0].design?.v === 1 && renders[0].deck?.slides?.length === 5, `התצוגה נבנית מהמצגת ומהעיצוב שבעורך (${renders.length})`);
-  ok(designs.join(",") === "direction,design", `אחרי התוכן נשלחים הכיוון ואז העיצוב (${designs.join(",")})`);
+  // העיצוב המדומה של שקופית 5 הוא כותרת ופסקאות בלי גרף, וההרכבה מסמנת "chart-missing" — פגם אמיתי, ולכן אחרי המדידה העורך שולח תיקון
+  // אחד (שלב 3ב). התיקון המדומה לא משפר כלום, והשקופית נשארת בגרסה הקודמת. ממתינים להודעה לפני שבודקים את הסדר
+  const fixNote = "בשקופית 5 התיקון לא עבר את הבדיקה, ונשארה הגרסה הקודמת.";
+  await page.getByRole("status").getByText(fixNote).waitFor({ timeout: 30_000 });
+  ok(designs.join(",") === "direction,design,fix", `אחרי התוכן נשלחים הכיוון, העיצוב, ואחרי המדידה — תיקון לשקופית עם הפגם (${designs.join(",")})`);
   ok(await page.getByLabel("שלבי היצירה").count() === 0, "בסוף היצירה תצוגת השלבים נעלמת");
 
   // בלי ייצוא ובלי ערכת צבעים
@@ -153,8 +158,8 @@ try {
   await page.getByText("העיצוב נכשל", { exact: true }).waitFor();
   ok(await page.getByLabel("משפט (1)").isVisible() && await page.getByLabel("תצוגת העיצוב").count() === 0, "עיצוב שנכשל: התוכן נשאר בעורך, בלי עיצוב ובלי תצוגה");
   await page.getByRole("button", { name: "עיצוב", exact: true }).click();
-  await page.getByLabel("תצוגת העיצוב").waitFor();
-  ok(designs.join(",") === "direction,design-failed,direction,design", `"עיצוב" שולח שוב את הכיוון ואת העיצוב (${designs.join(",")})`);
+  await page.getByRole("status").getByText(fixNote).waitFor({ timeout: 30_000 });
+  ok(designs.join(",") === "direction,design-failed,direction,design,fix", `"עיצוב" שולח שוב את הכיוון ואת העיצוב, וגם העיצוב הזה מקבל תיקון (${designs.join(",")})`);
   ok(await page.getByRole("button", { name: "עיצוב", exact: true }).count() === 0, "כשיש עיצוב, הכפתור נעלם");
 } finally {
   await browser.close();

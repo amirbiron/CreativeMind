@@ -9,6 +9,7 @@
  */
 import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
+import { slideTexts } from "../../lib/studio/design/design.ts";
 import { RpcError, createRunsStore } from "./fake-runs.mjs";
 import { PROJECT_CONVERSATION_ID, createInspirationStore, isInspirationRequest } from "./fake-inspiration.mjs";
 
@@ -153,9 +154,16 @@ function completion(body) {
       type: { display_font: "Frank Ruhl Libre", text_font: "Heebo" },
       tokens: { "--c-bg": "#F7F2E9", "--c-text": "#2B2118", "--f-display": "Frank Ruhl Libre", "--f-text": "Heebo", "--c-bad": "red;}body{x:y" } });
   } else if (body.response_format?.type === "json_object" && system.includes("# Role: Slide Designer")) {
-    // שקופית לכל מזהה שהמעצב קיבל, עם סקריפט שהניקוי צריך להסיר
+    // שקופית לכל מזהה שהמעצב קיבל, עם סקריפט שהניקוי צריך להסיר. רק הכותרת — ולכן בכל שקופית חסר טקסט, והעורך שולח תיקון
     const slides = Array.isArray(data.deck?.slides) ? data.deck.slides : [];
-    content = JSON.stringify({ css: ".slide{background:var(--c-bg)}",
+    if (data.mode === "fix") {
+      // מצב תיקון (שלב 3ב): רק השקופיות שסומנו, הפעם עם כל הטקסט (slideTexts; בדוגמה אין תווים שצריך לברוח מהם), ועדיין עם סקריפט —
+      // וגם גיליון משותף שמסתיר הכול, שהשרת צריך להתעלם ממנו (הוא נעול במצב תיקון)
+      const flagged = new Set((Array.isArray(data.issues) ? data.issues : []).map((i) => i?.slide_id));
+      content = JSON.stringify({ css: ".slide{display:none}",
+        slides: slides.filter((sl) => flagged.has(sl.id)).map((sl) => ({ id: sl.id, css: ".x{color:blue}",
+          html: `<section class="slide" data-slide="${sl.id}" dir="rtl">${slideTexts(sl).map((t, j) => (j === 0 ? `<h1>${t}</h1>` : `<p>${t}</p>`)).join("")}<script>alert(1)</script></section>` })) });
+    } else content = JSON.stringify({ css: ".slide{background:var(--c-bg)}",
       slides: slides.map((sl) => ({ id: sl.id, html: `<section class="slide" data-slide="${sl.id}" dir="rtl"><h1>${sl.title}</h1><script>alert(1)</script></section>`, css: ".x{color:red}" })) });
   } else if (body.response_format?.type === "json_object" && system.includes("# Role: Creative Director")) {
     content = JSON.stringify(directorReply(data));

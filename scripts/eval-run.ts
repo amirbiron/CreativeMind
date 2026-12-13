@@ -319,6 +319,9 @@ function comparableInput(value: unknown): string {
   // project נוסף לערכת התמונות בשלב 5; ‏null שקול להיעדר השדה בריצה ישנה
   if (v.project === null) delete v.project;
   if (v.addressForm === null) delete v.addressForm;
+  // מצב התיקון של ה-Slide Designer (שלב 3ב): בלי השדה — עיצוב רגיל. הריצה stage3b-slide-designer (13.12.2026) שמרה אותו כ-null, לפני
+  // שהשדה הפך לאופציונלי
+  if (v.fix === null) delete v.fix;
   if (typeof v.project === "object" && v.project !== null) {
     const project = { ...(v.project as Record<string, unknown>) };
     const brief = project.brief;

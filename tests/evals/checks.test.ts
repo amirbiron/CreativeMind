@@ -6,11 +6,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { CHECKS, runChecks, type CheckContext, type CheckName, type EvalOutput } from "../../lib/evals/checks.ts";
-import type { Fixture, FixtureInput } from "../../lib/evals/fixtures.ts";
+import type { Fixture, FixtureInput, SlideDesignerFix } from "../../lib/evals/fixtures.ts";
 import { imageGenerationBody } from "../../lib/studio/image.ts";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { designDeck, routeOutcome } from "../../lib/evals/requests.ts";
+import { buildRequest, designDeck, fixContext, routeOutcome } from "../../lib/evals/requests.ts";
+import { fixPreviousSlides } from "../../lib/studio/design/design.ts";
+import { slideDesignerFixMessages } from "../../lib/studio/design/slide-designer-prompt.ts";
 import type { DeckOutlineInput } from "../../lib/studio/deck-outline.ts";
 import { slideTexts } from "../../lib/studio/design/design.ts";
 import { validateDirection, type Direction } from "../../lib/studio/design/direction.ts";
@@ -363,8 +365,8 @@ const AD_REPLY = {
 };
 const AD_INPUT: FixtureInput = { suite: "art-director", value: { deck: DESIGN_DECK, audience: "שכנים", project: null, assets: [] } };
 const SLOT = "6f1c2a9e-3b7d-4c55-9a10-2e8b7f4d0c31";
-const sdInput = (assets: { slot: string; subject_he: string }[] = []): FixtureInput => ({
-  suite: "slide-designer", value: { deck: DESIGN_DECK, direction: (validateDirection(AD_REPLY) as { direction: Direction }).direction, audience: "שכנים", assets },
+const sdInput = (assets: { slot: string; subject_he: string }[] = [], fix?: SlideDesignerFix): FixtureInput => ({
+  suite: "slide-designer", value: { deck: DESIGN_DECK, direction: (validateDirection(AD_REPLY) as { direction: Direction }).direction, audience: "שכנים", assets, ...(fix ? { fix } : {}) },
 });
 const viaRoute = (input: FixtureInput, reply: unknown) => {
   const fixture: Fixture = { id: "x-001", suite: input.suite, note: "", input, checks: [], pairwise: false, tags: [] };
@@ -441,6 +443,52 @@ test("nothing_removed: סקריפט או קישור חיצוני שהניקוי 
   assert.equal(run("nothing_removed", viaRoute(sdInput(), designerReply()).c, true).pass, true);
   const dirty = run("nothing_removed", viaRoute(sdInput(), designerReply({ extra: { 0: "<script>alert(1)</script>" } })).c, true);
   assert.ok(!dirty.pass && dirty.detail.includes("הוסרו"), dirty.detail);
+});
+
+// מצב תיקון (שלב 3ב): שקופיות 1 ו-2 סומנו, והעיצוב הקודם שלהן — כותרת בלבד
+const FIX: SlideDesignerFix = (() => {
+  const deck = designDeck(DESIGN_DECK);
+  return {
+    css: ".slide{color:var(--c-text)}",
+    slides: [0, 1].map((i) => ({ slide: i + 1, html: `<section class="slide" data-slide="${deck.slides[i].id}" dir="rtl"><h1>${deck.slides[i].title}</h1></section>`, css: "" })),
+    issues: [{ slide: 1, checks: [{ check: "content-missing" }] }, { slide: 2, checks: [{ check: "unknown-asset", detail: "hero" }] }],
+  };
+})();
+const only = (reply: ReturnType<typeof designerReply>, keep: number[]) => ({ ...reply, slides: keep.map((i) => reply.slides[i]) });
+
+test("slide-designer במצב תיקון דרך routeOutcome: המועמד מתקבל, ובדיקות התוכן רצות רק על השקופיות שהוחלפו; צורה שאינה { slides } — לא", () => {
+  const good = viaRoute(sdInput([], FIX), only(designerReply(), [0, 1]));
+  assert.equal(good.outcome.accepted, true, good.outcome.reason);
+  for (const name of ["fix_only_flagged", "content_on_slides", "nothing_removed", "asset_slots_known"] as CheckName[]) assert.equal(run(name, good.c, true).pass, true, name);
+  const reworded = run("content_on_slides", viaRoute(sdInput([], FIX), only(designerReply({ replace: [0, "קלייה במקום", "קלייה בבית"] }), [0, 1])).c, true);
+  assert.ok(!reworded.pass && reworded.detail.startsWith("חסר או שונה — 1:"), reworded.detail);
+  assert.equal(viaRoute(sdInput([], FIX), { css: "" }).outcome.accepted, false);
+});
+
+test("fix_only_flagged: שקופית שסומנה ולא חזרה, שקופית שלא סומנה, כפילות ושקופית ריקה — נכשלים ומזוהים; במקרה שאינו תיקון — נכשל", () => {
+  const reply = designerReply();
+  const detail = (r: unknown) => run("fix_only_flagged", viaRoute(sdInput([], FIX), r).c, true);
+  const swapped = detail(only(reply, [0, 2]));
+  assert.ok(!swapped.pass && swapped.detail.includes("שקופית 2 סומנה ולא חזרה") && swapped.detail.includes("חזרה שקופית שלא סומנה (3)"), swapped.detail);
+  const twice = detail(only(reply, [0, 1, 1]));
+  assert.ok(!twice.pass && twice.detail.includes("שקופית 2 חזרה פעמיים"), twice.detail);
+  const empty = detail({ ...reply, slides: [reply.slides[0], { ...reply.slides[1], html: "  " }] });
+  assert.ok(!empty.pass && empty.detail.includes("שקופית 2 חזרה ריקה"), empty.detail);
+  assert.equal(run("fix_only_flagged", viaRoute(sdInput(), reply).c, true).pass, false, "עיצוב רגיל — הבדיקה לא שייכת");
+});
+
+test("הבקשה של המעצב במצב תיקון — כמו fixDesign: העיצוב הקודם אחרי validateStoredDesign, הגרסה הקודמת של מה שסומן, והבעיות עם המזהים", () => {
+  const input = sdInput([], FIX);
+  const fixture: Fixture = { id: "sd-999", suite: "slide-designer", note: "", input, checks: [], pairwise: false, tags: [] };
+  const request = buildRequest(fixture);
+  if (input.suite !== "slide-designer" || request.kind !== "chat") throw new Error("לא בקשת צ'אט של המעצב");
+  const deck = designDeck(DESIGN_DECK);
+  const { design, issues } = fixContext(input.value, deck);
+  assert.deepEqual(issues.map((i) => i.slide_id), [deck.slides[0].id, deck.slides[1].id]);
+  assert.deepEqual(request.messages, slideDesignerFixMessages({ direction: design.direction, deck, audience: "שכנים", assets: [], previous: { css: design.css, slides: fixPreviousSlides(design, issues) }, issues }));
+  const data = JSON.parse(String(request.messages[1].content));
+  assert.equal(data.mode, "fix");
+  assert.deepEqual(data.previous.slides.map((s: { id: string }) => s.id), [deck.slides[0].id, deck.slides[1].id]);
 });
 
 test("asset_slots_known: תמונה עם משבצת מהרשימה עוברת; משבצת שהמעצב המציא, או תמונה כשאין נכסים — נכשלת", () => {

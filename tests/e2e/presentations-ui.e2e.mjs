@@ -5,6 +5,10 @@
  * המסמך נבנה ב-node. אם הקומפיילר היה מכניס לפונקציה עזר חיצוני, הסקריפט היה נכשל בתוך ה-iframe, והדוח לא היה מגיע.
  *
  * תמונה: נכס של המשתמש בפרויקט, בקישור חתום מהשרת המדומה — נטען בתוך ה-iframe האטום, דרך ה-CSP של המסמך.
+ *
+ * התיקון (שלב 3ב): המעצב המדומה כותב רק כותרות, ולכן בכל שקופית חסר טקסט — והעורך שולח תיקון דרך הנתיב האמיתי. המעצב במצב תיקון
+ * מחזיר את השקופיות עם כל הטקסט; המועמד נמדד במסגרת הנסתרת (גם שם — הסקריפט כפי ש-Next מקמפל אותו), ושלוש השקופיות מתקבלות. התיקון
+ * מוחזק עד שהבדיקות על העיצוב הראשון מסתיימות, כדי שהתצוגה לא תתחלף באמצען.
  *     node tests/e2e/presentations-ui.e2e.mjs            # או BASE=http://127.0.0.1:PORT (השרת עם OPENAI_BASE_URL של השרת המדומה)
  */
 import { createRequire } from "node:module";
@@ -33,9 +37,14 @@ try {
   const page = await context.newPage();
   const consoleErrors = [];
   page.on("console", (m) => { if (m.type() === "error") consoleErrors.push(`${m.text()} @ ${m.location().url}`); });
-  // המעצב המדומה (fake-backend) כותב כותרת וסקריפט; כאן נוספת לשקופית הראשונה תמונה של הנכס, כדי לבדוק את הקישור החתום בתוך ה-iframe
+  // המעצב המדומה (fake-backend) כותב כותרת וסקריפט; כאן נוספת לשקופית הראשונה תמונה של הנכס, כדי לבדוק את הקישור החתום בתוך ה-iframe.
+  // בקשת התיקון מוחזקת עד release (ראו למעלה)
+  let release;
+  const fixGate = new Promise((r) => { release = r; });
+  const fixes = [];
   await page.route("**/api/presentations", async (route) => {
     const body = JSON.parse(route.request().postData() || "{}");
+    if (body.action === "fix") { fixes.push(body); await fixGate; return route.continue(); }
     if (body.action !== "design") return route.continue();
     const res = await route.fetch();
     const data = await res.json();
@@ -65,6 +74,24 @@ try {
   ok(families.includes("Heebo") || families.includes("Frank Ruhl Libre"), `הגופנים של הכיוון נטענים בתוך ה-iframe (${families.join(", ")})`);
   const notes = await page.getByLabel("הערות על השקופיות").getByRole("listitem").allInnerTexts();
   ok(notes.length > 0 && notes.every((n) => /חסר בה טקסט מהתוכן/.test(n)), `המעצב המדומה כותב רק כותרות — כל שקופית מסומנת (${notes.length})`);
+
+  // התיקון: בקשה אחת עם שלוש השקופיות, כל אחת עם הטקסט שחסר; ואחרי המדידה של המועמד — שלושתן מתקבלות והתצוגה בלי הערות
+  const status = page.getByRole("status");
+  await status.getByText("מתקנים את מה שהבדיקה מצאה בשקופיות 1, 2 ו-3...").waitFor({ timeout: 30_000 });
+  ok(fixes.length === 1 && fixes[0].issues.length === 3 && fixes[0].issues.every((i) => i.checks.some((c) => c.check === "content-missing")),
+    `בקשת תיקון אחת, עם הטקסט שחסר בכל שקופית (${JSON.stringify(fixes[0]?.issues?.map((i) => i.checks.map((c) => c.check)))})`);
+  release();
+  await status.getByText("תוקנו שקופיות 1, 2 ו-3.").waitFor({ timeout: 60_000 });
+  ok(true, "המועמד נמדד במסגרת הנסתרת, ושלוש השקופיות מתקבלות");
+  await page.getByLabel("הערות על השקופיות").waitFor({ state: "detached", timeout: 60_000 });
+  await page.locator('[data-stage="measured"]').waitFor({ timeout: 60_000 });
+  const label = fixes[0].deck.slides[0].blocks.find((b) => b.type === "stat")?.label ?? "";
+  ok(label && (await frame.locator("body").innerText()).includes(label), `התצוגה מציגה את העיצוב המתוקן — עם הטקסט שהיה חסר ("${label}")`);
+  const sent = fake.log.filter((l) => l.path === "/v1/chat/completions" && String(l.body?.messages?.[0]?.content ?? "").includes("# Role: Slide Designer"));
+  const fixData = JSON.parse(sent.at(-1)?.body?.messages?.[1]?.content ?? "{}");
+  ok(sent.length === 2 && fixData.mode === "fix" && fixData.previous?.slides?.length === 3, `למעצב: קריאה אחת לעיצוב ואחת לתיקון, במצב תיקון עם הגרסה הקודמת (${sent.length})`);
+  await page.waitForTimeout(1500);
+  ok(fixes.length === 1, `אחרי המדידה של העיצוב המתוקן — אין תיקון נוסף (${fixes.length})`);
   ok(consoleErrors.length === 0, `בלי שגיאות בקונסול (${consoleErrors.join(" | ")})`);
 } finally {
   await browser.close();

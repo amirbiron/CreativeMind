@@ -8,7 +8,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { withOutlineIds, type DeckOutlineInput } from "../../lib/studio/deck-outline.ts";
-import { designImages, generateDesign, generateDirection, projectAssets } from "../../lib/studio/design/design-service.ts";
+import { designImages, fixDesign, generateDesign, generateDirection, projectAssets } from "../../lib/studio/design/design-service.ts";
+import { buildDesign } from "../../lib/studio/design/design.ts";
 import type { DeckDesign } from "../../lib/studio/design/types.ts";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { validateDirection, type Direction } from "../../lib/studio/design/direction.ts";
@@ -79,6 +80,47 @@ test("generateDesign: התקציב בסוג slide_design, המצגת עם המז
   assert.equal(((req?.data?.deck as Record<string, unknown>).slides as { id: string }[])[0].id, s1.id, "המזהים נשלחים למעצב");
   assert.deepEqual(req?.data?.canvas, { width: 1920, height: 1080 });
   assert.deepEqual(fake.rpcCalls.filter((c) => c.name === "reserve_ai_budget").map((c) => c.args.p_kind), ["slide_design"]);
+});
+
+test("fixDesign (שלב 3ב): התקציב בסוג slide_design, מצב תיקון עם השקופיות שסומנו בלבד, הגיליון הנעול והבדיקות; רק מה שסומן מוחלף", async () => {
+  const [s1, s2, s3] = deck.slides;
+  const section = (s: typeof s1, extra = "") => `<section class="slide" data-slide="${s.id}" dir="rtl"><h1>${s.title}</h1>${extra}</section>`;
+  const { design } = buildDesign({ css: ".slide{background:var(--c-bg)}", slides: [s1, s2].map((s) => ({ id: s.id, html: section(s), css: "", intent_he: "כוונה" })) }, deck, direction);
+  model.replies["slide-designer"] = JSON.stringify({
+    css: ".slide{display:none}",
+    slides: [{ id: s1.id, html: section(s1, "<script>alert(1)</script>"), css: ".t{color:#111}" }, { id: s3.id, html: section(s3), css: "" }, { id: s2.id, html: "<section>לא סומנה</section>", css: "" }],
+  });
+  const issues = [{ slide_id: s1.id, checks: [{ check: "overflow" as const, element: "h1#0" }] }, { slide_id: s3.id, checks: [{ check: "not-designed" as const }] }];
+  const fake = fakeDb({ tables: { assets } });
+  const { value: r } = await quietly(() => fixDesign(fake.db, USER, { deck, audience: "שכנים", project, design, issues }, "test"));
+  assert.ok(r.ok, JSON.stringify(r));
+  assert.ok(r.ok && r.replaced.join() === [s1.id, s3.id].join(), "s1 ו-s3 הוחלפו; s2 חזרה בלי שסומנה — לא");
+  assert.ok(r.ok && r.design.css === design.css && r.design.slides[s2.id].html === design.slides[s2.id].html, "הגיליון ו-s2 כמו שהיו");
+  assert.ok(r.ok && !r.design.slides[s1.id].html.includes("script"), "המועמד עובר ניקוי");
+  const req = model.requests.find((q) => q.role === "slide-designer");
+  assert.equal(req?.data?.mode, "fix");
+  assert.deepEqual(req?.data?.issues, issues);
+  const previous = req?.data?.previous as { css_locked: string; slides: { id: string; html: string; intent_he?: string }[] };
+  assert.equal(previous.css_locked, design.css);
+  assert.deepEqual(previous.slides.map((x) => x.id), [s1.id], "רק השקופיות שסומנו ויש להן עיצוב; s3 לא עוצבה — בלי גרסה קודמת");
+  assert.equal(previous.slides[0].html, design.slides[s1.id].html);
+  assert.equal(previous.slides[0].intent_he, "כוונה");
+  assert.equal((req?.data?.art_direction as Record<string, unknown>).name_he, "פנקס הקלייה", "הכיוון — מהעיצוב");
+  assert.equal(((req?.data?.assets as unknown[]) ?? []).length, 1, "הנכסים הזמינים נשלחים גם בתיקון");
+  assert.deepEqual(fake.rpcCalls.filter((c) => c.name === "reserve_ai_budget").map((c) => c.args.p_kind), ["slide_design"]);
+});
+
+test("fixDesign: תקציב שנגמר — ok: false בלי קריאה למודל; תשובה שאינה { slides } — זריקה אחרי שהתקציב נסגר", async () => {
+  const [s1] = deck.slides;
+  const { design } = buildDesign({ css: "", slides: [{ id: s1.id, html: `<section data-slide="${s1.id}"><h1>${s1.title}</h1></section>`, css: "" }] }, deck, direction);
+  const issues = [{ slide_id: s1.id, checks: [{ check: "clipped" as const }] }];
+  const { value: refused } = await quietly(() => fixDesign(fakeDb({ budget: "global" }).db, USER, { deck, audience: "", project: null, design, issues }, "test"));
+  assert.deepEqual(refused, { ok: false, code: "global" });
+  assert.equal(model.requests.length, 0);
+  model.replies["slide-designer"] = JSON.stringify({ css: "" });
+  const fake = fakeDb({});
+  await assert.rejects(quietly(() => fixDesign(fake.db, USER, { deck, audience: "", project: null, design, issues }, "test")), /invalid fix/);
+  assert.ok(fake.rpcCalls.some((c) => c.name === "settle_ai_budget"), "התקציב נסגר גם כשהתשובה לא תקינה");
 });
 
 test("generateDirection ו-generateDesign: תקציב שנגמר — ok: false עם הקוד, בלי קריאה למודל", async () => {

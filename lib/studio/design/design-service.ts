@@ -9,12 +9,12 @@ import type { DeckOutline } from "../deck-outline.ts";
 import { JSON_OBJECT_FORMAT } from "../response-format.ts";
 import { ART_DIRECTOR_ANSWER_TOKENS, artDirectorMessages, type DesignAsset } from "./art-director-prompt.ts";
 import { slotKey } from "./assemble.ts";
-import { buildDesign, imageSlots } from "./design.ts";
+import { buildDesign, buildFixCandidate, fixPreviousSlides, imageSlots } from "./design.ts";
 import { isUuid } from "../../uuid.ts";
 import { validateDirection } from "./direction.ts";
 import { fontListForModel } from "./fonts.ts";
-import { SLIDE_DESIGNER_ANSWER_TOKENS, slideDesignerMessages } from "./slide-designer-prompt.ts";
-import type { DeckDesign, Direction } from "./types.ts";
+import { SLIDE_DESIGNER_ANSWER_TOKENS, slideDesignerFixMessages, slideDesignerMessages } from "./slide-designer-prompt.ts";
+import type { DeckDesign, Direction, FixIssue } from "./types.ts";
 
 /**
  * הכיוון האמנותי והעיצוב (Presentation Studio V2, שלב 2ב) — שתי הבקשות שבאות אחרי התוכן. היצירה היא שלוש בקשות קצרות מהדפדפן ולא
@@ -34,6 +34,7 @@ const MAX_ASSETS = 20;
 export type DesignInput = { deck: DeckOutline; audience: string; project: ProjectContext | null };
 export type DirectionResult = { ok: true; direction: Direction; warnings: string[]; cost: number | null } | { ok: false; code: BudgetRefusal };
 export type DesignResult = { ok: true; design: DeckDesign; warnings: string[]; cost: number | null } | { ok: false; code: BudgetRefusal };
+export type FixResult = { ok: true; design: DeckDesign; replaced: string[]; cost: number | null } | { ok: false; code: BudgetRefusal };
 
 /**
  * הנכסים שזמינים בפועל: התמונות של הפרויקט (assets מסוג image), של המשתמש ובפרויקט הזה (K12). בלי פרויקט — אין. התיאור — ההנחיה
@@ -122,4 +123,21 @@ export async function generateDesign(db: SupabaseClient, userId: string, input: 
   if (!called.ok) return called;
   const built = buildDesign(parseJson(called.content, "design"), input.deck, input.direction);
   return { ok: true, design: built.design, warnings: built.warnings, cost: called.cost };
+}
+
+/**
+ * התיקון (שלב 3ב, החלטה 2): קריאה אחת ל-Slide Designer במצב תיקון, רק עם השקופיות שיש בהן פגם. בסוג התקציב של העיצוב (slide_design —
+ * החלטה של אמיר: אותו תפקיד בעלות דומה, בלי שינוי במסד). מחזיר את המועמד (buildFixCandidate) — העיצוב הנוכחי, כשרק השקופיות שסומנו
+ * מוחלפות; הקבלה שקופית אחרי שקופית היא בדפדפן, אחרי מדידה. הכיוון — מהעיצוב, שכבר נבדק (validateStoredDesign). שקופית שלא עוצבה
+ * נשלחת בלי גרסה קודמת, והמעצב מעצב אותה מאפס
+ */
+export async function fixDesign(db: SupabaseClient, userId: string, input: DesignInput & { design: DeckDesign; issues: FixIssue[] }, route: string): Promise<FixResult> {
+  const assets = await projectAssets(db, userId, input.project?.id ?? null);
+  const called = await callJson(db, userId, "slide_design", SLIDE_DESIGNER_ANSWER_TOKENS, slideDesignerFixMessages({
+    direction: input.design.direction, deck: input.deck, audience: input.audience, assets,
+    previous: { css: input.design.css, slides: fixPreviousSlides(input.design, input.issues) }, issues: input.issues,
+  }), route);
+  if (!called.ok) return called;
+  const built = buildFixCandidate(parseJson(called.content, "fix"), input.deck, input.design, input.issues.map((i) => i.slide_id));
+  return { ok: true, design: built.design, replaced: built.replaced, cost: called.cost };
 }

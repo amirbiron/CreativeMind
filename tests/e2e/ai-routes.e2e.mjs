@@ -39,7 +39,7 @@ import { DEFAULT_IMAGE_MODEL, fallbackImagePrompt, imageProviderProfile } from "
 import { IMAGE_ENGINEER_ANSWER_TOKENS, IMAGE_FALLBACK_NOTE, imageEngineerMessages } from "../../lib/studio/image-prompt.ts";
 import { copilotContext } from "../../lib/ai/context.ts";
 import { ART_DIRECTOR_ANSWER_TOKENS, artDirectorMessages } from "../../lib/studio/design/art-director-prompt.ts";
-import { SLIDE_DESIGNER_ANSWER_TOKENS, slideDesignerMessages } from "../../lib/studio/design/slide-designer-prompt.ts";
+import { SLIDE_DESIGNER_ANSWER_TOKENS, slideDesignerFixMessages, slideDesignerMessages } from "../../lib/studio/design/slide-designer-prompt.ts";
 import { fontListForModel } from "../../lib/studio/design/fonts.ts";
 import { parseChatEvent } from "../../lib/ai/chat-events.ts";
 import { DEFAULT_TEXT_MODEL, REASONING_ALLOWANCE_TOKENS } from "../../lib/ai/model.ts";
@@ -636,6 +636,46 @@ async function designChecks(fake) {
     await read("/api/presentations", { action: "render", deck, design: des.data.design, projectId: OTHER_PROJECT_ID }),
   ].map((r) => r.status);
   ok(JSON.stringify(renderBad) === JSON.stringify([400, 400, 404]), `תצוגה: מצגת לא תקינה 400, עיצוב לא תקין 400, פרויקט זר 404 (${renderBad.join(",")})`);
+
+  // התיקון (שלב 3ב, פעולה fix): הדפדפן שולח את העיצוב ואת הפגמים של שקופית 2. המעצב המדומה במצב תיקון מחזיר אותה עם כל הטקסט, עם
+  // סקריפט, ועם גיליון משותף שמסתיר הכול (tests/e2e/fake-backend.mjs)
+  const [s1, s2, s3] = deck.slides.map((s) => s.id);
+  const issue = { slide_id: s2, checks: [{ check: "content-missing", detail: "לקוחות בבוקר" }, { check: "overflow", element: "h1#0" }] };
+  const designBefore = reserved().length;
+  const fixed = await read("/api/presentations", { action: "fix", deck, design: des.data.design, issues: [issue], audience: "שכנים" });
+  const fd = fixed.data.design;
+  ok(fixed.status === 200 && JSON.stringify(fixed.data.replaced) === JSON.stringify([s2]), `תיקון: רק שקופית 2 הוחלפה (${fixed.status}, ${JSON.stringify(fixed.data.replaced)})`);
+  ok(fd?.slides?.[s2]?.html !== des.data.design.slides[s2].html && !fd?.slides?.[s2]?.html.includes("script") && /section\[data-slide="[^"]+"\] \.x\{color:blue\}/.test(fd?.slides?.[s2]?.css ?? ""),
+    "תיקון: השקופית החדשה עברה ניקוי, וה-CSS שלה מוצמד אליה");
+  ok(fd?.slides?.[s1]?.html === des.data.design.slides[s1].html && fd?.slides?.[s3]?.html === des.data.design.slides[s3].html && fd?.css === des.data.design.css,
+    "תיקון: שאר השקופיות והגיליון המשותף כמו שהיו — הגיליון שהמעצב שינה לא נכנס");
+  const fixDoc = typeof fixed.data.document === "string" ? fixed.data.document : "";
+  ok(/^[0-9a-f]{32}$/.test(fixed.data.token ?? "") && fixDoc.includes(`token: "${fixed.data.token}"`) && !fixDoc.includes("alert(1)"), "תיקון: המסמך של המועמד חוזר עם ה-token שלו, בלי הסקריפט של המעצב");
+  ok(!fixed.data.findings?.[s2]?.some((f) => f.check === "content-missing") && fixed.data.findings?.[s1]?.some((f) => f.check === "content-missing"),
+    "תיקון: הממצאים של המועמד — בשקופית 2 כבר לא חסר טקסט, בשקופית 1 עדיין כן");
+  ok(JSON.stringify(reserved().slice(designBefore)) === JSON.stringify(["slide_design"]), `תיקון: בסוג התקציב של העיצוב (${reserved().slice(designBefore).join(", ")})`);
+  const sentFix = fake.log.filter((l) => l.path === "/v1/chat/completions" && String(l.body?.messages?.[0]?.content ?? "").includes("# Role: Slide Designer")).at(-1);
+  const prev = des.data.design.slides[s2];
+  ok(JSON.stringify(sentFix?.body?.messages) === JSON.stringify(slideDesignerFixMessages({ direction: des.data.design.direction, deck, audience: "שכנים", assets: [],
+    previous: { css: des.data.design.css, slides: [{ id: s2, html: prev.html, css: prev.css }] }, issues: [issue] }))
+    && sentFix?.body?.max_completion_tokens === SLIDE_DESIGNER_ANSWER_TOKENS + REASONING_ALLOWANCE_TOKENS,
+    "תיקון: ההודעות למעצב — מצב תיקון, רק שקופית 2 כגרסה קודמת, הגיליון הנעול והפגמים — זהות למה שהפונקציה ב-lib בונה");
+  // שגיאות: בקשת תיקון לא תקינה ועיצוב לא תקין — 400 בלי קריאה למודל; תקציב שנוצל — 429; פרויקט זר — 404
+  const modelCalls = () => fake.log.filter((l) => l.path === "/v1/chat/completions").length;
+  const callsBefore = modelCalls();
+  const fixBad = [
+    await read("/api/presentations", { action: "fix", deck, design: des.data.design, issues: [{ slide_id: s2, checks: [{ check: "stale" }] }] }),
+    await read("/api/presentations", { action: "fix", deck, design: des.data.design, issues: [issue, issue] }),
+    await read("/api/presentations", { action: "fix", deck, design: des.data.design, issues: [{ slide_id: s2, checks: [{ check: "overflow", detail: "א".repeat(6001) }] }] }),
+    await read("/api/presentations", { action: "fix", deck, design: { ...des.data.design, v: 2 }, issues: [issue] }),
+    await read("/api/presentations", { action: "fix", deck, design: des.data.design, issues: [issue], projectId: OTHER_PROJECT_ID }),
+  ];
+  ok(JSON.stringify(fixBad.map((r) => r.status)) === JSON.stringify([400, 400, 400, 400, 404]) && fixBad[0].data.error === "בקשת תיקון לא תקינה" && fixBad[3].data.error === "עיצוב לא תקין"
+    && modelCalls() === callsBefore, `תיקון: stale, שקופית כפולה, פירוט ארוך מהתקרה ועיצוב לא תקין — 400; פרויקט זר — 404; בלי קריאה למודל (${fixBad.map((r) => r.status).join(",")})`);
+  fake.state.budgetRefusal = "user";
+  const fixRefused = await read("/api/presentations", { action: "fix", deck, design: des.data.design, issues: [issue] });
+  fake.state.budgetRefusal = null;
+  ok(fixRefused.status === 429 && fixRefused.data.error === BUDGET_MESSAGES.user && modelCalls() === callsBefore, `תיקון: תקציב שנוצל — 429 עם ההודעה, בלי קריאה למודל (${fixRefused.status})`);
 }
 
 const fake = await startFakeBackend(FAKE_PORT);

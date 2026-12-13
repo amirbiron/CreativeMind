@@ -9,7 +9,8 @@ import { DOCUMENT_ACTION_IDS, isDocumentAction, type DocumentAction } from "../d
 import { IMAGE_SIZES, IMAGE_STYLES, type ImageRatio, type ImageStyle } from "../studio/image.ts";
 import { isDeckOutline, type DeckOutlineInput } from "../studio/deck-outline.ts";
 import { validateDirection } from "../studio/design/direction.ts";
-import type { Direction as ArtDirection } from "../studio/design/types.ts";
+import type { Direction as ArtDirection, FixIssue } from "../studio/design/types.ts";
+import { DESIGN_LIMITS, parseFixIssues } from "../studio/design/design.ts";
 import type { CreativeBrief } from "../runs/plan.ts";
 import { MAX_SOURCE_DOCUMENT_CHARS } from "../runs/steps.ts";
 import { DIRECTION_PAIRS, type Direction } from "../inspiration/directions.ts";
@@ -116,7 +117,17 @@ export type InspirationInput = {
  */
 export type DesignAssetInput = { slot: string; subject_he: string };
 export type ArtDirectorInput = { deck: DeckOutlineInput; audience: string; project: ProjectInput | null; assets: DesignAssetInput[] };
-export type SlideDesignerInput = { deck: DeckOutlineInput; direction: ArtDirection; audience: string; assets: DesignAssetInput[] };
+/**
+ * מצב התיקון של ה-Slide Designer (שלב 3ב): הגליון המשותף (נעול), העיצוב הקודם של השקופיות שסומנו, והבדיקות שנכשלו בכל אחת — כמו
+ * שהעורך שולח (fixIssues). השקופיות לפי מספר (מ-1), כי המזהים נקבעים רק כשהמצגת נטענת (designDeck). בלי השדה — עיצוב רגיל. אופציונלי
+ * ולא null, כמו source_document ו-revise במצגות: כך הקלט השמור של המקרים הקיימים לא משתנה, ו---recheck של ריצות קודמות ממשיך לעבוד
+ */
+export type SlideDesignerFix = {
+  css: string;
+  slides: { slide: number; html: string; css: string; intent_he?: string }[];
+  issues: { slide: number; checks: FixIssue["checks"] }[];
+};
+export type SlideDesignerInput = { deck: DeckOutlineInput; direction: ArtDirection; audience: string; assets: DesignAssetInput[]; fix?: SlideDesignerFix };
 
 export type FixtureInput =
   | { suite: "copilot"; value: CopilotInput }
@@ -213,6 +224,33 @@ function acceptance(where: string, v: unknown): string[] {
 function deck(where: string, v: unknown): DeckOutlineInput {
   if (!isDeckOutline(v)) fail(where, "צריך להיות מצגת תקינה במבנה DeckOutline v2 (lib/studio/deck-outline.ts, כמו isDeckOutline)");
   return v;
+}
+
+/**
+ * מצב התיקון (שלב 3ב): הגליון והשקופיות הקודמות בתוך התקרות של העיצוב (DESIGN_LIMITS), והבעיות — באותה בדיקה של הנתיב (parseFixIssues),
+ * כשמספר השקופית עומד במקום המזהה. לכל בעיה — גרסה קודמת, אלא אם השקופית לא עוצבה (not-designed)
+ */
+function slideDesignerFix(where: string, v: unknown, count: number): SlideDesignerFix {
+  if (!isRecord(v)) fail(where, "צריך להיות { css, slides, issues }");
+  onlyKeys(where, v, ["css", "slides", "issues"]);
+  // התקרות של העיצוב נמדדות ב-length של JavaScript (יחידות UTF-16), כמו בנתיב
+  const css = str(`${where}.css`, v.css, { max: DESIGN_LIMITS.sharedCssChars, allowEmpty: true, units: "utf16" });
+  const number = (at: string, n: unknown) => { if (typeof n !== "number" || !Number.isInteger(n) || n < 1 || n > count) fail(at, `מספר שקופית בין 1 ל-${count}`); return n; };
+  if (!Array.isArray(v.slides)) fail(`${where}.slides`, "רשימה של { slide, html, css }");
+  const slides = v.slides.map((s, i) => {
+    const at = `${where}.slides[${i}]`;
+    if (!isRecord(s)) fail(at, "צריך להיות { slide, html, css }");
+    onlyKeys(at, s, ["slide", "html", "css", "intent_he"]);
+    return { slide: number(`${at}.slide`, s.slide), html: str(`${at}.html`, s.html, { max: DESIGN_LIMITS.slideHtmlChars, units: "utf16" }), css: str(`${at}.css`, s.css, { max: DESIGN_LIMITS.slideCssChars, allowEmpty: true, units: "utf16" }),
+      ...(s.intent_he === undefined ? {} : { intent_he: str(`${at}.intent_he`, s.intent_he, { max: DESIGN_LIMITS.intentChars, units: "utf16" }) }) };
+  });
+  if (!Array.isArray(v.issues)) fail(`${where}.issues`, "רשימה של { slide, checks }");
+  const raw = v.issues.map((x, i) => (isRecord(x) ? { slide_id: String(number(`${where}.issues[${i}].slide`, x.slide)), checks: x.checks } : fail(`${where}.issues[${i}]`, "צריך להיות { slide, checks }")));
+  const parsed = parseFixIssues(raw, Array.from({ length: count }, (_, i) => String(i + 1)));
+  if (!parsed) fail(`${where}.issues`, "בעיות כמו שהנתיב מקבל (parseFixIssues): כל שקופית פעם אחת, בדיקות מהרשימה הסגורה ובתוך התקרות");
+  const issues = parsed.map((x) => ({ slide: Number(x.slide_id), checks: x.checks }));
+  for (const x of issues) if (!slides.some((s) => s.slide === x.slide) && !x.checks.some((c) => c.check === "not-designed")) fail(`${where}.issues`, `לשקופית ${x.slide} אין גרסה קודמת`);
+  return { css, slides, issues };
 }
 
 /** הנכסים הזמינים: רשימה (אפשר ריקה, או בלי השדה) של { slot, subject_he } — כמו projectAssets ב-lib/studio/design/design-service.ts */
@@ -388,10 +426,12 @@ function parseInput(where: string, suite: Suite, v: unknown): FixtureInput {
       onlyKeys(where, v, ["deck", "audience", "project", "assets"]);
       return { suite, value: { deck: deck(`${where}.deck`, v.deck), audience: optionalStr(`${where}.audience`, v.audience, 300), project: project(`${where}.project`, v.project), assets: designAssets(`${where}.assets`, v.assets) } };
     case "slide-designer": {
-      onlyKeys(where, v, ["deck", "direction", "audience", "assets"]);
+      onlyKeys(where, v, ["deck", "direction", "audience", "assets", "fix"]);
       const direction = validateDirection(v.direction);
       if (!direction.ok) fail(`${where}.direction`, `כיוון אמנותי תקין, כמו validateDirection (${direction.problems.slice(0, 3).join("; ")})`);
-      return { suite, value: { deck: deck(`${where}.deck`, v.deck), direction: direction.direction, audience: optionalStr(`${where}.audience`, v.audience, 300), assets: designAssets(`${where}.assets`, v.assets) } };
+      const d = deck(`${where}.deck`, v.deck);
+      return { suite, value: { deck: d, direction: direction.direction, audience: optionalStr(`${where}.audience`, v.audience, 300), assets: designAssets(`${where}.assets`, v.assets),
+        ...(v.fix === undefined ? {} : { fix: slideDesignerFix(`${where}.fix`, v.fix, d.slides.length) }) } };
     }
     case "storyboard":
       onlyKeys(where, v, ["idea", "count", "genre", "project"]);
