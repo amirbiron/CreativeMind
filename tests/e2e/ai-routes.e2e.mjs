@@ -552,8 +552,50 @@ async function manifestChecks(fake) {
   ok((await read("/api/images", { prompt: "x", style: "photo", ratio: "square", source: { sceneId: "not-a-uuid" } })).status === 400, "D3 תמונה: source בצורה לא תקינה — 400");
 }
 
+/**
+ * Presentation Studio V2, שלב 2ב — שלוש הבקשות: תוכן, כיוון אמנותי ועיצוב, דרך הנתיב האמיתי. ה-Art Director וה-Slide Designer המדומים
+ * מחזירים טוקן שהניקוי צריך לדחות וסקריפט שהניקוי צריך להסיר (tests/e2e/fake-backend.mjs). נבדק מה שמגיע לדפדפן, מה שנשלח למודל,
+ * סוגי התקציב, והשמירה: העיצוב נשמר אחרי ניקוי, עיצוב שהדפדפן שינה מנוקה שוב, וכיוון לא תקין נדחה
+ */
+async function designChecks(fake) {
+  const read = async (path, body) => { const res = await post(path, body); return { status: res.status, data: await res.json().catch(() => ({})) }; };
+  const made = await read("/api/presentations", { action: "generate", topic: "השקת בית קפה", count: 3, audience: "שכנים" });
+  const deck = made.data.deck;
+  ok(made.status === 200 && deck?.slides?.length === 3, `עיצוב: התוכן נוצר (${made.status})`);
+  const reserved = () => fake.budget.reserved.map((x) => x.kind);
+  const before = reserved().length;
+  const dir = await read("/api/presentations", { action: "direction", deck, audience: "שכנים" });
+  ok(dir.status === 200 && dir.data.direction?.name_he === "פנקס הקלייה" && !("--c-bad" in (dir.data.direction?.tokens ?? {})) && dir.data.warnings?.length === 1,
+    `עיצוב: הכיוון חוזר אחרי בדיקה — הטוקן הפגום הוסר, עם הערה (${dir.status})`);
+  const des = await read("/api/presentations", { action: "design", deck, direction: dir.data.direction, audience: "שכנים" });
+  const slides = des.data.design?.slides ?? {};
+  ok(des.status === 200 && Object.keys(slides).length === 3 && Object.values(slides).every((x) => !x.html.includes("script")),
+    `עיצוב: שקופית לכל שקופית, והסקריפט הוסר (${des.status}, ${Object.keys(slides).length})`);
+  ok(Object.values(slides).every((x) => /section\[data-slide="[^"]+"\] \.x\{color:red\}/.test(x.css)), "עיצוב: ה-CSS של כל שקופית מוצמד לשקופית שלה");
+  ok(JSON.stringify(reserved().slice(before)) === JSON.stringify(["art_direction", "slide_design"]), `עיצוב: כל קריאה בסוג תקציב משלה (${reserved().slice(before).join(", ")})`);
+  const sentToDesigner = fake.log.filter((l) => l.path === "/v1/chat/completions" && String(l.body?.messages?.[0]?.content ?? "").includes("# Role: Slide Designer")).at(-1);
+  const designerData = JSON.parse(sentToDesigner?.body?.messages?.[1]?.content ?? "{}");
+  ok(designerData.deck?.slides?.[0]?.id === deck.slides[0].id && designerData.art_direction?.name_he === "פנקס הקלייה", "עיצוב: המעצב קיבל את המצגת עם המזהים, ואת הכיוון");
+
+  // כיוון לא תקין מהדפדפן — 400, בלי קריאה למודל
+  const calls = fake.log.filter((l) => l.path === "/v1/chat/completions").length;
+  const badDir = await read("/api/presentations", { action: "design", deck, direction: { ...dir.data.direction, type: { display_font: "Comic Sans MS", text_font: "Heebo" } } });
+  ok(badDir.status === 400 && fake.log.filter((l) => l.path === "/v1/chat/completions").length === calls, `עיצוב: כיוון לא תקין מהדפדפן — 400, בלי קריאה למודל (${badDir.status})`);
+
+  // שמירה עם העיצוב, ועיצוב שהדפדפן שינה — מנוקה שוב בשרת
+  const tampered = structuredClone(des.data.design);
+  const firstId = deck.slides[0].id;
+  tampered.slides[firstId].html += "<img src=x onerror=alert(1)>";
+  const saved = await read("/api/presentations", { action: "save", deck, design: tampered });
+  const row = fake.runs.presentations.find((p) => p.id === saved.data.presentation?.id);
+  ok(saved.status === 200 && row?.design?.slides?.[firstId] && !/onerror/.test(row.design.slides[firstId].html), `עיצוב: נשמר עם המצגת, ומה שהדפדפן הוסיף מנוקה (${saved.status})`);
+  const badSave = await read("/api/presentations", { action: "save", deck, design: { ...des.data.design, v: 2 } });
+  ok(badSave.status === 400, `עיצוב: צורה לא תקינה בשמירה — 400 (${badSave.status})`);
+}
+
 const fake = await startFakeBackend(FAKE_PORT);
 try {
+  await designChecks(fake);
   await idChecks(fake);
   await manifestChecks(fake);
   await projectContextChecks(fake);

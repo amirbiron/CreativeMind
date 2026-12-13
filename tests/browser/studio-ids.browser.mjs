@@ -12,6 +12,7 @@
  *     node tests/browser/studio-ids.browser.mjs            # או BASE=http://127.0.0.1:PORT
  */
 import { readFileSync } from "node:fs";
+import { designReply } from "./design-mocks.mjs";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
@@ -68,6 +69,7 @@ try {
     if (path === "/api/presentations" || path === "/api/storyboards") {
       const body = JSON.parse(req.postData() || "{}");
       if (body.action === "generate") return json(200, path === "/api/presentations" ? { deck: GEN_DECK, warnings: [], manifest: MANIFEST_P } : { story: GEN_STORY, warnings: [], manifest: MANIFEST_S });
+      if (path === "/api/presentations" && designReply(body)) return json(200, designReply(body));
       if (path === "/api/presentations") { saves.presentations.push(body); return json(200, { presentation: { id: body.id || "p1", revision: 1 } }); }
       saves.storyboards.push(body);
       return json(200, { story: { id: "s1", ...body.story, project_id: null } });
