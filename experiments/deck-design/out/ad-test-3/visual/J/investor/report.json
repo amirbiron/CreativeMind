@@ -1,6 +1,7 @@
 {
-  "variant": "J",
-  "deck": "investor",
+  "role": "slide-designer",
+  "arm": "investor",
+  "phase": "visual-J",
   "slides": [
     {
       "order": 1,

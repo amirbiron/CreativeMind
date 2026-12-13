@@ -33,16 +33,18 @@ export function twoSlides(deck) {
   return { ...deck, slides: [deck.slides[0], peak] };
 }
 
-async function designOne(browser, v, k) {
-  const dir = path.join(VIS, v, k);
+/**
+ * עיצוב של שתי שקופיות ורינדור שלהן, בצינור של שלב 2. call — פונקציית הקריאה למודל ({ outDir, meta, messages, answerTokens })
+ * ← { json }: ‏callJson של GPT, או callGeminiJson (scripts/ad-test-gemini.mjs). עיצוב שכבר שמור לא נשלח שוב. מחזיר את קובצי הצילום
+ */
+export async function designAndRender({ browser, dir, outDir, dirJson, content, call, meta }) {
   fs.mkdirSync(dir, { recursive: true });
-  const dirJson = readJson(directionFile(v, k));
-  const deck = twoSlides(CONTENTS[k].deck);
+  const deck = twoSlides(content);
   const designFile = path.join(dir, "design.json");
   let design;
   if (fs.existsSync(designFile)) design = readJson(designFile);
   else {
-    const { json } = await callJson({ outDir: VIS, meta: { role: "slide-designer", arm: k, phase: `visual-${v}` }, answerTokens: 12000, messages: designMessages(dirJson, deck, []) });
+    const { json } = await call({ outDir, meta, answerTokens: 12000, messages: designMessages(dirJson, deck, []) });
     design = normalizeDesign(json);
     fs.writeFileSync(designFile, JSON.stringify(design, null, 2) + "\n");
   }
@@ -53,8 +55,15 @@ async function designOne(browser, v, k) {
     const measured = sr ? defectsFromReport(sr) : [{ check: "not-rendered" }];
     return { order: i + 1, id: s.id, title: s.title, measured, pipeline: prep.findings[s.id] ?? [] };
   });
-  fs.writeFileSync(path.join(dir, "report.json"), JSON.stringify({ variant: v, deck: k, slides }, null, 2) + "\n");
+  fs.writeFileSync(path.join(dir, "report.json"), JSON.stringify({ ...meta, slides }, null, 2) + "\n");
   return r.files;
+}
+
+function designOne(browser, v, k) {
+  return designAndRender({
+    browser, dir: path.join(VIS, v, k), outDir: VIS, dirJson: readJson(directionFile(v, k)), content: CONTENTS[k].deck,
+    call: callJson, meta: { role: "slide-designer", arm: k, phase: `visual-${v}` },
+  });
 }
 
 async function main() {

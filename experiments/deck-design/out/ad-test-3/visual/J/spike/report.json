@@ -1,6 +1,7 @@
 {
-  "variant": "J",
-  "deck": "spike",
+  "role": "slide-designer",
+  "arm": "spike",
+  "phase": "visual-J",
   "slides": [
     {
       "order": 1,

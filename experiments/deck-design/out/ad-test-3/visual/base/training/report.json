@@ -1,6 +1,7 @@
 {
-  "variant": "base",
-  "deck": "training",
+  "role": "slide-designer",
+  "arm": "training",
+  "phase": "visual-base",
   "slides": [
     {
       "order": 1,

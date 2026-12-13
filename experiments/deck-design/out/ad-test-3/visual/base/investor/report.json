@@ -1,6 +1,7 @@
 {
-  "variant": "base",
-  "deck": "investor",
+  "role": "slide-designer",
+  "arm": "investor",
+  "phase": "visual-base",
   "slides": [
     {
       "order": 1,
