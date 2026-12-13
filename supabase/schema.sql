@@ -734,7 +734,7 @@ grant execute on function public.image_quota_remaining() to authenticated;
 create table if not exists public.ai_cost_events (
  id uuid primary key default gen_random_uuid(),
  user_id uuid not null references auth.users(id) on delete cascade,
- kind text not null check (kind in ('chat','document','presentation','storyboard','image','workflow','director','writer','review','inspiration')),
+ kind text not null check (kind in ('chat','document','presentation','storyboard','image','workflow','director','writer','review','inspiration','art_direction','slide_design')),
  reserved_micros bigint not null check (reserved_micros between 1000 and 1000000),
  actual_micros bigint check (actual_micros is null or actual_micros between 0 and 10000000),
  created_at timestamptz not null default now(),
@@ -745,7 +745,7 @@ revoke all on public.ai_cost_events from anon, authenticated;
 -- 'inspiration' (פיצ'ר ההשראה) נוסף אחרי שהטבלה כבר קיימת בייצור: במסד שנוצר לפני כן, הבדיקה מוחלפת כאן
 alter table public.ai_cost_events drop constraint if exists ai_cost_events_kind_check;
 alter table public.ai_cost_events add constraint ai_cost_events_kind_check
- check (kind in ('chat','document','presentation','storyboard','image','workflow','director','writer','review','inspiration'));
+ check (kind in ('chat','document','presentation','storyboard','image','workflow','director','writer','review','inspiration','art_direction','slide_design'));
 create index if not exists ai_cost_user_time on public.ai_cost_events(user_id, created_at);
 create index if not exists ai_cost_time on public.ai_cost_events(created_at);
 
@@ -757,7 +757,7 @@ returns jsonb language plpgsql security definer set search_path = '' as $$
 declare uid uuid := auth.uid(); spent bigint; total bigint; rid uuid;
 begin
  if uid is null then raise exception 'not authenticated'; end if;
- if p_kind is null or p_kind not in ('chat','document','presentation','storyboard','image','workflow','director','writer','review','inspiration')
+ if p_kind is null or p_kind not in ('chat','document','presentation','storyboard','image','workflow','director','writer','review','inspiration','art_direction','slide_design')
   or p_estimate is null or p_estimate < 1000 or p_estimate > 1000000 then
   raise exception 'invalid budget reservation';
  end if;

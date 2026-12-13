@@ -12,6 +12,7 @@
  *     node tests/browser/presentations-conflict.browser.mjs            # או BASE=http://127.0.0.1:PORT
  */
 import { readFileSync } from "node:fs";
+import { designReply } from "./design-mocks.mjs";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
@@ -44,6 +45,7 @@ try {
       const body = JSON.parse(req.postData() || "{}");
       // יצירה: מצגת חדשה מהדוגמה המשותפת (לא שמירה, ולכן לא נרשמת ב-saves)
       if (body.action === "generate") return json(200, { deck: { ...SAMPLE, title: "מצגת חדשה מהיצירה" }, warnings: [], manifest: null });
+      if (designReply(body)) return json(200, designReply(body));
       saves.push(body);
       if (!body.id) return json(200, { presentation: { id: "cccccccc-0000-4000-8000-0000000000cc", revision: 1 } });
       // כמו הנתיב: עדכון רק מהמונה העדכני, אחרת 409 עם המונה העדכני

@@ -4,7 +4,12 @@ import { copilotContext } from "../ai/context.ts";
 import { toolVersions, type ToolScope } from "../ai/tools/definitions.ts";
 import { fitHistory, readChatConfig } from "../ai/chat-config.ts";
 import { DOCUMENT_ACTIONS, customInstruction, documentActionMessages, documentAnswerTokens, documentPromptVersions, unwrapFence } from "../documents/ai-actions.ts";
-import { isDeckOutline } from "../studio/deck-outline.ts";
+import { isDeckOutline, withOutlineIds, type DeckOutline, type DeckOutlineInput } from "../studio/deck-outline.ts";
+import { ART_DIRECTOR_ANSWER_TOKENS, ART_DIRECTOR_SYSTEM, artDirectorMessages } from "../studio/design/art-director-prompt.ts";
+import { buildDesign } from "../studio/design/design.ts";
+import { validateDirection } from "../studio/design/direction.ts";
+import { fontListForModel } from "../studio/design/fonts.ts";
+import { SLIDE_DESIGNER_ANSWER_TOKENS, SLIDE_DESIGNER_SYSTEM, slideDesignerMessages } from "../studio/design/slide-designer-prompt.ts";
 import { PRESENTATION_ANSWER_TOKENS, PRESENTATION_SYSTEM, presentationMessages } from "../studio/presentation-prompt.ts";
 import { JSON_OBJECT_FORMAT } from "../studio/response-format.ts";
 import { isStory } from "../studio/storyboard.ts";
@@ -156,6 +161,24 @@ export function buildRequest(fixture: Fixture, variant: VariantName | null = nul
         promptVersions: documentPromptVersions(v.action),
       };
     }
+    case "art-director": {
+      // אותה בקשה של generateDirection (lib/studio/design/design-service.ts): המצגת, הקהל, הפרויקט עם הבריף, הנכסים והגופנים
+      const v = input.value;
+      return {
+        kind: "chat", answerTokens: ART_DIRECTOR_ANSWER_TOKENS, responseFormat: JSON_OBJECT_FORMAT,
+        messages: artDirectorMessages({ deck: v.deck, audience: v.audience, project: v.project && projectForModel(v.project, v.project.brief), assets: v.assets, fonts: fontListForModel() }),
+        promptVersions: ART_DIRECTOR_SYSTEM.versions,
+      };
+    }
+    case "slide-designer": {
+      // אותה בקשה של generateDesign: הכיוון (אחרי validateDirection, כמו בנתיב), המצגת עם המזהים, הקהל והנכסים
+      const v = input.value;
+      return {
+        kind: "chat", answerTokens: SLIDE_DESIGNER_ANSWER_TOKENS, responseFormat: JSON_OBJECT_FORMAT,
+        messages: slideDesignerMessages({ direction: v.direction, deck: designDeck(v.deck), audience: v.audience, assets: v.assets }),
+        promptVersions: SLIDE_DESIGNER_SYSTEM.versions,
+      };
+    }
     case "image": {
       // משלב 5: הקריאה למוח התמונות, כמו בנתיב (lib/studio/image-prompt.ts). ההנחיה שהוא מחזיר נבדקת ב-routeOutcome
       const v = input.value;
@@ -174,6 +197,15 @@ export function buildRequest(fixture: Fixture, variant: VariantName | null = nul
 /** המסמכים של מקרה ל-Director: המזהה נגזר מהמיקום (UUID קבוע), כדי שהבקשה תהיה זהה בין ריצות והתשובה תיבדק מול אותם מזהים */
 export function directorDocuments(titles: readonly string[]): DirectorDocument[] {
   return titles.map((title, i) => ({ id: `00000000-0000-4000-8000-${String(i + 1).padStart(12, "0")}`, title }));
+}
+
+/**
+ * המצגת של מקרה ל-Slide Designer, עם מזהים — כמו withOutlineIds בנתיב, אבל המזהים נגזרים מהמיקום (UUID קבוע, כמו directorDocuments):
+ * הבקשה זהה בין ריצות, והתשובה נבדקת מול אותם מזהים (buildDesign ב-routeOutcome ובבדיקות)
+ */
+export function designDeck(deck: DeckOutlineInput): DeckOutline {
+  let n = 0;
+  return withOutlineIds(deck, () => `00000000-0000-4000-8000-${String(++n).padStart(12, "0")}`);
 }
 
 /** כל המחרוזות שבתוך ערך JSON, לפי הסדר — הטקסט של מצגת או לוח סיפור, בשביל בדיקות של מחרוזות */
@@ -258,6 +290,29 @@ export function routeOutcome(fixture: Fixture, content: string, finishReason: st
       const output: EvalOutput = { kind: "json", raw: content, parsed: reply, text: reply.ok ? stringsOf(reply.report).join("\n") : content };
       return reply.ok ? { accepted: true, reason: "", output } : { accepted: false, reason: `הביקורת לא עברה בדיקה (${reply.reason}) — השלב נכשל עם invalid_output`, output };
     }
+    case "art-director": {
+      // כמו generateDirection: JSON.parse ואז validateDirection; כשל — זריקה, והנתיב מחזיר 500. הפלט שנבדק — הכיוון אחרי הבדיקה
+      const parsed = parseOrNull(content);
+      if (parsed === undefined) return { accepted: false, reason: `JSON.parse נכשל${finishReason === "length" ? " (finish_reason=length)" : ""} — הנתיב מחזיר 500`, output: { kind: "json", raw: content, parsed: undefined, text: content } };
+      const checked = validateDirection(parsed);
+      if (!checked.ok) return { accepted: false, reason: `הכיוון לא עבר את validateDirection (${checked.problems.slice(0, 3).join("; ")}) — הנתיב מחזיר 500`, output: { kind: "json", raw: content, parsed, text: stringsOf(parsed).join("\n") } };
+      return { accepted: true, reason: "", output: { kind: "json", raw: content, parsed: checked.direction, text: stringsOf(checked.direction).join("\n") } };
+    }
+    case "slide-designer": {
+      // כמו generateDesign: JSON.parse ואז buildDesign (ניקוי, הצמדה לשקופית, טביעות אצבע). פלט שאינו { css, slides } — זריקה, 500.
+      // עיצוב שחסרות בו שקופיות מגיע למשתמש עם הערה — הוא מתקבל, והבדיקות (all_slides_designed) תופסות את החוסר
+      const parsed = parseOrNull(content);
+      if (parsed === undefined) return { accepted: false, reason: `JSON.parse נכשל${finishReason === "length" ? " (finish_reason=length)" : ""} — הנתיב מחזיר 500`, output: { kind: "json", raw: content, parsed: undefined, text: content } };
+      let built: ReturnType<typeof buildDesign>;
+      try {
+        built = buildDesign(parsed, designDeck(input.value.deck), input.value.direction);
+      } catch {
+        // buildDesign זורקת רק על צורה שגויה (lib/studio/design/design.ts) — זו תוצאה שהבדיקה מדווחת עליה, לא תקלה ב-runner
+        return { accepted: false, reason: "העיצוב לא בצורה { css, slides } — הנתיב מחזיר 500", output: { kind: "json", raw: content, parsed, text: content } };
+      }
+      const output: EvalOutput = { kind: "json", raw: content, parsed: built, text: Object.values(built.design.slides).map((s) => s.intent_he ?? "").join("\n") };
+      return { accepted: true, reason: "", output };
+    }
     case "image": {
       // כמו בנתיב (app/api/images): הנחיה תקינה של המוח — נשלחת למחולל; אחרת התיאור המקורי ושורת הסגנון, עם הערה למשתמש.
       // החזרה לתיאור היא כשל של המוח, ולכן היא מסומנת כאן כלא מתקבלת, והבדיקות רצות על הבקשה שהייתה נשלחת בפועל
@@ -271,6 +326,15 @@ export function routeOutcome(fixture: Fixture, content: string, finishReason: st
         ? { accepted: true, reason: "", output }
         : { accepted: false, reason: `ההנחיה של המוח לא התקבלה (${engineered.reason}) — הנתיב היה יוצר את התמונה מהתיאור המקורי, עם הערה`, output };
     }
+  }
+}
+
+// JSON.parse שמחזיר undefined על JSON לא תקין: הכשל הוא תוצאה של המקרה, ומדווח בו (routeOutcome), ולא חריגה ב-runner
+function parseOrNull(content: string): unknown {
+  try {
+    return JSON.parse(content || "{}");
+  } catch {
+    return undefined;
   }
 }
 

@@ -7,6 +7,7 @@
  *     node tests/browser/studio-project.browser.mjs            # או BASE=http://127.0.0.1:PORT
  */
 import { readFileSync } from "node:fs";
+import { designReply } from "./design-mocks.mjs";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
@@ -48,6 +49,7 @@ try {
       if (path === studio.api) {
         const body = JSON.parse(req.postData() || "{}");
         if (body.action === "generate") generated.push(body);
+        if (path === "/api/presentations" && designReply(body)) return json(200, designReply(body));
         return json(200, studio.reply);
       }
       return json(404, { error: "לא נמצא" });

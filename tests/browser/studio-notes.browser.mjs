@@ -11,6 +11,7 @@
  *     node tests/browser/studio-notes.browser.mjs            # או BASE=http://127.0.0.1:PORT
  */
 import { readFileSync } from "node:fs";
+import { designReply } from "./design-mocks.mjs";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
@@ -36,7 +37,7 @@ async function openPage(browser, width, handler) {
     const path = new URL(req.url()).pathname;
     const body = req.method() === "GET" ? null : JSON.parse(req.postData() || "{}");
     requests.push({ path, method: req.method(), body });
-    const reply = handler(path, req.method(), body) ?? (path === "/api/projects" ? { projects: [] } : undefined);
+    const reply = (path === "/api/presentations" ? designReply(body) : null) ?? handler(path, req.method(), body) ?? (path === "/api/projects" ? { projects: [] } : undefined);
     if (reply === undefined) return route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ error: "not mocked: " + path }) });
     return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(reply) });
   });

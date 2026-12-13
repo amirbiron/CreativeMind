@@ -31,7 +31,8 @@ export const LAYERS: LayerSet = { base: BASE, voice: VOICE, conversation: CONVER
  * - image — מוח התמונות (Image Prompt Engineer, שלב 5): הפלט הוא הנחיה באנגלית למחולל, ולכן בלי Voice.
  * - creative-director, quality-reviewer — שלב 7. ה-Reviewer מקבל את מדריך העברית כרשימת בדיקה בכרטיס שלו, לא כקול.
  * - flow-writer — הכותב בזרימה (שלב 7, החלטה של אמיר, 9.12.2026): שלב כתיבה בתוך ריצה, שמחזיר תוצר מובנה ולא מדבר עם המשתמש.
- * - visual-language — סטודיו השפה החזותית (עתידי).
+ * - visual-language — ה-Art Director של המצגות (Presentation Studio V2, שלב 2ב): הכיוון האמנותי, עם שדות עבריים שאנשים קוראים.
+ * - slide-designer — ה-Slide Designer של המצגות (שלב 2ב): ה-HTML וה-CSS של השקופיות, עם הטקסט העברי של התוכן — ולכן גם Voice.
  * - inspiration — פיצ'ר ההשראה (10.12.2026): מדבר עם המשתמש (רעיונות שפונים אליו ושאלה בסוף), ולכן שלוש השכבות, כמו ה-Copilot.
  *   הפלט JSON, כמו במצגות; Conversation לא קובעת פורמט, ונותנת את הפנייה לפי <user_profile> ואת "רק מה שב-<capabilities> קיים".
  * - document-actions — העורך לא מקבל שום בלוק משותף (החלטה מ-9.12.2026): הוא שומר על הפרומפט שלו
@@ -49,6 +50,7 @@ export const ROLE_LAYERS = {
   "quality-reviewer": ["base"],
   "flow-writer": ["base", "voice"],
   "visual-language": ["base", "voice"],
+  "slide-designer": ["base", "voice"],
   "document-actions": [],
 } as const satisfies Record<string, readonly LayerName[]>;
 

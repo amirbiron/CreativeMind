@@ -29,6 +29,7 @@
  * דגל לא תקין, מקרה לא תקין, תיקייה קיימת, או OPENAI_API_KEY חסר (ואז אין שום פנייה לרשת).
  */
 import OpenAI, { APIError } from "openai";
+import { EnvHttpProxyAgent, fetch as undiciFetch } from "undici";
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
@@ -404,7 +405,18 @@ function fixturesHash(dir: string): string {
   return hash.digest("hex");
 }
 
-const ai = dryRun || !needsModel ? null : new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+// הפרוקסי של הסביבה (NODE_USE_ENV_PROXY, ‏evals/README.md) — דרך fetch משלו ללקוח, ולא דרך ה-fetch הגלובלי. jsdom, שנטען דרך הבדיקות של
+// העיצוב (lib/studio/design, שלב 2ב), מביא עותק משלו של undici (8.x), ובטעינה העותק הזה מציב את ה-dispatcher הגלובלי של Node
+// (node_modules/undici/lib/global.js): ה-fetch המובנה עוקף את הפרוקסי, ובקשת POST שקובעת content-length בעצמה — כמו של ה-SDK —
+// נכשלת ב-UND_ERR_INVALID_ARG ("Connection error"). כאן ה-fetch וה-dispatcher מאותו עותק של undici, ו-EnvHttpProxyAgent קורא
+// HTTPS_PROXY ו-NO_PROXY, כמו NODE_USE_ENV_PROXY. בלי הדגל — כמו קודם. ההמרה של הטיפוס: ה-Response של undici הוא אותו ממשק
+// של fetch, אבל לא אותו טיפוס של TypeScript כמו ב-lib.dom
+type ClientFetch = NonNullable<NonNullable<ConstructorParameters<typeof OpenAI>[0]>["fetch"]>;
+const envProxy = process.env.NODE_USE_ENV_PROXY === "1" ? new EnvHttpProxyAgent() : null;
+const proxiedFetch = envProxy
+  ? ((url: Parameters<typeof undiciFetch>[0], init?: Parameters<typeof undiciFetch>[1]) => undiciFetch(url, { ...init, dispatcher: envProxy })) as unknown as ClientFetch
+  : null;
+const ai = dryRun || !needsModel ? null : new OpenAI({ apiKey: process.env.OPENAI_API_KEY, ...(proxiedFetch ? { fetch: proxiedFetch } : {}) });
 const chatConfig = readChatConfig(process.env);
 console.log(`${dryRun ? "ריצה יבשה" : "ריצה"} "${label}"${variant ? ` (וריאנט ${variant})` : ""}: ${fixtures.length} מקרים, מודל ${textModel()}, עד ${concurrency} במקביל\n`);
 

@@ -146,6 +146,17 @@ function completion(body) {
     const sample = JSON.parse(readFileSync(new URL("../fixtures/deck-outline.json", import.meta.url), "utf8"));
     const slide = (title) => ({ ...own, ...sample.slides[1], title });
     content = JSON.stringify({ ...sample, title: data.revise ? FIXED_DECK_TITLE : "מצגת", slides: [slide("א"), slide("ב"), slide("ג")] });
+  } else if (body.response_format?.type === "json_object" && system.includes("# Role: Art Director")) {
+    // כיוון אמנותי בצורה של הכרטיס (art-director@1), עם טוקן אחד שהניקוי צריך לדחות
+    content = JSON.stringify({ name_he: "פנקס הקלייה", concept_he: "פנקס עבודה של קולה",
+      palette: { background: "#F7F2E9", text: "#2B2118", text_muted: "#6B5B4B", accent: "#A63D1F" },
+      type: { display_font: "Frank Ruhl Libre", text_font: "Heebo" },
+      tokens: { "--c-bg": "#F7F2E9", "--c-text": "#2B2118", "--f-display": "Frank Ruhl Libre", "--f-text": "Heebo", "--c-bad": "red;}body{x:y" } });
+  } else if (body.response_format?.type === "json_object" && system.includes("# Role: Slide Designer")) {
+    // שקופית לכל מזהה שהמעצב קיבל, עם סקריפט שהניקוי צריך להסיר
+    const slides = Array.isArray(data.deck?.slides) ? data.deck.slides : [];
+    content = JSON.stringify({ css: ".slide{background:var(--c-bg)}",
+      slides: slides.map((sl) => ({ id: sl.id, html: `<section class="slide" data-slide="${sl.id}" dir="rtl"><h1>${sl.title}</h1><script>alert(1)</script></section>`, css: ".x{color:red}" })) });
   } else if (body.response_format?.type === "json_object" && system.includes("# Role: Creative Director")) {
     content = JSON.stringify(directorReply(data));
   } else if (body.response_format?.type === "json_object" && system.includes("# Role: Flow Writer")) {

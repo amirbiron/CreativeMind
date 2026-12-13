@@ -13,6 +13,7 @@
  *     npm run build && npx next start -p 3100
  *     node tests/browser/presentations.browser.mjs            # או BASE=http://127.0.0.1:PORT
  */
+import { designReply } from "./design-mocks.mjs";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
@@ -48,6 +49,9 @@ const browser = await chromium.launch();
 try {
   const page = await browser.newPage({ viewport: { width: 1366, height: 1024 } });
   const saves = [];
+  const designs = [];
+  // כשמוצב — בקשת העיצוב הבאה נכשלת פעם אחת (500), כדי לבדוק שהתוכן נשאר ושאפשר לנסות שוב
+  let failNextDesign = false;
   await page.route("**/api/**", async (route) => {
     const req = route.request();
     const path = new URL(req.url()).pathname;
@@ -57,6 +61,8 @@ try {
     if (path === "/api/presentations") {
       const body = JSON.parse(req.postData() || "{}");
       if (body.action === "generate") return json(200, { deck: GEN, warnings: [], manifest: null });
+      if (body.action === "design" && failNextDesign) { failNextDesign = false; designs.push("design-failed"); return json(500, { error: "העיצוב נכשל" }); }
+      if (designReply(body)) { designs.push(body.action); return json(200, designReply(body)); }
       saves.push(body);
       return json(200, { presentation: { id: "aaaaaaaa-0000-4000-8000-0000000000aa", revision: 1 } });
     }
@@ -74,6 +80,11 @@ try {
     if (saves.length !== n + 1) throw new Error("השמירה לא נשלחה");
     return saves.at(-1).deck;
   };
+
+  // שלוש הבקשות (שלב 2ב): אחרי התוכן — הכיוון, ואז העיצוב; העיצוב מוכן, ונשמר עם המצגת
+  await page.getByText(/^העיצוב מוכן: כיוון לבדיקה — 5 מתוך 5 שקופיות/).waitFor();
+  ok(designs.join(",") === "direction,design", `אחרי התוכן נשלחים הכיוון ואז העיצוב (${designs.join(",")})`);
+  ok(await page.getByLabel("שלבי היצירה").count() === 0, "בסוף היצירה תצוגת השלבים נעלמת");
 
   // בלי ייצוא ובלי ערכת צבעים
   ok(await page.getByRole("button", { name: /ייצוא PowerPoint/ }).count() === 0 && await page.getByLabel("ערכת עיצוב").count() === 0, "אין ייצוא ואין ערכת צבעים (עד שלבים 3–4)");
@@ -99,6 +110,8 @@ try {
   ok(!("context" in stat) && stat.value === "62%", "שדה רשות שהתרוקן נשלח כחסר, ולא כמחרוזת ריקה");
   const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   ok(uuid.test(first.slides[1].id) && uuid.test(points.id) && uuid.test(points.items[1].id), "לשקופית, לבלוק ולפריט יש מזהים");
+  const savedDesign = saves.at(-1).design;
+  ok(savedDesign?.v === 1 && Object.keys(savedDesign.slides).sort().join(",") === first.slides.map((x) => x.id).sort().join(","), "העיצוב נשלח בשמירה, עם שקופית לכל מזהה");
   const second = await save();
   ok(second.slides[1].blocks[1].items[1].id === points.items[1].id, "המזהים נשארים בין שמירות");
 
@@ -125,6 +138,18 @@ try {
   await page.getByRole("button", { name: "שמירה", exact: true }).click();
   await page.getByText("יש בשקופית שדה ריק או ארוך מדי. מלאו או קצרו אותו, ואז שמרו.").waitFor();
   ok(saves.length === before, "שדה חובה ריק: השמירה לא נשלחת");
+
+  // העיצוב נכשל: התוכן נשאר, הודעה, וכפתור "עיצוב" מנסה שוב ומצליח
+  failNextDesign = true;
+  designs.length = 0;
+  await page.getByLabel("נושא המצגת").fill("השקה שנייה");
+  await page.getByRole("button", { name: "יצירה באמצעות AI" }).click();
+  await page.getByText("העיצוב נכשל", { exact: true }).waitFor();
+  ok(await page.getByLabel("משפט (1)").isVisible() && await page.getByText(/^העיצוב מוכן/).count() === 0, "עיצוב שנכשל: התוכן נשאר בעורך, בלי עיצוב");
+  await page.getByRole("button", { name: "עיצוב", exact: true }).click();
+  await page.getByText(/^העיצוב מוכן/).waitFor();
+  ok(designs.join(",") === "direction,design-failed,direction,design", `"עיצוב" שולח שוב את הכיוון ואת העיצוב (${designs.join(",")})`);
+  ok(await page.getByRole("button", { name: "עיצוב", exact: true }).count() === 0, "כשיש עיצוב, הכפתור נעלם");
 } finally {
   await browser.close();
 }

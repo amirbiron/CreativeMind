@@ -111,6 +111,8 @@ const EXPECTED_TABLE: Record<string, LayerName[]> = {
   // פיצ'ר ההשראה (אמיר, 10.12.2026): מדבר עם המשתמש, ולכן שלוש השכבות — שורה חדשה גם בטבלה במפרט
   inspiration: ["base", "voice", "conversation"],
   "visual-language": ["base", "voice"],
+  // Presentation Studio V2, שלב 2ב: ה-Slide Designer — Base ו-Voice, כמו בניסוי (cards/CHANGES.md בענף claude/presentation-v2-ad-test)
+  "slide-designer": ["base", "voice"],
   "document-actions": [],
 };
 
