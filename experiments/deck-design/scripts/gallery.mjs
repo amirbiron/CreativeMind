@@ -23,6 +23,8 @@ function jpg(rel) {
 }
 
 const arms = ["A", "B", "C"].filter((a) => exists(`${a}/v1/report.json`));
+// קישור לקובץ בענף ב-GitHub: בתוך artifact של claude.ai הורדה ישירה (<a download>) נחסמת, וקישור רגיל נפתח מחוץ לדף
+const GH = "https://github.com/amirbiron/CreativeMind/raw/claude/trusting-bohr-6icotm/experiments/deck-design/out/spike/";
 const ARM_NAME = { A: "A · HTML חופשי", B: "B · Scene Graph", C: "C · HTML מעוגן" };
 const data = { title: content.deck_title, direction: { name: dir.name_he, concept: dir.concept_he, signature: dir.signature_move_he, fonts: `${dir.type?.display_font} / ${dir.type?.text_font}` }, arms: {} };
 for (const a of arms) {
@@ -42,7 +44,7 @@ for (const a of arms) {
   data.arms[a] = {
     name: ARM_NAME[a],
     deckScore: [c0.deck?.score ?? null, c1 ? c1.deck?.score ?? null : "לא נבדק"],
-    pptx: { fixed: `${a}/deck.pptx`, raw: `${a}/deck.raw.pptx` },
+    pptx: { fixed: `${a}/deck.pptx`, raw: `${a}/deck.raw.pptx`, ghFixed: `${GH}${a}/deck.pptx`, ghRaw: `${GH}${a}/deck.raw.pptx` },
     slides: content.slides.map((s, i) => {
       const n = i + 1;
       const st = {};
@@ -69,6 +71,7 @@ for (const a of arms) {
 const html = `<!doctype html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Spike: עיצוב מצגות — גלריית השוואה</title>
+<meta name="claude:search" content="גלריית השוואה לניסוי עיצוב מצגות בעברית: שלוש גישות לעיצוב אותן ארבע שקופיות, זו לצד זו. בוחרים שקופית ורואים לכל גישה את העיצוב לפני ואחרי ביקורת, את הערות המבקר, מבחני לחץ על טקסט והשוואה מול קובץ PowerPoint. רקע כהה, צילומי שקופיות גדולים, ושדה ציון לכל שקופית.">
 <style>
 body{font-family:system-ui,"Segoe UI",Arial,sans-serif;margin:0;background:#1c1c1c;color:#eee;line-height:1.45}
 header{position:sticky;top:0;background:#111;padding:12px 16px;z-index:2;border-bottom:1px solid #333}
@@ -94,7 +97,8 @@ a{color:#e8d9b8}
   <h1 id="title"></h1>
   <div class="meta" id="dir"></div>
   <nav id="slides" aria-label="בחירת שקופית"></nav>
-  <nav><span class="meta">הורדות:</span><span id="dl"></span><button id="csv" type="button">הורדת הציונים כ-CSV</button></nav>
+  <nav><span class="meta">PowerPoint:</span><span id="dl"></span></nav>
+  <nav><button id="copy" type="button">העתקת הציונים (CSV)</button><button id="csv" type="button">הורדת הציונים</button><span class="meta" id="copied" aria-live="polite"></span></nav>
 </header>
 <main id="main"></main>
 <script id="data" type="application/json">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>
@@ -105,7 +109,8 @@ const ratings = {};
 document.getElementById("title").textContent = D.title;
 document.getElementById("dir").textContent = "כיוון אמנותי: " + D.direction.name + " — " + D.direction.concept + " · גופנים: " + D.direction.fonts;
 const dl = document.getElementById("dl");
-for (const [a, v] of Object.entries(D.arms)) { dl.append(el("a", { href: v.pptx.fixed, download: "", text: a + " deck.pptx" }), " · ", el("a", { href: v.pptx.raw, download: "", text: a + " גולמי" }), "  "); }
+// קובץ מקומי (כשהגלריה נפתחת מהדיסק) וקישור ל-GitHub (בתוך artifact, שבו הורדה ישירה נחסמת)
+for (const [a, v] of Object.entries(D.arms)) { dl.append(el("span", { text: a + ": " }), el("a", { href: v.pptx.ghFixed, text: "deck.pptx" }), " / ", el("a", { href: v.pptx.ghRaw, text: "גולמי" }), " (", el("a", { href: v.pptx.fixed, download: "", text: "מקומי" }), ")   "); }
 let current = 0;
 const nav = document.getElementById("slides");
 const first = Object.values(D.arms)[0];
@@ -117,7 +122,7 @@ function render() {
   for (const [a, arm] of Object.entries(D.arms)) {
     const s = arm.slides[current];
     const box = el("section", { class: "arm" });
-    box.append(el("h2", {}, el("span", { text: arm.name }), el("small", { text: "ציון ה-Critic למצגת: v0 " + arm.deckScore[0] + " ← v1 " + arm.deckScore[1] }), el("span", { class: "tag " + (s.fixed ? "bad" : "ok"), text: s.fixed ? "השקופית תוקנה בסבב" : "לא תוקנה (זהה בפיקסלים ל-v0)" })));
+    box.append(el("h2", {}, el("span", { text: arm.name }), el("small", { text: "ציון ה-Critic למצגת — לפני: " + arm.deckScore[0] + " · אחרי: " + arm.deckScore[1] }), el("span", { class: "tag " + (s.fixed ? "bad" : "ok"), text: s.fixed ? "השקופית תוקנה בסבב" : "לא תוקנה (זהה בפיקסלים ל-v0)" })));
     const pair = el("div", { class: "pair" });
     pair.append(el("figure", {}, el("img", { src: s.v0, alt: "v0", loading: "lazy" }), el("figcaption", { text: "לפני ביקורת (v0) · Critic: " + s.critic0.score + "/5 · " + s.intent0 }), list(s.critic0.issues, "אין הערות"), list(s.defects0.map((d) => "בדיקה: " + d), "בדיקות אוטומטיות: אין פגמים")));
     pair.append(el("figure", {}, el("img", { src: s.v1, alt: "v1", loading: "lazy" }), el("figcaption", { text: "אחרי תיקון (v1) · Critic: " + s.critic1.score + (typeof s.critic1.score === "number" ? "/5" : "") + " · " + s.intent1 }), list(s.critic1.issues, "אין הערות"), list(s.defects1.map((d) => "בדיקה: " + d), "בדיקות אוטומטיות: אין פגמים")));
@@ -131,9 +136,13 @@ function render() {
     main.append(box);
   }
 }
+const csvText = () => ["arm,slide,score", ...Object.entries(ratings).filter(([, v]) => v).map(([k, v]) => k + "," + v)].join("\\n");
+document.getElementById("copy").onclick = async () => {
+  const out = document.getElementById("copied");
+  try { await navigator.clipboard.writeText(csvText()); out.textContent = "הועתק"; } catch { out.textContent = "ההעתקה נחסמה; אפשר לבחור את השקופיות ולרשום את הציונים ידנית"; }
+};
 document.getElementById("csv").onclick = () => {
-  const rows = ["arm,slide,score", ...Object.entries(ratings).filter(([, v]) => v).map(([k, v]) => k + "," + v)];
-  const a = el("a", { href: URL.createObjectURL(new Blob([rows.join("\\n")], { type: "text/csv" })), download: "ratings.csv" }); a.click();
+  const a = el("a", { href: URL.createObjectURL(new Blob([csvText()], { type: "text/csv" })), download: "ratings.csv" }); a.click();
 };
 render();
 </script></body></html>`;

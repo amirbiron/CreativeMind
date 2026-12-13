@@ -41,17 +41,17 @@ function longer(title, i, factor) {
 }
 
 const VARIANTS = {
-  "title+40%": { slides: [0, 1, 2, 3], apply: (c) => c.slides.forEach((s, i) => (s.title = longer(s.title, i, 1.4))) },
-  "title+100%": { slides: [0, 1, 2, 3], apply: (c) => c.slides.forEach((s, i) => (s.title = longer(s.title, i, 2.0))) },
-  "steps=3": { slides: [2], apply: (c) => { const b = c.slides[2].blocks[0]; b.steps = [b.steps[0], b.steps[1], b.steps[4]]; } },
+  "title+40%": { dir: "title-plus-40", slides: [0, 1, 2, 3], apply: (c) => c.slides.forEach((s, i) => (s.title = longer(s.title, i, 1.4))) },
+  "title+100%": { dir: "title-plus-100", slides: [0, 1, 2, 3], apply: (c) => c.slides.forEach((s, i) => (s.title = longer(s.title, i, 2.0))) },
+  "steps=3": { dir: "steps-3", slides: [2], apply: (c) => { const b = c.slides[2].blocks[0]; b.steps = [b.steps[0], b.steps[1], b.steps[4]]; } },
   "steps=7": {
-    slides: [2],
+    dir: "steps-7", slides: [2],
     apply: (c) => {
       const b = c.slides[2].blocks[0];
       b.steps.splice(4, 0, { id: "i_stress1", label: "מתעדים", detail: "כותבים בעמוד אחד מה החיבור עושה ומי אחראי עליו" }, { id: "i_stress2", label: "מרחיבים", detail: "מוסיפים משימה שנייה רק אחרי שהראשונה עבדה חודש" });
     },
   },
-  "₪1,250,000": { slides: [0], apply: (c) => { c.slides[0].blocks[0].value = "₪1,250,000"; } },
+  "₪1,250,000": { dir: "long-number", slides: [0], apply: (c) => { c.slides[0].blocks[0].value = "₪1,250,000"; } },
 };
 
 const browser = await chromium.launch();
@@ -69,7 +69,8 @@ try {
       v.apply(c);
       DeckFile.parse(c);
       const prep = prepareDeck({ arm, design, content: c, direction: dir, assets });
-      const sdir = path.join(OUT, arm, "stress", name.replace(/[^\w+=%-]/g, "_"));
+      // שם תיקייה בטוח לכתובת URL (בלי % ו-+, שנשברים בהגשה מ-artifact)
+      const sdir = path.join(OUT, arm, "stress", v.dir);
       fs.mkdirSync(sdir, { recursive: true });
       const r = await renderPath1(browser, prep.deck, { screenshots: { dir: sdir, prefix: "slide-" } });
       const rows = v.slides.map((i) => {
