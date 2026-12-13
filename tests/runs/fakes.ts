@@ -47,6 +47,8 @@ function roleOf(system: string): string {
   if (system.includes("# Role: Quality Reviewer")) return "reviewer";
   if (system.includes("# Role: Image Prompt Engineer")) return "image";
   if (system.includes("# Role: Creative Director")) return "director";
+  if (system.includes("# Role: Art Director")) return "art-director";
+  if (system.includes("# Role: Slide Designer")) return "slide-designer";
   return "unknown";
 }
 
