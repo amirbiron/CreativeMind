@@ -5,9 +5,12 @@ import {FilePlus2, Save, Sparkles, Trash2, TriangleAlert} from "lucide-react";
 import {AiWarnings, Loading, Notice, PageIntro, Spinner, StudioHeader, warningsFrom} from "@/components/ui";
 import {useProposalPrefill} from "@/components/studio/useProposalPrefill";
 import {BLOCK_LABELS, OutlineBlockFields} from "@/components/studio/OutlineBlockFields";
-import {SlideStage} from "@/components/studio/SlideStage";
+import {SlideStage,type Measured} from "@/components/studio/SlideStage";
+import {measureDocument} from "@/components/studio/measure-frame";
 import {OUTLINE_LIMITS, deckFromColumns, isDeckOutline, withOutlineIds, type Block, type DeckOutline, type OutlineSlide} from "@/lib/studio/deck-outline";
-import type {DeckDesign} from "@/lib/studio/design/types";
+import type {DeckDesign,FixIssue} from "@/lib/studio/design/types";
+import {acceptFix,fixIssues} from "@/lib/studio/design/fix-issues";
+import {parseFindings} from "@/lib/studio/design/measure-report";
 // מצגת שמורה כפי שהיא מגיעה מהשרת: הכותרת, השקופיות ו-outline (השדות של המצגת כולה) בעמודות נפרדות; העורך מרכיב מהן את המצגת
 // (deckFromColumns) ובודק אותה כשהיא נפתחת (openSaved). revision — מונה השמירות; נשלח בחזרה בשמירה הבאה, כדי שעותק ישן לא ידרוס
 // מצגת שנשמרה אחריו (save_presentation)
@@ -17,10 +20,14 @@ const designOf=(v:unknown):DeckDesign|null=>typeof v==="object"&&v!==null&&(v as
 // השלבים של היצירה (שלוש בקשות קצרות — החלטה של אמיר, 13.12.2026), לתצוגת ההתקדמות
 const STEPS={content:"כותבים את התוכן",direction:"בוחרים כיוון אמנותי",design:"מעצבים את השקופיות"} as const;
 type Step=keyof typeof STEPS;
+// מספרי שקופיות ברשימה בעברית: "2", "2 ו-4", "2, 3 ו-5"
+const numbers=(ns:number[])=>ns.length<2?ns.join(""):`${ns.slice(0,-1).join(", ")} ו-${ns.at(-1)}`;
+const FIX_FAILED="התיקון האוטומטי לא הצליח, ונשארה הגרסה הקודמת.";
 /**
  * סטודיו המצגות, Presentation Studio V2 (docs/presentation-studio-v2.md). שלב 2א: התוכן במבנה החדש (DeckOutline — שקופיות של בלוקים),
  * מה-Architect, ועורך שמשנה את הטקסטים של כל בלוק. שלב 2ב: אחרי התוכן — הכיוון האמנותי והעיצוב, בשתי בקשות נוספות, והעיצוב נשמר
- * עם המצגת. שלב 3א: התצוגה של העיצוב — השקופית הנוכחית מעל העורך (SlideStage), עם הערות מהמדידה. הייצוא — בשלב 4 (החלטה של אמיר, 13.12.2026). הוספה של שקופיות, בלוקים ופריטים — בשלב 5, עם העיצוב מחדש של מה שנערך; ולכן גם "מצגת חדשה"
+ * עם המצגת. שלב 3א: התצוגה של העיצוב — השקופית הנוכחית מעל העורך (SlideStage), עם הערות מהמדידה. שלב 3ב: תיקון אוטומטי אחד אחרי
+ * העיצוב, רק כשהמדידה מצאה פגם, והקבלה שקופית אחרי שקופית (fixDeck). הייצוא — בשלב 4 (החלטה של אמיר, 13.12.2026). הוספה של שקופיות, בלוקים ופריטים — בשלב 5, עם העיצוב מחדש של מה שנערך; ולכן גם "מצגת חדשה"
  * מנקה את העורך, והמצגת נוצרת ביצירה. מחיקת שקופית נשארת.
  */
 function PresentationsStudio(){
@@ -35,6 +42,13 @@ function PresentationsStudio(){
  const [revision,setRevision]=useState<number|null>(null);const [conflict,setConflict]=useState<number|null>(null);
  // העיצוב של המצגת הפתוחה (null — עוד לא עוצבה), והשלב של היצירה שרץ עכשיו (null — אף אחד)
  const [design,setDesign]=useState<DeckDesign|null>(null);const [step,setStep]=useState<Step|null>(null);
+ // התיקון האוטומטי (שלב 3ב): pendingFix — העיצוב שנוצר עכשיו ועוד מחכה למדידה הראשונה שלו; רק הוא מתוקן, ופעם אחת. עיצוב שנפתח
+ // ממצגת שמורה לא מתוקן מעצמו. fixNote — מה שמוצג מעל התצוגה: התיקון רץ (busy), או מה יצא ממנו. fixRun — עולה בכל פעם שהעורך
+ // מתחלף (מצגת שמורה, מצגת חדשה, יצירה — resetFix), כדי שתיקון שהתחיל קודם לא ייגע בעורך שכבר מציג משהו אחר. deckRef — המצגת
+ // העדכנית, בשביל התשובה של התיקון שמגיעה אחרי עשרות שניות: היא נבדקת מולה ולא מול מה שהיה כשהתיקון התחיל
+ const pendingFix=useRef<DeckDesign|null>(null);const fixRun=useRef(0);const [fixNote,setFixNote]=useState<{busy:boolean;text:string}|null>(null);
+ const deckRef=useRef(deck);useEffect(()=>{deckRef.current=deck;},[deck]);
+ function resetFix(){pendingFix.current=null;fixRun.current++;setFixNote(null);}
  // פתיחה מהצעה של העוזר (?proposal=): הנושא, מספר השקופיות, הקהל והפרויקט של השיחה נכנסים לטופס; "יצירה" נשארת לחיצה שלכם
  // prefilling — המילוי בדרך: השדות שהוא כותב אליהם, בחירת מצגת שמורה והפרויקט נעולים עד שהוא מסתיים
  const prefilling=useProposalPrefill("presentations",(p,project)=>{setTopic(p.topic);setCount(p.count);setAudience(p.audience);if(project)setProjectId(project);setMessage("הטופס מולא מההצעה של העוזר. בדקו את הפרטים ולחצו על יצירה.");},setMessage);
@@ -45,7 +59,7 @@ function PresentationsStudio(){
  const slide=deck?.slides[index]??null;
  async function refresh():Promise<Saved[]>{const res=await fetch("/api/presentations");const d=await res.json();if(!res.ok)throw Error(d.error);setSaved(d.presentations);setListLoaded(true);return d.presentations;}
  // מצגת שמורה שלא עוברת את הבדיקה (למשל מצגת במבנה הקודם, בלי outline) לא נפתחת — העורך עובד רק עם המבנה החדש
- function openSaved(s:Saved){const d=deckFromColumns(s);if(!isDeckOutline(d)){setMessage("את המצגת הזו אי אפשר לפתוח: היא לא במבנה של הסטודיו החדש.");return;}setWarnings([]);setManifest(null);setConflict(null);setDeck(withOutlineIds(d));setDesign(designOf(s.design));setProjectId(s.project_id||"");setId(s.id);setRevision(s.revision);setIndex(0);}
+ function openSaved(s:Saved){const d=deckFromColumns(s);if(!isDeckOutline(d)){setMessage("את המצגת הזו אי אפשר לפתוח: היא לא במבנה של הסטודיו החדש.");return;}resetFix();setWarnings([]);setManifest(null);setConflict(null);setDeck(withOutlineIds(d));setDesign(designOf(s.design));setProjectId(s.project_id||"");setId(s.id);setRevision(s.revision);setIndex(0);}
  // שמירה. מצגת קיימת נשלחת עם מונה השמירות שהעורך מחזיק; 409 — היא נשמרה במקום אחר (לשונית, מכשיר או ריצה) אחרי שנפתחה כאן.
  // base — רק ב"שמירת העותק שלי בכל זאת": המונה העדכני מה-409, כך שהשמירה עוברת. אם שוב נשמרה בינתיים — שוב 409.
  // לפני השליחה — אותה בדיקה שהשרת עושה, כדי שהמשתמש יידע מה לתקן במקום לקבל "מצגת לא תקינה"
@@ -56,10 +70,66 @@ function PresentationsStudio(){
   setConflict(null);setManifest(null);setId(d.presentation.id);setRevision(Number.isInteger(d.presentation.revision)?d.presentation.revision:null);await refresh();setMessage("המצגת נשמרה");}
  // "טעינת הגרסה השמורה" אחרי התנגשות: השינויים שכאן נמחקים, והעורך מקבל את מה שבמסד (כולל המונה העדכני)
  async function loadSaved(){const list=await refresh();const s=list.find(x=>x.id===id);if(!s){setConflict(null);setMessage("המצגת לא נמצאה ברשימת המצגות השמורות.");return;}openSaved(s);setMessage("נטענה הגרסה השמורה");}
- function clear(){setWarnings([]);setManifest(null);setId("");setRevision(null);setConflict(null);setDeck(null);setDesign(null);setIndex(0);}
+ function clear(){resetFix();setWarnings([]);setManifest(null);setId("");setRevision(null);setConflict(null);setDeck(null);setDesign(null);setIndex(0);}
  // הכיוון והעיצוב של מצגת (הבקשה השנייה והשלישית). d — המצגת כפי שהיא עכשיו, כפרמטר ולא מה-state, כדי שהעיצוב ייבנה על התוכן שנשלח.
  // כשל באחת מהן לא מוחק את התוכן: ההודעה מוצגת, וכפתור "עיצוב" מנסה שוב
- async function designDeck(d:DeckOutline){try{setStep("direction");const r1=await request({action:"direction",deck:d,audience,projectId});setStep("design");const r2=await request({action:"design",deck:d,direction:r1.direction,audience,projectId});setDesign(designOf(r2.design));setWarnings(w=>[...w,...warningsFrom(r1.warnings),...warningsFrom(r2.warnings)]);}finally{setStep(null);}}
+ async function designDeck(d:DeckOutline){try{setStep("direction");const r1=await request({action:"direction",deck:d,audience,projectId});setStep("design");const r2=await request({action:"design",deck:d,direction:r1.direction,audience,projectId});const made=designOf(r2.design);pendingFix.current=made;setDesign(made);setWarnings(w=>[...w,...warningsFrom(r1.warnings),...warningsFrom(r2.warnings)]);}finally{setStep(null);}}
+ // המדידה הראשונה של עיצוב שנוצר עכשיו (SlideStage ← onMeasured): פעם אחת, ורק כשיש פגם — תיקון (החלטה 2). מדידה של נוסח קודם של
+ // המצגת (נערך משהו לפני שהמדידה הגיעה) לא נחשבת: התצוגה כבר מרכיבה את הנוסח החדש, והמדידה שלו תגיע
+ function onMeasured(m:Measured){
+  if(!pendingFix.current||m.design!==pendingFix.current||m.deck!==deckRef.current)return;
+  pendingFix.current=null;
+  const issues=fixIssues(m.deck,m.findings,m.report);
+  if(issues.length)void run(()=>fixDeck(m,issues));
+ }
+ // התיקון (שלב 3ב, החלטה 2): בקשה אחת עם השקופיות שיש בהן פגם; השרת מחזיר את המועמד ואת המסמך שלו; המדידה שלו נסתרת
+ // (measureDocument); ומתקבלת כל שקופית שהפגמים שלה נעלמו ולא נוסף חדש (acceptFix). כל השאר — בגרסה הקודמת. לא זורק: כל תוצאה,
+ // גם כשל, היא הודעה מעל התצוגה
+ async function fixDeck(m:Measured,issues:FixIssue[]){
+  const at=fixRun.current;
+  const where=slideNumbers(issues.map(i=>i.slide_id));
+  setFixNote({busy:true,text:`מתקנים את מה שהבדיקה מצאה ${where.length>1?"בשקופיות":"בשקופית"} ${numbers(where)}...`});
+  const out=await fixAttempt(m,issues).catch((e:unknown)=>{
+   // רשת, תשובה לא תקינה או מדידה שנכשלה — ההודעה הכללית מוצגת; הפירוט הטכני לקונסולה ולא למשתמש
+   console.error("presentation fix failed",e);
+   return {text:FIX_FAILED,merge:[] as string[],candidate:null};
+  });
+  // נפתחה מצגת אחרת, נוקה העורך או התחילה יצירה חדשה בזמן שהתיקון רץ: התוצאה שייכת לעיצוב שכבר לא מוצג — לא ממזגים ולא מודיעים
+  if(fixRun.current!==at)return;
+  const {merge,candidate}=out;
+  // המיזוג על העיצוב העדכני, ורק אם הוא עדיין זה שהתיקון נבנה עליו
+  if(candidate&&merge.length)setDesign(cur=>cur===m.design?{...cur,slides:{...cur.slides,...Object.fromEntries(merge.map(id=>[id,candidate.slides[id]]))}}:cur);
+  setFixNote(out.text?{busy:false,text:out.text}:null);
+ }
+ // מספרי השקופיות (מ-1) לפי המקום שלהן במצגת העדכנית; שקופית שנמחקה בינתיים — בלי מספר
+ function slideNumbers(ids:string[]){return ids.map(id=>(deckRef.current?.slides.findIndex(s=>s.id===id)??-1)+1).filter(n=>n>0);}
+ // הבקשה, המדידה והקבלה. merge — השקופיות שנכנסות מהמועמד. שקופית שנערכה בזמן שהתיקון רץ לא מקבלת אותו — הוא נבנה על הנוסח הקודם
+ // שלה. העריכות בעורך מחליפות רק את השקופית שנערכה (editSlide, ‏editBlock), ולכן שקופית שלא נערכה היא אותו אובייקט
+ async function fixAttempt(m:Measured,issues:FixIssue[]):Promise<{text:string;merge:string[];candidate:DeckDesign|null}>{
+  const flagged=issues.map(i=>i.slide_id);
+  const res=await fetch("/api/presentations",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"fix",deck:m.deck,design:m.design,issues,audience,projectId})});
+  const d=await res.json().catch(()=>({}));
+  if(!res.ok)return {text:typeof d.error==="string"?`${FIX_FAILED} ${d.error}`:FIX_FAILED,merge:[],candidate:null};
+  const candidate=designOf(d.design);
+  if(!candidate||typeof candidate.slides!=="object"||candidate.slides===null||typeof d.document!=="string"||typeof d.token!=="string"||!Array.isArray(d.replaced))throw Error("invalid fix response");
+  const replaced=d.replaced.filter((id:unknown):id is string=>typeof id==="string"&&typeof candidate.slides[id]==="object"&&candidate.slides[id]!==null);
+  const report=await measureDocument(d.document,d.token,m.deck.slides.length);
+  const verdict=acceptFix(flagged,replaced,parseFindings(d.findings),report);
+  const now=deckRef.current;
+  const merge:string[]=[],edited:string[]=[];
+  for(const id of verdict.accepted){
+   const slide=now?.slides.find(s=>s.id===id);
+   // שקופית שנמחקה בזמן התיקון — אין מה למזג ואין על מה להודיע
+   if(!slide)continue;
+   (slide===m.deck.slides.find(s=>s.id===id)?merge:edited).push(id);
+  }
+  const parts:string[]=[];
+  const fixed=slideNumbers(merge),failed=slideNumbers(verdict.rejected),changed=slideNumbers(edited);
+  if(fixed.length)parts.push(fixed.length>1?`תוקנו שקופיות ${numbers(fixed)}.`:`תוקנה שקופית ${fixed[0]}.`);
+  if(failed.length)parts.push(`${failed.length>1?"בשקופיות":"בשקופית"} ${numbers(failed)} התיקון לא עבר את הבדיקה, ונשארה הגרסה הקודמת.`);
+  if(changed.length)parts.push(changed.length>1?`שקופיות ${numbers(changed)} נערכו בזמן שהתיקון רץ, ולכן נשארו בלי התיקון.`:`שקופית ${changed[0]} נערכה בזמן שהתיקון רץ, ולכן נשארה בלי התיקון.`);
+  return {text:parts.join(" "),merge,candidate};
+ }
  useEffect(()=>{refresh().catch(e=>setMessage(e.message));fetch("/api/projects").then(r=>r.json()).then(d=>setProjects(d.projects||[])).catch(()=>{});},[]);
  async function run(fn:()=>Promise<void>){setBusy(true);setMessage("");try{await fn();}catch(e){setMessage(e instanceof Error?e.message:"שגיאה");}finally{setBusy(false);}}
  async function request(body:object){const res=await fetch("/api/presentations",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const d=await res.json();if(!res.ok)throw Error(d.error);return d;}
@@ -69,7 +139,7 @@ function PresentationsStudio(){
  <StudioHeader/>
  <main className="mx-auto max-w-7xl px-4 py-10 md:px-8 md:py-12">
  <PageIntro title="סטודיו המצגות" description="נושא וקהל יעד, והעוזר בונה מצגת שאפשר לערוך."/>
- <form onSubmit={e=>{e.preventDefault();void run(async()=>{setWarnings([]);setDesign(null);setStep("content");let made:DeckOutline;try{const d=await request({action:"generate",topic,audience,count,projectId});if(!isDeckOutline(d.deck))throw Error("המצגת שהתקבלה לא תקינה. נסו שוב.");made=withOutlineIds(d.deck);setDeck(made);setManifest(d.manifest??null);setWarnings(warningsFrom(d.warnings));setIndex(0);setId("");setRevision(null);setConflict(null);}finally{setStep(null);}await designDeck(made);});}} className="mk-panel space-y-4 p-4 md:p-5">
+ <form onSubmit={e=>{e.preventDefault();void run(async()=>{resetFix();setWarnings([]);setDesign(null);setStep("content");let made:DeckOutline;try{const d=await request({action:"generate",topic,audience,count,projectId});if(!isDeckOutline(d.deck))throw Error("המצגת שהתקבלה לא תקינה. נסו שוב.");made=withOutlineIds(d.deck);setDeck(made);setManifest(d.manifest??null);setWarnings(warningsFrom(d.warnings));setIndex(0);setId("");setRevision(null);setConflict(null);}finally{setStep(null);}await designDeck(made);});}} className="mk-panel space-y-4 p-4 md:p-5">
   <label className="block"><span className="mk-label">נושא המצגת</span><textarea required disabled={prefilling} maxLength={3000} value={topic} onChange={e=>setTopic(e.target.value)} placeholder="נושא המצגת" aria-label="נושא המצגת" className="mk-input min-h-24"/></label>
   <div className="flex flex-wrap items-end gap-3">
    <label className="block min-w-[200px] flex-1"><span className="mk-label">קהל יעד</span><input disabled={prefilling} value={audience} onChange={e=>setAudience(e.target.value)} placeholder="קהל יעד" aria-label="קהל יעד" className="mk-input"/></label>
@@ -110,7 +180,9 @@ function PresentationsStudio(){
   <div className="min-w-0 space-y-4">
   {design&&<section aria-label="תצוגת העיצוב" className="mk-pop">
    <h2 className="mb-2 flex items-center justify-between gap-2 text-[15px] text-mk-fg">העיצוב: {design.direction.name_he}<span className="mk-meta">{Object.keys(design.slides).length} מתוך {deck.slides.length} שקופיות עוצבו</span></h2>
-   <SlideStage deck={deck} design={design} projectId={projectId} index={index} onIndex={setIndex}/>
+   {/* התיקון האוטומטי: רץ, או מה יצא ממנו. האזור תמיד במקום, כדי שקורא מסך יקריא את השינוי */}
+   <div role="status">{fixNote&&<p className="mk-pop mb-2 flex items-center gap-2 text-sm text-mk-fg-body">{fixNote.busy&&<Spinner/>}{fixNote.text}</p>}</div>
+   <SlideStage deck={deck} design={design} projectId={projectId} index={index} onIndex={setIndex} onMeasured={onMeasured}/>
   </section>}
   <section className="mk-card space-y-4 p-4 md:p-5">
    <h2 className="flex items-center justify-between gap-2 text-[15px] text-mk-fg">עריכת שקופית <span className="mk-meta">{index+1} / {deck.slides.length}</span></h2>

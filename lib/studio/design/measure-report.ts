@@ -3,6 +3,7 @@
  * הדוח מה-iframe ומחשב ממנו את הפגמים. המדידה עצמה ב-measure-page.ts. מועבר מהניסוי (src/measure.mjs, ‏defectsFromReport), בלי
  * הבדיקות של data-fit: זרוע A לא משתמשת בהתאמת גודל אוטומטית (ראו measure-page.ts).
  */
+import { SLIDE_FINDING_CHECKS, type SlideFinding } from "./types.ts";
 
 export type Box = { x: number; y: number; w: number; h: number };
 export type Contrast = { status: "pass" | "fail"; ratio: number; need: number } | { status: "unchecked"; reason: string };
@@ -63,4 +64,16 @@ export function reportFromMessage(data: unknown, token: string): MeasureReport |
     slides.push(s as unknown as SlideMeasure);
   }
   return { slides, fonts: Array.isArray(data.report.fonts) ? (data.report.fonts as MeasureReport["fonts"]) : [] };
+}
+
+/**
+ * הממצאים של ההרכבה כפי שהם מגיעים מהשרת (פעולות render ו-fix) ← מפה בדוקה: מזהה שקופית ← רשימה. ממצא שאינו מהרשימה הסגורה לא נכנס
+ * (U3 — טיפוס לפני חברות); הפירוט רק כמחרוזת
+ */
+export function parseFindings(v: unknown): Record<string, SlideFinding[]> {
+  if (!isRecord(v)) return {};
+  return Object.fromEntries(Object.entries(v).map(([id, list]) => [id, Array.isArray(list)
+    ? list.flatMap((f): SlideFinding[] => (isRecord(f) && isStr(f.check) && (SLIDE_FINDING_CHECKS as readonly string[]).includes(f.check)
+      ? [{ check: f.check as SlideFinding["check"], ...(isStr(f.detail) ? { detail: f.detail } : {}) }] : []))
+    : []]));
 }

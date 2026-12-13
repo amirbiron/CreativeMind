@@ -1,7 +1,7 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
 import type {DeckOutline} from "@/lib/studio/deck-outline";
-import {defectsFromSlide,reportFromMessage,type DefectCheck,type MeasureReport} from "@/lib/studio/design/measure-report";
+import {defectsFromSlide,parseFindings,reportFromMessage,type DefectCheck,type MeasureReport} from "@/lib/studio/design/measure-report";
 import type {DeckDesign,SlideFinding} from "@/lib/studio/design/types";
 
 /**
@@ -13,7 +13,7 @@ import type {DeckDesign,SlideFinding} from "@/lib/studio/design/types";
  *
  * המדידה רצה בתוך המסמך ושולחת דוח ב-postMessage. ההודעה מתקבלת רק אם היא מה-iframe הזה (source), מהמקור "null", בצורה הנכונה ועם ה-token
  * של המסמך המוצג (reportFromMessage) — הודעה של מסמך קודם, או מכל חלון אחר, נדחית. ההערות מתחת לשקופית: הממצאים של השרת והפגמים מהמדידה.
- * קריאת התיקון לפי הפגמים — בשלב 3ב.
+ * כשהמדידה מגיעה, הרכיב מדווח לעורך (onMeasured) עם המצגת והעיצוב שהמסמך נבנה מהם — והעורך מחליט אם להפעיל תיקון (שלב 3ב).
  *
  * התנועה לפי מערכת העיצוב (Mark_Design, פרק 7): מעבר בין שקופיות ב-250ms בעקומה ‏--ease-mk; הנקודות בהשראת pagination-dots של finesse —
  * הנקודה הפעילה נמתחת לגלולה; ושלד הטעינה בהשראת peel-skeleton — משטח עם mk-sheen. הכלל הגלובלי של prefers-reduced-motion
@@ -24,7 +24,10 @@ const SLIDE_W=1920,SLIDE_H=1080;
 // ההמתנה אחרי עריכה לפני הרכבה חדשה: ההרכבה הראשונה מיד, ואחריה רק כשהעריכה נרגעת
 const RENDER_DELAY_MS=700;
 
-type Rendered={document:string;token:string;count:number;findings:Record<string,SlideFinding[]>};
+// המסמך המוצג, והמצגת והעיצוב שהוא נבנה מהם — אלה שהמדידה שלו מתארת, גם אם בינתיים נערך משהו
+type Rendered={document:string;token:string;deck:DeckOutline;design:DeckDesign;findings:Record<string,SlideFinding[]>};
+/** מה שהעורך מקבל כשהמדידה של מסמך מגיעה: המצגת והעיצוב שהמסמך נבנה מהם, הדוח, והממצאים של השרת על אותו מסמך */
+export type Measured={deck:DeckOutline;design:DeckDesign;report:MeasureReport;findings:Record<string,SlideFinding[]>};
 const LABELS:Record<SlideFinding["check"]|DefectCheck,string>={
  "not-designed":"לא עוצבה",
  stale:"הטקסט השתנה אחרי העיצוב, והשקופית מציגה את הנוסח הקודם",
@@ -42,14 +45,8 @@ const LABELS:Record<SlideFinding["check"]|DefectCheck,string>={
  "font-not-loaded":"גופן שלא נטען",
  overlap:"טקסטים חופפים",
 };
-const CHECKS=new Set(Object.keys(LABELS));
-// הממצאים מהשרת: מפה של מזהה שקופית ← רשימה. ממצא שאינו מוכר לא מוצג (U3 — טיפוס לפני חברות)
-function findingsOf(v:unknown):Record<string,SlideFinding[]>{
- if(typeof v!=="object"||v===null||Array.isArray(v))return {};
- return Object.fromEntries(Object.entries(v).map(([id,list])=>[id,Array.isArray(list)?list.filter((f):f is SlideFinding=>typeof f==="object"&&f!==null&&typeof f.check==="string"&&CHECKS.has(f.check)):[]]));
-}
 
-export function SlideStage({deck,design,projectId,index,onIndex}:{deck:DeckOutline;design:DeckDesign;projectId:string;index:number;onIndex:(i:number)=>void}){
+export function SlideStage({deck,design,projectId,index,onIndex,onMeasured}:{deck:DeckOutline;design:DeckDesign;projectId:string;index:number;onIndex:(i:number)=>void;onMeasured?:(m:Measured)=>void}){
  const [shown,setShown]=useState<Rendered|null>(null);
  const [report,setReport]=useState<MeasureReport|null>(null);
  const [failed,setFailed]=useState("");
@@ -58,8 +55,11 @@ export function SlideStage({deck,design,projectId,index,onIndex}:{deck:DeckOutli
  const [width,setWidth]=useState(0);
  const frame=useRef<HTMLIFrameElement>(null);
  const box=useRef<HTMLDivElement>(null);
- // ה-token של המסמך המוצג. ב-ref ולא ב-state: המאזין להודעות נרשם פעם אחת, לפני שהמסמך הראשון נטען, ובודק תמיד מול הערך העדכני
- const token=useRef("");
+ // המסמך המוצג (ה-token שלו, והמצגת והעיצוב שהוא נבנה מהם) והפונקציה של העורך. ב-ref ולא ב-state: המאזין להודעות נרשם פעם אחת, לפני
+ // שהמסמך הראשון נטען, ובודק תמיד מול הערך העדכני
+ const shownRef=useRef<Rendered|null>(null);
+ const onMeasuredRef=useRef(onMeasured);
+ useEffect(()=>{onMeasuredRef.current=onMeasured;},[onMeasured]);
  const renderedOnce=useRef(false);
 
  // הרכבה: בכל שינוי של המצגת, העיצוב או הפרויקט. תשובה של בקשה שהתיישנה לא נכנסת (U2), והבקשה עצמה מבוטלת
@@ -71,9 +71,10 @@ export function SlideStage({deck,design,projectId,index,onIndex}:{deck:DeckOutli
     const d=await res.json().catch(()=>({}));
     if(cancelled)return;
     if(!res.ok||typeof d.document!=="string"||typeof d.token!=="string")throw Error(typeof d.error==="string"?d.error:"התצוגה לא נטענה. נסו שוב.");
-    renderedOnce.current=true;token.current=d.token;
+    const next:Rendered={document:d.document,token:d.token,deck,design,findings:parseFindings(d.findings)};
+    renderedOnce.current=true;shownRef.current=next;
     setReport(null);setMeasureFailed(false);setFailed("");
-    setShown({document:d.document,token:d.token,count:deck.slides.length,findings:findingsOf(d.findings)});
+    setShown(next);
    }catch(e){
     // ביטול של בקשה שהתיישנה (AbortError) הוא לא כשל — יש כבר בקשה חדשה בדרך
     if(cancelled)return;
@@ -86,11 +87,12 @@ export function SlideStage({deck,design,projectId,index,onIndex}:{deck:DeckOutli
  // הדוח מהמדידה בתוך ה-iframe
  useEffect(()=>{
   function onMessage(e:MessageEvent){
-   if(!frame.current||e.source!==frame.current.contentWindow||e.origin!=="null")return;
-   const r=reportFromMessage(e.data,token.current);
-   if(r){setReport(r);return;}
+   const cur=shownRef.current;
+   if(!cur||!frame.current||e.source!==frame.current.contentWindow||e.origin!=="null")return;
+   const r=reportFromMessage(e.data,cur.token);
+   if(r){setReport(r);onMeasuredRef.current?.({deck:cur.deck,design:cur.design,report:r,findings:cur.findings});return;}
    const d=e.data as {type?:unknown;token?:unknown}|null;
-   if(d&&d.type==="cm-error"&&d.token===token.current)setMeasureFailed(true);
+   if(d&&d.type==="cm-error"&&d.token===cur.token)setMeasureFailed(true);
   }
   window.addEventListener("message",onMessage);
   return()=>window.removeEventListener("message",onMessage);
@@ -104,7 +106,7 @@ export function SlideStage({deck,design,projectId,index,onIndex}:{deck:DeckOutli
   return()=>ro.disconnect();
  },[]);
 
- const at=shown?Math.min(index,shown.count-1):0;
+ const at=shown?Math.min(index,shown.deck.slides.length-1):0;
  const notes=deck.slides.flatMap((s,i)=>{
   const measured=report?.slides.find(x=>x.id===s.id);
   const checks=[...(shown?.findings[s.id]??[]).map(f=>f.check),...(measured?defectsFromSlide(measured).map(d=>d.check):[])];
@@ -114,7 +116,7 @@ export function SlideStage({deck,design,projectId,index,onIndex}:{deck:DeckOutli
 
  return <div className="mk-card overflow-hidden" data-stage={report?"measured":shown?"measuring":"loading"}>
   <div ref={box} className="relative w-full overflow-hidden bg-mk-panel" style={{aspectRatio:"16 / 9"}}>
-   {shown?<iframe ref={frame} title="תצוגת השקופית" sandbox="allow-scripts" srcDoc={shown.document} tabIndex={-1} width={SLIDE_W} height={SLIDE_H*shown.count}
+   {shown?<iframe ref={frame} title="תצוגת השקופית" sandbox="allow-scripts" srcDoc={shown.document} tabIndex={-1} width={SLIDE_W} height={SLIDE_H*shown.deck.slides.length}
      className="absolute left-0 top-0 max-w-none origin-top-left border-0 transition-transform duration-[250ms] ease-[var(--ease-mk)]"
      style={{transform:`scale(${width/SLIDE_W}) translateY(${-at*SLIDE_H}px)`}}/>
    :<div aria-hidden className="mk-sheen absolute inset-0 bg-mk-panel"/>}
