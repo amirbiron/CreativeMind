@@ -1108,17 +1108,15 @@ grant execute on function public.retry_workflow_step(uuid) to authenticated;
 -- פיצ'ר ההשראה (החלטות של אמיר, 10.12.2026; התוכנית והמימוש — שני פתקים ב-Ck): כפתור "תן לי השראה" במסך הבית ובעמוד פרויקט,
 -- שמחזיר בדיוק 3 רעיונות. הפרטים: lib/inspiration/ ו-docs/ai-and-chat.md.
 
--- הפרופיל היצירתי: שדה טקסט חופשי אחד בהגדרות, אופציונלי. ריק — לא מולא. 2,000 תווים: אין עדיין פרופילים אמיתיים למדוד,
--- ולכן תקרה נדיבה (פי 2 מכל שדה בבריף) שתימדד מחדש. creative_profile_version מושווה ב-save_creative_profile, כמו brief_version
--- בבריף, כדי שלשונית עם עותק ישן לא תדרוס טקסט חדש יותר (U5).
+-- הפרופיל היצירתי: שדה טקסט חופשי אחד בהגדרות, אופציונלי. ריק — לא מולא. עד 10,000 תווים (החלטה של אמיר, 13.12.2026; קודם
+-- 2,000), אותה תקרה כמו CREATIVE_PROFILE_MAX ב-lib/profile/creative.ts. creative_profile_version מושווה ב-save_creative_profile,
+-- כמו brief_version בבריף, כדי שלשונית עם עותק ישן לא תדרוס טקסט חדש יותר (U5).
 alter table public.profiles add column if not exists creative_profile text not null default '';
 alter table public.profiles add column if not exists creative_profile_version integer not null default 0;
-do $$
-begin
- if not exists (select 1 from pg_constraint where conname='profiles_creative_profile_length' and conrelid='public.profiles'::regclass) then
-  alter table public.profiles add constraint profiles_creative_profile_length check (char_length(creative_profile) <= 2000);
- end if;
-end $$;
+-- הבדיקה מוחלפת בכל הרצה, ולא נוספת רק כשהיא חסרה: במסד בייצור כבר יש בדיקה באותו שם עם 2,000, ו"הוסף אם חסר" היה משאיר
+-- אותה — והשמירה של טקסט ארוך מ-2,000 הייתה נכשלת במסד למרות שהקוד מאשר אותו
+alter table public.profiles drop constraint if exists profiles_creative_profile_length;
+alter table public.profiles add constraint profiles_creative_profile_length check (char_length(creative_profile) <= 10000);
 
 -- שומר את הפרופיל היצירתי אם הקורא ראה את הגרסה העדכנית, תחת נעילת שורה. שורת פרופיל שחסרה (משתמש מלפני הטריגר
 -- handle_new_user) נוצרת כאן. מחזיר null בלי משתמש מחובר, ו-{conflict, version} אחרת.

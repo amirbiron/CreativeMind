@@ -12,6 +12,7 @@
 import { PGlite } from "@electric-sql/pglite";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { CREATIVE_PROFILE_MAX } from "../../lib/profile/creative.ts";
 
 const schemaPath = process.argv[2] || fileURLToPath(new URL("../../supabase/schema.sql", import.meta.url));
 const schema = readFileSync(schemaPath, "utf8").replace(/create extension if not exists pgcrypto;/, "");
@@ -72,13 +73,31 @@ const profile = (uid) => one("select creative_profile, creative_profile_version 
   ok(back.creative_profile.startsWith("מעצב מוצר") && back.creative_profile_version === 1, "read back: the stale save changed nothing");
 }
 {
-  const err = await asA(() => fails(() => saveProfile(1, "א".repeat(2001))));
+  // התקרה במסד נבדקת מול הקבוע של הקוד, כדי ששינוי של אחד מהם בלי השני ייכשל כאן
+  const err = await asA(() => fails(() => saveProfile(1, "א".repeat(CREATIVE_PROFILE_MAX + 1))));
   const back = await asA(() => profile(A));
-  ok(err !== null && back.creative_profile_version === 1, `a profile over 2,000 characters is refused, not truncated (${err})`);
-  const atCap = await asA(() => saveProfile(1, "א".repeat(2000)));
-  ok(atCap?.version === 2, "exactly 2,000 characters is accepted");
-  await asA(() => saveProfile(2, ""));
+  ok(err !== null && back.creative_profile_version === 1, `a profile over ${CREATIVE_PROFILE_MAX} characters is refused, not truncated (${err})`);
+  // סירוב של המסד נרשם כ-FAIL עם ההודעה שלו, ולא מפיל את כל הקובץ באמצע
+  const atCapErr = await asA(() => fails(() => saveProfile(1, "א".repeat(CREATIVE_PROFILE_MAX))));
+  const capBack = await asA(() => profile(A));
+  ok(atCapErr === null && capBack.creative_profile_version === 2 && [...capBack.creative_profile].length === CREATIVE_PROFILE_MAX,
+    `exactly ${CREATIVE_PROFILE_MAX} characters is accepted and stored whole${atCapErr ? ` (${atCapErr})` : ""}`);
+  await asA(() => saveProfile(capBack.creative_profile_version, ""));
   ok((await asA(() => profile(A))).creative_profile === "", "deleting the profile (saving an empty text) is allowed");
+}
+{
+  // מסד שכבר יש בו את הבדיקה הישנה (2,000) — המצב בייצור. הרצה חוזרת של הסכמה צריכה להחליף אותה, ולא להשאיר אותה כי "כבר קיימת"
+  await db.exec(`alter table public.profiles drop constraint profiles_creative_profile_length;
+alter table public.profiles add constraint profiles_creative_profile_length check (char_length(creative_profile) <= 2000);`);
+  const v0 = (await asA(() => profile(A))).creative_profile_version;
+  const before = await asA(() => fails(() => saveProfile(v0, "א".repeat(2001))));
+  ok(before !== null, "control: with the old check in place, 2,001 characters is refused");
+  await db.exec(schema);
+  const afterErr = await asA(() => fails(() => saveProfile(v0, "א".repeat(CREATIVE_PROFILE_MAX))));
+  const afterBack = await asA(() => profile(A));
+  ok(afterErr === null && afterBack.creative_profile_version === v0 + 1 && [...afterBack.creative_profile].length === CREATIVE_PROFILE_MAX,
+    `after re-running schema.sql on a database with the old 2,000 check, ${CREATIVE_PROFILE_MAX} characters is saved (read back)${afterErr ? ` (${afterErr})` : ""}`);
+  await asA(() => saveProfile(afterBack.creative_profile_version, ""));
 }
 {
   const r = await asB(() => saveProfile(0, "של B"));
