@@ -90,7 +90,7 @@ export function renderChart(doc: Document, figure: Element, block: DataBlock, sp
   if (spec?.type && spec.type !== type) findings.push(`chart type ${String(spec.type)} unknown, drawn as column`);
   const hl = new Set(Array.isArray(spec?.highlight) ? spec.highlight.map(String) : []);
   for (const id of hl) if (!series.points.some((p) => p.id === id)) findings.push(`highlight id ${id} not found`);
-  let points = [...series.points];
+  const points = [...series.points];
   // קו הוא רצף (לרוב זמן): מיון היה הופך את המגמה, ולכן לא ממיינים בו
   if (spec?.sort === "desc" && type !== "line") points.sort((a, b) => b.value - a.value);
   if (spec?.sort === "desc" && type === "line") findings.push("sort ignored for a line chart (it would reorder the sequence)");

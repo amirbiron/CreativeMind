@@ -17,3 +17,9 @@ export type SlideDesign = { html: string; css: string; content_hash: string; int
 
 /** מה שנשמר בעמודה design */
 export type DeckDesign = { v: 1; direction: Direction; direction_hash: string; css: string; slides: Record<string, SlideDesign> };
+
+/**
+ * ממצא של ההרכבה על שקופית (assemble.ts, שלב 3א) — מה שהשרת רואה בלי לרנדר: לא עוצבה, התוכן השתנה אחרי העיצוב, טקסט חסר, תמונה בלי
+ * נכס, גרף בלי בלוק נתונים. כאן ולא ב-assemble.ts, כי העורך מציג אותם וההרכבה נשענת על jsdom
+ */
+export type SlideFinding = { check: "not-designed" | "stale" | "content-missing" | "unknown-asset" | "chart"; detail?: string };

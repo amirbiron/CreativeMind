@@ -8,7 +8,7 @@ import { fontFaceCss } from "./font-faces.ts";
 import { FONT_FAMILIES } from "./fonts.ts";
 import { measureScript } from "./measure-page.ts";
 import { domWindow, sanitizeHtml } from "./sanitize.ts";
-import type { DeckDesign } from "./types.ts";
+import type { DeckDesign, SlideFinding } from "./types.ts";
 
 /**
  * ההרכבה (Presentation Studio V2, שלב 3א) — **בשרת**: התוכן העדכני והעיצוב השמור ← מסמך HTML אחד שהעורך מציג ב-iframe אטום
@@ -24,7 +24,7 @@ import type { DeckDesign } from "./types.ts";
  * או שונה ממנו, תמונה בלי נכס, וגרף בלי בלוק נתונים. הפגמים של הפריסה (גלישה, ניגודיות וכו') נמדדים בדפדפן (measure-page.ts).
  */
 
-export type SlideFinding = { check: "not-designed" | "stale" | "content-missing" | "unknown-asset" | "chart"; detail?: string };
+export type { SlideFinding } from "./types.ts";
 export type AssembledDeck = { document: string; token: string; findings: Record<string, SlideFinding[]> };
 
 const BASE_CSS = `

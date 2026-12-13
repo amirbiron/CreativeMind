@@ -5,6 +5,7 @@ import {FilePlus2, Save, Sparkles, Trash2, TriangleAlert} from "lucide-react";
 import {AiWarnings, Loading, Notice, PageIntro, Spinner, StudioHeader, warningsFrom} from "@/components/ui";
 import {useProposalPrefill} from "@/components/studio/useProposalPrefill";
 import {BLOCK_LABELS, OutlineBlockFields} from "@/components/studio/OutlineBlockFields";
+import {SlideStage} from "@/components/studio/SlideStage";
 import {OUTLINE_LIMITS, deckFromColumns, isDeckOutline, withOutlineIds, type Block, type DeckOutline, type OutlineSlide} from "@/lib/studio/deck-outline";
 import type {DeckDesign} from "@/lib/studio/design/types";
 // מצגת שמורה כפי שהיא מגיעה מהשרת: הכותרת, השקופיות ו-outline (השדות של המצגת כולה) בעמודות נפרדות; העורך מרכיב מהן את המצגת
@@ -19,7 +20,7 @@ type Step=keyof typeof STEPS;
 /**
  * סטודיו המצגות, Presentation Studio V2 (docs/presentation-studio-v2.md). שלב 2א: התוכן במבנה החדש (DeckOutline — שקופיות של בלוקים),
  * מה-Architect, ועורך שמשנה את הטקסטים של כל בלוק. שלב 2ב: אחרי התוכן — הכיוון האמנותי והעיצוב, בשתי בקשות נוספות, והעיצוב נשמר
- * עם המצגת. התצוגה של העיצוב והייצוא — בשלבים 3 ו-4 (החלטה של אמיר, 13.12.2026). הוספה של שקופיות, בלוקים ופריטים — בשלב 5, עם העיצוב מחדש של מה שנערך; ולכן גם "מצגת חדשה"
+ * עם המצגת. שלב 3א: התצוגה של העיצוב — השקופית הנוכחית מעל העורך (SlideStage), עם הערות מהמדידה. הייצוא — בשלב 4 (החלטה של אמיר, 13.12.2026). הוספה של שקופיות, בלוקים ופריטים — בשלב 5, עם העיצוב מחדש של מה שנערך; ולכן גם "מצגת חדשה"
  * מנקה את העורך, והמצגת נוצרת ביצירה. מחיקת שקופית נשארת.
  */
 function PresentationsStudio(){
@@ -101,12 +102,16 @@ function PresentationsStudio(){
  </div>
 
  {!deck||!slide?<Notice>כתבו נושא ולחצו על יצירה, או פתחו מצגת שמורה.</Notice>:<>
- {design&&<Notice className="mb-4">העיצוב מוכן: {design.direction.name_he} — {Object.keys(design.slides).length} מתוך {deck.slides.length} שקופיות. התצוגה שלו תגיע בשלב הבא.</Notice>}
  <label className="mb-4 block"><span className="mk-label">שם המצגת</span><input aria-label="שם המצגת" dir="auto" maxLength={OUTLINE_LIMITS.shortChars} value={deck.title} onChange={e=>setDeck({...deck,title:e.target.value})} className="mk-input text-lg md:text-lg"/></label>
  <div className="grid gap-4 lg:grid-cols-[210px_minmax(0,1fr)]">
   <aside className="mk-panel h-fit space-y-1.5 p-2.5">
    {deck.slides.map((s,i)=><button key={s.id} onClick={()=>setIndex(i)} aria-current={i===index?"true":undefined} className={"flex min-h-11 w-full items-start gap-2.5 rounded-[10px] px-3 py-2.5 text-start text-sm transition-colors "+(i===index?"bg-mk-card text-mk-fg shadow-[var(--shadow-mk-card),0_0_0_1px_var(--color-mk-border)]":"text-mk-fg-body hover:bg-mk-hover")}><span className={"mt-0.5 font-mono text-[11px] "+(i===index?"text-mk-primary":"text-mk-muted-ink")}>{String(i+1).padStart(2,"0")}</span><span dir="auto" className="min-w-0 break-words">{s.title}</span></button>)}
   </aside>
+  <div className="min-w-0 space-y-4">
+  {design&&<section aria-label="תצוגת העיצוב" className="mk-pop">
+   <h2 className="mb-2 flex items-center justify-between gap-2 text-[15px] text-mk-fg">העיצוב: {design.direction.name_he}<span className="mk-meta">{Object.keys(design.slides).length} מתוך {deck.slides.length} שקופיות עוצבו</span></h2>
+   <SlideStage deck={deck} design={design} projectId={projectId} index={index} onIndex={setIndex}/>
+  </section>}
   <section className="mk-card space-y-4 p-4 md:p-5">
    <h2 className="flex items-center justify-between gap-2 text-[15px] text-mk-fg">עריכת שקופית <span className="mk-meta">{index+1} / {deck.slides.length}</span></h2>
    <label className="block"><span className="mk-label">כותרת</span><input aria-label="כותרת" dir="auto" maxLength={OUTLINE_LIMITS.shortChars} value={slide.title} onChange={e=>editSlide({title:e.target.value})} className="mk-input"/></label>
@@ -114,6 +119,7 @@ function PresentationsStudio(){
    <label className="block"><span className="mk-label">הערות מרצה</span><textarea aria-label="הערות מרצה" dir="auto" maxLength={OUTLINE_LIMITS.notesChars} value={slide.notes} onChange={e=>editSlide({notes:e.target.value})} placeholder="הערות מרצה" className="mk-input min-h-24"/></label>
    <button disabled={deck.slides.length===1} onClick={()=>{setWarnings([]);setIndex(Math.max(0,index-1));setDeck({...deck,slides:deck.slides.filter((_,i)=>i!==index)});}} className="mk-btn mk-btn-danger mk-btn-sm -ms-2"><Trash2 size={14}/>הסרת שקופית</button>
   </section>
+  </div>
  </div>
  </>}
  </main>

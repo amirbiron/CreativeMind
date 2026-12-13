@@ -114,7 +114,9 @@ test("גרף: data-chart לבלוק הנתונים מצויר; data-el לא בט
   const r = assembleDeck({ deck, design, images: new Map() });
   const s3 = sectionOf(r.document, deck.slides[2].id);
   assert.ok(s3.includes("cm-chart cm-line") && s3.includes("390,000"), s3.slice(0, 300));
-  assert.ok(!r.document.includes('a"]'));
+  // הערך הלא בטוח עצמו (a"]{}x) לא בשום מקום במסמך — לא ב-CSS ולא כתכונה. לא בודקים את 'a"]' לבד: סלקטור תקין של נקודה בגרף
+  // ([data-el="...~<uuid>"]) נגמר כך כשה-UUID האקראי נגמר ב-a, והבדיקה הייתה נכשלת לפעמים בלי באג
+  assert.ok(!r.document.includes("{}x") && sectionOf(r.document, deck.slides[2].id).includes(`data-el="chart-${dataId}"`));
   assert.ok(r.document.includes(`[data-el="chart-${dataId}~pv~`));
   assert.deepEqual(r.findings[deck.slides[1].id], [{ check: "chart", detail: "not-a-block" }]);
   assert.equal(r.findings[deck.slides[2].id], undefined, "בגרף התוויות של הנקודות לא חייבות להופיע ב-HTML");
