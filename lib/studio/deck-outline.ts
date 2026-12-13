@@ -42,6 +42,7 @@ export const OUTLINE_LIMITS = {
 export const SLIDE_ROLES = ["opening", "tension", "evidence", "turn", "proof", "peak", "ask", "recap", "section"] as const;
 export const SLIDE_ENERGIES = ["quiet", "normal", "peak"] as const;
 export const DECK_ARCS = ["pyramid", "narrative", "teaching", "other"] as const;
+export const BLOCK_TYPES = ["statement", "points", "quote", "stat", "comparison", "process", "data"] as const;
 export type SlideRole = (typeof SLIDE_ROLES)[number];
 export type SlideEnergy = (typeof SLIDE_ENERGIES)[number];
 export type DeckArc = (typeof DECK_ARCS)[number];
@@ -77,61 +78,133 @@ export type DeckOutlineInput = DeckOutline<unknown>;
 function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === "object" && v !== null && !Array.isArray(v);
 }
-// טקסט חובה: מחרוזת שאינה רק רווחים, עד התקרה
-const text = (v: unknown, max: number): v is string => typeof v === "string" && v.trim().length > 0 && v.length <= max;
-// טקסט רשות: חסר (undefined), או טקסט חובה
-const optionalText = (v: unknown, max: number) => v === undefined || text(v, max);
-const short = (v: unknown) => text(v, OUTLINE_LIMITS.shortChars);
-const long = (v: unknown) => text(v, OUTLINE_LIMITS.textChars);
-// מערך באורך שבטווח, שכל איבר בו עובר את הבדיקה
-const list = (v: unknown, range: { min: number; max: number }, each: (x: unknown) => boolean): v is unknown[] =>
-  Array.isArray(v) && v.length >= range.min && v.length <= range.max && v.every(each);
+/**
+ * הבדיקה אוספת בעיות, כל אחת עם הנתיב שלה ("slides[2].blocks[0].items: 1 items, expected 2–5"), ולא רק כן/לא: כשהמודל מחזיר מבנה
+ * לא תקין, הבעיות חוזרות אליו בניסיון השני (כמו בניסוי — אחת משלוש המצגות של שלב 2 נזקקה לניסיון כזה), ונרשמות בלוג. הן באנגלית,
+ * כי הן הולכות למודל ולא למשתמש, ובלי תוכן — רק נתיב, סוג הבעיה ומספרים (K7)
+ */
+type Problems = string[];
+const L = OUTLINE_LIMITS;
+
+// טקסט: מחרוזת שאינה רק רווחים, עד התקרה. optional — חסר (undefined) עובר; ריק או null לא
+function checkText(p: Problems, path: string, v: unknown, max: number, optional = false): void {
+  if (optional && v === undefined) return;
+  if (typeof v !== "string") p.push(`${path}: expected a string`);
+  else if (!v.trim()) p.push(`${path}: empty`);
+  else if (v.length > max) p.push(`${path}: ${v.length} characters, at most ${max}`);
+}
+// מערך באורך שבטווח; each בודק כל איבר. מחזיר את המערך כשהוא מערך, כדי שהקורא לא יבדוק שוב
+function checkList(p: Problems, path: string, v: unknown, range: { min: number; max: number }, each: (x: unknown, at: string) => void): void {
+  if (!Array.isArray(v)) { p.push(`${path}: expected an array`); return; }
+  if (v.length < range.min || v.length > range.max) p.push(`${path}: ${v.length} items, expected ${range.min}–${range.max}`);
+  v.forEach((x, i) => each(x, `${path}[${i}]`));
+}
 // ערך מתוך רשימה סגורה: הטיפוס נבדק לפני החברות (U3)
-const oneOf = (v: unknown, values: readonly string[]) => typeof v === "string" && values.includes(v);
+function checkOneOf(p: Problems, path: string, v: unknown, values: readonly string[]): void {
+  if (typeof v !== "string" || !values.includes(v)) p.push(`${path}: expected one of ${values.join(" | ")}`);
+}
+// אובייקט: אחרת בעיה אחת, והבדיקה של השדות שלו לא רצה
+function asRecord(p: Problems, path: string, v: unknown): Record<string, unknown> | null {
+  if (isRecord(v)) return v;
+  p.push(`${path}: expected an object`);
+  return null;
+}
 
-const isItem = (v: unknown) => isRecord(v) && long(v.text);
+function checkItem(p: Problems, v: unknown, at: string): void {
+  const r = asRecord(p, at, v);
+  if (r) checkText(p, `${at}.text`, r.text, L.textChars);
+}
 
-function isBlock(v: unknown): boolean {
-  if (!isRecord(v)) return false;
-  switch (v.type) {
-    case "statement": return long(v.text);
-    case "points": return list(v.items, OUTLINE_LIMITS.points, isItem);
-    case "quote": return long(v.text) && short(v.attribution);
-    case "stat": return short(v.value) && short(v.label) && optionalText(v.context, OUTLINE_LIMITS.textChars) && long(v.source);
+function checkBlock(p: Problems, v: unknown, at: string): void {
+  const b = asRecord(p, at, v);
+  if (!b) return;
+  switch (b.type) {
+    case "statement": checkText(p, `${at}.text`, b.text, L.textChars); return;
+    case "points": checkList(p, `${at}.items`, b.items, L.points, (x, i) => checkItem(p, x, i)); return;
+    case "quote": checkText(p, `${at}.text`, b.text, L.textChars); checkText(p, `${at}.attribution`, b.attribution, L.shortChars); return;
+    case "stat":
+      checkText(p, `${at}.value`, b.value, L.shortChars); checkText(p, `${at}.label`, b.label, L.shortChars);
+      checkText(p, `${at}.context`, b.context, L.textChars, true); checkText(p, `${at}.source`, b.source, L.textChars);
+      return;
     case "comparison":
-      return list(v.columns, OUTLINE_LIMITS.comparisonColumns, (c) => isRecord(c) && short(c.label) && list(c.items, OUTLINE_LIMITS.comparisonItems, isItem))
-        && optionalText(v.verdict, OUTLINE_LIMITS.textChars);
+      checkList(p, `${at}.columns`, b.columns, L.comparisonColumns, (x, c) => {
+        const col = asRecord(p, c, x);
+        if (!col) return;
+        checkText(p, `${c}.label`, col.label, L.shortChars);
+        checkList(p, `${c}.items`, col.items, L.comparisonItems, (y, i) => checkItem(p, y, i));
+      });
+      checkText(p, `${at}.verdict`, b.verdict, L.textChars, true);
+      return;
     case "process":
-      return list(v.steps, OUTLINE_LIMITS.processSteps, (s) => isRecord(s) && short(s.label) && optionalText(s.detail, OUTLINE_LIMITS.textChars));
+      checkList(p, `${at}.steps`, b.steps, L.processSteps, (x, s) => {
+        const step = asRecord(p, s, x);
+        if (!step) return;
+        checkText(p, `${s}.label`, step.label, L.shortChars); checkText(p, `${s}.detail`, step.detail, L.textChars, true);
+      });
+      return;
     case "data":
-      return short(v.unit) && long(v.source) && long(v.takeaway)
-        && list(v.series, OUTLINE_LIMITS.dataSeries, (s) => isRecord(s) && short(s.label)
-          && list(s.points, OUTLINE_LIMITS.dataPoints, (p) => isRecord(p) && short(p.label) && typeof p.value === "number" && Number.isFinite(p.value)));
-    default: return false;
+      checkText(p, `${at}.unit`, b.unit, L.shortChars); checkText(p, `${at}.source`, b.source, L.textChars); checkText(p, `${at}.takeaway`, b.takeaway, L.textChars);
+      checkList(p, `${at}.series`, b.series, L.dataSeries, (x, s) => {
+        const series = asRecord(p, s, x);
+        if (!series) return;
+        checkText(p, `${s}.label`, series.label, L.shortChars);
+        checkList(p, `${s}.points`, series.points, L.dataPoints, (y, pt) => {
+          const point = asRecord(p, pt, y);
+          if (!point) return;
+          checkText(p, `${pt}.label`, point.label, L.shortChars);
+          if (typeof point.value !== "number" || !Number.isFinite(point.value)) p.push(`${pt}.value: expected a finite number`);
+        });
+      });
+      return;
+    default: checkOneOf(p, `${at}.type`, b.type, BLOCK_TYPES);
   }
 }
 
-function isVisualBrief(v: unknown): v is VisualBrief {
-  if (!isRecord(v)) return false;
-  const img = v.image;
-  return oneOf(v.role, SLIDE_ROLES) && short(v.focal) && long(v.show) && long(v.form) && short(v.density) && oneOf(v.energy, SLIDE_ENERGIES)
-    && (img === "none" || (isRecord(img) && long(img.subject) && short(img.mood) && long(img.why)))
-    && optionalText(v.data_note, OUTLINE_LIMITS.textChars);
+function checkVisualBrief(p: Problems, v: unknown, at: string): void {
+  const vb = asRecord(p, at, v);
+  if (!vb) return;
+  checkOneOf(p, `${at}.role`, vb.role, SLIDE_ROLES);
+  checkText(p, `${at}.focal`, vb.focal, L.shortChars); checkText(p, `${at}.show`, vb.show, L.textChars);
+  checkText(p, `${at}.form`, vb.form, L.textChars); checkText(p, `${at}.density`, vb.density, L.shortChars);
+  checkOneOf(p, `${at}.energy`, vb.energy, SLIDE_ENERGIES);
+  if (vb.image !== "none") {
+    const img = isRecord(vb.image) ? vb.image : null;
+    if (!img) p.push(`${at}.image: expected "none" or {subject, mood, why}`);
+    else { checkText(p, `${at}.image.subject`, img.subject, L.textChars); checkText(p, `${at}.image.mood`, img.mood, L.shortChars); checkText(p, `${at}.image.why`, img.why, L.textChars); }
+  }
+  checkText(p, `${at}.data_note`, vb.data_note, L.textChars, true);
 }
 
-function isOutlineSlide(v: unknown): boolean {
-  return isRecord(v) && short(v.title) && list(v.blocks, OUTLINE_LIMITS.blocks, isBlock)
-    && typeof v.notes === "string" && v.notes.length <= OUTLINE_LIMITS.notesChars && isVisualBrief(v.visual_brief);
+function checkSlide(p: Problems, v: unknown, at: string): void {
+  const s = asRecord(p, at, v);
+  if (!s) return;
+  checkText(p, `${at}.title`, s.title, L.shortChars);
+  checkList(p, `${at}.blocks`, s.blocks, L.blocks, (x, b) => checkBlock(p, x, b));
+  if (typeof s.notes !== "string") p.push(`${at}.notes: expected a string`);
+  else if (s.notes.length > L.notesChars) p.push(`${at}.notes: ${s.notes.length} characters, at most ${L.notesChars}`);
+  checkVisualBrief(p, s.visual_brief, `${at}.visual_brief`);
 }
 
 /**
- * בודקת שהתוכן (מהמודל, מהמסד או מהדפדפן) הוא DeckOutline תקין. המזהים לא נבדקים כאן — מזהה חסר או לא תקין הוא לא סיבה לדחות את
- * התוכן; withOutlineIds מחליפה אותו. שדות לא מוכרים לא נבדקים, ו-withOutlineIds לא מעבירה אותם הלאה
+ * הבעיות במבנה של התוכן (מהמודל, מהמסד או מהדפדפן); רשימה ריקה — תקין. המזהים לא נבדקים כאן — מזהה חסר או לא תקין הוא לא סיבה
+ * לדחות את התוכן; withOutlineIds מחליפה אותו. שדות לא מוכרים לא נבדקים, ו-withOutlineIds לא מעבירה אותם הלאה
  */
+export function outlineProblems(d: unknown): string[] {
+  const p: Problems = [];
+  const deck = asRecord(p, "deck", d);
+  if (!deck) return p;
+  checkText(p, "title", deck.title, L.shortChars);
+  checkText(p, "governing_thought", deck.governing_thought, L.textChars);
+  checkOneOf(p, "arc", deck.arc, DECK_ARCS);
+  if (typeof deck.live !== "boolean") p.push("live: expected a boolean");
+  checkList(p, "assumptions", deck.assumptions, L.assumptions, (x, at) => checkText(p, at, x, L.textChars));
+  checkList(p, "slides", deck.slides, L.slides, (x, at) => checkSlide(p, x, at));
+  return p;
+}
+
+/** בודקת שהתוכן תקין (outlineProblems ריקה); אחרי בדיקה מוצלחת TypeScript יודע שזה DeckOutlineInput — המזהים עוד לא בטוחים */
 export function isDeckOutline(d: unknown): d is DeckOutlineInput {
-  if (!isRecord(d)) return false;
-  return short(d.title) && long(d.governing_thought) && oneOf(d.arc, DECK_ARCS) && typeof d.live === "boolean"
-    && list(d.assumptions, OUTLINE_LIMITS.assumptions, long) && list(d.slides, OUTLINE_LIMITS.slides, isOutlineSlide);
+  return outlineProblems(d).length === 0;
 }
 
 /**
@@ -176,4 +249,54 @@ export function withOutlineIds(deck: DeckOutlineInput, newId: () => string = () 
     title: deck.title, governing_thought: deck.governing_thought, arc: deck.arc, live: deck.live, assumptions: [...deck.assumptions],
     slides: deck.slides.map((s) => ({ id: id(s.id), title: s.title, blocks: s.blocks.map(block), notes: s.notes, visual_brief: brief(s.visual_brief) })),
   };
+}
+
+// עותק של התוכן בלי אף מזהה, בכל רמה
+function stripIds<T>(v: T): T {
+  if (Array.isArray(v)) return v.map(stripIds) as T;
+  if (isRecord(v)) return Object.fromEntries(Object.entries(v).filter(([k]) => k !== "id").map(([k, x]) => [k, stripIds(x)])) as T;
+  return v;
+}
+
+/**
+ * תוכן שהמודל החזיר: כל שקופית, בלוק ופריט מקבלים מזהה חדש מהשרת, גם אם המודל החזיר שדה id (הכרטיס אומר לו לא ליצור מזהים, אבל
+ * הסכמה לא אוסרת שדה נוסף). אותה סיבה של deckFromModel ב-D1: מזהה שהמודל בחר יכול לחזור על עצמו בין מצגות. newId — בשביל הבדיקות
+ */
+export function outlineFromModel(deck: DeckOutlineInput, newId: () => string = () => crypto.randomUUID()): DeckOutline {
+  return withOutlineIds(stripIds(deck), newId);
+}
+
+/**
+ * אחרי סבב תיקון: המודל מחזיר את המצגת כולה מחדש, עם מזהים חדשים (outlineFromModel). התיקון משנה שקופיות במקומן, ולכן כשמספר
+ * השקופיות לא השתנה, כל שקופית מקבלת את המזהה של השקופית שהייתה באותו מקום — אותו כלל של keepSlideIdsByPosition במבנה הקודם
+ * (החלטה של אמיר). הבלוקים והפריטים שומרים על המזהים החדשים: מה שבתוך שקופית יכול להשתנות בתיקון, והזהות שלו לא ברורה
+ */
+export function keepOutlineIdsByPosition(previous: DeckOutlineInput, next: DeckOutline): DeckOutline {
+  if (previous.slides.length !== next.slides.length) return next;
+  return withOutlineIds({ ...next, slides: next.slides.map((s, i) => ({ ...s, id: isUuid(previous.slides[i].id) ? previous.slides[i].id : s.id })) });
+}
+
+/**
+ * התוכן כפי שהוא נשלח למודל כשמצגת קיימת נשלחת אליו (הביקורת וסבב התיקון בריצה): בלי מזהים. המזהים הם של השרת — המודל לא אמור
+ * לראות אותם ולא להמציא אותם, ושליחה שלהם הייתה גם משנה את הבקשה בלי סיבה. המעצב (שלב 2ב) כן מקבל אותם: הוא מצביע עליהם
+ */
+export function outlineForModel(deck: DeckOutlineInput): DeckOutline<never> {
+  return stripIds(deck) as unknown as DeckOutline<never>;
+}
+
+/** השדות של המצגת כולה, כפי שהם נשמרים בעמודה outline (supabase/schema.sql). הכותרת והשקופיות — בעמודות title ו-slides */
+export type OutlineColumn = Pick<DeckOutline, "governing_thought" | "arc" | "live" | "assumptions">;
+
+/** מצגת ← העמודות שבהן היא נשמרת: title, ‏slides ו-outline */
+export function outlineColumns(deck: DeckOutline): { title: string; slides: OutlineSlide[]; outline: OutlineColumn } {
+  return { title: deck.title, slides: deck.slides, outline: { governing_thought: deck.governing_thought, arc: deck.arc, live: deck.live, assumptions: deck.assumptions } };
+}
+
+/**
+ * שורה מהמסד ← מצגת, לפני בדיקה: הכותרת והשקופיות מהעמודות שלהן, ושאר השדות מ-outline. שורה בלי outline (או עם outline שאינו
+ * אובייקט) נותנת מצגת בלי השדות האלה, ו-isDeckOutline דוחה אותה — הקורא מחליט מה לעשות בזה
+ */
+export function deckFromColumns(row: { title: unknown; slides: unknown; outline: unknown }): unknown {
+  const o = isRecord(row.outline) ? row.outline : {};
+  return { title: row.title, governing_thought: o.governing_thought, arc: o.arc, live: o.live, assumptions: o.assumptions, slides: row.slides };
 }

@@ -1,0 +1,34 @@
+{
+  "title": "השקת הקפה השכונתי",
+  "governing_thought": "בית קפה קטן עם קלייה במקום יכול להפוך לחדר האוכל של השכונה",
+  "arc": "narrative",
+  "live": true,
+  "assumptions": ["הרצאה חיה של עשר דקות"],
+  "slides": [
+    {
+      "title": "השכונה צריכה מקום לשבת בו",
+      "blocks": [
+        { "type": "statement", "text": "אין היום ברחוב מקום פתוח לפני שמונה בבוקר" },
+        { "type": "points", "items": [{ "text": "קלייה במקום" }, { "text": "פתוח משש" }] }
+      ],
+      "notes": "לפתוח בסיפור מהבוקר הראשון",
+      "visual_brief": { "role": "opening", "focal": "הרחוב בבוקר", "show": "רחוב שקט עם תריסים סגורים", "form": "תמונה אחת ומשפט", "density": "דליל", "energy": "quiet", "image": "none" }
+    },
+    {
+      "title": "הקלייה במקום היא הסיבה לבוא",
+      "blocks": [
+        { "type": "stat", "value": "[נתון: מספר הלקוחות בבוקר]", "label": "לקוחות בבוקר", "source": "יש להשלים" }
+      ],
+      "notes": "",
+      "visual_brief": { "role": "evidence", "focal": "המספר", "show": "מספר אחד גדול", "form": "מספר לבד", "density": "דליל", "energy": "peak", "image": "none" }
+    },
+    {
+      "title": "שלושה צעדים עד הפתיחה",
+      "blocks": [
+        { "type": "process", "steps": [{ "label": "שיפוץ" }, { "label": "רישוי", "detail": "עד סוף החודש" }, { "label": "פתיחה" }] }
+      ],
+      "notes": "לסיים בתאריך",
+      "visual_brief": { "role": "ask", "focal": "הצעד הבא", "show": "דרך עם שלוש תחנות", "form": "דרך עם תחנות", "density": "בינוני", "energy": "normal", "image": "none" }
+    }
+  ]
+}

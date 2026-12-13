@@ -7,7 +7,7 @@
  * מובנה בכל מוחות הסטודיו, ולכן צריך ראיה ולא הנחה.
  *
  * הבקשה זהה לזו של הנתיבים, ולא העתק שלה: אותו textRequest (lib/ai/model.ts), אותו אורך תשובה, אותו response_format,
- * אותן הודעות (presentationMessages / storyboardMessages) ואותן פונקציות בדיקה (isDeck / isStory) — כולן מיובאות
+ * אותן הודעות (presentationMessages / storyboardMessages) ואותן פונקציות בדיקה (isDeckOutline / isStory) — כולן מיובאות
  * מ-lib/studio. כל בקשה רצה פעמיים. עולה כסף: ארבע קריאות, כל אחת עד כ-30,000 טוקני פלט כולל חשיבה.
  *
  * הרצה (צריך OPENAI_API_KEY; ‏OPENAI_TEXT_MODEL אופציונלי, כמו ב-Render):
@@ -21,7 +21,7 @@
 import OpenAI, { APIError } from "openai";
 import { logAiUsage, textModel, textRequest } from "../lib/ai/model.ts";
 import { JSON_OBJECT_FORMAT } from "../lib/studio/response-format.ts";
-import { MAX_BULLETS_PER_SLIDE, isDeck } from "../lib/studio/presentation.ts";
+import { isDeckOutline, outlineProblems } from "../lib/studio/deck-outline.ts";
 import { PRESENTATION_ANSWER_TOKENS, presentationMessages } from "../lib/studio/presentation-prompt.ts";
 import { isStory } from "../lib/studio/storyboard.ts";
 import { STORYBOARD_ANSWER_TOKENS, storyboardMessages } from "../lib/studio/storyboard-prompt.ts";
@@ -47,11 +47,12 @@ function isRecord(v: unknown): v is Record<string, unknown> {
 /** פרטים על הפלט, גם כשהוא לא עבר את הבדיקה — כדי לדעת למה */
 function describeDeck(v: unknown): { count: number | null; detail: string } {
   if (!isRecord(v) || !Array.isArray(v.slides)) return { count: null, detail: "אין מערך slides" };
-  const bullets = v.slides.map((s) => (isRecord(s) && Array.isArray(s.bullets) ? s.bullets.length : -1));
-  const over = bullets.filter((n) => n > MAX_BULLETS_PER_SLIDE).length;
+  // סוגי הבלוקים שבמצגת (DeckOutline v2), והבעיות במבנה — הנתיבים שלהן, כמו שהן חוזרות למודל בניסיון השני (outlineProblems)
+  const types = new Set(v.slides.flatMap((s) => (isRecord(s) && Array.isArray(s.blocks) ? s.blocks.map((b) => (isRecord(b) ? String(b.type) : "?")) : [])));
+  const problems = outlineProblems(v);
   return {
     count: v.slides.length,
-    detail: `שקופיות=${v.slides.length}, הכי הרבה נקודות בשקופית=${Math.max(...bullets, 0)}, שקופיות מעל ${MAX_BULLETS_PER_SLIDE} נקודות=${over}`,
+    detail: `שקופיות=${v.slides.length}, סוגי בלוקים=${[...types].join("/") || "—"}, בעיות במבנה=${problems.length}${problems.length ? ` (${problems.slice(0, 3).join("; ")})` : ""}`,
   };
 }
 
@@ -120,7 +121,7 @@ const STUDIOS: Studio[] = [
     label: "מצגת",
     answerTokens: PRESENTATION_ANSWER_TOKENS,
     messages: presentationMessages({ topic: "השקה של בית קפה שכונתי בחיפה", count: COUNT, audience: "תושבי השכונה, גילאי 25–40", project: null }),
-    check: isDeck,
+    check: isDeckOutline,
     describe: describeDeck,
   },
   {

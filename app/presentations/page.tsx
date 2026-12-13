@@ -1,19 +1,23 @@
 "use client";
 import {Suspense,useEffect,useRef,useState} from "react";
 import {useSearchParams} from "next/navigation";
-import {Download, FilePlus2, Plus, Save, Sparkles, Trash2, TriangleAlert} from "lucide-react";
+import {FilePlus2, Save, Sparkles, Trash2, TriangleAlert} from "lucide-react";
 import {AiWarnings, Loading, Notice, PageIntro, Spinner, StudioHeader, warningsFrom} from "@/components/ui";
 import {useProposalPrefill} from "@/components/studio/useProposalPrefill";
-import {MAX_BULLETS_PER_SLIDE, bulletsFromText, withSlideIds, type Deck, type DeckInput, type Slide} from "@/lib/studio/presentation";
-// מצגת שמורה כפי שהיא מגיעה מהשרת — מצגות מלפני D1 בלי מזהי שקופיות; העורך מצמיד אותם כשהיא נפתחת (openSaved).
-// revision — מונה השמירות; נשלח בחזרה בשמירה הבאה, כדי שעותק ישן לא ידרוס מצגת שנשמרה אחריו (save_presentation)
-type Saved=DeckInput&{id:string;theme:string;project_id:string|null;revision:number};
-// שקופית חדשה שנוצרת בעורך מקבלת מזהה כבר כאן (D1); השרת מקבל אותו בשמירה, כי הוא תקין
-const newSlide=(title:string):Slide=>({id:crypto.randomUUID(),title,bullets:[],notes:""});
-const newDeck=():Deck=>({title:"מצגת חדשה",slides:[newSlide("שקופית ראשונה")]});
-const themes:Record<string,{bg:string;fg:string;accent:string}>={light:{bg:"FFFFFF",fg:"171717",accent:"737373"},dark:{bg:"171717",fg:"FFFFFF",accent:"BBBBBB"},warm:{bg:"F7F2E9",fg:"40352D",accent:"987653"}};
+import {BLOCK_LABELS, OutlineBlockFields} from "@/components/studio/OutlineBlockFields";
+import {OUTLINE_LIMITS, deckFromColumns, isDeckOutline, withOutlineIds, type Block, type DeckOutline, type OutlineSlide} from "@/lib/studio/deck-outline";
+// מצגת שמורה כפי שהיא מגיעה מהשרת: הכותרת, השקופיות ו-outline (השדות של המצגת כולה) בעמודות נפרדות; העורך מרכיב מהן את המצגת
+// (deckFromColumns) ובודק אותה כשהיא נפתחת (openSaved). revision — מונה השמירות; נשלח בחזרה בשמירה הבאה, כדי שעותק ישן לא ידרוס
+// מצגת שנשמרה אחריו (save_presentation)
+type Saved={id:string;title:string;slides:unknown;outline:unknown;project_id:string|null;revision:number};
+/**
+ * סטודיו המצגות, Presentation Studio V2 (docs/presentation-studio-v2.md). שלב 2א: התוכן במבנה החדש (DeckOutline — שקופיות של בלוקים),
+ * מה-Architect, ועורך שמשנה את הטקסטים של כל בלוק. בלי תצוגה מקדימה ובלי ייצוא עד שלבים 3 ו-4 (החלטה של אמיר, 13.12.2026): שניהם
+ * נשענים על העיצוב, שמגיע בשלב 2ב. הוספה של שקופיות, בלוקים ופריטים — בשלב 5, עם העיצוב מחדש של מה שנערך; ולכן גם "מצגת חדשה"
+ * מנקה את העורך, והמצגת נוצרת ביצירה. מחיקת שקופית נשארת.
+ */
 function PresentationsStudio(){
- const [topic,setTopic]=useState("");const [audience,setAudience]=useState("");const [count,setCount]=useState(6);const [deck,setDeck]=useState<Deck>(newDeck);const [index,setIndex]=useState(0);const [theme,setTheme]=useState("light");const [saved,setSaved]=useState<Saved[]>([]);const [id,setId]=useState("");const [projectId,setProjectId]=useState("");const [projects,setProjects]=useState<{id:string;title:string}[]>([]);const [busy,setBusy]=useState(false);const [message,setMessage]=useState("");
+ const [topic,setTopic]=useState("");const [audience,setAudience]=useState("");const [count,setCount]=useState(6);const [deck,setDeck]=useState<DeckOutline|null>(null);const [index,setIndex]=useState(0);const [saved,setSaved]=useState<Saved[]>([]);const [id,setId]=useState("");const [projectId,setProjectId]=useState("");const [projects,setProjects]=useState<{id:string;title:string}[]>([]);const [busy,setBusy]=useState(false);const [message,setMessage]=useState("");
  // הערות מהבדיקות בשרת על המצגת שנוצרה (lib/studio/checks.ts). מתאפסות כשמספר השקופיות משתנה או כשנטענת מצגת אחרת
  const [warnings,setWarnings]=useState<string[]>([]);
  // מה שנשלח למודל כהקשר כשהמצגת נוצרה (D3) — נשלח בשמירה הראשונה אחרי היצירה, ומתאפס אחריה: עדכון בלי יצירה חדשה לא נוגע בו.
@@ -29,27 +33,31 @@ function PresentationsStudio(){
  // או ישנה מ-100 האחרונות) — הודעה, בלי לפתוח כלום
  const openId=useSearchParams().get("id");const opened=useRef<string|null>(null);const [listLoaded,setListLoaded]=useState(false);
  useEffect(()=>{if(!openId||!listLoaded||opened.current===openId)return;opened.current=openId;const s=saved.find(x=>x.id===openId);if(s)openSaved(s);else setMessage("המצגת מהקישור לא נמצאה ברשימת המצגות השמורות.");},[openId,listLoaded,saved]);
- const slide=deck.slides[index];const colors=themes[theme]||themes.light;
+ const slide=deck?.slides[index]??null;
  async function refresh():Promise<Saved[]>{const res=await fetch("/api/presentations");const d=await res.json();if(!res.ok)throw Error(d.error);setSaved(d.presentations);setListLoaded(true);return d.presentations;}
- function openSaved(s:Saved){setWarnings([]);setManifest(null);setConflict(null);setDeck(withSlideIds({title:s.title,slides:s.slides}));setTheme(s.theme);setProjectId(s.project_id||"");setId(s.id);setRevision(s.revision);setIndex(0);}
+ // מצגת שמורה שלא עוברת את הבדיקה (למשל מצגת במבנה הקודם, בלי outline) לא נפתחת — העורך עובד רק עם המבנה החדש
+ function openSaved(s:Saved){const d=deckFromColumns(s);if(!isDeckOutline(d)){setMessage("את המצגת הזו אי אפשר לפתוח: היא לא במבנה של הסטודיו החדש.");return;}setWarnings([]);setManifest(null);setConflict(null);setDeck(withOutlineIds(d));setProjectId(s.project_id||"");setId(s.id);setRevision(s.revision);setIndex(0);}
  // שמירה. מצגת קיימת נשלחת עם מונה השמירות שהעורך מחזיק; 409 — היא נשמרה במקום אחר (לשונית, מכשיר או ריצה) אחרי שנפתחה כאן.
- // base — רק ב"שמירת העותק שלי בכל זאת": המונה העדכני מה-409, כך שהשמירה עוברת. אם שוב נשמרה בינתיים — שוב 409
- async function save(base?:number){const res=await fetch("/api/presentations",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"save",id,deck,theme,projectId,...(id?{baseRevision:base??revision}:{}),...(manifest?{manifest}:{})})});const d=await res.json();
+ // base — רק ב"שמירת העותק שלי בכל זאת": המונה העדכני מה-409, כך שהשמירה עוברת. אם שוב נשמרה בינתיים — שוב 409.
+ // לפני השליחה — אותה בדיקה שהשרת עושה, כדי שהמשתמש יידע מה לתקן במקום לקבל "מצגת לא תקינה"
+ async function save(base?:number){if(!deck)return;if(!isDeckOutline(deck)){setMessage("יש בשקופית שדה ריק או ארוך מדי. מלאו או קצרו אותו, ואז שמרו.");return;}
+  const res=await fetch("/api/presentations",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"save",id,deck,projectId,...(id?{baseRevision:base??revision}:{}),...(manifest?{manifest}:{})})});const d=await res.json();
   if(res.status===409&&d.code==="conflict"&&Number.isInteger(d.revision)){setConflict(d.revision);return;}
   if(!res.ok)throw Error(d.error);
   setConflict(null);setManifest(null);setId(d.presentation.id);setRevision(Number.isInteger(d.presentation.revision)?d.presentation.revision:null);await refresh();setMessage("המצגת נשמרה");}
  // "טעינת הגרסה השמורה" אחרי התנגשות: השינויים שכאן נמחקים, והעורך מקבל את מה שבמסד (כולל המונה העדכני)
  async function loadSaved(){const list=await refresh();const s=list.find(x=>x.id===id);if(!s){setConflict(null);setMessage("המצגת לא נמצאה ברשימת המצגות השמורות.");return;}openSaved(s);setMessage("נטענה הגרסה השמורה");}
+ function clear(){setWarnings([]);setManifest(null);setId("");setRevision(null);setConflict(null);setDeck(null);setIndex(0);}
  useEffect(()=>{refresh().catch(e=>setMessage(e.message));fetch("/api/projects").then(r=>r.json()).then(d=>setProjects(d.projects||[])).catch(()=>{});},[]);
  async function run(fn:()=>Promise<void>){setBusy(true);setMessage("");try{await fn();}catch(e){setMessage(e instanceof Error?e.message:"שגיאה");}finally{setBusy(false);}}
  async function request(body:object){const res=await fetch("/api/presentations",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const d=await res.json();if(!res.ok)throw Error(d.error);return d;}
- function edit(patch:Partial<Slide>){setDeck(d=>({...d,slides:d.slides.map((s,i)=>i===index?{...s,...patch}:s)}));}
- async function exportDeck(){const {default:PptxGenJS}=await import("pptxgenjs");const pptx=new PptxGenJS();pptx.layout="LAYOUT_WIDE";pptx.author="CreativeMind AI";pptx.title=deck.title;for(const s of deck.slides){const page=pptx.addSlide();page.background={color:colors.bg};page.addText(s.title,{x:0.7,y:0.5,w:11.9,h:1.2,fontFace:"Arial",fontSize:30,bold:true,color:colors.fg,align:"right",rtlMode:true,fit:"shrink"});page.addText(s.bullets.map(b=>"• "+b).join("\n"),{x:0.8,y:1.9,w:11.7,h:4.8,fontFace:"Arial",fontSize:23,color:colors.fg,align:"right",rtlMode:true,breakLine:false,fit:"shrink",valign:"top"});if(s.notes)page.addNotes(s.notes);}await pptx.writeFile({fileName:"CreativeMind.pptx"});}
+ function editSlide(patch:Partial<OutlineSlide>){setDeck(d=>d&&{...d,slides:d.slides.map((s,i)=>i===index?{...s,...patch}:s)});}
+ function editBlock(b:number,block:Block){setDeck(d=>d&&{...d,slides:d.slides.map((s,i)=>i===index?{...s,blocks:s.blocks.map((x,j)=>j===b?block:x)}:s)});}
  return <>
  <StudioHeader/>
  <main className="mx-auto max-w-7xl px-4 py-10 md:px-8 md:py-12">
- <PageIntro title="סטודיו המצגות" description="נושא וקהל יעד, והעוזר בונה שלד של מצגת שאפשר לערוך ולייצא."/>
- <form onSubmit={e=>{e.preventDefault();void run(async()=>{setWarnings([]);const d=await request({action:"generate",topic,audience,count,projectId});setDeck(withSlideIds(d.deck));setManifest(d.manifest??null);setWarnings(warningsFrom(d.warnings));setIndex(0);setId("");setRevision(null);setConflict(null);});}} className="mk-panel space-y-4 p-4 md:p-5">
+ <PageIntro title="סטודיו המצגות" description="נושא וקהל יעד, והעוזר בונה מצגת שאפשר לערוך."/>
+ <form onSubmit={e=>{e.preventDefault();void run(async()=>{setWarnings([]);const d=await request({action:"generate",topic,audience,count,projectId});if(!isDeckOutline(d.deck))throw Error("המצגת שהתקבלה לא תקינה. נסו שוב.");setDeck(withOutlineIds(d.deck));setManifest(d.manifest??null);setWarnings(warningsFrom(d.warnings));setIndex(0);setId("");setRevision(null);setConflict(null);});}} className="mk-panel space-y-4 p-4 md:p-5">
   <label className="block"><span className="mk-label">נושא המצגת</span><textarea required disabled={prefilling} maxLength={3000} value={topic} onChange={e=>setTopic(e.target.value)} placeholder="נושא המצגת" aria-label="נושא המצגת" className="mk-input min-h-24"/></label>
   <div className="flex flex-wrap items-end gap-3">
    <label className="block min-w-[200px] flex-1"><span className="mk-label">קהל יעד</span><input disabled={prefilling} value={audience} onChange={e=>setAudience(e.target.value)} placeholder="קהל יעד" aria-label="קהל יעד" className="mk-input"/></label>
@@ -71,34 +79,29 @@ function PresentationsStudio(){
 
  <div className="mk-card my-5 flex flex-wrap items-center gap-2 p-3">
   <select aria-label="מצגות שמורות" disabled={prefilling} value={id} onChange={e=>{const s=saved.find(x=>x.id===e.target.value);if(s)openSaved(s);}} className="mk-input w-auto min-w-[170px]"><option value="">מצגות שמורות</option>{saved.map(s=><option key={s.id} value={s.id}>{s.title}</option>)}</select>
-  <button disabled={busy} onClick={()=>{setWarnings([]);setManifest(null);setId("");setRevision(null);setConflict(null);setDeck(newDeck());setIndex(0);}} className="mk-btn mk-btn-ghost"><FilePlus2 size={15}/>מצגת חדשה</button>
+  <button disabled={busy} onClick={clear} className="mk-btn mk-btn-ghost"><FilePlus2 size={15}/>מצגת חדשה</button>
   <span className="mx-1 hidden h-6 w-px bg-mk-border sm:block" aria-hidden/>
   <select aria-label="פרויקט" disabled={prefilling} value={projectId} onChange={e=>setProjectId(e.target.value)} className="mk-input w-auto min-w-[150px]"><option value="">ללא פרויקט</option>{projects.map(p=><option key={p.id} value={p.id}>{p.title}</option>)}</select>
-  <select aria-label="ערכת עיצוב" value={theme} onChange={e=>setTheme(e.target.value)} className="mk-input w-auto min-w-[110px]"><option value="light">בהיר</option><option value="dark">כהה</option><option value="warm">חם</option></select>
   <div className="ms-auto flex flex-wrap gap-2">
-   <button disabled={busy} onClick={()=>run(exportDeck)} className="mk-btn mk-btn-secondary"><Download size={15}/>ייצוא PowerPoint</button>
-   <button disabled={busy} onClick={()=>run(()=>save())} className="mk-btn mk-btn-primary"><Save size={15}/>שמירה</button>
+   <button disabled={busy||!deck} onClick={()=>run(()=>save())} className="mk-btn mk-btn-primary"><Save size={15}/>שמירה</button>
   </div>
  </div>
 
- <label className="mb-4 block"><span className="mk-label">שם המצגת</span><input aria-label="שם המצגת" maxLength={200} value={deck.title} onChange={e=>setDeck({...deck,title:e.target.value})} className="mk-input text-lg md:text-lg"/></label>
- <div className="grid gap-4 lg:grid-cols-[210px_minmax(0,1fr)_minmax(0,1fr)]">
+ {!deck||!slide?<Notice>כתבו נושא ולחצו על יצירה, או פתחו מצגת שמורה.</Notice>:<>
+ <label className="mb-4 block"><span className="mk-label">שם המצגת</span><input aria-label="שם המצגת" dir="auto" maxLength={OUTLINE_LIMITS.shortChars} value={deck.title} onChange={e=>setDeck({...deck,title:e.target.value})} className="mk-input text-lg md:text-lg"/></label>
+ <div className="grid gap-4 lg:grid-cols-[210px_minmax(0,1fr)]">
   <aside className="mk-panel h-fit space-y-1.5 p-2.5">
    {deck.slides.map((s,i)=><button key={s.id} onClick={()=>setIndex(i)} aria-current={i===index?"true":undefined} className={"flex min-h-11 w-full items-start gap-2.5 rounded-[10px] px-3 py-2.5 text-start text-sm transition-colors "+(i===index?"bg-mk-card text-mk-fg shadow-[var(--shadow-mk-card),0_0_0_1px_var(--color-mk-border)]":"text-mk-fg-body hover:bg-mk-hover")}><span className={"mt-0.5 font-mono text-[11px] "+(i===index?"text-mk-primary":"text-mk-muted-ink")}>{String(i+1).padStart(2,"0")}</span><span dir="auto" className="min-w-0 break-words">{s.title}</span></button>)}
-   <button disabled={deck.slides.length>=30} onClick={()=>{setWarnings([]);setIndex(deck.slides.length);setDeck({...deck,slides:[...deck.slides,newSlide("שקופית חדשה")]});}} className="mk-btn mk-btn-dashed w-full"><Plus size={15}/>שקופית</button>
   </aside>
   <section className="mk-card space-y-4 p-4 md:p-5">
    <h2 className="flex items-center justify-between gap-2 text-[15px] text-mk-fg">עריכת שקופית <span className="mk-meta">{index+1} / {deck.slides.length}</span></h2>
-   <label className="block"><span className="mk-label">כותרת</span><input aria-label="כותרת" maxLength={200} value={slide.title} onChange={e=>edit({title:e.target.value})} className="mk-input"/></label>
-   <label className="block"><span className="mk-label">נקודות (נקודה בכל שורה, עד {MAX_BULLETS_PER_SLIDE})</span><textarea aria-label="נקודות" value={slide.bullets.join("\n")} onChange={e=>edit({bullets:bulletsFromText(e.target.value)})} placeholder="נקודה בכל שורה" className="mk-input min-h-40"/></label>
-   <label className="block"><span className="mk-label">הערות מרצה</span><textarea aria-label="הערות מרצה" maxLength={3000} value={slide.notes} onChange={e=>edit({notes:e.target.value})} placeholder="הערות מרצה" className="mk-input min-h-24"/></label>
+   <label className="block"><span className="mk-label">כותרת</span><input aria-label="כותרת" dir="auto" maxLength={OUTLINE_LIMITS.shortChars} value={slide.title} onChange={e=>editSlide({title:e.target.value})} className="mk-input"/></label>
+   {slide.blocks.map((b,j)=><fieldset key={b.id} className="space-y-2 rounded-xl border border-mk-border p-3"><legend className="px-1 text-xs font-semibold text-mk-muted-ink">{BLOCK_LABELS[b.type]}</legend><OutlineBlockFields block={b} n={slide.blocks.length>1?j+1:1} onChange={nb=>editBlock(j,nb)}/></fieldset>)}
+   <label className="block"><span className="mk-label">הערות מרצה</span><textarea aria-label="הערות מרצה" dir="auto" maxLength={OUTLINE_LIMITS.notesChars} value={slide.notes} onChange={e=>editSlide({notes:e.target.value})} placeholder="הערות מרצה" className="mk-input min-h-24"/></label>
    <button disabled={deck.slides.length===1} onClick={()=>{setWarnings([]);setIndex(Math.max(0,index-1));setDeck({...deck,slides:deck.slides.filter((_,i)=>i!==index)});}} className="mk-btn mk-btn-danger mk-btn-sm -ms-2"><Trash2 size={14}/>הסרת שקופית</button>
   </section>
-  <section className="min-w-0">
-   <h2 className="mb-3 text-[15px] text-mk-fg">תצוגה מקדימה</h2>
-   <div style={{background:"#"+colors.bg,color:"#"+colors.fg}} className="aspect-video overflow-auto rounded-xl border border-mk-border p-6 shadow-mk-hover"><h3 className="mb-4 text-xl font-bold">{slide.title}</h3><ul className="list-disc space-y-2 ps-5">{slide.bullets.map((b,i)=><li key={i}>{b}</li>)}</ul></div>
-  </section>
  </div>
+ </>}
  </main>
  </>
 }

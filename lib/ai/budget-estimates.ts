@@ -23,7 +23,9 @@ export type BudgetKind = (typeof BUDGET_KINDS)[number];
 export const BUDGET_ESTIMATES: Readonly<Record<BudgetKind, number>> = {
   chat: 25_000,
   document: 10_000,
-  presentation: 25_000,
+  // מצגת (Presentation Studio V2, ‏presentation@4): ה-Architect מחזיר מבנה של בלוקים, ארוך מהמבנה הקודם. הכי יקרה שנמדדה בניסוי
+  // 0.049$ (מצגת המשקיעים, 8 שקופיות; out/full/costs.md בענף של PR #27), פי 1.5 ומעוגל למעלה. ניסיון חוזר, כשנדרש, נספר באותה הזמנה
+  presentation: 75_000,
   storyboard: 70_000,
   image: 60_000,
   workflow: 25_000,

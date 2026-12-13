@@ -4,7 +4,7 @@ import { copilotContext } from "../ai/context.ts";
 import { toolVersions, type ToolScope } from "../ai/tools/definitions.ts";
 import { fitHistory, readChatConfig } from "../ai/chat-config.ts";
 import { DOCUMENT_ACTIONS, customInstruction, documentActionMessages, documentAnswerTokens, documentPromptVersions, unwrapFence } from "../documents/ai-actions.ts";
-import { isDeck } from "../studio/presentation.ts";
+import { isDeckOutline } from "../studio/deck-outline.ts";
 import { PRESENTATION_ANSWER_TOKENS, PRESENTATION_SYSTEM, presentationMessages } from "../studio/presentation-prompt.ts";
 import { JSON_OBJECT_FORMAT } from "../studio/response-format.ts";
 import { isStory } from "../studio/storyboard.ts";
@@ -189,7 +189,8 @@ export function stringsOf(value: unknown): string[] {
  * לפי הקוד של כל נתיב:
  * - עוזרים (lib/ai/chat.ts): תשובה ריקה — שגיאה 502.
  * - עורך (app/api/documents/ai): תשובה ריקה — שגיאה; finish_reason "length" — 502 ("נקטעה באמצע"); אחרת unwrapFence.
- * - מצגות ולוחות סיפור: JSON.parse ואז isDeck / isStory; כל כשל — שגיאה 500.
+ * - מצגות ולוחות סיפור: JSON.parse ואז isDeckOutline / isStory. בלוחות סיפור כל כשל — שגיאה 500. במצגות הנתיב מנסה שוב פעם אחת
+ *   (generatePresentation), וערכת הבדיקות מודדת את הניסיון הראשון — מה שהכרטיס מחזיר בלי עזרה.
  */
 export function routeOutcome(fixture: Fixture, content: string, finishReason: string | null): { accepted: boolean; reason: string; output: EvalOutput } {
   const input = fixture.input;
@@ -215,8 +216,10 @@ export function routeOutcome(fixture: Fixture, content: string, finishReason: st
         return { accepted: false, reason: `JSON.parse נכשל${finishReason === "length" ? " (finish_reason=length)" : ""} — הנתיב מחזיר 500`, output: { kind: "json", raw: content, parsed: undefined, text: content } };
       }
       const output: EvalOutput = { kind: "json", raw: content, parsed, text: stringsOf(parsed).join("\n") };
-      const valid = input.suite === "presentation" ? isDeck(parsed) : isStory(parsed);
-      return valid ? { accepted: true, reason: "", output } : { accepted: false, reason: `לא עבר את ${input.suite === "presentation" ? "isDeck" : "isStory"} — הנתיב מחזיר 500`, output };
+      if (input.suite === "presentation") {
+        return isDeckOutline(parsed) ? { accepted: true, reason: "", output } : { accepted: false, reason: "לא עבר את isDeckOutline בניסיון הראשון — הנתיב מנסה שוב פעם אחת עם רשימת הבעיות", output };
+      }
+      return isStory(parsed) ? { accepted: true, reason: "", output } : { accepted: false, reason: "לא עבר את isStory — הנתיב מחזיר 500", output };
     }
     case "director": {
       // כמו runDirector + execute.ts: תשובה שלא עוברת parseDirectorReply היא plan_invalid בכרטיס. blocked ו-no_template מגיעים למשתמש

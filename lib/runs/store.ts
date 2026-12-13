@@ -102,7 +102,10 @@ export type StepArtifact =
    * source_manifest — רק ביצירה (D3): עדכון של מצגת קיימת (סבב התיקון) לא נוגע ב-manifest שנשמר כשהיא נוצרה. base — חובה בעדכון
    * (D6): המצגת כפי שהשלב קרא אותה; המסד מעדכן רק אם היא עדיין זהה, ואחרת השלב מדולג (deck_changed) ולא דורס עריכה
    */
-  | { type: "presentation"; title: string; slides: unknown; id?: string; source_manifest?: ContextManifest; base?: { title: string; slides: unknown } }
+  /**
+   * outline — השדות של המצגת כולה (DeckOutline v2, Presentation Studio V2): נשמרים בעמודה outline, ביצירה ובעדכון
+   */
+  | { type: "presentation"; title: string; slides: unknown; outline: unknown; id?: string; source_manifest?: ContextManifest; base?: { title: string; slides: unknown } }
   | { type: "asset"; id: string };
 
 export type StepResult =

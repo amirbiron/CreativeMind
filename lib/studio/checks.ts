@@ -1,4 +1,4 @@
-import type { DeckInput } from "./presentation.ts";
+import type { DeckOutlineInput } from "./deck-outline.ts";
 import type { StoryInput } from "./storyboard.ts";
 
 /**
@@ -6,13 +6,13 @@ import type { StoryInput } from "./storyboard.ts";
  * חזותית עצמאית בכל סצנה"). **החלטה של אמיר (9.12.2026):** בדיקה שנכשלת לא מפילה את הבקשה ולא שולחת אותה שוב — התוצר
  * מוצג, ולצידו הערה. הפונקציות מחזירות את ההערות בעברית, מוכנות להצגה; מערך ריק — הכול תקין.
  *
- * הבדיקות שהן חלק מהמבנה עצמו (תקרת הנקודות בשקופית, אורך השדות) נשארות ב-isDeck / isStory: תוצר שעובר אותן לא נשמר
+ * הבדיקות שהן חלק מהמבנה עצמו (מספר הבלוקים והנקודות, אורך השדות) נשארות ב-isDeckOutline / isStory: תוצר שעובר אותן לא נשמר
  * ולא מוצג. ערכת הבדיקות מודדת את אותם דברים ב-count_matches_request וב-visual_standalone (lib/evals/checks.ts), עם עוגנים
  * שנקבעו בכל מקרה — בזמן ריצה אין עוגנים, ולכן כאן נבדק רק שההנחיה לא ריקה.
  */
 
 /** ההערות על מצגת שנוצרה: מספר השקופיות מול מה שהתבקש */
-export function deckWarnings(deck: DeckInput, requested: number): string[] {
+export function deckWarnings(deck: Pick<DeckOutlineInput, "slides">, requested: number): string[] {
   const n = deck.slides.length;
   return n === requested ? [] : [`התבקשו ${requested} שקופיות, והמצגת כוללת ${n}.`];
 }

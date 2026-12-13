@@ -2,7 +2,7 @@ import { isUuid } from "../uuid.ts";
 
 /**
  * המבנה של לוח סיפור והחוקים שלו — מקום אחד לשרת (app/api/storyboards) ולכל מה שבודק את הפלט של המודל. קוד טהור
- * בלי תלויות. הוראות המערכת וההודעות נמצאות ב-storyboard-prompt.ts, שרק השרת מייבא — כמו במצגות (ההסבר ב-presentation.ts):
+ * בלי תלויות. הוראות המערכת וההודעות נמצאות ב-storyboard-prompt.ts, שרק השרת מייבא — כמו במצגות (ההסבר ב-presentation-prompt.ts):
  * קובץ של מבנה ובדיקות יכול להיטען בדפדפן, והפרומפט כולל את השכבות המשותפות.
  */
 /**
@@ -13,14 +13,14 @@ export const STORY_GENRES = ["דרמה", "קומדיה", "מדע בדיוני", 
 export const DEFAULT_STORY_GENRE = "דרמה";
 
 /**
- * לכל סצנה מזהה יציב (D1, כמו בשקופיות — lib/studio/presentation.ts): UUID שהשרת מצמיד, ושנשאר עם הסצנה בעריכה ובהזזה. עליו
+ * לכל סצנה מזהה יציב (D1, כמו בשקופיות — lib/studio/deck-outline.ts): UUID שהשרת מצמיד, ושנשאר עם הסצנה בעריכה ובהזזה. עליו
  * נשען החיבור של תמונה לסצנה שלה (metadata.scene_id), במקום השוואה של טקסט שנשברת בתיקון של פסיק
  */
 export type Scene = { id: string; title: string; description: string; dialogue: string; visual: string };
 export type Story = { title: string; characters: string; scenes: Scene[] };
 /**
  * לוח סיפור כפי שהוא מגיע מבחוץ — מהמודל, מהמסד (מלפני D1) או מהדפדפן. המזהה לא נבדק — חסר או מכל טיפוס; withSceneIds הופכת
- * אותו ל-Story ומחליפה כל מזהה לא תקין (כמו בשקופיות, lib/studio/presentation.ts)
+ * אותו ל-Story ומחליפה כל מזהה לא תקין (כמו בשקופיות, lib/studio/deck-outline.ts)
  */
 export type SceneInput = Omit<Scene, "id"> & { id?: unknown };
 export type StoryInput = { title: string; characters: string; scenes: SceneInput[] };
@@ -47,7 +47,7 @@ export function isStory(v: unknown): v is StoryInput {
 }
 
 /**
- * מצמידה מזהה יציב לכל סצנה — אותם כללים של withSlideIds (lib/studio/presentation.ts): מזהה קיים ותקין נשמר; חסר, לא תקין או
+ * מצמידה מזהה יציב לכל סצנה — אותם כללים של withOutlineIds (lib/studio/deck-outline.ts): מזהה קיים ותקין נשמר; חסר, לא תקין או
  * כפול (מההופעה השנייה) — מזהה חדש; הסדר והתוכן לא משתנים, וכל סצנה נבנית מחדש מהשדות המוכרים בלבד. newId — בשביל הבדיקות
  */
 export function withSceneIds(story: StoryInput, newId: () => string = () => crypto.randomUUID()): Story {
@@ -62,8 +62,8 @@ export function withSceneIds(story: StoryInput, newId: () => string = () => cryp
 }
 
 /**
- * לוח סיפור שהמודל החזיר: כל סצנה מקבלת מזהה חדש מהשרת, גם אם המודל החזיר שדה id — אותה סיבה של deckFromModel
- * (lib/studio/presentation.ts). כאן זה חשוב במיוחד: החיבור של תמונה לסצנה שלה נשען על מזהה הסצנה (metadata.scene_id), ומזהה
+ * לוח סיפור שהמודל החזיר: כל סצנה מקבלת מזהה חדש מהשרת, גם אם המודל החזיר שדה id — אותה סיבה של outlineFromModel
+ * (lib/studio/deck-outline.ts). כאן זה חשוב במיוחד: החיבור של תמונה לסצנה שלה נשען על מזהה הסצנה (metadata.scene_id), ומזהה
  * שחוזר בין שני סיפורים היה מחבר תמונה של סצנה אחת לסצנה בסיפור אחר. newId — בשביל הבדיקות
  */
 export function storyFromModel(story: StoryInput, newId: () => string = () => crypto.randomUUID()): Story {

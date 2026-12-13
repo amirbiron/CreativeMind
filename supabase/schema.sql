@@ -984,8 +984,10 @@ begin
     -- D6: עדכון מותנה — רק אם המצגת עדיין בדיוק מה שהשלב קרא (base: הכותרת והשקופיות). אחרת היא נערכה בזמן שהמודל עבד:
     -- לא דורסים, והשלב מדולג (deck_changed). בלי base — שגיאה, כדי שאין מסלול עדכון לא מותנה (coalesce: לשדה חסר אין טיפוס)
     if coalesce(jsonb_typeof(p_artifact->'base'), '') <> 'object' then raise exception 'invalid artifact'; end if;
-    -- revision מתקדם כמו בכל שמירה (save_presentation): עורך שפתוח על הגרסה שלפני התיקון יקבל התנגשות, ולא ידרוס את התיקון
-    update public.presentations set title = p_artifact->>'title', slides = p_artifact->'slides', revision = revision + 1, updated_at = now()
+    -- revision מתקדם כמו בכל שמירה (save_presentation): עורך שפתוח על הגרסה שלפני התיקון יקבל התנגשות, ולא ידרוס את התיקון.
+    -- outline — השדות של המצגת כולה (Presentation Studio V2): אובייקט, או null (הבדיקה presentations_outline_check)
+    update public.presentations set title = p_artifact->>'title', slides = p_artifact->'slides',
+      outline = case when jsonb_typeof(p_artifact->'outline') = 'object' then p_artifact->'outline' end, revision = revision + 1, updated_at = now()
      where id = (p_artifact->>'id')::uuid and user_id = uid and project_id = run.project_id
        and title = p_artifact->'base'->>'title' and slides = p_artifact->'base'->'slides' returning id into art_id;
     if art_id is null then
@@ -996,8 +998,9 @@ begin
     end if;
    elsif art_type = 'presentation' then
     -- ה-manifest (D3) נשמר רק ביצירה; עדכון של מצגת קיימת (סבב התיקון, למעלה) לא נוגע בו
-    insert into public.presentations(user_id, project_id, title, slides, source_manifest)
+    insert into public.presentations(user_id, project_id, title, slides, outline, source_manifest)
      values (uid, run.project_id, p_artifact->>'title', p_artifact->'slides',
+      case when jsonb_typeof(p_artifact->'outline') = 'object' then p_artifact->'outline' end,
       case when jsonb_typeof(p_artifact->'source_manifest') = 'object' then p_artifact->'source_manifest' end) returning id into art_id;
    elsif art_type = 'asset' then
     select a.id into art_id from public.assets a where a.id = (p_artifact->>'id')::uuid and a.user_id = uid;
