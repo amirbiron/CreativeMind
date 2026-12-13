@@ -4,6 +4,7 @@
  */
 import type { DeckOutline } from "../deck-outline.ts";
 import { defectsFromSlide, type MeasureReport } from "./measure-report.ts";
+import { textsNotIn } from "./slide-texts.ts";
 import { FIX_CHECKS, FIX_LIMITS, type FixIssue, type SlideFinding } from "./types.ts";
 
 type Check = FixIssue["checks"][number];
@@ -41,16 +42,20 @@ export function fixIssues(deck: DeckOutline, findings: Record<string, SlideFindi
 }
 
 /**
- * איזו שקופית מהמועמד מתקבלת (החלטה 2): היא חזרה מהתיקון (replaced), ובמועמד אין בה אף ממצא של ההרכבה — כל הטקסט שלה שם, תמונות
- * ממשבצות שקיימות, גרפים תקינים — ואף פגם במדידה. כלומר הפגמים שלה נעלמו ולא נוסף חדש. שקופית שלא נמדדה (לא בדוח) — לא מתקבלת: אי
- * אפשר לדעת. כל השאר נשארות בגרסה הקודמת
+ * איזו שקופית מהמועמד מתקבלת (החלטה 2): היא חזרה מהתיקון (replaced); במועמד אין בה אף ממצא של ההרכבה — הטקסט כתוב ב-HTML, תמונות
+ * ממשבצות שקיימות, גרפים תקינים; אין בה אף פגם במדידה; **וכל הטקסט שלה מוצג בדפדפן** (shown): תיקון שמעלים פגם בהסתרה של הטקסט ב-CSS
+ * — display:none, ‏visibility:hidden, ‏opacity:0 — עובר את הממצאים ואת המדידה, כי המדידה בודקת רק טקסט שנראה. כלומר הפגמים שלה נעלמו, כל
+ * הטקסט שלה שם, ולא נוסף פגם חדש. שקופית שלא נמדדה (לא בדוח) — לא מתקבלת: אי אפשר לדעת. deck — המצגת שהתיקון נבנה עליה. כל השאר
+ * נשארות בגרסה הקודמת
  */
-export function acceptFix(flagged: readonly string[], replaced: readonly string[], findings: Record<string, SlideFinding[]>, report: MeasureReport): { accepted: string[]; rejected: string[] } {
+export function acceptFix(deck: DeckOutline, flagged: readonly string[], replaced: readonly string[], findings: Record<string, SlideFinding[]>, report: MeasureReport): { accepted: string[]; rejected: string[] } {
   const accepted: string[] = [];
   const rejected: string[] = [];
   for (const id of flagged) {
+    const slide = deck.slides.find((s) => s.id === id);
     const measured = report.slides.find((s) => s.id === id);
-    const clean = replaced.includes(id) && !(findings[id]?.length) && measured !== undefined && defectsFromSlide(measured).length === 0;
+    const clean = slide !== undefined && replaced.includes(id) && !(findings[id]?.length) && measured !== undefined
+      && defectsFromSlide(measured).length === 0 && textsNotIn(slide, measured.shown).length === 0;
     (clean ? accepted : rejected).push(id);
   }
   return { accepted, rejected };

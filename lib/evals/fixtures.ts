@@ -119,14 +119,15 @@ export type DesignAssetInput = { slot: string; subject_he: string };
 export type ArtDirectorInput = { deck: DeckOutlineInput; audience: string; project: ProjectInput | null; assets: DesignAssetInput[] };
 /**
  * מצב התיקון של ה-Slide Designer (שלב 3ב): הגליון המשותף (נעול), העיצוב הקודם של השקופיות שסומנו, והבדיקות שנכשלו בכל אחת — כמו
- * שהעורך שולח (fixIssues). השקופיות לפי מספר (מ-1), כי המזהים נקבעים רק כשהמצגת נטענת (designDeck); null — עיצוב רגיל
+ * שהעורך שולח (fixIssues). השקופיות לפי מספר (מ-1), כי המזהים נקבעים רק כשהמצגת נטענת (designDeck). בלי השדה — עיצוב רגיל. אופציונלי
+ * ולא null, כמו source_document ו-revise במצגות: כך הקלט השמור של המקרים הקיימים לא משתנה, ו---recheck של ריצות קודמות ממשיך לעבוד
  */
 export type SlideDesignerFix = {
   css: string;
   slides: { slide: number; html: string; css: string; intent_he?: string }[];
   issues: { slide: number; checks: FixIssue["checks"] }[];
 };
-export type SlideDesignerInput = { deck: DeckOutlineInput; direction: ArtDirection; audience: string; assets: DesignAssetInput[]; fix: SlideDesignerFix | null };
+export type SlideDesignerInput = { deck: DeckOutlineInput; direction: ArtDirection; audience: string; assets: DesignAssetInput[]; fix?: SlideDesignerFix };
 
 export type FixtureInput =
   | { suite: "copilot"; value: CopilotInput }
@@ -430,7 +431,7 @@ function parseInput(where: string, suite: Suite, v: unknown): FixtureInput {
       if (!direction.ok) fail(`${where}.direction`, `כיוון אמנותי תקין, כמו validateDirection (${direction.problems.slice(0, 3).join("; ")})`);
       const d = deck(`${where}.deck`, v.deck);
       return { suite, value: { deck: d, direction: direction.direction, audience: optionalStr(`${where}.audience`, v.audience, 300), assets: designAssets(`${where}.assets`, v.assets),
-        fix: v.fix === undefined ? null : slideDesignerFix(`${where}.fix`, v.fix, d.slides.length) } };
+        ...(v.fix === undefined ? {} : { fix: slideDesignerFix(`${where}.fix`, v.fix, d.slides.length) }) } };
     }
     case "storyboard":
       onlyKeys(where, v, ["idea", "count", "genre", "project"]);

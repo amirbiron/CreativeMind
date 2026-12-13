@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { OUTLINE_LIMITS, withOutlineIds, type DeckOutlineInput } from "../../lib/studio/deck-outline.ts";
 import { slideContentHash } from "../../lib/studio/deck-outline-hash.ts";
 import { assembleDeck } from "../../lib/studio/design/assemble.ts";
-import { parseFixIssues } from "../../lib/studio/design/design.ts";
+import { parseFixIssues, slideTexts } from "../../lib/studio/design/design.ts";
 import { acceptFix, fixIssues } from "../../lib/studio/design/fix-issues.ts";
 import type { MeasureReport, SlideMeasure, TextMeasure } from "../../lib/studio/design/measure-report.ts";
 import { FIX_LIMITS, type DeckDesign, type SlideFinding } from "../../lib/studio/design/types.ts";
@@ -30,7 +30,9 @@ function text(id: string, bad: Partial<Pick<TextMeasure, "overflow" | "clipped" 
     font: { family: "Heebo", loaded: !bad.font, faces: 1 },
   };
 }
-const slide = (id: string, texts: TextMeasure[] = [text("t")], overlaps: SlideMeasure["overlaps"] = []): SlideMeasure => ({ id, texts, overlaps, bleed: [] });
+// shown — הטקסט שהשקופית מציגה; ברירת המחדל: כל הטקסט של השקופית במצגת (slideTexts), כלומר שום דבר לא מוסתר
+const slide = (id: string, texts: TextMeasure[] = [text("t")], overlaps: SlideMeasure["overlaps"] = [], shown?: string): SlideMeasure =>
+  ({ id, texts, overlaps, bleed: [], shown: shown ?? slideTexts(deck.slides.find((s) => s.id === id) ?? deck.slides[0]).join(" ") });
 const report = (...slides: SlideMeasure[]): MeasureReport => ({ slides, fonts: [] });
 
 test("fixIssues: הממצאים של השרת ואחריהם הפגמים מהמדידה, עם האלמנט והפירוט; שקופית נקייה לא נשלחת", () => {
@@ -87,7 +89,15 @@ test("התקרה של הפירוט: השקופית עם הכי הרבה טקסט
 test("acceptFix: מתקבלת רק שקופית שחזרה, בלי ממצא ובלי פגם במדידה; שלא נמדדה — לא", () => {
   const findings: Record<string, SlideFinding[]> = { [s2]: [{ check: "content-missing", detail: "x" }] };
   const r = report(slide(s1), slide(s2), slide(s3, [text("t", { font: true })]));
-  assert.deepEqual(acceptFix([s1, s2, s3], [s1, s2, s3], findings, r), { accepted: [s1], rejected: [s2, s3] }, "s2 — טקסט חסר; s3 — גופן שלא נטען");
-  assert.deepEqual(acceptFix([s1], [], {}, r), { accepted: [], rejected: [s1] }, "לא חזרה מהתיקון");
-  assert.deepEqual(acceptFix([s1], [s1], {}, report()), { accepted: [], rejected: [s1] }, "לא בדוח — אי אפשר לדעת");
+  assert.deepEqual(acceptFix(deck, [s1, s2, s3], [s1, s2, s3], findings, r), { accepted: [s1], rejected: [s2, s3] }, "s2 — טקסט חסר; s3 — גופן שלא נטען");
+  assert.deepEqual(acceptFix(deck, [s1], [], {}, r), { accepted: [], rejected: [s1] }, "לא חזרה מהתיקון");
+  assert.deepEqual(acceptFix(deck, [s1], [s1], {}, report()), { accepted: [], rejected: [s1] }, "לא בדוח — אי אפשר לדעת");
+});
+
+test("acceptFix: טקסט שכתוב ב-HTML אבל לא מוצג בדפדפן (הוסתר ב-CSS) — השקופית לא מתקבלת, גם בלי ממצא ובלי פגם", () => {
+  const [first, ...rest] = slideTexts(deck.slides[0]);
+  const hidden = report(slide(s1, [text("t")], [], rest.join(" ")));
+  assert.deepEqual(acceptFix(deck, [s1], [s1], {}, hidden), { accepted: [], rejected: [s1] }, `הכותרת ("${first}") לא מוצגת`);
+  const spaced = report(slide(s1, [text("t")], [], slideTexts(deck.slides[0]).map((t) => t.replace(/ /g, "\n  ")).join("")));
+  assert.deepEqual(acceptFix(deck, [s1], [s1], {}, spaced).accepted, [s1], "רווחים ושבירות שורה לא הופכים טקסט ל\"לא מוצג\"");
 });

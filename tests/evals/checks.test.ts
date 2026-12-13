@@ -365,8 +365,8 @@ const AD_REPLY = {
 };
 const AD_INPUT: FixtureInput = { suite: "art-director", value: { deck: DESIGN_DECK, audience: "שכנים", project: null, assets: [] } };
 const SLOT = "6f1c2a9e-3b7d-4c55-9a10-2e8b7f4d0c31";
-const sdInput = (assets: { slot: string; subject_he: string }[] = [], fix: SlideDesignerFix | null = null): FixtureInput => ({
-  suite: "slide-designer", value: { deck: DESIGN_DECK, direction: (validateDirection(AD_REPLY) as { direction: Direction }).direction, audience: "שכנים", assets, fix },
+const sdInput = (assets: { slot: string; subject_he: string }[] = [], fix?: SlideDesignerFix): FixtureInput => ({
+  suite: "slide-designer", value: { deck: DESIGN_DECK, direction: (validateDirection(AD_REPLY) as { direction: Direction }).direction, audience: "שכנים", assets, ...(fix ? { fix } : {}) },
 });
 const viaRoute = (input: FixtureInput, reply: unknown) => {
   const fixture: Fixture = { id: "x-001", suite: input.suite, note: "", input, checks: [], pairwise: false, tags: [] };

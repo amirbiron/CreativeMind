@@ -22,7 +22,8 @@ export type TextMeasure = {
   contrast: Contrast;
   font: { family: string; loaded: boolean; faces: number };
 };
-export type SlideMeasure = { id: string; texts: TextMeasure[]; overlaps: { a: string; b: string; area: number }[]; bleed: { id: string; box: Box | null }[] };
+/** shown — הטקסט שהשקופית מציגה בפועל, בלי מה שהוסתר ב-CSS (measure-page.ts, ‏shownText) */
+export type SlideMeasure = { id: string; texts: TextMeasure[]; overlaps: { a: string; b: string; area: number }[]; bleed: { id: string; box: Box | null }[]; shown: string };
 export type MeasureReport = { slides: SlideMeasure[]; fonts: { family: string; weight: string; status: string }[] };
 
 export type DefectCheck = "overflow" | "clipped" | "out-of-bounds" | "contrast" | "font-not-loaded" | "overlap";
@@ -48,14 +49,17 @@ const isStr = (v: unknown): v is string => typeof v === "string";
 
 /**
  * הודעה מה-iframe ← הדוח, או null כשהצורה לא נכונה. ההודעה מגיעה ממסמך שאנחנו בנינו, אבל היא עדיין קלט חיצוני לדף (U3): נבדקים
- * רק השדות שהפגמים נשענים עליהם — מזהה שקופית, ולכל טקסט: מזהה, הדגלים, הניגודיות והגופן. token — מזהה ההרכבה הנוכחית: הודעה
- * של מסמך קודם (שעוד הספיק לשלוח אחרי שהתחלף) נדחית
+ * רק השדות שהפגמים נשענים עליהם — מזהה שקופית, הטקסט שמוצג, ולכל טקסט: מזהה, הדגלים, הניגודיות והגופן. מזהה שקופית שמופיע
+ * פעמיים — דוח פגום, ונדחה כולו: מי שקורא את הדוח מוצא שקופית לפי מזהה, ורשומה שנייה הייתה נבלעת. token — מזהה ההרכבה הנוכחית:
+ * הודעה של מסמך קודם (שעוד הספיק לשלוח אחרי שהתחלף) נדחית
  */
 export function reportFromMessage(data: unknown, token: string): MeasureReport | null {
   if (!isRecord(data) || data.type !== "cm-measure" || data.token !== token || !isRecord(data.report) || !Array.isArray(data.report.slides)) return null;
   const slides: SlideMeasure[] = [];
+  const seen = new Set<string>();
   for (const s of data.report.slides) {
-    if (!isRecord(s) || !isStr(s.id) || !Array.isArray(s.texts) || !Array.isArray(s.overlaps)) return null;
+    if (!isRecord(s) || !isStr(s.id) || seen.has(s.id) || !isStr(s.shown) || !Array.isArray(s.texts) || !Array.isArray(s.overlaps)) return null;
+    seen.add(s.id);
     for (const t of s.texts) {
       if (!isRecord(t) || !isStr(t.id) || !isBool(t.overflow) || !isBool(t.clipped) || !isBool(t.outOfBounds)) return null;
       if (!isRecord(t.contrast) || !isStr(t.contrast.status) || !isRecord(t.font) || !isBool(t.font.loaded)) return null;

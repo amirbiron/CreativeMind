@@ -3,6 +3,9 @@ import type { DeckOutline, OutlineSlide } from "../deck-outline.ts";
 import { directionHash, validateDirection } from "./direction.ts";
 import { FIX_CHECKS, FIX_LIMITS, type DeckDesign, type Direction, type FixIssue, type SlideDesign } from "./types.ts";
 import { domWindow, sanitizeCss, sanitizeHtml } from "./sanitize.ts";
+import { textsNotIn } from "./slide-texts.ts";
+
+export { slideTexts } from "./slide-texts.ts";
 
 /**
  * העיצוב של מצגת (Presentation Studio V2, שלב 2ב) — מה שנשמר בעמודה design: הכיוון האמנותי וטביעת האצבע שלו, הגיליון המשותף, ולכל
@@ -28,6 +31,13 @@ function sectionClasses(html: string): string[] {
   return [...(doc.querySelector("section")?.classList ?? [])];
 }
 
+/**
+ * התקרות חלות על מה שנשמר — אחרי הניקוי וההצמדה לשקופית, שמאריכה כל סלקטור ב-section[data-slide="…"] (נמדד: 9,986 תווים של CSS הפכו
+ * ל-47,215). validateStoredDesign בודק את הערכים השמורים מול אותן תקרות, ולכן שקופית שעברה אותן רק לפני הניקוי הייתה הופכת את כל
+ * העיצוב ל"לא תקין" (400) בהצגה הבאה ובשמירה. הבדיקה על הקלט הגולמי נשארת לפני הניקוי, כדי לא להריץ jsdom על קלט ענק
+ */
+const fitsLimits = (html: string, css: string) => html.length <= DESIGN_LIMITS.slideHtmlChars && css.length <= DESIGN_LIMITS.slideCssChars;
+
 // HTML ו-CSS של שקופית אחת, אחרי ניקוי; violations — כמה דברים הוסרו
 function cleanSlide(id: string, html: string, css: string): { html: string; css: string; violations: number } {
   const h = sanitizeHtml(html, "model");
@@ -36,37 +46,13 @@ function cleanSlide(id: string, html: string, css: string): { html: string; css:
 }
 
 /**
- * הטקסט שהקהל אמור לראות על שקופית: הכותרת, וכל שדה ופריט של הבלוקים — מה שהכרטיס של המעצב אומר לכתוב ב-HTML "exactly as it appears in
- * the content". בבלוק נתונים — המסקנה והמקור בלבד: את התוויות של הנקודות הקוד מצייר בגרף, בהרכבה (שלב 3). מועבר מהניסוי
- * (src/pipeline.mjs, ‏expectedStrings), בלי התוויות של הגרף — שם הגרף כבר היה מצויר כשהבדיקה רצה
- */
-export function slideTexts(slide: OutlineSlide): string[] {
-  const out = [slide.title];
-  for (const b of slide.blocks) {
-    switch (b.type) {
-      case "statement": out.push(b.text); break;
-      case "points": out.push(...b.items.map((i) => i.text)); break;
-      case "quote": out.push(b.text, b.attribution); break;
-      case "stat": out.push(b.value, b.label, ...(b.context ? [b.context] : []), b.source); break;
-      case "comparison": for (const c of b.columns) out.push(c.label, ...c.items.map((i) => i.text)); if (b.verdict) out.push(b.verdict); break;
-      case "process": for (const s of b.steps) out.push(s.label, ...(s.detail ? [s.detail] : [])); break;
-      case "data": out.push(b.takeaway, b.source); break;
-    }
-  }
-  return out.filter((t) => t.trim());
-}
-
-const normSpace = (s: string) => s.replace(/\s+/g, " ").trim();
-
-/**
  * מה מהטקסט של השקופית (slideTexts) לא מופיע בטקסט הגלוי של ה-HTML שלה — חסר, או שהמעצב שינה את הניסוח. משווים אחרי איחוד רווחים,
  * ובלי אלמנטים מוסתרים (hidden), כמו בניסוי. שלב 3 יקבל תיקון רק אם התוכן נשמר (החלטה 2), וזו הבדיקה
  */
 export function missingTexts(slide: OutlineSlide, html: string): string[] {
   const doc = new domWindow.DOMParser().parseFromString(html, "text/html");
   doc.querySelectorAll("[hidden]").forEach((n) => n.remove());
-  const visible = normSpace(doc.body.textContent ?? "");
-  return slideTexts(slide).filter((t) => !visible.includes(normSpace(t)));
+  return textsNotIn(slide, doc.body.textContent ?? "");
 }
 
 /**
@@ -88,9 +74,9 @@ export function buildDesign(raw: unknown, deck: DeckOutline, direction: Directio
   const warnings: string[] = [];
   let removed = 0;
   let sharedCss = "";
-  if (raw.css.length > DESIGN_LIMITS.sharedCssChars) warnings.push("הגיליון המשותף של העיצוב ארוך מדי, והוא לא נשמר.");
+  const shared = raw.css.length > DESIGN_LIMITS.sharedCssChars ? null : sanitizeCss(raw.css);
+  if (!shared || shared.css.length > DESIGN_LIMITS.sharedCssChars) warnings.push("הגיליון המשותף של העיצוב ארוך מדי, והוא לא נשמר.");
   else {
-    const shared = sanitizeCss(raw.css);
     sharedCss = shared.css;
     removed += shared.violations.length;
   }
@@ -104,6 +90,7 @@ export function buildDesign(raw: unknown, deck: DeckOutline, direction: Directio
     const css = typeof s?.css === "string" ? s.css : "";
     if (!html.trim() || html.length > DESIGN_LIMITS.slideHtmlChars || css.length > DESIGN_LIMITS.slideCssChars) { missing.push(i + 1); return; }
     const clean = cleanSlide(slide.id, html, css);
+    if (!fitsLimits(clean.html, clean.css)) { missing.push(i + 1); return; }
     removed += clean.violations;
     const intent = typeof s?.intent_he === "string" && s.intent_he.trim() && s.intent_he.length <= DESIGN_LIMITS.intentChars ? s.intent_he : undefined;
     slides[slide.id] = { html: clean.html, css: clean.css, content_hash: slideContentHash(slide), ...(intent ? { intent_he: intent } : {}) };
@@ -130,9 +117,12 @@ export function validateStoredDesign(raw: unknown, slideIds: readonly string[]):
     if (s.html.length > DESIGN_LIMITS.slideHtmlChars || s.css.length > DESIGN_LIMITS.slideCssChars) return null;
     if (s.intent_he !== undefined && (typeof s.intent_he !== "string" || s.intent_he.length > DESIGN_LIMITS.intentChars)) return null;
     const clean = cleanSlide(id, s.html, s.css);
+    if (!fitsLimits(clean.html, clean.css)) return null;
     slides[id] = { html: clean.html, css: clean.css, content_hash: s.content_hash, ...(typeof s.intent_he === "string" && s.intent_he ? { intent_he: s.intent_he } : {}) };
   }
-  return { v: 1, direction: direction.direction, direction_hash: directionHash(direction.direction), css: sanitizeCss(raw.css).css, slides };
+  const css = sanitizeCss(raw.css).css;
+  if (css.length > DESIGN_LIMITS.sharedCssChars) return null;
+  return { v: 1, direction: direction.direction, direction_hash: directionHash(direction.direction), css, slides };
 }
 
 /**
@@ -193,6 +183,7 @@ export function buildFixCandidate(raw: unknown, deck: DeckOutline, design: DeckD
     const css = typeof s.css === "string" ? s.css : "";
     if (!html.trim() || html.length > DESIGN_LIMITS.slideHtmlChars || css.length > DESIGN_LIMITS.slideCssChars) continue;
     const clean = cleanSlide(slide.id, html, css);
+    if (!fitsLimits(clean.html, clean.css)) continue;
     removed += clean.violations;
     const intent = typeof s.intent_he === "string" && s.intent_he.trim() && s.intent_he.length <= DESIGN_LIMITS.intentChars ? s.intent_he : undefined;
     slides[slide.id] = { html: clean.html, css: clean.css, content_hash: slideContentHash(slide), ...(intent ? { intent_he: intent } : {}) };

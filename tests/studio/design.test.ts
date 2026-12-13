@@ -236,3 +236,19 @@ test("buildFixCandidate: שקופית ריקה או חורגת מהתקרה לא
   assert.throws(() => buildFixCandidate({ css: "" }, deck, design, [s1.id]), /invalid fix/);
   assert.throws(() => buildFixCandidate("טקסט", deck, design, [s1.id]), /invalid fix/);
 });
+
+test("התקרות חלות על מה שנשמר, אחרי הניקוי וההצמדה לשקופית: CSS שעובר את התקרה רק לפני ההצמדה לא נשמר — ולא הופך את כל העיצוב ללא תקין", () => {
+  let css = "";
+  for (let i = 0; css.length < DESIGN_LIMITS.slideCssChars - 20; i++) css += `.a${i}{color:red}`;
+  const html = `<section class="slide" data-slide="${s1.id}" dir="rtl"><h1>${s1.title}</h1></section>`;
+  const ids = deck.slides.map((s) => s.id);
+  const built = buildDesign({ css: "", slides: [{ id: s1.id, html, css }, { id: s2.id, html: `<section data-slide="${s2.id}"><p>x</p></section>`, css: "" }] }, deck, direction);
+  assert.ok(!(s1.id in built.design.slides) && built.missing.includes(1), "השקופית לא נשמרה, ומדווחת כלא מעוצבת");
+  assert.ok(validateStoredDesign(structuredClone(built.design), ids), "שאר העיצוב תקין בהצגה ובשמירה");
+  const cand = buildFixCandidate({ slides: [{ id: s1.id, html, css }] }, deck, built.design, [s1.id]);
+  assert.deepEqual(cand.replaced, [], "במועמד — לא מוחלפת");
+  assert.ok(validateStoredDesign(structuredClone(cand.design), ids));
+  const tampered = structuredClone(built.design) as unknown as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+  tampered.slides[s2.id].css = css;
+  assert.equal(validateStoredDesign(tampered, ids), null, "מהדפדפן: CSS שמתארך בהצמדה מעבר לתקרה — נדחה, ולא נשמר ארוך מהתקרה");
+});

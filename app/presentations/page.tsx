@@ -31,7 +31,10 @@ const FIX_FAILED="התיקון האוטומטי לא הצליח, ונשארה ה
  * מנקה את העורך, והמצגת נוצרת ביצירה. מחיקת שקופית נשארת.
  */
 function PresentationsStudio(){
- const [topic,setTopic]=useState("");const [audience,setAudience]=useState("");const [count,setCount]=useState(6);const [deck,setDeck]=useState<DeckOutline|null>(null);const [index,setIndex]=useState(0);const [saved,setSaved]=useState<Saved[]>([]);const [id,setId]=useState("");const [projectId,setProjectId]=useState("");const [projects,setProjects]=useState<{id:string;title:string}[]>([]);const [busy,setBusy]=useState(false);const [message,setMessage]=useState("");
+ const [topic,setTopic]=useState("");const [audience,setAudience]=useState("");const [count,setCount]=useState(6);const [deck,setDeck]=useState<DeckOutline|null>(null);const [index,setIndex]=useState(0);const [saved,setSaved]=useState<Saved[]>([]);const [id,setId]=useState("");const [projectId,setProjectId]=useState("");const [projects,setProjects]=useState<{id:string;title:string}[]>([]);const [message,setMessage]=useState("");
+ // כמה פעולות רצות עכשיו (run). מונה ולא דגל: התיקון האוטומטי מתחיל לבד, ויכול לרוץ במקביל לשמירה שהתחילה לפניו — עם דגל אחד, השמירה
+ // שמסתיימת הייתה משחררת את הנעילה (שמירה, יצירה, "מצגת חדשה", פרויקט) בזמן שהתיקון עוד רץ
+ const [running,setRunning]=useState(0);const busy=running>0;
  // הערות מהבדיקות בשרת על המצגת שנוצרה (lib/studio/checks.ts). מתאפסות כשמספר השקופיות משתנה או כשנטענת מצגת אחרת
  const [warnings,setWarnings]=useState<string[]>([]);
  // מה שנשלח למודל כהקשר כשהמצגת נוצרה (D3) — נשלח בשמירה הראשונה אחרי היצירה, ומתאפס אחריה: עדכון בלי יצירה חדשה לא נוגע בו.
@@ -48,6 +51,8 @@ function PresentationsStudio(){
  // העדכנית, בשביל התשובה של התיקון שמגיעה אחרי עשרות שניות: היא נבדקת מולה ולא מול מה שהיה כשהתיקון התחיל
  const pendingFix=useRef<DeckDesign|null>(null);const fixRun=useRef(0);const [fixNote,setFixNote]=useState<{busy:boolean;text:string}|null>(null);
  const deckRef=useRef(deck);useEffect(()=>{deckRef.current=deck;},[deck]);
+ // הפרויקט העדכני: מדידה ותיקון תקפים רק לפרויקט שהמסמך נבנה בו, כי התמונות נחתמות לפיו (designImages). בזמן שפעולה רצה הבחירה בפרויקט נעולה
+ const projectRef=useRef(projectId);useEffect(()=>{projectRef.current=projectId;},[projectId]);
  function resetFix(){pendingFix.current=null;fixRun.current++;setFixNote(null);}
  // פתיחה מהצעה של העוזר (?proposal=): הנושא, מספר השקופיות, הקהל והפרויקט של השיחה נכנסים לטופס; "יצירה" נשארת לחיצה שלכם
  // prefilling — המילוי בדרך: השדות שהוא כותב אליהם, בחירת מצגת שמורה והפרויקט נעולים עד שהוא מסתיים
@@ -75,9 +80,9 @@ function PresentationsStudio(){
  // כשל באחת מהן לא מוחק את התוכן: ההודעה מוצגת, וכפתור "עיצוב" מנסה שוב
  async function designDeck(d:DeckOutline){try{setStep("direction");const r1=await request({action:"direction",deck:d,audience,projectId});setStep("design");const r2=await request({action:"design",deck:d,direction:r1.direction,audience,projectId});const made=designOf(r2.design);pendingFix.current=made;setDesign(made);setWarnings(w=>[...w,...warningsFrom(r1.warnings),...warningsFrom(r2.warnings)]);}finally{setStep(null);}}
  // המדידה הראשונה של עיצוב שנוצר עכשיו (SlideStage ← onMeasured): פעם אחת, ורק כשיש פגם — תיקון (החלטה 2). מדידה של נוסח קודם של
- // המצגת (נערך משהו לפני שהמדידה הגיעה) לא נחשבת: התצוגה כבר מרכיבה את הנוסח החדש, והמדידה שלו תגיע
+ // המצגת, או של פרויקט אחר (נערך משהו או הוחלף הפרויקט לפני שהמדידה הגיעה), לא נחשבת: התצוגה כבר מרכיבה מחדש, והמדידה שלה תגיע
  function onMeasured(m:Measured){
-  if(!pendingFix.current||m.design!==pendingFix.current||m.deck!==deckRef.current)return;
+  if(!pendingFix.current||m.design!==pendingFix.current||m.deck!==deckRef.current||m.projectId!==projectRef.current)return;
   pendingFix.current=null;
   const issues=fixIssues(m.deck,m.findings,m.report);
   if(issues.length)void run(()=>fixDeck(m,issues));
@@ -94,8 +99,9 @@ function PresentationsStudio(){
    console.error("presentation fix failed",e);
    return {text:FIX_FAILED,merge:[] as string[],candidate:null};
   });
-  // נפתחה מצגת אחרת, נוקה העורך או התחילה יצירה חדשה בזמן שהתיקון רץ: התוצאה שייכת לעיצוב שכבר לא מוצג — לא ממזגים ולא מודיעים
-  if(fixRun.current!==at)return;
+  // נפתחה מצגת אחרת, נוקה העורך או התחילה יצירה חדשה בזמן שהתיקון רץ: התוצאה שייכת לעיצוב שכבר לא מוצג — לא ממזגים ולא מודיעים.
+  // וכך גם אם הפרויקט השתנה: המועמד נמדד עם התמונות של הפרויקט שבו הוא נבנה (הבחירה נעולה בזמן התיקון, וזה התנאי שהנעילה שומרת)
+  if(fixRun.current!==at||projectRef.current!==m.projectId)return;
   const {merge,candidate}=out;
   // המיזוג על העיצוב העדכני, ורק אם הוא עדיין זה שהתיקון נבנה עליו
   if(candidate&&merge.length)setDesign(cur=>cur===m.design?{...cur,slides:{...cur.slides,...Object.fromEntries(merge.map(id=>[id,candidate.slides[id]]))}}:cur);
@@ -107,14 +113,14 @@ function PresentationsStudio(){
  // שלה. העריכות בעורך מחליפות רק את השקופית שנערכה (editSlide, ‏editBlock), ולכן שקופית שלא נערכה היא אותו אובייקט
  async function fixAttempt(m:Measured,issues:FixIssue[]):Promise<{text:string;merge:string[];candidate:DeckDesign|null}>{
   const flagged=issues.map(i=>i.slide_id);
-  const res=await fetch("/api/presentations",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"fix",deck:m.deck,design:m.design,issues,audience,projectId})});
+  const res=await fetch("/api/presentations",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"fix",deck:m.deck,design:m.design,issues,audience,projectId:m.projectId})});
   const d=await res.json().catch(()=>({}));
   if(!res.ok)return {text:typeof d.error==="string"?`${FIX_FAILED} ${d.error}`:FIX_FAILED,merge:[],candidate:null};
   const candidate=designOf(d.design);
   if(!candidate||typeof candidate.slides!=="object"||candidate.slides===null||typeof d.document!=="string"||typeof d.token!=="string"||!Array.isArray(d.replaced))throw Error("invalid fix response");
   const replaced=d.replaced.filter((id:unknown):id is string=>typeof id==="string"&&typeof candidate.slides[id]==="object"&&candidate.slides[id]!==null);
   const report=await measureDocument(d.document,d.token,m.deck.slides.length);
-  const verdict=acceptFix(flagged,replaced,parseFindings(d.findings),report);
+  const verdict=acceptFix(m.deck,flagged,replaced,parseFindings(d.findings),report);
   const now=deckRef.current;
   const merge:string[]=[],edited:string[]=[];
   for(const id of verdict.accepted){
@@ -131,7 +137,7 @@ function PresentationsStudio(){
   return {text:parts.join(" "),merge,candidate};
  }
  useEffect(()=>{refresh().catch(e=>setMessage(e.message));fetch("/api/projects").then(r=>r.json()).then(d=>setProjects(d.projects||[])).catch(()=>{});},[]);
- async function run(fn:()=>Promise<void>){setBusy(true);setMessage("");try{await fn();}catch(e){setMessage(e instanceof Error?e.message:"שגיאה");}finally{setBusy(false);}}
+ async function run(fn:()=>Promise<void>){setRunning(n=>n+1);setMessage("");try{await fn();}catch(e){setMessage(e instanceof Error?e.message:"שגיאה");}finally{setRunning(n=>n-1);}}
  async function request(body:object){const res=await fetch("/api/presentations",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const d=await res.json();if(!res.ok)throw Error(d.error);return d;}
  function editSlide(patch:Partial<OutlineSlide>){setDeck(d=>d&&{...d,slides:d.slides.map((s,i)=>i===index?{...s,...patch}:s)});}
  function editBlock(b:number,block:Block){setDeck(d=>d&&{...d,slides:d.slides.map((s,i)=>i===index?{...s,blocks:s.blocks.map((x,j)=>j===b?block:x)}:s)});}
@@ -164,7 +170,7 @@ function PresentationsStudio(){
   <select aria-label="מצגות שמורות" disabled={prefilling} value={id} onChange={e=>{const s=saved.find(x=>x.id===e.target.value);if(s)openSaved(s);}} className="mk-input w-auto min-w-[170px]"><option value="">מצגות שמורות</option>{saved.map(s=><option key={s.id} value={s.id}>{s.title}</option>)}</select>
   <button disabled={busy} onClick={clear} className="mk-btn mk-btn-ghost"><FilePlus2 size={15}/>מצגת חדשה</button>
   <span className="mx-1 hidden h-6 w-px bg-mk-border sm:block" aria-hidden/>
-  <select aria-label="פרויקט" disabled={prefilling} value={projectId} onChange={e=>setProjectId(e.target.value)} className="mk-input w-auto min-w-[150px]"><option value="">ללא פרויקט</option>{projects.map(p=><option key={p.id} value={p.id}>{p.title}</option>)}</select>
+  <select aria-label="פרויקט" disabled={prefilling||busy} value={projectId} onChange={e=>setProjectId(e.target.value)} className="mk-input w-auto min-w-[150px]"><option value="">ללא פרויקט</option>{projects.map(p=><option key={p.id} value={p.id}>{p.title}</option>)}</select>
   <div className="ms-auto flex flex-wrap gap-2">
    {deck&&!design&&<button disabled={busy} onClick={()=>run(()=>designDeck(deck))} className="mk-btn mk-btn-secondary"><Sparkles size={15}/>עיצוב</button>}
    <button disabled={busy||!deck} onClick={()=>run(()=>save())} className="mk-btn mk-btn-primary"><Save size={15}/>שמירה</button>

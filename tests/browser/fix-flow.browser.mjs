@@ -12,6 +12,8 @@
  * - שקופית שנערכה בזמן שהתיקון רץ ← התיקון לא נכנס אליה.
  * - מצגת שמורה (אותה מצגת, אותם מזהים) נפתחה בזמן שהתיקון רץ ← בלי מיזוג ובלי הודעה.
  * - אחרי תיקון — גם כשלא עבר — עריכה ומדידה חדשה של אותו עיצוב לא מפעילות תיקון שני.
+ * - שמירה שמסתיימת באמצע התיקון לא משחררת את הנעילה (שמירה, "מצגת חדשה" ופרויקט) עד שהתיקון מסתיים.
+ * - "תיקון" שמסתיר את הכותרת ב-CSS לא מתקבל, כי הטקסט לא מוצג בפועל.
  *     node tests/browser/fix-flow.browser.mjs        (מול שרת שרץ על 3100 — ראו tests/browser/README)
  */
 import { designReply, fixReply, mockDesign, mockSlide } from "./design-mocks.mjs";
@@ -45,9 +47,9 @@ const SAVED = {
 
 /**
  * עמוד עם API מדומה. defect — האם לשקופית 2 יש פגם; fix — מה התיקון מחזיר לשקופית (null — שום דבר לא משתפר); gate — הבטחה שהתשובה
- * לתיקון מחכה לה; init — סקריפט שרץ בעמוד לפני הקוד שלו. renders ו-fixes — מה שהעורך שלח
+ * לתיקון מחכה לה; renderGate ו-saveGate — כנ"ל להרכבה ולשמירה; init — סקריפט שרץ בעמוד לפני הקוד שלו. renders ו-fixes — מה שהעורך שלח
  */
-async function open(ctx, { defect = true, fix = () => null, gate = null, init = null } = {}) {
+async function open(ctx, { defect = true, fix = () => null, gate = null, renderGate = null, saveGate = null, init = null } = {}) {
   const page = await ctx.newPage();
   if (init) await page.addInitScript(init);
   const renders = [], fixes = [];
@@ -60,7 +62,8 @@ async function open(ctx, { defect = true, fix = () => null, gate = null, init = 
     const body = JSON.parse(req.postData() || "{}");
     if (body.action === "generate") return json(200, { deck: GEN, warnings: [], manifest: null });
     if (body.action === "design") return json(200, { design: mockDesign(body.deck, defect ? { 1: broken(body.deck.slides[1].id) } : {}), warnings: [] });
-    if (body.action === "render") renders.push(body);
+    if (body.action === "render") { renders.push(body); if (renderGate) await renderGate; }
+    if (body.action === "save") { if (saveGate) await saveGate; return json(200, { presentation: { id: SAVED.id, revision: 2 } }); }
     if (body.action === "fix") {
       fixes.push(body);
       if (gate) await gate;
@@ -85,23 +88,33 @@ async function settle(page) { await page.locator('[data-stage="measured"]').wait
 
 /**
  * ההודעה המזויפת (תרחיש 2): ברגע שהמסגרת הנסתרת נוספת לעמוד — לפני שהמסמך שלה נטען — העמוד עצמו ו-iframe אחר שולחים דוח עם ה-token
- * של המועמד, שבו כל השקופיות נקיות. window.__forged — כמה נשלחו, כדי שהבדיקה לא תעבור בלי שהזיוף קרה
+ * של המועמד, שבו כל השקופיות נקיות וכל הטקסט מוצג: דוח שהיה מתקבל, אילו המדידה הנסתרת לא בדקה מאיזו מסגרת הוא הגיע. window.__forged
+ * סופר את ההודעות שהתקבלו בפועל, לפי המקור, ואת אלה שהגיעו כשהמדידה כבר לא חיכתה (late) — כדי שהבדיקה לא תעבור בלי שהזיוף הגיע בזמן.
+ * המאזין הזה נרשם לפני המאזין של המדידה (בטעינת העמוד), ולכן רואה כל הודעה לפניו, באותו אירוע
  */
 function forge() {
-  window.__forged = 0;
+  window.__forged = { page: 0, other: 0, late: 0 };
+  let hidden = null, other = null;
+  window.addEventListener("message", (e) => {
+    if (!e.data || e.data.fake !== true) return;
+    if (e.source === window) window.__forged.page++;
+    else if (other && e.source === other.contentWindow) window.__forged.other++;
+    if (!hidden || !hidden.isConnected) window.__forged.late++;
+  });
   new MutationObserver((records) => {
     for (const r of records) for (const n of r.addedNodes) {
       if (n.nodeName !== "IFRAME" || n.getAttribute("title") !== "מדידה") continue;
+      hidden = n;
       const doc = n.getAttribute("srcdoc") || n.srcdoc || "";
       const token = doc.match(/token: "([0-9a-f]+)"/)?.[1];
-      const ids = [...new Set([...doc.matchAll(/data-slide="([^"]+)"/g)].map((m) => m[1]))];
-      const msg = { type: "cm-measure", token, report: { slides: ids.map((id) => ({ id, texts: [], overlaps: [], bleed: [] })), fonts: [] } };
+      const sections = [...new DOMParser().parseFromString(doc, "text/html").querySelectorAll("body > .cm-cell > section.slide")];
+      const slides = sections.map((s) => ({ id: s.getAttribute("data-slide"), texts: [], overlaps: [], bleed: [], shown: s.textContent }));
+      const msg = { type: "cm-measure", token, fake: true, report: { slides, fonts: [] } };
       window.postMessage(msg, "*");
-      const other = document.createElement("iframe");
+      other = document.createElement("iframe");
       other.setAttribute("sandbox", "allow-scripts");
       other.srcdoc = `<script>parent.postMessage(${JSON.stringify(msg)}, "*")<\/script>`;
       document.body.appendChild(other);
-      window.__forged += token && ids.length ? 2 : 0;
     }
   }).observe(document, { childList: true, subtree: true });
 }
@@ -148,7 +161,8 @@ try {
     const { page, renders, fixes, status } = await open(ctx, { fix: () => null, init: forge });
     await status.getByText("בשקופית 2 התיקון לא עבר את הבדיקה, ונשארה הגרסה הקודמת.").waitFor({ timeout: 30_000 });
     const id2 = fixes[0].deck.slides[1].id;
-    ok(await page.evaluate(() => window.__forged) === 2, "הדוח המזויף נשלח — מהעמוד ומ-iframe אחר — לפני שהמדידה הנסתרת הסתיימה");
+    const forged = await page.evaluate(() => window.__forged);
+    ok(forged.page === 1 && forged.other === 1 && forged.late === 0, `הדוח המזויף התקבל — מהעמוד ומ-iframe אחר — בזמן שהמדידה הנסתרת עוד חיכתה (${JSON.stringify(forged)})`);
     const before = renders.length;
     await settle(page);
     ok(renders.length === before && renders.at(-1).design.slides[id2].css === broken(id2), `העיצוב לא השתנה, ואין הרכבה חדשה (${renders.length - before})`);
@@ -189,6 +203,37 @@ try {
     ok(renders.at(-1).deck.slides[1].title === "הכותרת שגולשת חדשה" && renders.at(-1).design.slides[id2].css === broken(id2),
       `העריכה נשמרה, והעיצוב של השקופית נשאר הקודם (${JSON.stringify([renders.at(-1).deck.slides[1].title, renders.at(-1).design.slides[id2]?.css.slice(0, 40)])})`);
     ok(fixes.length === 1, `המדידה אחרי העריכה (אותו עיצוב) לא מפעילה תיקון נוסף (${fixes.length})`);
+  });
+
+  // 6. שמירה שהתחילה לפני התיקון ומסתיימת באמצעו: הנעילה — שמירה, "מצגת חדשה" ופרויקט — נשארת עד שהתיקון מסתיים. ההרכבה מוחזקת עד
+  // שהשמירה כבר בדרך, כדי שהסדר יהיה קבוע: שמירה, ואז מדידה ותיקון
+  await scenario("6", async (ctx) => {
+    const render = gated(), save = gated(), fixing = gated();
+    const { page, fixes, status } = await open(ctx, { fix: (s) => mockSlide(s), gate: fixing.gate, renderGate: render.gate, saveGate: save.gate });
+    await page.getByLabel("תצוגת העיצוב").waitFor();
+    const saveBtn = page.getByRole("button", { name: "שמירה", exact: true });
+    const locked = async () => [await saveBtn.isDisabled(), await page.getByRole("button", { name: "מצגת חדשה" }).isDisabled(), await page.getByLabel("פרויקט").isDisabled()];
+    await saveBtn.click();
+    render.release();
+    await until(() => fixes.length === 1, "בקשת התיקון");
+    save.release();
+    await page.getByText("המצגת נשמרה", { exact: true }).waitFor();
+    const during = await locked();
+    ok(during.every(Boolean), `השמירה הסתיימה והתיקון עוד רץ — שמירה, "מצגת חדשה" ופרויקט עדיין נעולים (${JSON.stringify(during)})`);
+    fixing.release();
+    await status.getByText("תוקנה שקופית 2.").waitFor({ timeout: 30_000 });
+    const after = await locked();
+    ok(after.every((x) => !x), `אחרי התיקון — הכול פתוח (${JSON.stringify(after)})`);
+  });
+
+  // 7. "תיקון" שמעלים את הגלישה בהסתרה של הכותרת (display:none): הכותרת עדיין כתובה ב-HTML (אין ממצא), והמדידה לא מוצאת פגם (היא
+  // בודקת רק טקסט שנראה) — רק הבדיקה של הטקסט שמוצג בפועל תופסת אותו, והשקופית נשארת בגרסה הקודמת
+  await scenario("7", async (ctx) => {
+    const { page, renders, fixes, status } = await open(ctx, { fix: (s) => mockSlide(s, `section[data-slide="${s.id}"] h1{display:none}`) });
+    await status.getByText("בשקופית 2 התיקון לא עבר את הבדיקה, ונשארה הגרסה הקודמת.").waitFor({ timeout: 30_000 });
+    const id2 = fixes[0].deck.slides[1].id;
+    await settle(page);
+    ok(renders.at(-1).design.slides[id2].css === broken(id2), "תיקון שמסתיר את הכותרת לא מתקבל — העיצוב נשאר הקודם");
   });
 
   // 5. מצגת אחרת נפתחה בזמן שהתיקון רץ — בלי מיזוג ובלי הודעה

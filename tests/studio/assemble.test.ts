@@ -181,6 +181,7 @@ const SLIDE: SlideMeasure = {
   }],
   overlaps: [{ a: "h1#0", b: "p#1", area: 120 }],
   bleed: [],
+  shown: "כותרת",
 };
 
 test("defectsFromSlide: גלישה, יציאה מהשקופית, ניגודיות, גופן שלא נטען וחפיפה", () => {
@@ -196,5 +197,7 @@ test("reportFromMessage: רק הודעה מהצורה הנכונה ועם ה-tok
   assert.equal(reportFromMessage({ ...msg, type: "cm-error" }, "abc"), null);
   assert.equal(reportFromMessage({ ...msg, report: { slides: [{ ...SLIDE, texts: [{ id: 1 }] }] } }, "abc"), null);
   assert.equal(reportFromMessage({ ...msg, report: { slides: [{ ...SLIDE, overlaps: "x" }] } }, "abc"), null);
+  assert.equal(reportFromMessage({ ...msg, report: { slides: [{ ...SLIDE, shown: 5 }] } }, "abc"), null, "טקסט מוצג שאינו מחרוזת");
+  assert.equal(reportFromMessage({ ...msg, report: { slides: [SLIDE, { ...SLIDE, texts: [] }] } }, "abc"), null, "אותו מזהה שקופית פעמיים — דוח פגום, ולא הרשומה הראשונה");
   assert.equal(reportFromMessage("cm-measure", "abc"), null);
 });

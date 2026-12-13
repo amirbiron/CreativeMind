@@ -24,10 +24,10 @@ const SLIDE_W=1920,SLIDE_H=1080;
 // ההמתנה אחרי עריכה לפני הרכבה חדשה: ההרכבה הראשונה מיד, ואחריה רק כשהעריכה נרגעת
 const RENDER_DELAY_MS=700;
 
-// המסמך המוצג, והמצגת והעיצוב שהוא נבנה מהם — אלה שהמדידה שלו מתארת, גם אם בינתיים נערך משהו
-type Rendered={document:string;token:string;deck:DeckOutline;design:DeckDesign;findings:Record<string,SlideFinding[]>};
-/** מה שהעורך מקבל כשהמדידה של מסמך מגיעה: המצגת והעיצוב שהמסמך נבנה מהם, הדוח, והממצאים של השרת על אותו מסמך */
-export type Measured={deck:DeckOutline;design:DeckDesign;report:MeasureReport;findings:Record<string,SlideFinding[]>};
+// המסמך המוצג, והמצגת, העיצוב והפרויקט שהוא נבנה מהם (התמונות נחתמות לפי הפרויקט) — אלה שהמדידה שלו מתארת, גם אם בינתיים השתנה משהו
+type Rendered={document:string;token:string;deck:DeckOutline;design:DeckDesign;projectId:string;findings:Record<string,SlideFinding[]>};
+/** מה שהעורך מקבל כשהמדידה של מסמך מגיעה: המצגת, העיצוב והפרויקט שהמסמך נבנה מהם, הדוח, והממצאים של השרת על אותו מסמך */
+export type Measured={deck:DeckOutline;design:DeckDesign;projectId:string;report:MeasureReport;findings:Record<string,SlideFinding[]>};
 const LABELS:Record<SlideFinding["check"]|DefectCheck,string>={
  "not-designed":"לא עוצבה",
  stale:"הטקסט השתנה אחרי העיצוב, והשקופית מציגה את הנוסח הקודם",
@@ -71,7 +71,7 @@ export function SlideStage({deck,design,projectId,index,onIndex,onMeasured}:{dec
     const d=await res.json().catch(()=>({}));
     if(cancelled)return;
     if(!res.ok||typeof d.document!=="string"||typeof d.token!=="string")throw Error(typeof d.error==="string"?d.error:"התצוגה לא נטענה. נסו שוב.");
-    const next:Rendered={document:d.document,token:d.token,deck,design,findings:parseFindings(d.findings)};
+    const next:Rendered={document:d.document,token:d.token,deck,design,projectId,findings:parseFindings(d.findings)};
     renderedOnce.current=true;shownRef.current=next;
     setReport(null);setMeasureFailed(false);setFailed("");
     setShown(next);
@@ -90,7 +90,7 @@ export function SlideStage({deck,design,projectId,index,onIndex,onMeasured}:{dec
    const cur=shownRef.current;
    if(!cur||!frame.current||e.source!==frame.current.contentWindow||e.origin!=="null")return;
    const r=reportFromMessage(e.data,cur.token);
-   if(r){setReport(r);onMeasuredRef.current?.({deck:cur.deck,design:cur.design,report:r,findings:cur.findings});return;}
+   if(r){setReport(r);onMeasuredRef.current?.({deck:cur.deck,design:cur.design,projectId:cur.projectId,report:r,findings:cur.findings});return;}
    const d=e.data as {type?:unknown;token?:unknown}|null;
    if(d&&d.type==="cm-error"&&d.token===cur.token)setMeasureFailed(true);
   }

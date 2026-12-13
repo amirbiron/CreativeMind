@@ -17,13 +17,16 @@ export async function measureInPage(opts?: { largeTextPx?: number }): Promise<Me
   const LARGE = opts?.largeTextPx ?? 48;
   await document.fonts.ready;
 
-  const slides = [...document.querySelectorAll<HTMLElement>("section.slide")];
+  // השקופיות: ה-section הראשי בכל תא (div.cm-cell — ההרכבה שמה כל שקופית בתא משלה, ישירות ב-body). לא כל section.slide: section
+  // מקונן שהמעצב כתב, עם data-slide משלו, היה נמדד כשקופית נוספת עם מזהה כפול, והטקסט שבתוכו היה נעלם מהשקופית האמיתית
+  const ROOT = "body > .cm-cell > section.slide";
+  const slides = [...document.querySelectorAll<HTMLElement>(ROOT)];
   const r1 = (n: number) => Math.round(n * 10) / 10;
   const visible = (el: Element) => {
     const cs = getComputedStyle(el);
     return cs.display !== "none" && cs.visibility !== "hidden" && el.getClientRects().length > 0;
   };
-  const slideOf = (el: Element) => el.closest("section.slide") as HTMLElement;
+  const slideOf = (el: Element) => el.closest(ROOT) as HTMLElement;
   // הגבולות של שקופית: התא הקבוע שלה (div.cm-cell, 1920 על 1080 — assemble.ts), ולא ה-section, שהמעצב יכול לתת לו גובה אחר
   const frameOf = (s: HTMLElement) => (s.closest(".cm-cell") as HTMLElement | null) ?? s;
   type Rect = { left: number; top: number; right: number; bottom: number };
@@ -209,6 +212,29 @@ export async function measureInPage(opts?: { largeTextPx?: number }): Promise<Me
     return { bg };
   };
 
+  // הטקסט שהשקופית מציגה בפועל: כל צומת טקסט שיש לו תיבה בגודל שאינו אפס, שההורה שלו נראה (visibility), ושהשקיפות המצטברת שלו ושל
+  // האבות שלו אינה אפס — לפי הסדר, כמו textContent. כך העורך יודע אם טקסט מהתוכן הוסתר ב-CSS (display:none, ‏visibility:hidden,
+  // ‏opacity:0 או גודל אפס), ולא רק אם הוא כתוב ב-HTML. צמתים של רווח נשארים, כדי ששתי מילים בשתי עטיפות לא יתחברו. מה שלא נתפס כאן:
+  // טקסט שנחתך (clipped) או יוצא מהשקופית (out-of-bounds) — אלה פגמים משלהם
+  const shownText = (s: HTMLElement) => {
+    const parts: string[] = [];
+    const walker = document.createTreeWalker(s, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      const value = n.nodeValue ?? "";
+      const p = n.parentElement;
+      if (!value.trim()) { parts.push(value); continue; }
+      if (!p || getComputedStyle(p).visibility !== "visible") continue;
+      const range = document.createRange();
+      range.selectNodeContents(n);
+      if (![...range.getClientRects()].some((r) => r.width > 0 && r.height > 0)) continue;
+      let opacity = 1;
+      for (let q: Element | null = p; q; q = q.parentElement) { const o = parseFloat(getComputedStyle(q).opacity); if (Number.isFinite(o)) opacity *= o; }
+      if (opacity <= 0) continue;
+      parts.push(value);
+    }
+    return parts.join("");
+  };
+
   // שקיפות של אב מחלישה גם את הטקסט וגם רקע שבתוך אותה קבוצה, והחישוב כאן לא מרכיב אותה — אז הניגודיות "לא נבדקה", ולא "עברה"
   const ancestorOpacity = (el: Element) => {
     for (let p = el.parentElement; p; p = p.parentElement) if (parseFloat(getComputedStyle(p).opacity) < 1) return true;
@@ -282,7 +308,7 @@ export async function measureInPage(opts?: { largeTextPx?: number }): Promise<Me
       const r = el.getBoundingClientRect();
       if (r.width > 0 && outOfSlide(r, sr)) bleed.push({ id: keyOf(el, s), box: rel(r) });
     }
-    report.slides.push({ id: s.getAttribute("data-slide") ?? "", texts, overlaps, bleed });
+    report.slides.push({ id: s.getAttribute("data-slide") ?? "", texts, overlaps, bleed, shown: shownText(s) });
   }
   report.fonts = loadedFaces.filter((f) => f.status !== "unloaded");
   return report;
