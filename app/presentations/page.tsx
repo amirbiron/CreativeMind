@@ -96,7 +96,7 @@ function PresentationsStudio(){
   <section className="mk-card space-y-4 p-4 md:p-5">
    <h2 className="flex items-center justify-between gap-2 text-[15px] text-mk-fg">עריכת שקופית <span className="mk-meta">{index+1} / {deck.slides.length}</span></h2>
    <label className="block"><span className="mk-label">כותרת</span><input aria-label="כותרת" dir="auto" maxLength={OUTLINE_LIMITS.shortChars} value={slide.title} onChange={e=>editSlide({title:e.target.value})} className="mk-input"/></label>
-   {slide.blocks.map((b,j)=><fieldset key={b.id} className="space-y-2 rounded-xl border border-mk-border p-3"><legend className="px-1 text-xs font-semibold text-mk-muted-ink">{BLOCK_LABELS[b.type]}</legend><OutlineBlockFields block={b} n={slide.blocks.length>1?j+1:1} onChange={nb=>editBlock(j,nb)}/></fieldset>)}
+   {slide.blocks.map((b,j)=><fieldset key={b.id} className="space-y-2 rounded-xl border border-mk-border p-3"><legend className="px-1 text-xs font-semibold text-mk-muted-ink">{BLOCK_LABELS[b.type]}</legend><OutlineBlockFields block={b} n={slide.blocks.length>1?j+1:0} onChange={nb=>editBlock(j,nb)}/></fieldset>)}
    <label className="block"><span className="mk-label">הערות מרצה</span><textarea aria-label="הערות מרצה" dir="auto" maxLength={OUTLINE_LIMITS.notesChars} value={slide.notes} onChange={e=>editSlide({notes:e.target.value})} placeholder="הערות מרצה" className="mk-input min-h-24"/></label>
    <button disabled={deck.slides.length===1} onClick={()=>{setWarnings([]);setIndex(Math.max(0,index-1));setDeck({...deck,slides:deck.slides.filter((_,i)=>i!==index)});}} className="mk-btn mk-btn-danger mk-btn-sm -ms-2"><Trash2 size={14}/>הסרת שקופית</button>
   </section>

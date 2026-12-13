@@ -23,6 +23,10 @@ import {
   PROJECT, PROJECT_BRIEF, PROJECT_ID, REJECTED_PARAMS, STREAM_GAP_MS, TOOL_ANSWER, TOOL_LOOP, TOOL_SCENARIOS, USER_ID, startFakeBackend,
 } from "./fake-backend.mjs";
 import { copilotTools } from "../../lib/ai/tools/definitions.ts";
+// המבנה של מצגת ב-Presentation Studio V2 (DeckOutline v2, ‏lib/studio/deck-outline.ts): השדות של המצגת כולה, והנחיה חזותית לשקופית
+const OUTLINE = { governing_thought: "מחשבה", arc: "narrative", live: true, assumptions: [] };
+const VISUAL_BRIEF = { role: "evidence", focal: "x", show: "x", form: "x", density: "x", energy: "normal", image: "none" };
+const outlineSlide = (title, extra = {}) => ({ title, blocks: [{ type: "statement", text: "משפט" }], notes: "", visual_brief: VISUAL_BRIEF, ...extra });
 import { argsHash } from "../../lib/ai/tools/proposals.ts";
 import { contentHash } from "../../lib/provenance/build.ts";
 import { PLAYBOOKS } from "../../lib/prompts/playbooks.ts";
@@ -86,7 +90,7 @@ const post = (path, body) => fetch(BASE + path, { method: "POST", headers: { "co
 
 // הקשר הפרויקט ביצירה של מצגת ולוח סיפור: מה הגיע למודל, ומה קורה עם פרויקט שאינו של המשתמש
 const STUDIOS = [
-  { label: "מצגות", path: "/api/presentations", body: { action: "generate", topic: "ים", count: 3 }, system: PRESENTATION_SYSTEM.text, save: { action: "save", deck: { title: "מצגת", slides: [{ title: "א", bullets: [], notes: "" }] } } },
+  { label: "מצגות", path: "/api/presentations", body: { action: "generate", topic: "ים", count: 3 }, system: PRESENTATION_SYSTEM.text, save: { action: "save", deck: { title: "מצגת", ...OUTLINE, slides: [outlineSlide("א")] } } },
   { label: "לוחות סיפור", path: "/api/storyboards", body: { action: "generate", idea: "ים", count: 3 }, system: STORYBOARD_SYSTEM.text, save: { action: "save", story: { title: "סיפור", characters: "", scenes: [{ title: "ס", description: "", dialogue: "", visual: "" }] } } },
 ];
 
@@ -452,15 +456,15 @@ async function idChecks(fake) {
   const deck = await read("/api/presentations", { action: "generate", topic: "ים", count: 3 });
   const ids = deck.data.deck?.slides?.map((x) => x.id) ?? [];
   ok(deck.status === 200 && ids.length === 3 && ids.every((x) => UUID.test(x)) && new Set(ids).size === 3, `D1 מצגת: היצירה מחזירה מזהה ייחודי לכל שקופית (${ids.length})`);
-  const slide = (title, extra = {}) => ({ title, bullets: [], notes: "", ...extra });
-  const saved = await read("/api/presentations", { action: "save", deck: { title: "מצגת", slides: [slide("א", { id: A }), slide("ב"), slide("ג", { id: A }), slide("ד", { id: "slide-4", junk: "x" })] } });
+  const slide = outlineSlide;
+  const saved = await read("/api/presentations", { action: "save", deck: { title: "מצגת", ...OUTLINE, slides: [slide("א", { id: A }), slide("ב"), slide("ג", { id: A }), slide("ד", { id: "slide-4", junk: "x" })] } });
   const out = saved.data.presentation?.slides ?? [];
   ok(saved.status === 200 && out[0]?.id === A && out.slice(1).every((x) => UUID.test(x.id) && x.id !== A) && new Set(out.map((x) => x.id)).size === 4,
     `D1 מצגת: בשמירה מזהה תקין נשמר, וחסר / כפול / לא תקין מקבל חדש (${out.map((x) => x.id?.slice(0, 8)).join(", ")})`);
-  ok(out.every((x) => Object.keys(x).sort().join(",") === "bullets,id,notes,title"), "D1 מצגת: שדה לא מוכר לא נשמר");
+  ok(out.every((x) => Object.keys(x).sort().join(",") === "blocks,id,notes,title,visual_brief"), "D1 מצגת: שדה לא מוכר לא נשמר");
   const stored = fake.runs.presentations.at(-1);
   ok(JSON.stringify(stored?.slides) === JSON.stringify(out), "D1 מצגת: מה שחזר הוא מה שנשמר במסד");
-  const again = await read("/api/presentations", { action: "save", deck: { title: "מצגת", slides: out } });
+  const again = await read("/api/presentations", { action: "save", deck: { title: "מצגת", ...OUTLINE, slides: out } });
   ok(JSON.stringify(again.data.presentation?.slides?.map((x) => x.id)) === JSON.stringify(out.map((x) => x.id)), "D1 מצגת: שמירה חוזרת עם המזהים מחזירה את אותם מזהים");
 
   const story = await read("/api/storyboards", { action: "generate", idea: "ים", count: 3 });
@@ -481,7 +485,7 @@ async function idChecks(fake) {
   const ownScene = ownStory.data.story?.scenes?.[0]?.id;
   ok(ownStory.status === 200 && UUID.test(ownScene ?? "") && ownScene !== MODEL_ID, `D1 לוח סיפור: מזהה שהמודל החזיר לא נשמר (${ownScene?.slice(0, 8)})`);
   // מצגת ישנה עם מזהה מטיפוס אחר (נשמרה לפני D1) — נשמרת, והמזהים מוחלפים, ולא 400
-  const legacy = await read("/api/presentations", { action: "save", deck: { title: "ישנה", slides: [slide("א", { id: 1 }), slide("ב", { id: null })] } });
+  const legacy = await read("/api/presentations", { action: "save", deck: { title: "ישנה", ...OUTLINE, slides: [slide("א", { id: 1 }), slide("ב", { id: null })] } });
   const legacyIds = legacy.data.presentation?.slides?.map((x) => x.id) ?? [];
   ok(legacy.status === 200 && legacyIds.length === 2 && legacyIds.every((x) => UUID.test(x)) && legacyIds[0] !== legacyIds[1], `D1 מצגת ישנה עם id: 1 / null: נשמרת עם מזהים חדשים (${legacy.status})`);
 }
@@ -505,23 +509,23 @@ async function manifestChecks(fake) {
   ok(!JSON.stringify(gen.data.manifest).includes(PROJECT_BRIEF.goal), "D3 מצגת: בלי תוכן ב-manifest — רק מזהים, גרסה, hash ושמות שדות");
 
   const foreign = { kind: "brief", id: OTHER_PROJECT_ID, revision: 1, contentHash: "d".repeat(64), parts: ["goal"] };
-  const slide = { title: "א", bullets: [], notes: "" };
-  const saved = await read("/api/presentations", { action: "save", projectId: PROJECT_ID, deck: { title: "מצגת", slides: [slide] }, manifest: { v: 1, entries: [entry, foreign] } });
+  const slide = outlineSlide("א");
+  const saved = await read("/api/presentations", { action: "save", projectId: PROJECT_ID, deck: { title: "מצגת", ...OUTLINE, slides: [slide] }, manifest: { v: 1, entries: [entry, foreign] } });
   const row = fake.runs.presentations.find((p) => p.id === saved.data.presentation?.id);
   ok(saved.status === 200 && JSON.stringify(row?.source_manifest) === JSON.stringify({ v: 1, entries: [entry] }), "D3 מצגת: השמירה שומרת את ה-manifest, ורשומה של פרויקט של משתמש אחר נזרקת");
   ok(saved.data.presentation?.revision === 1, `מונה שמירות: מצגת חדשה חוזרת עם revision 1 (${saved.data.presentation?.revision})`);
-  const updated = await read("/api/presentations", { action: "save", id: row?.id, baseRevision: 1, projectId: PROJECT_ID, deck: { title: "מצגת אחרי עריכה", slides: [slide] } });
+  const updated = await read("/api/presentations", { action: "save", id: row?.id, baseRevision: 1, projectId: PROJECT_ID, deck: { title: "מצגת אחרי עריכה", ...OUTLINE, slides: [slide] } });
   ok(updated.status === 200 && row?.title === "מצגת אחרי עריכה" && JSON.stringify(row?.source_manifest) === JSON.stringify({ v: 1, entries: [entry] }), "D3 מצגת: עדכון בלי manifest לא מוחק את מה שנשמר ביצירה");
   ok(updated.data.presentation?.revision === 2 && row?.revision === 2, `מונה שמירות: העדכון עבר דרך save_presentation, והמונה התקדם ל-2 (${updated.data.presentation?.revision}, ${row?.revision})`);
   // עותק ישן (לשונית אחרת שעוד מחזיקה את גרסה 1): 409 עם המונה העדכני, ושום דבר לא נדרס
-  const stale = await read("/api/presentations", { action: "save", id: row?.id, baseRevision: 1, projectId: PROJECT_ID, deck: { title: "עותק ישן", slides: [slide] } });
+  const stale = await read("/api/presentations", { action: "save", id: row?.id, baseRevision: 1, projectId: PROJECT_ID, deck: { title: "עותק ישן", ...OUTLINE, slides: [slide] } });
   ok(stale.status === 409 && stale.data.code === "conflict" && stale.data.revision === 2 && row?.title === "מצגת אחרי עריכה" && row?.revision === 2,
     `מונה שמירות: שמירה מעותק ישן מקבלת 409 עם המונה העדכני, והמצגת השמורה לא נדרסת (${stale.status}, ${row?.title})`);
-  const noBase = await read("/api/presentations", { action: "save", id: row?.id, projectId: PROJECT_ID, deck: { title: "בלי מונה", slides: [slide] } });
+  const noBase = await read("/api/presentations", { action: "save", id: row?.id, projectId: PROJECT_ID, deck: { title: "בלי מונה", ...OUTLINE, slides: [slide] } });
   ok(noBase.status === 400 && row?.title === "מצגת אחרי עריכה", `מונה שמירות: עדכון בלי baseRevision נדחה (400), ושום דבר לא נכתב (${noBase.status})`);
-  const badId = await read("/api/presentations", { action: "save", id: "not-a-uuid", baseRevision: 1, deck: { title: "x", slides: [slide] } });
+  const badId = await read("/api/presentations", { action: "save", id: "not-a-uuid", baseRevision: 1, deck: { title: "x", ...OUTLINE, slides: [slide] } });
   ok(badId.status === 404, `מונה שמירות: מזהה לא תקין מחזיר 404, לא 500 (${badId.status})`);
-  const bad = await read("/api/presentations", { action: "save", deck: { title: "מצגת", slides: [slide] }, manifest: { v: 2, entries: [] } });
+  const bad = await read("/api/presentations", { action: "save", deck: { title: "מצגת", ...OUTLINE, slides: [slide] }, manifest: { v: 2, entries: [] } });
   ok(bad.status === 200 && fake.runs.presentations.find((p) => p.id === bad.data.presentation?.id)?.source_manifest === undefined, "D3 מצגת: manifest בצורה לא תקינה — נזרק כולו, והשמירה מצליחה");
 
   const story = await read("/api/storyboards", { action: "generate", idea: "ים", count: 3, projectId: PROJECT_ID });

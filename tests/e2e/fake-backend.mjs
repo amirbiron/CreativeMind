@@ -7,6 +7,7 @@
  * של שלב 6 (action_proposals והפונקציות שלה) מדומות עם אותם כללים של המסד, בזיכרון, כדי לבדוק אישור, דחייה וביצוע פעם אחת.
  * כל בקשה נרשמת ב-log, והבדיקה קוראת ממנו מה הנתיב שלח בפועל.
  */
+import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { RpcError, createRunsStore } from "./fake-runs.mjs";
 import { PROJECT_CONVERSATION_ID, createInspirationStore, isInspirationRequest } from "./fake-inspiration.mjs";
@@ -141,8 +142,10 @@ function completion(body) {
   const data = (() => { try { return JSON.parse(user); } catch { return {}; } })();
   if (body.response_format?.type === "json_object" && system.includes("# Role: Presentation Architect")) {
     const own = String(data.topic ?? "").includes(MODEL_IDS) ? { id: MODEL_ID } : {};
-    const slide = (title) => ({ ...own, title, bullets: ["נקודה"], notes: "" });
-    content = JSON.stringify({ title: data.revise ? FIXED_DECK_TITLE : "מצגת", slides: [slide("א"), slide("ב"), slide("ג")] });
+    // מצגת במבנה DeckOutline v2 (presentation@4), מהדוגמה המשותפת של הבדיקות (tests/fixtures/deck-outline.json)
+    const sample = JSON.parse(readFileSync(new URL("../fixtures/deck-outline.json", import.meta.url), "utf8"));
+    const slide = (title) => ({ ...own, ...sample.slides[1], title });
+    content = JSON.stringify({ ...sample, title: data.revise ? FIXED_DECK_TITLE : "מצגת", slides: [slide("א"), slide("ב"), slide("ג")] });
   } else if (body.response_format?.type === "json_object" && system.includes("# Role: Creative Director")) {
     content = JSON.stringify(directorReply(data));
   } else if (body.response_format?.type === "json_object" && system.includes("# Role: Flow Writer")) {

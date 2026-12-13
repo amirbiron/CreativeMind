@@ -1,6 +1,13 @@
 /*
- * מדידה בדפדפן של עורך המצגות (/presentations), עם API מדומה ב-Playwright: תקרת הנקודות בשקופית (5) בעורך —
- * הדבקה של 7 שורות משאירה 5, התווית אומרת 5, ומה שנשלח בשמירה הוא מה שמוצג.
+ * מדידה בדפדפן של עורך המצגות (/presentations; Presentation Studio V2, שלב 2א — מבנה הבלוקים), עם API מדומה ב-Playwright. נבדק מה
+ * שמוצג ומה שנשלח בשמירה:
+ * - כל שבעת סוגי הבלוקים מוצגים, כל אחד עם השדות שלו;
+ * - עריכה של טקסט נכנסת לבלוק ולפריט הנכונים, והמזהים נשארים;
+ * - שדה רשות שהתרוקן נשלח כחסר (לא כמחרוזת ריקה, שהשרת דוחה);
+ * - שדה חובה ריק: הודעה, ושום בקשה לא יוצאת;
+ * - התקרות בשדות הן של המבנה (OUTLINE_LIMITS): 200, ‏500 ו-3000 תווים;
+ * - ערך בגרף מתעדכן רק כשהוקלד מספר סופי;
+ * - בלי ייצוא ובלי ערכת צבעים עד שלבים 3–4 (החלטה של אמיר, 13.12.2026).
  *
  * הרצה (דורש Playwright ו-Chromium; בסשנים בענן הם מותקנים מראש):
  *     npm run build && npx next start -p 3100
@@ -14,6 +21,29 @@ const { chromium } = require("playwright");
 const BASE = process.env.BASE || "http://127.0.0.1:3100";
 const ok = (cond, msg) => { if (!cond) { console.error("FAIL:", msg); process.exitCode = 1; } else console.log("ok  -", msg); };
 
+const VB = { role: "evidence", focal: "x", show: "x", form: "x", density: "x", energy: "normal", image: "none" };
+// מצגת עם כל שבעת סוגי הבלוקים, כמו שה-Architect מחזיר (בלי מזהים — העורך מצמיד אותם)
+const GEN = {
+  title: "השקה", governing_thought: "המוצר חוסך שעה ביום", arc: "pyramid", live: true, assumptions: [],
+  slides: [
+    { title: "פתיחה", notes: "לדבר לאט", visual_brief: VB, blocks: [
+      { type: "statement", text: "שעה ביום הולכת לאיבוד" },
+      { type: "quote", text: "אין לי זמן", attribution: "מנהלת צוות" },
+    ] },
+    { title: "הנתון", notes: "", visual_brief: VB, blocks: [
+      { type: "stat", value: "62%", label: "מהזמן", context: "בשבוע עבודה", source: "סקר פנימי" },
+      { type: "points", items: [{ text: "אחת" }, { text: "שתיים" }] },
+    ] },
+    { title: "לפני ואחרי", notes: "", visual_brief: VB, blocks: [
+      { type: "comparison", columns: [{ label: "היום", items: [{ text: "ידני" }] }, { label: "אחרי", items: [{ text: "אוטומטי" }] }], verdict: "פחות טעויות" },
+    ] },
+    { title: "איך", notes: "", visual_brief: VB, blocks: [{ type: "process", steps: [{ label: "חיבור" }, { label: "הגדרה", detail: "פעם אחת" }] }] },
+    { title: "המגמה", notes: "", visual_brief: VB, blocks: [
+      { type: "data", unit: "שעות", source: "דוח", takeaway: "עולה", series: [{ label: "חיסכון", points: [{ label: "ינואר", value: 1.5 }, { label: "פברואר", value: 3 }] }] },
+    ] },
+  ],
+};
+
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage({ viewport: { width: 1366, height: 1024 } });
@@ -26,31 +56,75 @@ try {
     if (path === "/api/presentations" && req.method() === "GET") return json(200, { presentations: [] });
     if (path === "/api/presentations") {
       const body = JSON.parse(req.postData() || "{}");
+      if (body.action === "generate") return json(200, { deck: GEN, warnings: [], manifest: null });
       saves.push(body);
-      return json(200, { presentation: { id: "p1", ...body.deck, theme: body.theme, project_id: null } });
+      return json(200, { presentation: { id: "aaaaaaaa-0000-4000-8000-0000000000aa", revision: 1 } });
     }
     return json(404, { error: "לא נמצא" });
   });
   await page.goto(BASE + "/presentations");
-  const box = page.getByLabel("נקודות");
-  await box.waitFor();
+  await page.getByLabel("נושא המצגת").fill("השקה");
+  await page.getByRole("button", { name: "יצירה באמצעות AI" }).click();
+  await page.getByLabel("משפט (1)", { exact: true }).waitFor();
+  const slideButton = (title) => page.getByRole("button", { name: new RegExp(title) });
+  const save = async () => {
+    const n = saves.length;
+    await page.getByRole("button", { name: "שמירה", exact: true }).click();
+    await page.getByText("המצגת נשמרה", { exact: true }).waitFor();
+    if (saves.length !== n + 1) throw new Error("השמירה לא נשלחה");
+    return saves.at(-1).deck;
+  };
 
-  const label = await page.locator("label", { has: box }).locator(".mk-label").textContent();
-  ok(label === "נקודות (נקודה בכל שורה, עד 5)", `התווית אומרת 5 (${label})`);
+  // בלי ייצוא ובלי ערכת צבעים
+  ok(await page.getByRole("button", { name: /ייצוא PowerPoint/ }).count() === 0 && await page.getByLabel("ערכת עיצוב").count() === 0, "אין ייצוא ואין ערכת צבעים (עד שלבים 3–4)");
 
-  // הדבקה אמיתית מהלוח: אירוע paste עם 7 שורות
-  const seven = Array.from({ length: 7 }, (_, i) => `נקודה ${i + 1}`).join("\n");
-  await box.focus();
-  await page.evaluate((text) => document.execCommand("insertText", false, text), seven);
-  const value = await box.inputValue();
-  ok(value.split("\n").length === 5 && value.endsWith("נקודה 5"), `הדבקה של 7 שורות משאירה 5 (${JSON.stringify(value)})`);
-  const preview = await page.locator(".aspect-video li").allTextContents();
-  ok(preview.length === 5, `התצוגה המקדימה מציגה 5 נקודות (${preview.length})`);
+  // כל סוג בלוק מוצג עם השדות שלו
+  const legends = [];
+  for (const title of ["פתיחה", "הנתון", "לפני ואחרי", "איך", "המגמה"]) {
+    await slideButton(title).click();
+    legends.push(...await page.locator("fieldset legend").allTextContents());
+  }
+  ok(legends.join(",") === "משפט,ציטוט,נתון,נקודות,השוואה,תהליך,נתונים לגרף", `כל שבעת סוגי הבלוקים מוצגים (${legends.join(",")})`);
+  ok(await page.getByLabel("סדרה 1, ערך 2").inputValue() === "3", "שדה של ערך בגרף מציג את המספר");
 
-  await page.getByRole("button", { name: /שמירה/ }).click();
-  await page.getByText("המצגת נשמרה").waitFor();
-  ok(saves.at(-1)?.deck?.slides?.[0]?.bullets?.length === 5, "השמירה שולחת את אותן 5 נקודות");
-  await page.close();
+  // עריכה של טקסט: הנקודה השנייה בשקופית "הנתון" (שקופית עם שני בלוקים — התוויות ממוספרות לפי הבלוק)
+  await slideButton("הנתון").click();
+  await page.getByLabel("נקודה 2 (2)").fill("שתיים אחרי עריכה");
+  // שדה רשות שמתרוקן — "הקשר" של הנתון
+  await page.getByLabel("הקשר (רשות) (1)").fill("");
+  const first = await save();
+  const stat = first.slides[1].blocks[0];
+  const points = first.slides[1].blocks[1];
+  ok(points.items[1].text === "שתיים אחרי עריכה" && points.items[0].text === "אחת", "העריכה נכנסה לפריט הנכון, והפריט השני לא השתנה");
+  ok(!("context" in stat) && stat.value === "62%", "שדה רשות שהתרוקן נשלח כחסר, ולא כמחרוזת ריקה");
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  ok(uuid.test(first.slides[1].id) && uuid.test(points.id) && uuid.test(points.items[1].id), "לשקופית, לבלוק ולפריט יש מזהים");
+  const second = await save();
+  ok(second.slides[1].blocks[1].items[1].id === points.items[1].id, "המזהים נשארים בין שמירות");
+
+  // ערך בגרף: רק מספר סופי מתעדכן
+  await slideButton("המגמה").click();
+  const value = page.getByLabel("סדרה 1, ערך 1");
+  await value.fill("");
+  await value.fill("7.5");
+  const third = await save();
+  ok(third.slides[4].blocks[0].series[0].points[0].value === 7.5, `ערך שהוקלד כמספר נשמר (${third.slides[4].blocks[0].series[0].points[0].value})`);
+  await value.fill("");
+  const fourth = await save();
+  ok(fourth.slides[4].blocks[0].series[0].points[0].value === 7.5, "שדה מספרי ריק לא מאפס את הערך");
+
+  // התקרות של המבנה
+  ok(await page.getByLabel("כותרת", { exact: true }).getAttribute("maxlength") === "200", "כותרת השקופית: עד 200 תווים");
+  ok(await page.getByLabel("המסקנה", { exact: true }).getAttribute("maxlength") === "500", "שדה טקסט: עד 500 תווים");
+  ok(await page.getByLabel("הערות מרצה").getAttribute("maxlength") === "3000", "הערות מרצה: עד 3000 תווים");
+
+  // שדה חובה ריק: הודעה, ושום בקשה לא יוצאת
+  await slideButton("פתיחה").click();
+  await page.getByLabel("משפט (1)").fill("   ");
+  const before = saves.length;
+  await page.getByRole("button", { name: "שמירה", exact: true }).click();
+  await page.getByText("יש בשקופית שדה ריק או ארוך מדי. מלאו או קצרו אותו, ואז שמרו.").waitFor();
+  ok(saves.length === before, "שדה חובה ריק: השמירה לא נשלחת");
 } finally {
   await browser.close();
 }

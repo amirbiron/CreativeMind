@@ -11,6 +11,7 @@
  *     npm run build && npx next start -p 3100
  *     node tests/browser/presentations-conflict.browser.mjs            # או BASE=http://127.0.0.1:PORT
  */
+import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
@@ -22,7 +23,10 @@ const ok = (cond, msg) => { if (!cond) { console.error("FAIL:", msg); process.ex
 const P = "aaaaaaaa-0000-4000-8000-0000000000aa";
 const S1 = "bbbbbbbb-0000-4000-8000-0000000000b1";
 // ה"מסד" של ה-API המדומה: מה ששמור עכשיו, כולל המונה
-const db = { id: P, title: "מצגת", slides: [{ id: S1, title: "שקופית", bullets: ["א"], notes: "" }], theme: "light", project_id: null, revision: 3 };
+// המצגת במבנה DeckOutline v2 (העמודות title, ‏slides ו-outline), מהדוגמה המשותפת (tests/fixtures/deck-outline.json)
+const SAMPLE = JSON.parse(readFileSync(new URL("../fixtures/deck-outline.json", import.meta.url), "utf8"));
+const { title: _t, slides: _s, ...OUTLINE } = SAMPLE;
+const db = { id: P, title: "מצגת", slides: [{ ...SAMPLE.slides[0], id: S1, title: "שקופית" }], outline: OUTLINE, project_id: null, revision: 3 };
 // שמירה "ממקום אחר" (לשונית שנייה): משנה את מה ששמור ומקדמת את המונה, בלי שהעורך יודע
 const saveElsewhere = (title) => { db.title = title; db.revision += 1; };
 
@@ -38,8 +42,10 @@ try {
     if (path === "/api/presentations" && req.method() === "GET") return json(200, { presentations: [structuredClone(db)] });
     if (path === "/api/presentations") {
       const body = JSON.parse(req.postData() || "{}");
+      // יצירה: מצגת חדשה מהדוגמה המשותפת (לא שמירה, ולכן לא נרשמת ב-saves)
+      if (body.action === "generate") return json(200, { deck: { ...SAMPLE, title: "מצגת חדשה מהיצירה" }, warnings: [], manifest: null });
       saves.push(body);
-      if (!body.id) return json(200, { presentation: { id: "cccccccc-0000-4000-8000-0000000000cc", title: body.deck.title, slides: body.deck.slides, theme: body.theme, project_id: null, revision: 1 } });
+      if (!body.id) return json(200, { presentation: { id: "cccccccc-0000-4000-8000-0000000000cc", revision: 1 } });
       // כמו הנתיב: עדכון רק מהמונה העדכני, אחרת 409 עם המונה העדכני
       if (body.baseRevision !== db.revision) return json(409, { error: "המצגת נשמרה במקום אחר.", code: "conflict", revision: db.revision });
       Object.assign(db, { title: body.deck.title, slides: body.deck.slides, revision: db.revision + 1 });
@@ -103,8 +109,10 @@ try {
   await saveVia(saveButton, "saved");
   ok(saves.length === before + 1 && lastSave()?.baseRevision === 8 && db.revision === 9, `after loading, the next save starts from the current revision (${lastSave()?.baseRevision})`);
 
-  // 5. מצגת חדשה: נשמרת בלי מונה (נוצרת), ואחר כך עם המונה שהשרת החזיר
-  await page.getByRole("button", { name: "מצגת חדשה" }).click();
+  // 5. מצגת שנוצרה עכשיו (Presentation Studio V2: מצגת חדשה נוצרת ביצירה): נשמרת בלי מונה, כלומר נוצרת במסד
+  await page.getByLabel("נושא המצגת").fill("השקה");
+  await page.getByRole("button", { name: "יצירה באמצעות AI" }).click();
+  await page.waitForFunction(() => document.querySelector('[aria-label="שם המצגת"]')?.value === "מצגת חדשה מהיצירה");
   await saveVia(saveButton, "saved");
   ok(!("baseRevision" in lastSave()) && !lastSave()?.id, "a new presentation is saved without a revision (it is created)");
 } finally {

@@ -42,11 +42,11 @@ function NumberField({ label, value, onChange }: { label: string; value: number;
 }
 
 /**
- * השדות של בלוק. n — מספר הבלוק בשקופית (מ-1), לתוויות כשיש בשקופית יותר מבלוק אחד. onChange מקבל בלוק חדש — העורך לא משנה את
+ * השדות של בלוק. n — מספר הבלוק בשקופית (מ-1) כשיש בה יותר מבלוק אחד, ו-0 כשיש בה בלוק אחד: אז התוויות בלי מספר. onChange מקבל בלוק חדש — העורך לא משנה את
  * הבלוק הקיים במקומו. NumberField לא מבוקר (defaultValue), ולכן ה-key שלו הוא מזהה הנקודה: במעבר לשקופית אחרת הוא נבנה מחדש
  */
 export function OutlineBlockFields({ block, n, onChange }: { block: Block; n: number; onChange: (b: Block) => void }) {
-  const tag = n > 1 ? ` (${n})` : "";
+  const tag = n > 0 ? ` (${n})` : "";
   switch (block.type) {
     case "statement":
       return <Field label={`משפט${tag}`} value={block.text} max={T} multiline onChange={(text) => onChange({ ...block, text })} />;

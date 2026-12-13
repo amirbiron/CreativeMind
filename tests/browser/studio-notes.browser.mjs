@@ -10,11 +10,14 @@
  *     npm run build && npx next start -p 3100
  *     node tests/browser/studio-notes.browser.mjs            # או BASE=http://127.0.0.1:PORT
  */
+import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 
+// מצגת במבנה DeckOutline v2, מהדוגמה המשותפת (tests/fixtures/deck-outline.json)
+const SAMPLE = JSON.parse(readFileSync(new URL("../fixtures/deck-outline.json", import.meta.url), "utf8"));
 const BASE = process.env.BASE || "http://127.0.0.1:3100";
 const ok = (cond, msg) => { if (!cond) { console.error("FAIL:", msg); process.exitCode = 1; } else console.log("ok  -", msg); };
 
@@ -91,8 +94,9 @@ try {
     {
       label: "מצגות", path: "/presentations", api: "/api/presentations", list: { presentations: [] },
       fill: (page) => page.getByLabel("נושא המצגת").fill("ים"), button: /יצירה באמצעות AI/,
-      reply: { deck: { title: "מצגת", slides: [{ title: "א", bullets: [], notes: "" }, { title: "ב", bullets: [], notes: "" }] }, warnings: ["התבקשו 6 שקופיות, והמצגת כוללת 2."] },
-      change: (page) => page.getByRole("button", { name: "שקופית", exact: true }).click(), changed: "הוספת שקופית",
+      reply: { deck: { ...SAMPLE, title: "מצגת", slides: [{ ...SAMPLE.slides[0], title: "א" }, { ...SAMPLE.slides[1], title: "ב" }] }, warnings: ["התבקשו 6 שקופיות, והמצגת כוללת 2."] },
+      // הוספת שקופיות — בשלב 5 (Presentation Studio V2); מחיקה משנה את מספר השקופיות באותה דרך
+      change: (page) => page.getByRole("button", { name: "הסרת שקופית" }).click(), changed: "הסרת שקופית",
     },
     {
       label: "לוחות סיפור", path: "/storyboards", api: "/api/storyboards", list: { stories: [] },
