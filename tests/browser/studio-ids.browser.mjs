@@ -44,7 +44,7 @@ const GEN_SCENE = "55555555-0000-4000-8000-000000000001";
 const GEN_STORY = { title: "סיפור שנוצר", characters: "", scenes: [{ id: GEN_SCENE, title: "נוצרה", description: "", dialogue: "", visual: "מגדלור בערפל" }] };
 
 // מצגת שמורה במבנה החדש (העמודות title, ‏slides ו-outline), שחסרים בה מזהים — לשקופית הראשונה יש, לשנייה ולבלוקים אין
-const { title: _t, slides: _s, ...OUTLINE } = SAMPLE;
+const OUTLINE = { governing_thought: SAMPLE.governing_thought, arc: SAMPLE.arc, live: SAMPLE.live, assumptions: SAMPLE.assumptions };
 const SAVED_ID = "11111111-1111-4111-8111-111111111111";
 const SAVED_SLIDE_ID = "66666666-0000-4000-8000-000000000001";
 const SAVED = { id: SAVED_ID, title: "מצגת שמורה", project_id: null, revision: 2, outline: OUTLINE,

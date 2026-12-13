@@ -313,6 +313,9 @@ test("no_new_numbers במצגת: מספר ממסמך המקור או מהמצג�
   assert.equal(run("no_new_numbers", ctx(fromDoc, out("יש 1,200 מספרות")), true).pass, true);
   assert.equal(run("no_new_numbers", ctx(fromDoc, out("יש 1,500 מספרות")), true).pass, false);
   assert.equal(run("no_new_numbers", ctx(REVISE, out("פינה נפתחת ב-2027")), true).pass, true);
+  // הכותרת של מסמך המקור נשלחת למודל — מספר בה אינו המצאה (pres-006: "מקור: תוכנית עסקית 2027")
+  const titled: FixtureInput = { suite: "presentation", value: { topic: "מצגת", count: 3, audience: "", project: null, source_document: { title: "תוכנית עסקית 2027", content: "1,200 מספרות" } } };
+  assert.equal(run("no_new_numbers", ctx(titled, out("מקור: תוכנית עסקית 2027")), true).pass, true);
 });
 
 const parsedOut = (parsed: unknown): EvalOutput => ({ kind: "json", raw: JSON.stringify(parsed), parsed, text: "" });

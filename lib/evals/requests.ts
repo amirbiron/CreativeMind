@@ -177,6 +177,18 @@ export function directorDocuments(titles: readonly string[]): DirectorDocument[]
 }
 
 /** כל המחרוזות שבתוך ערך JSON, לפי הסדר — הטקסט של מצגת או לוח סיפור, בשביל בדיקות של מחרוזות */
+/**
+ * מה שהקהל רואה במצגת (DeckOutline v2): כל המחרוזות, חוץ מההנחיה החזותית של כל שקופית — היא הוראה ל-Art Director ול-Slide Designer
+ * ("density — on-screen word budget", למשל "עד 16 מילים"), לא תוכן שמוצג. כך הבדיקות על הטקסט — מספרים שלא בקלט, ביטויים
+ * אסורים — בודקות את התוכן ולא את ההוראות למעצב. בהערכה הראשונה של presentation@4 ‏(evals/runs/2026-12-13-stage2a-architect)
+ * ‏no_new_numbers נכשל בשני מקרים רק על תקציב המילים שבהנחיה
+ */
+export function audienceStrings(deck: unknown): string[] {
+  const strip = (v: unknown): unknown => (Array.isArray(v) ? v.map(strip)
+    : typeof v === "object" && v !== null ? Object.fromEntries(Object.entries(v).filter(([k]) => k !== "visual_brief").map(([k, x]) => [k, strip(x)])) : v);
+  return stringsOf(strip(deck));
+}
+
 export function stringsOf(value: unknown): string[] {
   if (typeof value === "string") return [value];
   if (Array.isArray(value)) return value.flatMap(stringsOf);
@@ -215,7 +227,7 @@ export function routeOutcome(fixture: Fixture, content: string, finishReason: st
         // JSON לא תקין הוא תוצאה שהבדיקה מדווחת עליה (הנתיב מחזיר 500), ולא תקלה ב-runner
         return { accepted: false, reason: `JSON.parse נכשל${finishReason === "length" ? " (finish_reason=length)" : ""} — הנתיב מחזיר 500`, output: { kind: "json", raw: content, parsed: undefined, text: content } };
       }
-      const output: EvalOutput = { kind: "json", raw: content, parsed, text: stringsOf(parsed).join("\n") };
+      const output: EvalOutput = { kind: "json", raw: content, parsed, text: (input.suite === "presentation" ? audienceStrings(parsed) : stringsOf(parsed)).join("\n") };
       if (input.suite === "presentation") {
         return isDeckOutline(parsed) ? { accepted: true, reason: "", output } : { accepted: false, reason: "לא עבר את isDeckOutline בניסיון הראשון — הנתיב מנסה שוב פעם אחת עם רשימת הבעיות", output };
       }

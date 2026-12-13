@@ -215,3 +215,16 @@ test("routeOutcome בתפקידי הריצות: מה שהשלב היה עושה 
   const revOk = routeOutcome(rev, JSON.stringify({ verdict: "pass", criteria: [{ criterion: "כותרות", pass: false, evidence: "" }], issues: [] }), "stop");
   assert.equal((revOk.output as { parsed: { report: { verdict: string } } }).parsed.report.verdict, "revise", "הפסיקה נגזרת מהמבנה, גם כשהמודל כתב pass");
 });
+
+test("routeOutcome במצגת: הטקסט שהבדיקות בודקות הוא מה שהקהל רואה — בלי ההנחיה החזותית (תקציב המילים למעצב)", async () => {
+  const { routeOutcome } = await import("../../lib/evals/requests.ts");
+  const { readFileSync } = await import("node:fs");
+  const deck = JSON.parse(readFileSync(new URL("../fixtures/deck-outline.json", import.meta.url), "utf8"));
+  deck.slides[0].visual_brief.density = "עד 16 מילים מעבר לכותרת";
+  const pres = { id: "pres-x", suite: "presentation" as const, note: "", tags: [], pairwise: false, checks: { deterministic: [] },
+    input: { suite: "presentation" as const, value: { topic: "השקה", count: 3, audience: "", project: null } } };
+  const out = routeOutcome(pres as never, JSON.stringify(deck), "stop");
+  assert.equal(out.accepted, true);
+  assert.ok(out.output.kind === "json" && !out.output.text.includes("16") && !out.output.text.includes("עד 16 מילים"), "תקציב המילים לא בטקסט");
+  assert.ok(out.output.kind === "json" && out.output.text.includes("לפתוח בסיפור מהבוקר הראשון") && out.output.text.includes("קלייה במקום"), "הערות המרצה והבלוקים כן");
+});

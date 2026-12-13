@@ -25,7 +25,7 @@ const S1 = "bbbbbbbb-0000-4000-8000-0000000000b1";
 // ה"מסד" של ה-API המדומה: מה ששמור עכשיו, כולל המונה
 // המצגת במבנה DeckOutline v2 (העמודות title, ‏slides ו-outline), מהדוגמה המשותפת (tests/fixtures/deck-outline.json)
 const SAMPLE = JSON.parse(readFileSync(new URL("../fixtures/deck-outline.json", import.meta.url), "utf8"));
-const { title: _t, slides: _s, ...OUTLINE } = SAMPLE;
+const OUTLINE = { governing_thought: SAMPLE.governing_thought, arc: SAMPLE.arc, live: SAMPLE.live, assumptions: SAMPLE.assumptions };
 const db = { id: P, title: "מצגת", slides: [{ ...SAMPLE.slides[0], id: S1, title: "שקופית" }], outline: OUTLINE, project_id: null, revision: 3 };
 // שמירה "ממקום אחר" (לשונית שנייה): משנה את מה ששמור ומקדמת את המונה, בלי שהעורך יודע
 const saveElsewhere = (title) => { db.title = title; db.revision += 1; };

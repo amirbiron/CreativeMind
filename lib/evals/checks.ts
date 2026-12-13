@@ -429,7 +429,8 @@ export const CHECKS = {
       const source = input.suite === "document"
         ? [input.value.text, input.value.title, input.value.before, input.value.after].join("\n")
         : input.suite === "presentation"
-          ? [input.value.topic, input.value.audience, input.value.project?.title ?? "", input.value.project?.description ?? "", input.value.source_document?.content ?? "",
+          // מסמך המקור — גם הכותרת שלו: היא נשלחת למודל, ומספר בה (למשל "תוכנית עסקית 2027") אינו המצאה
+          ? [input.value.topic, input.value.audience, input.value.project?.title ?? "", input.value.project?.description ?? "", input.value.source_document?.title ?? "", input.value.source_document?.content ?? "",
             ...(input.value.revise ? stringsOf(input.value.revise) : [])].join("\n")
           : "";
       const numbers = [...new Set(proseOf(ctx).match(NUMBER) ?? [])];
