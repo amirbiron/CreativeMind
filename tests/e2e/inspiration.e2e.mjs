@@ -14,6 +14,7 @@ import { BUDGET_MESSAGES } from "../../lib/ai/budget-messages.ts";
 import { inspirationSystemPrompt } from "../../lib/inspiration/prompt.ts";
 import { textRequest } from "../../lib/ai/model.ts";
 import { INSPIRATION_ANSWER_TOKENS } from "../../lib/inspiration/prompt.ts";
+import { CREATIVE_PROFILE_MAX } from "../../lib/profile/creative.ts";
 import { CONVERSATION_ID, PROJECT_ID, USER_ID, startFakeBackend } from "./fake-backend.mjs";
 import { BROKEN_INSPIRATION, LONG_INSPIRATION, PROJECT_CONVERSATION_ID } from "./fake-inspiration.mjs";
 
@@ -49,8 +50,14 @@ try {
     ok(back.data.text === "מעצבת מוצר, אוהבת טיפוגרפיה ומוזיקה אלקטרונית" && back.data.version === 1, "read back: the profile and version are stored");
     const stale = await call("PUT", "/api/account/creative-profile", { text: "ישן", baseVersion: 0 });
     ok(stale.status === 409 && stale.data.version === 1 && (await call("GET", "/api/account/creative-profile")).data.text.startsWith("מעצבת"), "a stale save gets 409 and changes nothing");
-    const long = await call("PUT", "/api/account/creative-profile", { text: "א".repeat(2001), baseVersion: 1 });
-    ok(long.status === 413, "a profile over 2,000 characters is refused (413), not truncated");
+    const long = await call("PUT", "/api/account/creative-profile", { text: "א".repeat(CREATIVE_PROFILE_MAX + 1), baseVersion: 1 });
+    ok(long.status === 413, `a profile over ${CREATIVE_PROFILE_MAX} characters is refused (413), not truncated`);
+    const atCap = await call("PUT", "/api/account/creative-profile", { text: "א".repeat(CREATIVE_PROFILE_MAX), baseVersion: 1 });
+    const atCapBack = await call("GET", "/api/account/creative-profile");
+    ok(atCap.status === 200 && atCapBack.data.version === 2 && [...atCapBack.data.text].length === CREATIVE_PROFILE_MAX,
+      `exactly ${CREATIVE_PROFILE_MAX} characters is saved whole (read back)`);
+    const restored = await call("PUT", "/api/account/creative-profile", { text: "מעצבת מוצר, אוהבת טיפוגרפיה ומוזיקה אלקטרונית", baseVersion: 2 });
+    ok(restored.status === 200 && restored.data.version === 3, "the short profile is saved back for the rest of the run");
     const bad = await call("PUT", "/api/account/creative-profile", { text: 5, baseVersion: 1 });
     const badVersion = await call("PUT", "/api/account/creative-profile", { text: "x", baseVersion: "1" });
     ok(bad.status === 400 && badVersion.status === 400, "a non-string text or a non-integer version is refused (400)");

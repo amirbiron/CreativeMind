@@ -7,8 +7,11 @@ import { charCount } from "../documents/limits.ts";
  * (save_creative_profile ב-supabase/schema.sql), ונשלח למודל רק בתור השראה (lib/inspiration/context.ts).
  */
 
-/** אותה תקרה כמו בבדיקה במסד. מסרבים לטקסט ארוך יותר, לא חותכים (U3) */
-export const CREATIVE_PROFILE_MAX = 2000;
+/**
+ * אותה תקרה כמו בבדיקה במסד (profiles_creative_profile_length ב-supabase/schema.sql) ובטופס (CreativeProfileCard, שמייבא אותה
+ * מכאן). מסרבים לטקסט ארוך יותר, לא חותכים (U3). 10,000 — החלטה של אמיר (13.12.2026), במקום 2,000 שהיו עד אז
+ */
+export const CREATIVE_PROFILE_MAX = 10_000;
 
 /** הטקסט מתוך בקשה, אחרי trim — או undefined כשהוא לא מחרוזת או ארוך מהתקרה */
 export function parseCreativeProfile(value: unknown): string | undefined {

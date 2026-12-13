@@ -3,9 +3,7 @@
 import { useEffect, useState } from "react";
 import { RotateCcw, Save, Trash2 } from "lucide-react";
 import { Notice, Spinner } from "@/components/ui";
-
-/** אותה תקרה כמו בשרת (CREATIVE_PROFILE_MAX ב-lib/profile/creative.ts) */
-const MAX = 2000;
+import { CREATIVE_PROFILE_MAX as MAX } from "@/lib/profile/creative";
 
 /**
  * "הפרופיל היצירתי שלי" בהגדרות (פיצ'ר ההשראה): שדה טקסט חופשי אחד, אופציונלי, שהמודל מקבל כשמבקשים השראה.
