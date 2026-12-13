@@ -1,5 +1,5 @@
 import { slideContentHash } from "../deck-outline-hash.ts";
-import type { DeckOutline } from "../deck-outline.ts";
+import type { DeckOutline, OutlineSlide } from "../deck-outline.ts";
 import { directionHash, validateDirection } from "./direction.ts";
 import type { DeckDesign, Direction, SlideDesign } from "./types.ts";
 import { domWindow, sanitizeCss, sanitizeHtml } from "./sanitize.ts";
@@ -36,10 +36,54 @@ function cleanSlide(id: string, html: string, css: string): { html: string; css:
 }
 
 /**
- * הפלט של ה-Slide Designer ← העיצוב שנשמר. רק שקופיות שהמזהה שלהן במצגת (ההופעה הראשונה); כל HTML ו-CSS עוברים ניקוי. warnings —
- * בעברית, להצגה ליד המצגת: שקופיות שלא עוצבו (או שהעיצוב שלהן חרג מהתקרות), ומה שהוסר בניקוי. פלט שאינו בצורה { css, slides } — זריקה
+ * הטקסט שהקהל אמור לראות על שקופית: הכותרת, וכל שדה ופריט של הבלוקים — מה שהכרטיס של המעצב אומר לכתוב ב-HTML "exactly as it appears in
+ * the content". בבלוק נתונים — המסקנה והמקור בלבד: את התוויות של הנקודות הקוד מצייר בגרף, בהרכבה (שלב 3). מועבר מהניסוי
+ * (src/pipeline.mjs, ‏expectedStrings), בלי התוויות של הגרף — שם הגרף כבר היה מצויר כשהבדיקה רצה
  */
-export function buildDesign(raw: unknown, deck: DeckOutline, direction: Direction): { design: DeckDesign; warnings: string[] } {
+export function slideTexts(slide: OutlineSlide): string[] {
+  const out = [slide.title];
+  for (const b of slide.blocks) {
+    switch (b.type) {
+      case "statement": out.push(b.text); break;
+      case "points": out.push(...b.items.map((i) => i.text)); break;
+      case "quote": out.push(b.text, b.attribution); break;
+      case "stat": out.push(b.value, b.label, ...(b.context ? [b.context] : []), b.source); break;
+      case "comparison": for (const c of b.columns) out.push(c.label, ...c.items.map((i) => i.text)); if (b.verdict) out.push(b.verdict); break;
+      case "process": for (const s of b.steps) out.push(s.label, ...(s.detail ? [s.detail] : [])); break;
+      case "data": out.push(b.takeaway, b.source); break;
+    }
+  }
+  return out.filter((t) => t.trim());
+}
+
+const normSpace = (s: string) => s.replace(/\s+/g, " ").trim();
+
+/**
+ * מה מהטקסט של השקופית (slideTexts) לא מופיע בטקסט הגלוי של ה-HTML שלה — חסר, או שהמעצב שינה את הניסוח. משווים אחרי איחוד רווחים,
+ * ובלי אלמנטים מוסתרים (hidden), כמו בניסוי. שלב 3 יקבל תיקון רק אם התוכן נשמר (החלטה 2), וזו הבדיקה
+ */
+export function missingTexts(slide: OutlineSlide, html: string): string[] {
+  const doc = new domWindow.DOMParser().parseFromString(html, "text/html");
+  doc.querySelectorAll("[hidden]").forEach((n) => n.remove());
+  const visible = normSpace(doc.body.textContent ?? "");
+  return slideTexts(slide).filter((t) => !visible.includes(normSpace(t)));
+}
+
+/**
+ * המשבצות של התמונות בשקופית: הערך של data-asset בכל img, לפי הסדר ("" ל-img בלי data-asset). הכרטיס: "<img data-asset="{slot}">.
+ * Never a URL" — והמשבצת צריכה להיות מרשימת הנכסים שנשלחה; תמונה עם משבצת שלא קיימת לא תוצג בהרכבה (שלב 3)
+ */
+export function imageSlots(html: string): string[] {
+  const doc = new domWindow.DOMParser().parseFromString(html, "text/html");
+  return [...doc.querySelectorAll("img")].map((img) => img.getAttribute("data-asset") ?? "");
+}
+
+/**
+ * הפלט של ה-Slide Designer ← העיצוב שנשמר. רק שקופיות שהמזהה שלהן במצגת (ההופעה הראשונה); כל HTML ו-CSS עוברים ניקוי. warnings —
+ * בעברית, להצגה ליד המצגת: שקופיות שלא עוצבו (או שהעיצוב שלהן חרג מהתקרות), ומה שהוסר בניקוי. missing ו-removed — אותו דבר כנתונים
+ * (מספרי השקופיות שלא עוצבו, מ-1, וכמה דברים הוסרו), בשביל ערכת הבדיקות. פלט שאינו בצורה { css, slides } — זריקה
+ */
+export function buildDesign(raw: unknown, deck: DeckOutline, direction: Direction): { design: DeckDesign; warnings: string[]; missing: number[]; removed: number } {
   if (!isRecord(raw) || typeof raw.css !== "string" || !Array.isArray(raw.slides)) throw new Error("invalid design: expected { css, slides }");
   const warnings: string[] = [];
   let removed = 0;
@@ -66,7 +110,7 @@ export function buildDesign(raw: unknown, deck: DeckOutline, direction: Directio
   });
   if (missing.length) warnings.push(missing.length === 1 ? `שקופית ${missing[0]} לא עוצבה.` : `שקופיות ${missing.join(", ")} לא עוצבו.`);
   if (removed) warnings.push(`בעיצוב היו ${removed} דברים שלא עברו את הבדיקה (למשל קישור חיצוני או סקריפט), והם הוסרו.`);
-  return { design: { v: 1, direction, direction_hash: directionHash(direction), css: sharedCss, slides }, warnings };
+  return { design: { v: 1, direction, direction_hash: directionHash(direction), css: sharedCss, slides }, warnings, missing, removed };
 }
 
 /**

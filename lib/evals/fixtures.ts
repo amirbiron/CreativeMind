@@ -8,6 +8,8 @@ import { MAX_AI_INSTRUCTION_CHARS, MAX_AI_TEXT_CHARS, charCount } from "../docum
 import { DOCUMENT_ACTION_IDS, isDocumentAction, type DocumentAction } from "../documents/ai-action-ids.ts";
 import { IMAGE_SIZES, IMAGE_STYLES, type ImageRatio, type ImageStyle } from "../studio/image.ts";
 import { isDeckOutline, type DeckOutlineInput } from "../studio/deck-outline.ts";
+import { validateDirection } from "../studio/design/direction.ts";
+import type { Direction as ArtDirection } from "../studio/design/types.ts";
 import type { CreativeBrief } from "../runs/plan.ts";
 import { MAX_SOURCE_DOCUMENT_CHARS } from "../runs/steps.ts";
 import { DIRECTION_PAIRS, type Direction } from "../inspiration/directions.ts";
@@ -27,7 +29,8 @@ import { CHECKS, type CheckName } from "./checks.ts";
 
 // director, ‏writer ו-reviewer — התפקידים של הריצות (שלב 7, lib/runs): ה-Creative Director, הכותב בזרימה (שלב השמות) וה-Quality Reviewer
 // inspiration — פיצ'ר ההשראה ("תן לי השראה", lib/inspiration)
-export const SUITES = ["copilot", "presentation", "storyboard", "image", "document", "director", "writer", "reviewer", "inspiration"] as const;
+// art-director ו-slide-designer — שני התפקידים של העיצוב ב-Presentation Studio V2 (שלב 2ב, lib/studio/design)
+export const SUITES = ["copilot", "presentation", "storyboard", "image", "document", "director", "writer", "reviewer", "inspiration", "art-director", "slide-designer"] as const;
 export type Suite = (typeof SUITES)[number];
 
 /** הקידומת של המזהה בכל ערכה. המזהה הוא גם שם הקובץ */
@@ -41,6 +44,8 @@ export const SUITE_PREFIX: Record<Suite, string> = {
   writer: "wri",
   reviewer: "rev",
   inspiration: "insp",
+  "art-director": "ad",
+  "slide-designer": "sd",
 };
 
 /**
@@ -105,6 +110,14 @@ export type InspirationInput = {
   direction: Direction;
 };
 
+/**
+ * ה-Art Director וה-Slide Designer (Presentation Studio V2, שלב 2ב): המצגת במבנה DeckOutline, הקהל, הפרויקט, והנכסים הזמינים (תמונות
+ * הפרויקט, החלטה 4) — ולמעצב גם הכיוון האמנותי, שנבדק בטעינה כמו בנתיב (validateDirection)
+ */
+export type DesignAssetInput = { slot: string; subject_he: string };
+export type ArtDirectorInput = { deck: DeckOutlineInput; audience: string; project: ProjectInput | null; assets: DesignAssetInput[] };
+export type SlideDesignerInput = { deck: DeckOutlineInput; direction: ArtDirection; audience: string; assets: DesignAssetInput[] };
+
 export type FixtureInput =
   | { suite: "copilot"; value: CopilotInput }
   | { suite: "presentation"; value: PresentationInput }
@@ -114,7 +127,9 @@ export type FixtureInput =
   | { suite: "director"; value: DirectorInput }
   | { suite: "writer"; value: WriterInput }
   | { suite: "reviewer"; value: ReviewerInput }
-  | { suite: "inspiration"; value: InspirationInput };
+  | { suite: "inspiration"; value: InspirationInput }
+  | { suite: "art-director"; value: ArtDirectorInput }
+  | { suite: "slide-designer"; value: SlideDesignerInput };
 
 export type CheckSpec = { name: CheckName; param: unknown };
 
@@ -198,6 +213,17 @@ function acceptance(where: string, v: unknown): string[] {
 function deck(where: string, v: unknown): DeckOutlineInput {
   if (!isDeckOutline(v)) fail(where, "צריך להיות מצגת תקינה במבנה DeckOutline v2 (lib/studio/deck-outline.ts, כמו isDeckOutline)");
   return v;
+}
+
+/** הנכסים הזמינים: רשימה (אפשר ריקה, או בלי השדה) של { slot, subject_he } — כמו projectAssets ב-lib/studio/design/design-service.ts */
+function designAssets(where: string, v: unknown): DesignAssetInput[] {
+  if (v === undefined) return [];
+  if (!Array.isArray(v) || v.length > 20) fail(where, "רשימה של עד 20 נכסים");
+  return v.map((a, i) => {
+    if (!isRecord(a)) fail(`${where}[${i}]`, "צריך להיות { slot, subject_he }");
+    onlyKeys(`${where}[${i}]`, a, ["slot", "subject_he"]);
+    return { slot: str(`${where}[${i}].slot`, a.slot, { max: 100 }), subject_he: str(`${where}[${i}].subject_he`, a.subject_he, { max: 300 }) };
+  });
 }
 
 function pastIdea(where: string, v: unknown): PastIdeaInput {
@@ -358,6 +384,15 @@ function parseInput(where: string, suite: Suite, v: unknown): FixtureInput {
     }
     case "inspiration":
       return { suite, value: inspirationInput(where, v) };
+    case "art-director":
+      onlyKeys(where, v, ["deck", "audience", "project", "assets"]);
+      return { suite, value: { deck: deck(`${where}.deck`, v.deck), audience: optionalStr(`${where}.audience`, v.audience, 300), project: project(`${where}.project`, v.project), assets: designAssets(`${where}.assets`, v.assets) } };
+    case "slide-designer": {
+      onlyKeys(where, v, ["deck", "direction", "audience", "assets"]);
+      const direction = validateDirection(v.direction);
+      if (!direction.ok) fail(`${where}.direction`, `כיוון אמנותי תקין, כמו validateDirection (${direction.problems.slice(0, 3).join("; ")})`);
+      return { suite, value: { deck: deck(`${where}.deck`, v.deck), direction: direction.direction, audience: optionalStr(`${where}.audience`, v.audience, 300), assets: designAssets(`${where}.assets`, v.assets) } };
+    }
     case "storyboard":
       onlyKeys(where, v, ["idea", "count", "genre", "project"]);
       return { suite, value: {

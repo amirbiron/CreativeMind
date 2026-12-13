@@ -38,6 +38,9 @@ import { projectForModel } from "../../lib/projects/context.ts";
 import { DEFAULT_IMAGE_MODEL, fallbackImagePrompt, imageProviderProfile } from "../../lib/studio/image.ts";
 import { IMAGE_ENGINEER_ANSWER_TOKENS, IMAGE_FALLBACK_NOTE, imageEngineerMessages } from "../../lib/studio/image-prompt.ts";
 import { copilotContext } from "../../lib/ai/context.ts";
+import { ART_DIRECTOR_ANSWER_TOKENS, artDirectorMessages } from "../../lib/studio/design/art-director-prompt.ts";
+import { SLIDE_DESIGNER_ANSWER_TOKENS, slideDesignerMessages } from "../../lib/studio/design/slide-designer-prompt.ts";
+import { fontListForModel } from "../../lib/studio/design/fonts.ts";
 import { parseChatEvent } from "../../lib/ai/chat-events.ts";
 import { DEFAULT_TEXT_MODEL, REASONING_ALLOWANCE_TOKENS } from "../../lib/ai/model.ts";
 import { PRESENTATION_SYSTEM } from "../../lib/studio/presentation-prompt.ts";
@@ -576,6 +579,15 @@ async function designChecks(fake) {
   const sentToDesigner = fake.log.filter((l) => l.path === "/v1/chat/completions" && String(l.body?.messages?.[0]?.content ?? "").includes("# Role: Slide Designer")).at(-1);
   const designerData = JSON.parse(sentToDesigner?.body?.messages?.[1]?.content ?? "{}");
   ok(designerData.deck?.slides?.[0]?.id === deck.slides[0].id && designerData.art_direction?.name_he === "פנקס הקלייה", "עיצוב: המעצב קיבל את המצגת עם המזהים, ואת הכיוון");
+  // מה שה-runner של ערכת הבדיקות שולח (lib/evals/requests.ts, הערכות art-director ו-slide-designer) — אותן הודעות ואותו אורך תשובה,
+  // כדי שההערכה תמדוד את מה שהנתיב שולח באמת ולא העתק שהתיישן
+  const sentToDirector = fake.log.filter((l) => l.path === "/v1/chat/completions" && String(l.body?.messages?.[0]?.content ?? "").includes("# Role: Art Director")).at(-1);
+  ok(JSON.stringify(sentToDirector?.body?.messages) === JSON.stringify(artDirectorMessages({ deck, audience: "שכנים", project: null, assets: [], fonts: fontListForModel() }))
+    && sentToDirector?.body?.max_completion_tokens === ART_DIRECTOR_ANSWER_TOKENS + REASONING_ALLOWANCE_TOKENS,
+    "עיצוב: ההודעות ל-Art Director ואורך התשובה זהים למה שהפונקציות ב-lib בונות (מה שה-runner של ערכת הבדיקות שולח)");
+  ok(JSON.stringify(sentToDesigner?.body?.messages) === JSON.stringify(slideDesignerMessages({ direction: dir.data.direction, deck, audience: "שכנים", assets: [] }))
+    && sentToDesigner?.body?.max_completion_tokens === SLIDE_DESIGNER_ANSWER_TOKENS + REASONING_ALLOWANCE_TOKENS,
+    "עיצוב: ההודעות ל-Slide Designer ואורך התשובה זהים למה שהפונקציות ב-lib בונות (מה שה-runner של ערכת הבדיקות שולח)");
 
   // כיוון לא תקין מהדפדפן — 400, בלי קריאה למודל
   const calls = fake.log.filter((l) => l.path === "/v1/chat/completions").length;

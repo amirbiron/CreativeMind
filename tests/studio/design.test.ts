@@ -9,8 +9,8 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { withOutlineIds, type DeckOutlineInput } from "../../lib/studio/deck-outline.ts";
 import { slideContentHash } from "../../lib/studio/deck-outline-hash.ts";
-import { directionHash, validateDirection, type Direction } from "../../lib/studio/design/direction.ts";
-import { DESIGN_LIMITS, buildDesign, validateStoredDesign } from "../../lib/studio/design/design.ts";
+import { contrastRatio, directionHash, validateDirection, type Direction } from "../../lib/studio/design/direction.ts";
+import { DESIGN_LIMITS, buildDesign, imageSlots, missingTexts, slideTexts, validateStoredDesign } from "../../lib/studio/design/design.ts";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
 const deck = withOutlineIds(JSON.parse(readFileSync(root + "tests/fixtures/deck-outline.json", "utf8")) as DeckOutlineInput);
@@ -120,4 +120,48 @@ test("validateStoredDesign: צורה לא תקינה — null (השמירה נד
   assert.equal(bad((d) => { d.direction.type.display_font = "Comic Sans MS"; }), null, "כיוון לא תקין");
   assert.equal(bad((d) => { d.slides[s1.id].html = "א".repeat(DESIGN_LIMITS.slideHtmlChars + 1); }), null, "HTML ארוך מהתקרה");
   assert.equal(validateStoredDesign(null, ids), null);
+});
+
+test("contrastRatio: ערכים ידועים של WCAG — שחור על לבן 21, ‎#767676 על לבן 4.54 (האפור הבהיר ביותר שעובר 4.5), ‎#777 על לבן 4.48; סימטרי; ערך שאינו hex — null", () => {
+  const r = (a: unknown, b: unknown) => { const x = contrastRatio(a, b); return x === null ? null : Math.round(x * 100) / 100; };
+  assert.equal(r("#000000", "#FFFFFF"), 21);
+  assert.equal(r("#767676", "#ffffff"), 4.54);
+  assert.equal(r("#777", "#fff"), 4.48);
+  assert.equal(r("#fff", "#000"), r("#000", "#fff"));
+  assert.equal(contrastRatio("red", "#fff"), null);
+  assert.equal(contrastRatio("#ffffff80", "#fff"), null);
+  assert.equal(contrastRatio(null, "#fff"), null);
+});
+
+test("slideTexts: הכותרת וכל שדה ופריט, לפי הסדר; בגרף — המסקנה והמקור, בלי התוויות של הנקודות (הקוד מצייר אותן)", () => {
+  assert.deepEqual(slideTexts(s1), ["השכונה צריכה מקום לשבת בו", "אין היום ברחוב מקום פתוח לפני שמונה בבוקר", "קלייה במקום", "פתוח משש"]);
+  assert.deepEqual(slideTexts(s2), ["הקלייה במקום היא הסיבה לבוא", "[נתון: מספר הלקוחות בבוקר]", "לקוחות בבוקר", "יש להשלים"]);
+  assert.deepEqual(slideTexts(s3), ["שלושה צעדים עד הפתיחה", "שיפוץ", "רישוי", "עד סוף החודש", "פתיחה"]);
+  const withData = withOutlineIds({ ...deck, slides: [{ ...s1, blocks: [
+    { type: "data", unit: "יחידות", series: [{ label: "מכירות", points: [{ label: "חנויות", value: 3 }, { label: "אתר", value: 1 }] }], source: "דוחות", takeaway: "החנויות מובילות" },
+    { type: "quote", text: "חזרתי לקנות", attribution: "לקוחה" },
+  ] }] } as DeckOutlineInput).slides[0];
+  assert.deepEqual(slideTexts(withData), ["השכונה צריכה מקום לשבת בו", "החנויות מובילות", "דוחות", "חזרתי לקנות", "לקוחה"]);
+});
+
+test("missingTexts: רווחים ושבירות שורה מאוחדים; ניסוח שונה, טקסט חסר וטקסט מוסתר (hidden) נתפסים", () => {
+  const good = `<section class="slide" dir="rtl"><h1>השכונה צריכה\n   מקום לשבת בו</h1><p>אין היום ברחוב מקום פתוח לפני שמונה בבוקר</p><ul><li>קלייה במקום</li><li>פתוח משש</li></ul></section>`;
+  assert.deepEqual(missingTexts(s1, good), []);
+  assert.deepEqual(missingTexts(s1, good.replace("קלייה במקום", "קלייה בבית")), ["קלייה במקום"]);
+  assert.deepEqual(missingTexts(s1, good.replace("<li>פתוח משש</li>", "")), ["פתוח משש"]);
+  assert.deepEqual(missingTexts(s1, good.replace("<li>פתוח משש</li>", "<li hidden>פתוח משש</li>")), ["פתוח משש"]);
+});
+
+test("imageSlots: הערך של data-asset בכל img, לפי הסדר; img בלי data-asset — מחרוזת ריקה", () => {
+  assert.deepEqual(imageSlots(`<section><img data-asset="a1" data-focus="0.5,0.5"><div><img alt=""></div></section>`), ["a1", ""]);
+  assert.deepEqual(imageSlots(`<section><p>בלי תמונות</p></section>`), []);
+});
+
+test("buildDesign: missing ו-removed — אותו דבר כמו ההערות, כנתונים (בשביל ערכת הבדיקות)", () => {
+  const { warnings, missing, removed } = buildDesign(designerOutput(), deck, direction);
+  assert.deepEqual(missing, [3]);
+  assert.ok(removed >= 2, `script ו-url — לפחות שניים, היו ${removed}`);
+  assert.ok(warnings.some((w) => w.includes(String(removed))), JSON.stringify(warnings));
+  const clean = buildDesign({ css: "", slides: deck.slides.map((s) => ({ id: s.id, html: `<section><h1>${s.title}</h1></section>`, css: "" })) }, deck, direction);
+  assert.deepEqual([clean.missing, clean.removed, clean.warnings], [[], 0, []]);
 });

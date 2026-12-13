@@ -1,0 +1,124 @@
+id: sd-003
+suite: slide-designer
+note: "מצגת השותפים של 'אדמה' (כמו ad-003), עם הכיוון של ad-003 ותמונה אחת ברשימת הנכסים. המקרה היחיד עם בלוק נתונים (גרף: המעצב ממקם figure עם data-chart, והקוד מצייר; את המסקנה ואת המקור הוא כותב בעצמו), עם ציטוט, ועם נכס — asset_slots_known בודק שהתמונה מצביעה על המשבצת שנשלחה."
+input:
+  deck:
+    title: אדמה | סיכום החורף לשותפים
+    governing_thought: החנויות הפיזיות הן הערוץ החזק של אדמה, וכדאי להזמין לאביב כבר עכשיו
+    arc: narrative
+    live: true
+    assumptions: [ "המספרים מדוחות המכירות של השותפים, לפני החזרות" ]
+    slides:
+      - title: החורף הראשון של אדמה אצל השותפים נגמר עם מדפים ריקים
+        blocks: [ { type: statement, text: שלושת הסבונים של החורף אזלו לפני סוף פברואר. } ]
+        notes: פותחים בתוצאה, לפני המספרים.
+        visual_brief: { role: opening, focal: המדפים הריקים — הסבונים אזלו, show: "שהעונה הצליחה, דרך המוצר עצמו", form: משפט אחד גדול ליד תמונה של הסבון, density: עד 16 מילים על המסך, energy: peak, image: { subject: סבון שמן זית ולבנדר על מגבת פשתן, mood: חם ושקט, why: מחזיר את הקהל למוצר עצמו } }
+      - title: רוב המכירות הגיעו מהחנויות הפיזיות
+        blocks: [ { type: data, unit: יחידות, series: [ { label: מכירות החורף, points: [ { label: חנויות שותפות, value: 1840 }, { label: דוכנים בשווקים, value: 960 }, { label: אתר אדמה, value: 620 } ] } ], source: "דוחות המכירות של השותפים, דצמבר–פברואר", takeaway: החנויות הפיזיות מכרו יותר מהאתר ומהדוכנים יחד } ]
+        notes: העמודה של החנויות היא הסיפור; השאר הקשר.
+        visual_brief: { role: evidence, focal: העמודה של החנויות השותפות, show: שהחנויות מובילות בפער ברור, form: גרף עמודות עם הדגשה של עמודה אחת, density: המסקנה והמקור בלבד מעבר לגרף, energy: normal, image: none, data_note: להדגיש את החנויות השותפות; תוויות ישירות על העמודות }
+      - title: הלקוחות חוזרות בשביל הריח
+        blocks: [ { type: quote, text: "קניתי אחד לנסות, וחזרתי אחרי שבוע לקנות לכל המשפחה", attribution: לקוחה בחנות שותפה בחיפה } ]
+        notes: "רגע של שקט: לתת לציטוט לעבוד."
+        visual_brief: { role: turn, focal: הציטוט של הלקוחה, show: למה הלקוחות חוזרות, form: "ציטוט גדול, ייחוס קטן", density: הציטוט והייחוס בלבד, energy: quiet, image: none }
+      - title: "לקראת האביב: אנחנו מבקשים להזמין עכשיו"
+        blocks: [ { type: stat, value: 3 שבועות, label: זמן הייצור של משלוח חדש, source: צוות הייצור של אדמה }, { type: statement, text: הזמנה עד 15 במרץ תגיע למדפים לפני פסח. } ]
+        notes: הבקשה. לסיים על התאריך.
+        visual_brief: { role: ask, focal: זמן הייצור — 3 שבועות, show: למה צריך להזמין עכשיו, form: מספר גדול ומשפט הבקשה לידו, density: עד 20 מילים על המסך, energy: peak, image: none }
+  direction:
+    name_he: המקום שהתפנה על המדף
+    concept_he: "בכל שקופית מופיע קו מדף עם רווח ברוחב סבון: בחורף זה המקום שהתרוקן, ובאביב זה המקום שהשותפים יכולים למלא בהזמנה עכשיו."
+    rationale_he: "לחנויות ולבעלי הדוכנים, מקום ריק על המדף הוא סימן מוכר לביקוש. צילום הסבון נותן לרווח קנה מידה, הגרף מראה איפה התרחשו רוב המכירות, והציטוט מחזיר את הדיון לריח שבגללו הלקוחות חוזרות. בסוף, אותו רווח מקבל משמעות מעשית: אם הייצור נמשך שלושה שבועות, מזמינים עכשיו כדי למלא את המדף באביב."
+    alternatives:
+      - name_he: פנקס הסגירה של החורף
+        concept_he: פנקס מלאי של חנות קטנה, שבו רישום המכירות האחרון של החורף מתחלף בשורת ההזמנה הראשונה לאביב.
+      - name_he: פסי הרחה
+        concept_he: פסי נייר מעולם הבישום מובילים מהמוצר אל הריח שמחזיר את הלקוחות, ואז אל המועד שבו האצווה הבאה תהיה מוכנה.
+    mood:
+      - Warm
+      - Grounded
+      - Assured
+    references:
+      - Independent apothecary window displays
+      - Still-life editorials for small food producers
+    palette:
+      background: "#F6F0E5"
+      surface: "#E8DECF"
+      text: "#292820"
+      text_muted: "#625A4E"
+      accent: "#853D30"
+    type:
+      display_font: Frank Ruhl Libre
+      text_font: Assistant
+      scale:
+        display: 112
+        title: 68
+        body: 40
+        caption: 28
+      weights:
+        display: 700
+        title: 600
+        body: 500
+      line_height:
+        display: 1.08
+        body: 1.35
+    grid:
+      columns: 12
+      margin: 96
+      gutter: 24
+    motif:
+      description_he: קו אופקי דק נקטע ברווח נקי, במידה שנגזרת מרוחב הסבון בצילום. לא מסמנים את הרווח במסגרת ולא ממלאים אותו בכיתוב.
+      usage: Start the RTL reading path at the top right and align content to the right-hand grid. On peak slides, extend the shelf rule across at least half the grid so its gap reads from the back of the room. On quiet slides, shorten both the rule and the gap in proportion. Keep the motif out of the plot area; the chart baseline stays continuous. Use the clay accent for the partner-store bar and the production lead time, never for the shelf rule. Text, muted text, and accent each exceed 4.5:1 against both background and surface.
+    imagery:
+      style_he: "צילום מוצר קרוב: סבון שמן זית ולבנדר על מגבת פשתן לבנה, באור חלון של בוקר. שומרים על חיתוך הסבון ומרקם הפשתן כפי שהם, עם צל רך וגוון פשתן טבעי. הצילום מופיע רק בפתיחה; בשאר המצגת אין תמונות."
+      prompt_prefix_en: Close editorial product photograph of a handmade olive oil and lavender soap bar on a white linen towel, soft morning window light, tactile linen weave, true-to-life soap edges and color, warm neutral palette, off-center framing, clean silhouette, restrained styling.
+      avoid:
+        - Spa props, candles, and staged lavender bundles
+        - Glossy retouching or heavy sepia grading
+        - Added lettering, packaging, or logos
+        - Stock lifestyle photography
+    signature_move_he: בפתיחה מיישרים את הרווח בקו המדף לרוחב הגלוי של הסבון בצילום. בבקשת ההזמנה מחזירים את אותו רווח באותו רוחב ובאותו מיקום, הפעם בלי צילום. את ״3 שבועות״ מציבים לידו, לא בתוכו.
+    composition_range:
+      - idea: An off-center product crop opposite a right-aligned statement. Let the visible bar determine the width of the shelf gap.
+        use_for: Opening peak grounded in the actual product.
+      - idea: A wide bar chart with a continuous zero baseline, direct labels, and one clay-colored bar. Reserve a full label zone for real values without changing the plot area.
+        use_for: Evidence that partner stores lead. Keep the conclusion and source outside the plot.
+      - idea: A narrow, right-aligned serif quote block with open space to its left and an attribution tucked below. No oversized quotation mark.
+        use_for: Quiet turn from sales results to why customers return. Use the actual customer quote and attribution only.
+      - idea: A large number-and-unit lockup on the right, with the request one step to the left. Give the lead time enough width for a different value without moving the shelf gap.
+        use_for: "Closing peak: a clear order request anchored in production lead time."
+    overrides: []
+    tokens:
+      --c-bg: "#F6F0E5"
+      --c-surface: "#E8DECF"
+      --c-text: "#292820"
+      --c-muted: "#625A4E"
+      --c-accent: "#853D30"
+      --f-display: Frank Ruhl Libre
+      --f-text: Assistant
+      --s-display: 112px
+      --s-title: 68px
+      --s-body: 40px
+      --s-caption: 28px
+      --w-display: "700"
+      --w-title: "600"
+      --w-body: "500"
+      --w-caption: "500"
+      --lh-display: "1.08"
+      --lh-title: "1.12"
+      --lh-body: "1.35"
+      --lh-caption: "1.35"
+      --grid-columns: "12"
+      --grid-margin: 96px
+      --grid-gutter: 24px
+      --shelf-rule-width: 2px
+  audience: חנויות שותפות ובעלי דוכנים
+  assets: [ { slot: 6f1c2a9e-3b7d-4c55-9a10-2e8b7f4d0c31, subject_he: "סבון שמן זית ולבנדר על מגבת פשתן לבנה, אור חלון של בוקר, צילום קרוב" } ]
+checks:
+  deterministic:
+    - all_slides_designed: true
+    - content_on_slides: true
+    - nothing_removed: true
+    - asset_slots_known: true
+  pairwise: false
+tags: [ project, assets, design ]

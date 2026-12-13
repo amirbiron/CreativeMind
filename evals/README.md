@@ -6,7 +6,7 @@
 
 | מה | איפה |
 |---|---|
-| 59 מקרי בדיקה: 25 ל-Copilot (שני העוזרים) — 20, ועוד חמישה לכלים של שלב 6 (cop-021 עד cop-025) — 5 לכל מוח סטודיו (מצגות, לוחות סיפור, תמונות), ולמצגות עוד שניים של שלב 7 (pres-006 — מצגת ממסמך מקור, pres-007 — סבב תיקון); 8 לפעולות המסמך — 5, ועוד אחד לכל פעולה של שלב 5 (סיכום, פישוט, קליל יותר); ו-9 לתפקידי הריצות של שלב 7 — 4 ל-Creative Director, 2 לכותב בזרימה (שמות), 3 ל-Quality Reviewer | `fixtures/<ערכה>/<מזהה>.yaml` |
+| 73 מקרי בדיקה: 25 ל-Copilot (שני העוזרים) — 20, ועוד חמישה לכלים של שלב 6 (cop-021 עד cop-025) — 5 לכל מוח סטודיו (מצגות, לוחות סיפור, תמונות), ולמצגות עוד שניים של שלב 7 (pres-006 — מצגת ממסמך מקור, pres-007 — סבב תיקון); 8 לפעולות המסמך — 5, ועוד אחד לכל פעולה של שלב 5 (סיכום, פישוט, קליל יותר); ו-9 לתפקידי הריצות של שלב 7 — 4 ל-Creative Director, 2 לכותב בזרימה (שמות), 3 ל-Quality Reviewer; 8 להשראה; ו-6 לשני תפקידי העיצוב של Presentation Studio V2 (שלב 2ב) — 3 ל-Art Director ו-3 ל-Slide Designer | `fixtures/<ערכה>/<מזהה>.yaml` |
 | מקרים של ניסוי נקודתי, מחוץ לערכה הראשית (כדי שהערכה וה-baseline לא ישתנו). רצים עם `--fixtures`. היום: 10 שאלות עצה ותכנון (`cop-101` עד `cop-110`), לבדיקת ההשערה מסבב 1 של שלב 3 | `fixtures-advice/<ערכה>/<מזהה>.yaml` |
 | התוצאות של כל ריצה: `results.json` (הכול) ו-`report.md` (דוח קריא) | `runs/<תאריך>-<label>/` |
 | ה-runner | `scripts/eval-run.ts` |
@@ -44,6 +44,8 @@ NODE_USE_ENV_PROXY=1 OPENAI_API_KEY=proxy-injected node --import openai/shims/we
 ```
 
 הסיבה: ב-Node, ה-SDK של openai 4.x שולח דרך `node-fetch` עם agent משלו (`agentkeepalive`, ב-`node_modules/openai/_shims/node-runtime.js`), שלא קורא את `HTTPS_PROXY`. הבקשה יוצאת ישר ל-OpenAI, עוקפת את הפרוקסי, והמפתח לא מוזרק. ‏`openai/shims/web` הוא המנגנון הרשמי של ה-SDK לעבור ל-`fetch` המובנה (ה-README שלו, "Customizing the fetch client"), ו-`NODE_USE_ENV_PROXY=1` גורם ל-`fetch` המובנה לעבור דרך הפרוקסי (Node 22.21 ומעלה). אותו דבר חל על `scripts/check-json-object.ts`. בפרודקשן וב-Render זה לא רלוונטי: שם המפתח אמיתי, והקריאה יוצאת ישר.
+
+משלב 2ב ה-runner טוען את jsdom (דרך הבדיקות של העיצוב, `lib/studio/design`), ו-jsdom מביא עותק משלו של undici (8.x) שבטעינה מציב את ה-dispatcher הגלובלי של Node (`node_modules/undici/lib/global.js`). מאותו רגע ה-`fetch` המובנה עוקף את הפרוקסי, ובקשת POST של ה-SDK נכשלת ב-`UND_ERR_INVALID_ARG` ("Connection error"). לכן, כש-`NODE_USE_ENV_PROXY=1`, ה-runner נותן ללקוח של OpenAI `fetch` משלו — ה-`fetch` וה-`EnvHttpProxyAgent` מאותו עותק של undici — ולא נשען על המצב הגלובלי. הפקודה למעלה לא השתנתה.
 
 קוד היציאה: 0 כשכל הקריאות חזרו (בדיקה שנכשלה היא תוצאה, לא תקלה), 1 כשלפחות קריאה אחת למודל נכשלה, ו-2 כשהריצה לא התחילה (דגל לא תקין, מקרה לא תקין, תיקייה קיימת, או מפתח חסר — ואז אין שום פנייה לרשת).
 
@@ -121,6 +123,8 @@ tags: [execute-mode, exact-count]
 | `writer` | `goal`, ‏`brief` (הבריף היצירתי של ה-Director), ‏`count` (4–10), ‏`acceptance` (2–4), ‏`project_title` |
 | `reviewer` | `goal`, ‏`task`, ‏`acceptance` (2–4), ‏`brief`, ‏`deck` (מצגת תקינה), ‏`count` — מספר השקופיות שהתבקש, בשביל הבדיקות בקוד שה-Reviewer מקבל |
 | `inspiration` | `mode` (`home` / `project`), ‏`profile` (הפרופיל היצירתי), ‏`project` (חובה בפרויקט), ‏`recent_items` (עד 5, `type` ו-`title`), ‏`already_suggested` ו-`not_interested` (עד 5, `title` ו-`tags`), ‏`liked`, ‏`moment`, ‏`address`, ו-`direction` — האילוץ האקראי, קבוע במקרה (צירוף מ-`DIRECTION_PAIRS`) כדי שהבקשה תהיה זהה בכל ריצה |
+| `art-director` | `deck` (מצגת תקינה במבנה DeckOutline v2), ‏`audience`, ‏`project`, ‏`assets` (רשימה של `slot` ו-`subject_he`, כמו התמונות של הפרויקט שהשירות שולח; אפשר ריקה) |
+| `slide-designer` | `deck`, ‏`direction` (כיוון אמנותי — נבדק בטעינה ב-`validateDirection`, כמו בנתיב), ‏`audience`, ‏`assets`. המזהים של המצגת נגזרים מהמיקום (`designDeck` ב-`lib/evals/requests.ts`), כדי שהבקשה תהיה זהה בין ריצות והתשובה תיבדק מול אותם מזהים |
 
 ## הבדיקות
 
@@ -137,6 +141,7 @@ tags: [execute-mode, exact-count]
 | סטודיו | `count_matches_request`, ‏`visual_standalone`, ‏`size_supported`, ‏`prompt_within_limit`, ‏`titles_kept` (סבב תיקון: רק השקופיות שברשימה משתנות) |
 | ריצות (שלב 7) | `plan_status`, ‏`plan_template`, ‏`plan_document` (ה-Director), ‏`names_count` (הכותב), ‏`review_verdict` (ה-Reviewer — הפסיקה כפי שהקוד גוזר אותה מהמבנה) |
 | השראה | `idea_total_words` (חוק 10), ‏`idea_title_words` (חוק 2), ‏`idea_distinct_axes` (חוק 3), ‏`idea_avoids_suggested` (חוק 4 — התאמה מדויקת; דמיון בניסוח נקרא בדוח) |
+| עיצוב (Presentation Studio V2, שלב 2ב) | `palette_contrast`, ‏`hebrew_user_fields`, ‏`alternatives_count` (ה-Art Director); ‏`all_slides_designed`, ‏`content_on_slides`, ‏`nothing_removed`, ‏`asset_slots_known` (ה-Slide Designer — על העיצוב אחרי `buildDesign`, כמו בנתיב). ייחודיות של כיוון ואיכות של קומפוזיציה לא נמדדות כאן: שופט מודל לא הבדיל ביניהן בניסוי |
 
 הבדיקות שמנתחות Markdown (רשימות, כותרות, בלוקי קוד, קישורים) עובדות על הטוקנים של **אותו מופע** של markdown-it שהאתר מרנדר בו (`lib/markdown/renderer.ts`): `chat` לתשובות העוזרים ו-`document` לעורך. כך "רשימה" היא מה שהמשתמש רואה, ולא מה שביטוי רגולרי מנחש. בדיקות של מחרוזות מדויקות (שמות, מחירים, ביטויים אסורים) עובדות על הטקסט הגולמי, כי האתר מרנדר עם typographer שמחליף מירכאות ומקפים.
 

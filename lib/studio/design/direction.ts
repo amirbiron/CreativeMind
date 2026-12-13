@@ -58,6 +58,27 @@ export function validateDirection(raw: unknown): { ok: true; direction: Directio
   return { ok: true, direction: { ...(raw as Direction), tokens: tokens.tokens }, warnings };
 }
 
+/**
+ * יחס הניגודיות בין שני צבעי hex (‏#rgb או ‎#rrggbb), לפי ההגדרה של WCAG 2.2: הבהירות היחסית של כל צבע, ו-(L1 + 0.05) / (L2 + 0.05).
+ * מקור: https://www.w3.org/TR/WCAG22/#dfn-contrast-ratio ו-#dfn-relative-luminance (סף הליניאריזציה 0.04045). מועבר מהניסוי
+ * (src/directions.mjs, ‏contrast). ערך שאינו hex — null, ולא מספר שנראה תקין
+ */
+export function contrastRatio(a: unknown, b: unknown): number | null {
+  const x = luminance(a);
+  const y = luminance(b);
+  return x === null || y === null ? null : (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+}
+
+function luminance(hex: unknown): number | null {
+  if (typeof hex !== "string" || !HEX.test(hex)) return null;
+  const h = hex.length === 4 ? [...hex.slice(1)].map((c) => c + c).join("") : hex.slice(1);
+  const [r, g, b] = [0, 2, 4].map((i) => {
+    const c = parseInt(h.slice(i, i + 2), 16) / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
 /** טביעת האצבע של הכיוון (sha256 של ה-JSON הקנוני): נשמרת עם העיצוב, כדי שיהיה אפשר להוציא את הכיוון לתוצר נפרד (Connected Architecture, תרחיש 10) */
 export function directionHash(direction: Direction): string {
   return createHash("sha256").update(canonicalJson(direction)).digest("hex");
