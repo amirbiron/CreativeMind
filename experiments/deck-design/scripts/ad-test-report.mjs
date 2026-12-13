@@ -15,7 +15,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { fontListForModel } from "../src/fonts.mjs";
+import { dE, describeDirection, lab, rgb, rust, warmPaper } from "../src/directions.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = path.join(ROOT, "out", "ad-test");
@@ -24,67 +24,12 @@ const VARIANT_HE = { base: "הכרטיס הנוכחי", worlds: "עם הנחיי
 const NON_BRAND = ["investor", "training", "spike"];
 const DECK_HE = { investor: "הצעה למשקיעים", training: "הדרכה פנימית", spike: "אוטומציה בקלות (Spike)", cafe: "בית קפה (מותג)" };
 const BRAND = { bg: "#F5F0E6", text: "#1F3D2B", accents: ["#C67D5B", "#B88B58", "#1F3D2B"] };
-const ALLOWED = new Set(fontListForModel().map((f) => f.family));
 
-// ---------- צבע ----------
-const HEX = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
-function rgb(hex) {
-  if (typeof hex !== "string" || !HEX.test(hex.trim())) return null;
-  let h = hex.trim().slice(1);
-  if (h.length === 3) h = [...h].map((c) => c + c).join("");
-  return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
-}
-const lin = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
-function lab(hex) {
-  const c = rgb(hex);
-  if (!c) return null;
-  const [r, g, b] = c.map(lin);
-  const X = (0.4124564 * r + 0.3575761 * g + 0.1804375 * b) / 0.95047;
-  const Y = 0.2126729 * r + 0.7151522 * g + 0.072175 * b;
-  const Z = (0.0193339 * r + 0.119192 * g + 0.9503041 * b) / 1.08883;
-  const f = (t) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
-  const L = 116 * f(Y) - 16, A = 500 * (f(X) - f(Y)), B = 200 * (f(Y) - f(Z));
-  return { L, a: A, b: B, C: Math.hypot(A, B), h: ((Math.atan2(B, A) * 180) / Math.PI + 360) % 360 };
-}
-const dE = (x, y) => (x && y ? Math.hypot(x.L - y.L, x.a - y.a, x.b - y.b) : null);
-function luminance(hex) {
-  const c = rgb(hex);
-  return c ? 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]) : null;
-}
-function contrast(a, b) {
-  const x = luminance(a), y = luminance(b);
-  return x == null || y == null ? null : (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
-}
-const warmPaper = (l) => !!l && l.L >= 88 && l.b >= 3 && l.b <= 25 && l.a > -5;
-const rust = (l) => !!l && l.C >= 25 && l.h >= 15 && l.h <= 55 && l.L >= 25 && l.L <= 65;
-
-// ---------- עולם של נייר (סימן גס) ----------
-const PAPER = /נייר|קבל(ה|ות)|יומן|חותמ|מחבר[ות]|דפוס|מודפס|עיתון|טופס|טפסים|פנקס|גיליון|ארכיון|מכתב|תווית|מעטפ|\bpaper\b|receipt|ledger|log ?book|\bstamp|notebook|letterpress|\bprint|newspaper|editorial|archiv|\bdocument|\bforms?\b|stationery|\blabels?\b/i;
-
-// ---------- קריאת הכיוונים ----------
-const str = (v) => (typeof v === "string" ? v : "");
+// ---------- קריאת הכיוונים (המדידה עצמה ב-src/directions.mjs, משותפת לניסוי השני) ----------
 function load(variant, deck, rep) {
   const file = path.join(OUT, variant, `${deck}-r${rep}.json`);
   if (!fs.existsSync(file)) return null;
-  const j = JSON.parse(fs.readFileSync(file, "utf8"));
-  const p = j && typeof j.palette === "object" && j.palette ? j.palette : {};
-  const t = j && typeof j.tokens === "object" && j.tokens ? j.tokens : {};
-  const pal = { bg: str(p.background) || str(t["--c-bg"]), surface: str(p.surface), text: str(p.text) || str(t["--c-text"]), muted: str(p.text_muted) || str(t["--c-muted"]), accent: str(p.accent) || str(t["--c-accent"]), secondary: str(p.secondary) };
-  const ty = j && typeof j.type === "object" && j.type ? j.type : {};
-  const fonts = { display: str(ty.display_font) || str(t["--f-display"]), text: str(ty.text_font) || str(t["--f-text"]) };
-  const words = [str(j.name_he), str(j.concept_he), ...(Array.isArray(j.references) ? j.references.map(str) : [])].join(" | ");
-  const L = { bg: lab(pal.bg), accent: lab(pal.accent), text: lab(pal.text) };
-  return {
-    variant, deck, rep, pal, fonts, L,
-    name: str(j.name_he), concept: str(j.concept_he),
-    alternatives: Array.isArray(j.alternatives) ? j.alternatives.map((a) => str(a?.name_he)).filter(Boolean) : [],
-    references: Array.isArray(j.references) ? j.references.map(str) : [],
-    mood: Array.isArray(j.mood) ? j.mood.map(str) : [],
-    warmPaper: warmPaper(L.bg), rust: rust(L.accent), dark: !!L.bg && L.bg.L < 30,
-    paper: PAPER.test(words), contrast: contrast(pal.text, pal.bg),
-    fontsAllowed: ALLOWED.has(fonts.display) && ALLOWED.has(fonts.text),
-    invalidColor: !L.bg || !L.accent || !L.text,
-  };
+  return { variant, deck, rep, ...describeDirection(JSON.parse(fs.readFileSync(file, "utf8"))) };
 }
 
 const all = [];
