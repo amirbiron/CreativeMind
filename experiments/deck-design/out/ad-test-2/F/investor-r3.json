@@ -1,0 +1,126 @@
+{
+  "name_he": "תפר החזרה",
+  "concept_he": "שני קטעי קו שיצאו מסנכרון מתחברים בתפר קצר, וברגע החיבור מופיע המספר שמראה מה השתנה.",
+  "rationale_he": "FlowPulse AI לא מסתפקת בזיהוי כשל: היא מחזירה את התהליך לפעולה. התפר הופך את ההבדל הזה לצורה שאפשר לזהות גם בלי לקרוא את הכותרת. קווים דקים, רקע נייר חם וטיפוגרפיה מדויקת שומרים על איפוק שמתאים לדיון השקעה. הצמידו לכל מספר תווית שמבהירה את מעמדו: נתון דוגמה, אומדן, תוצאת פיילוט לדוגמה, סכום מבוקש או תחזית לדוגמה. אל תשאירו את ההבחנה להערת שוליים.",
+  "alternatives": [
+    {
+      "name_he": "גיליון התאמות",
+      "concept_he": "מערכת המבוססת על גיליון התאמות פיננסי מפרידה בין מה שנמדד, מה שנאמד ומה שמבקשים לממן."
+    },
+    {
+      "name_he": "חתך שבוע העבודה",
+      "concept_he": "פסים רחבים שנגזרים משבוע עבודה ממחישים כמה זמן נשאב לתחזוקה וכמה ממנו אפשר להחזיר לצוות."
+    }
+  ],
+  "mood": [
+    "measured",
+    "tactile",
+    "assured"
+  ],
+  "references": [
+    "Technical restoration notation",
+    "Financial editorial design"
+  ],
+  "palette": {
+    "background": "#F6F3E9",
+    "surface": "#EBE7DA",
+    "text": "#1B2A23",
+    "text_muted": "#526057",
+    "accent": "#963E2C"
+  },
+  "type": {
+    "display_font": "Miriam Libre",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": "144px",
+      "title": "60px",
+      "body": "34px",
+      "caption": "24px"
+    },
+    "weights": {
+      "display": 700,
+      "title": 700,
+      "body": 500
+    },
+    "line_height": {
+      "display": 1.04,
+      "body": 1.35
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": "108px",
+    "gutter": "24px"
+  },
+  "motif": {
+    "description_he": "שני קטעים אופקיים בגבהים מעט שונים נפגשים במדרגה קצרה עם חיבור אחד בצבע חלודה. ההיסט קבוע ואינו מייצג כמות.",
+    "usage": "On quiet slides, use a one-column seam beside the evidence label, outside the plot. At a peak, extend the incoming rule across the open field without enlarging the accent joint. Only the causal process diagram uses the seam to mark an actual transition; elsewhere it is an editorial cue, never an axis break, missing data, or a measured change."
+  },
+  "imagery": {
+    "style_he": "ללא צילומים או איורי אווירה. כל החומר החזותי הוא וקטורי: קווים מדודים, שטחים שטוחים ורווח נדיב על רקע בגוון נייר, בלי מרקם מודפס.",
+    "prompt_prefix_en": "For vector studies only: flat orthographic technical notation on warm untextured paper, thin dark-green rules, two offset rule segments joined by one short rust-colored step, generous negative space, crisp geometry, no text or invented data; ",
+    "avoid": [
+      "Stock photography",
+      "Material textures",
+      "Glowing dashboards",
+      "Decorative map pins",
+      "Heartbeat traces"
+    ]
+  },
+  "signature_move_he": "ברגעי השיא, קו הכניסה נמשך מימין על פני השטח הריק ונקטע למדרגה אחת בצבע חלודה. המספר המכריע יושב משמאל למדרגה, על הקו שהתיישר. בגרף ה־ARR המהלך קורה בשטח הכיתוב שמחוץ לשרטוט, כך שקו הנתונים נשאר רציף.",
+  "composition_range": [
+    {
+      "idea": "Set the title at the upper right, then give a single figure and its scope label an open field. Reserve width for longer replacement values; keep the definition separate from the numeral.",
+      "use_for": "Opening traction and quiet pilot proof, with different amounts of open space."
+    },
+    {
+      "idea": "Use one calibrated span with either a shaded interval or a single position marker. Label the full denominator and keep the seam outside the scale.",
+      "use_for": "Operational time lost and payback within an annual subscription term."
+    },
+    {
+      "idea": "Run a causal sequence from right to left. Interrupt it once at the fault, rejoin it at repair, and end with an explicit verification state.",
+      "use_for": "The product turn from billing failure to restored operation."
+    },
+    {
+      "idea": "Give the trend a wide plot with every quarter on a left-to-right chronological axis. Place the surrounding Hebrew hierarchy at the upper right and emphasize the two endpoint values without interrupting the plotted line. Isolate numeric and Latin strings with bidirectional text controls.",
+      "use_for": "The ARR peak, where the intermediate quarters substantiate the endpoint."
+    },
+    {
+      "idea": "Use one labeled market envelope spanning both regions. Mark North America as the commercial focus within it, not as the owner of the combined estimate; avoid weighted areas unless supported by data.",
+      "use_for": "Distinguishing the two-region market estimate from the one-region expansion plan."
+    },
+    {
+      "idea": "Give the requested raise the dominant figure. Lead from it through a compact funding rationale to a smaller, explicitly labeled example ARR forecast. Keep the two amounts on distinct baselines.",
+      "use_for": "The closing investment decision."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F6F3E9",
+    "--c-surface": "#EBE7DA",
+    "--c-text": "#1B2A23",
+    "--c-muted": "#526057",
+    "--c-accent": "#963E2C",
+    "--f-display": "Miriam Libre",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "144px",
+    "--s-title": "60px",
+    "--s-body": "34px",
+    "--s-caption": "24px",
+    "--w-display": "700",
+    "--w-title": "700",
+    "--w-body": "500",
+    "--w-caption": "500",
+    "--lh-display": "1.04",
+    "--lh-title": "1.12",
+    "--lh-body": "1.35",
+    "--lh-caption": "1.35",
+    "--ls-hebrew": "normal",
+    "--canvas-w": "1920px",
+    "--canvas-h": "1080px",
+    "--grid-columns": "12",
+    "--grid-margin": "108px",
+    "--grid-gutter": "24px",
+    "--reading-direction": "rtl"
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "name_he": "פקק על המסוע",
+  "concept_he": "יום העבודה הוא מסוע שנע מימין לשמאל: ההקלדות החוזרות נערמות עליו, וכשהן עוברות לאוטומציה מתפנה מקום לעבודה אחרת.",
+  "rationale_he": "בעלי עסקים קטנים מכירים את הרגע שבו אותה הזמנה מוקלדת שוב. המסוע הופך את הכפילות למשהו שרואים, ואת הזמן שמתפנה למשהו שמרגישים. באולם הניגוד בין צפיפות לשטח ריק נקלט עוד לפני שקוראים את הכותרת. המאפייה נשארת עסק אמיתי, לא תפאורה טכנולוגית.",
+  "alternatives": [
+    {
+      "name_he": "לוח משמרות שמתפנה",
+      "concept_he": "מציגים את השבוע כלוח משמרות, ומראים אילו משבצות עבודה ידנית חוזרות ואילו אפשר לפנות."
+    },
+    {
+      "name_he": "עמדת הקלדה אחת פחות",
+      "concept_he": "מציגים אותה עמדת עבודה בשתי גרסאות: פעם ההזמנה נעצרת להקלדה, ופעם היא ממשיכה בלי שאיש נוגע במקלדת."
+    }
+  ],
+  "mood": [
+    "hands-on",
+    "measured",
+    "decisive"
+  ],
+  "references": [
+    "Industrial conveyor schematics",
+    "Editorial data graphics"
+  ],
+  "palette": {
+    "background": "#101B22",
+    "surface": "#1B2A33",
+    "text": "#F3F8F5",
+    "text_muted": "#AABCC4",
+    "accent": "#DBF356"
+  },
+  "type": {
+    "display_font": "Secular One",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": "256px",
+      "title": "60px",
+      "body": "36px",
+      "caption": "26px"
+    },
+    "weights": {
+      "display": 400,
+      "title": 600,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.02,
+      "body": 1.38
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": "96px",
+    "gutter": "24px"
+  },
+  "motif": {
+    "description_he": "פס מסוע: קו אופקי דק עם מקטעים מלבניים. מקטעים צמודים מסמנים חזרות ידניות; קטע פנוי מסמן עומס שהוסר. רק בתרשים עם ציר ויחידות האורך מייצג כמות.",
+    "usage": "Anchor the reading path at the top right. On quiet slides, use a muted rail or aligned checkpoints; on a turn, keep the rail aligned and change the density of repeated blocks. At the peak, leave only short rail ends framing a deliberate gap. Reserve lime for the hero figure or one grouping mark, never for every step or bar."
+  },
+  "imagery": {
+    "style_he": "צילום תיעודי בגובה העיניים, באור הבוקר הקיים בעסק. במאפייה תופסים את בעלת העסק באמצע הצמדת פתק ללוח השעם, כשהיד והקשרים בין הפתקים ברורים. לא מבקשים ממנה להסתכל למצלמה. משאירים את החום בתוך התצלום, לא ברקע המצגת.",
+    "prompt_prefix_en": "Observational editorial documentary photograph inside a real small business, eye-level viewpoint, warm available morning light, natural color and texture, candid subject mid-task, hands and work materials clearly visible, eye not directed at camera, clean framing with no staged gestures; scene: ",
+    "avoid": [
+      "Stock-photo poses",
+      "Futuristic interfaces",
+      "Decorative factory machinery",
+      "Artificial color grading",
+      "Legible fabricated customer details"
+    ]
+  },
+  "signature_move_he": "בשיא המסוע נקטע: בתוך הפער מופיע 340% בירוק, והכותרת נשארת מחוץ לפער. שומרים לנתון שטח רחב, לא מסגרת ברוחב קבוע, ומציגים את המספר והאחוז כרצף LTR אחד. בשורת הייחוס מציינים מה נמדד, לאיזו תקופה ומאיזה מקור; לא מצמידים את חצי השנה ל־340% אם היא מתארת רק את מועד החזר ההשקעה.",
+  "composition_range": [
+    {
+      "idea": "A figure in a break in the rail, with the explanatory line and source outside the gap.",
+      "use_for": "Peak claims. Give the figure uninterrupted space and keep its source readable from the room."
+    },
+    {
+      "idea": "A shared baseline with a dense right half and a quieter left half. Keep task labels aligned so the comparison isolates the change in manual work.",
+      "use_for": "Before-and-after turns. Make the missing keystrokes visible without suggesting the team or workload changed."
+    },
+    {
+      "idea": "A five-stop right-to-left route beside an off-axis documentary crop. Place the crop closest to the mapping stop it illustrates.",
+      "use_for": "Process evidence. Keep each stop brief enough to read in one glance."
+    },
+    {
+      "idea": "A ranked silhouette of vertical bars with one lime bracket spanning the first three. Keep the other bars muted but readable; set the quote apart as plain text.",
+      "use_for": "Concentration proof. The bracket makes the top three read as one group; bar height carries the quantitative comparison."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#101B22",
+    "--c-surface": "#1B2A33",
+    "--c-text": "#F3F8F5",
+    "--c-muted": "#AABCC4",
+    "--c-accent": "#DBF356",
+    "--f-display": "Secular One",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "256px",
+    "--s-title": "60px",
+    "--s-body": "36px",
+    "--s-caption": "26px",
+    "--w-display": "400",
+    "--w-title": "600",
+    "--w-body": "400",
+    "--w-caption": "400",
+    "--lh-display": "1.02",
+    "--lh-title": "1.14",
+    "--lh-body": "1.38",
+    "--lh-caption": "1.35",
+    "--grid-columns": "12",
+    "--grid-margin": "96px",
+    "--grid-gutter": "24px",
+    "--reading-direction": "rtl",
+    "--numeric-direction": "ltr"
+  }
+}

@@ -1,0 +1,143 @@
+{
+  "name_he": "תפר תיקון",
+  "concept_he": "המצגת נראית כמו רישום תפעולי אחד: מסילת החיוב נקטעת, תפר קצר מחזיר אותה לפעולה, ואחריו מגיעים המדדים שבאמצעותם המשקיעים יכולים להעריך את המוצר ואת בקשת הגיוס.",
+  "rationale_he": "במקום להמחיש AI, הכיוון ממחיש מה הלקוח קונה: תהליך שחוזר לעבוד. בשקף המוצר רואים את רגע התיקון; בשקפי הראיות המסילה נסוגה, והמספרים מקבלים את הבמה. כך הקהל יכול להבחין במבט בין פעולת המוצר, תוצאות לדוגמה ויעד שטרם הושג.",
+  "alternatives": [
+    {
+      "name_he": "יומן משמרת",
+      "concept_he": "רישום מסירה בין משמרות, שבו כל עמוד מתעד מה השתבש, מה חזר לעבוד ואיך בדקו זאת."
+    },
+    {
+      "name_he": "סרגלי זמן",
+      "concept_he": "לוח מדידה שמחליף קנה מידה לאורך המצגת: משבוע התחזוקה, דרך חודש הפיילוט ושנת המנוי, ועד רבעוני הצמיחה."
+    }
+  ],
+  "mood": [
+    "precise",
+    "tactile",
+    "restrained"
+  ],
+  "references": [
+    "industrial maintenance schematics",
+    "editorial financial graphics"
+  ],
+  "palette": {
+    "background": "#F7F4EC",
+    "surface": "#EAE5D8",
+    "text": "#182321",
+    "text_muted": "#4D5E59",
+    "accent": "#00665B"
+  },
+  "type": {
+    "display_font": "Heebo",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": "136px",
+      "title": "58px",
+      "body": "32px",
+      "caption": "24px"
+    },
+    "weights": {
+      "display": 800,
+      "title": 700,
+      "body": 500
+    },
+    "line_height": {
+      "display": 1.04,
+      "body": 1.36
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": "108px horizontal, 80px vertical",
+    "gutter": "24px"
+  },
+  "motif": {
+    "description_he": "מסילת תהליך דקה עם תפר מדורג: שני קצות הקו מוסטִים מעט זה מזה, ומקטע ירוק עבה מחבר ביניהם. המסילה היא חלק מההמחשה, לא קישוט מסביב למספר.",
+    "usage": "On the product turn, the offset seam connects the failed and restored states in a right-to-left sequence. On quiet evidence slides, retain a short, straight alignment rule without the green seam; a line becomes a scale only when labeled. At peaks, reprise the stepped geometry at larger scale outside the plot or value labels. Never splice, bend, or recolor a measured series merely to fit the motif."
+  },
+  "imagery": {
+    "style_he": "ללא תמונות. את כל הסיפור מספרים באמצעות קווים וקטוריים חדים, צורות שטוחות ותוויות חיות: רצף חיוב, סרגלי זמן, גרף מגמה ותחומי שוק מקוננים. אותו משקל קו מחבר בין התרשימים גם כשקנה המידה משתנה.",
+    "prompt_prefix_en": "Flat vector editorial diagram for a Hebrew investor deck, warm off-white field, near-black rules, one deep teal functional highlight, crisp orthogonal geometry, ample negative space, right-to-left reading path, leave all text and numeric labels for typesetting:",
+    "avoid": [
+      "stock photography",
+      "AI brains and glowing nodes",
+      "dashboard chrome",
+      "decorative maps",
+      "generated text or numbers",
+      "paper-grain overlays"
+    ]
+  },
+  "signature_move_he": "בשקף המוצר התפר הירוק חוצה את הפער במקום חץ. מימינו רואים היכן החיוב נעצר; משמאלו קו רציף מגיע לאימות שהתהליך חזר לפעול. בשום שקף אחר התפר לא סוגר פער: תיקון שהודגם אינו יעד שעדיין צריך להשיג.",
+  "composition_range": [
+    {
+      "idea": "Isolate one oversized value with its unit and qualifier in the same visual block. Start at the upper right and leave the opposite side open.",
+      "use_for": "Opening proof and quiet pilot evidence"
+    },
+    {
+      "idea": "Use a single labeled interval. Fill a segment to show a share of time; use a point to show when a threshold is crossed.",
+      "use_for": "Maintenance burden and payback against the annual subscription term"
+    },
+    {
+      "idea": "Run a causal chain across the canvas from right to left. Place the stepped seam at the repair, with verification visibly downstream.",
+      "use_for": "The product turn, from billing workflow mapping to restored operation"
+    },
+    {
+      "idea": "Give one continuous series the full plot width. Label the first and last values directly and keep every intermediate quarter visible on the same scale.",
+      "use_for": "The ARR peak, from Q4 2025 to Q4 2026"
+    },
+    {
+      "idea": "Draw one enclosing market field with two named regions. Highlight only the intended sales region and attach the estimate to the enclosing field.",
+      "use_for": "Separating the commercial focus from the broader reachable market estimate"
+    },
+    {
+      "idea": "Set the funding ask and the illustrative ARR target as two distinct value blocks. Put the funded work between them and leave an open gap before the target.",
+      "use_for": "The Seed decision and what it is meant to fund"
+    }
+  ],
+  "overrides": [
+    {
+      "rule": "Make the slide RTL from the upper right. Isolate numerals, currency values, and quarter labels as LTR runs. In the ARR chart, read time from the earliest quarter on the right to the latest quarter on the left, with explicit quarter labels.",
+      "reason": "Preserve the Hebrew reading path without reversing digits, units, or dates."
+    },
+    {
+      "rule": "Set Hebrew tracking to zero. Use Heebo 800 at 136px for focal values, Heebo 700 at 58px with 1.12 line height for titles, and IBM Plex Sans Hebrew 500 at 24px with 1.36 line height for captions. Let wide values span more columns before reducing type size.",
+      "reason": "Keep Hebrew titles readable and allow values to change without redesigning the system."
+    },
+    {
+      "rule": "Keep data status and scope beside the relevant mark, in caption size or larger: active paying organizations at a snapshot, illustrative team-time estimate, pilot-only 30-day result, illustrative payback against a 12-month subscription, and the combined North America and Europe market estimate. Label example ARR figures and distinguish the forecast ARR target from the funding ask. Do not invent missing dates or values.",
+      "reason": "The audience should not have to read a footnote to distinguish an estimate, an illustrative pilot result, and a forecast."
+    },
+    {
+      "rule": "Treat the supplied word limits as hard caps. Remove duplicate labels or ornament before removing a data qualifier. Use text, muted text, or accent for typography on either light base; reserve surface for fills and never rely on color alone.",
+      "reason": "Retain live-room legibility and at least 4.5:1 text contrast on both background and surface."
+    }
+  ],
+  "tokens": {
+    "--c-bg": "#F7F4EC",
+    "--c-surface": "#EAE5D8",
+    "--c-text": "#182321",
+    "--c-muted": "#4D5E59",
+    "--c-accent": "#00665B",
+    "--f-display": "Heebo",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "136px",
+    "--s-title": "58px",
+    "--s-body": "32px",
+    "--s-caption": "24px",
+    "--w-display": "800",
+    "--w-title": "700",
+    "--w-body": "500",
+    "--w-caption": "500",
+    "--lh-display": "1.04",
+    "--lh-title": "1.12",
+    "--lh-body": "1.36",
+    "--lh-caption": "1.36",
+    "--grid-columns": "12",
+    "--grid-margin-inline": "108px",
+    "--grid-margin-block": "80px",
+    "--grid-gutter": "24px",
+    "--rule-width": "2px",
+    "--seam-width": "8px"
+  }
+}

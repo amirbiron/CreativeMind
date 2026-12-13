@@ -1,0 +1,116 @@
+{
+  "name_he": "כרטיס שעות מחורר",
+  "concept_he": "המצגת נראית כמו כרטיס שעות של עסק קטן: ההקלדות החוזרות משאירות סימנים צפופים, וניקוב אחד מאגד את שלוש המשימות שאפשר להוריד מהכרטיס.",
+  "rationale_he": "כרטיס שעות ממחיש לבעלי עסקים מה האוטומציה חוסכת להם עוד לפני שמדברים על תוכנה: זמן של הצוות. המתח החזותי נוצר בין שורות צפופות לשטח שמתפנה, לא בין שני ממשקים. כך גם שיא ההחזר וגם מיפוי ההזמנות על לוח השעם שייכים לאותו עולם — יום עבודה בעסק קטן.",
+  "alternatives": [
+    {
+      "name_he": "גליל קופה שלא נגמר",
+      "concept_he": "סרט קופה מתארך עם כל פעולה ידנית ונחתך אחרי שלוש פעולות; החיתוך חד וברור, אבל הדימוי מכוון להוצאות יותר מאשר לשעות עבודה."
+    },
+    {
+      "name_he": "שולחן המיון",
+      "concept_he": "אותם טפסים עוברים מערימה למסלול מסודר על שולחן עבודה; הדימוי מתאים למיפוי, אבל עלול להציג אוטומציה כסידור ניירת במקום כהחזרת זמן."
+    }
+  ],
+  "mood": [
+    "practical",
+    "tactile",
+    "high-contrast"
+  ],
+  "references": [
+    "Mechanical timecards and punch-clock typography",
+    "Observational small-business documentary photography"
+  ],
+  "palette": {
+    "background": "#F6F0E5",
+    "surface": "#EBE1D2",
+    "text": "#211C17",
+    "text_muted": "#5F574E",
+    "accent": "#922F20"
+  },
+  "type": {
+    "display_font": "Suez One",
+    "text_font": "Assistant",
+    "scale": {
+      "display": 224,
+      "title": 60,
+      "body": 38,
+      "caption": 26
+    },
+    "weights": {
+      "display": 400,
+      "title": 700,
+      "body": 500
+    },
+    "line_height": {
+      "display": 1.05,
+      "title": 1.12,
+      "body": 1.36,
+      "caption": 1.3
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 96,
+    "gutter": 24
+  },
+  "motif": {
+    "description_he": "ניקוב מלבני צר בשול כרטיס השעות. בשקפים שקטים הוא מסמן איפה מתחילים לקרוא; ברגעי שיא הוא מתרחב לחלל פנוי או תוחם את שלוש המשימות כקבוצה אחת.",
+    "usage": "Anchor the notch to the top-right entry point of the RTL grid. Keep it small in quiet moments and enlarge it only where the composition shows recovered time or identifies the three-task group. Use brick ink for one focal element at a time; keep axes, captions, and supporting marks neutral. Never cut through text or data marks."
+  },
+  "imagery": {
+    "style_he": "צילום תיעודי בגובה העיניים, באור בוקר חם. בעלת מאפייה מצמידה פתק הזמנה ללוח שעם ומחברת אותו לפתקים קודמים. הידיים והפתקים במוקד, והמאפייה נשארת ברקע. הצילום מופיע רק כשהוא מראה פעולה ממשית; את ההחזר, ההשוואה והדירוג מספרים בטיפוגרפיה ובנתונים.",
+    "prompt_prefix_en": "Observational documentary photograph inside a small independent business, eye-level framing, warm natural morning sidelight, matte surfaces, muted paper and wood tones, hands caught mid-task, unposed subject absorbed in the work, practical details in clear focus, no readable customer information:",
+    "avoid": [
+      "Staged smiles or eye contact with the camera",
+      "Glowing screens or floating automation icons",
+      "Overstyled bakery interiors",
+      "Legible generated text or customer information",
+      "Heavy grain or dramatic color grading"
+    ]
+  },
+  "signature_move_he": "בפתיחה הניקוב מתרחב לרצועה ריקה, ולצדה 340% בדיו לבנים כהה ובגובה 224 פיקסלים. הכותרת מיושרת לימין מתחת למספר ויכולה להישבר לשתי שורות. את תקופת ההחזר מצמידים לכותרת ואת המקור משאירים קריא; לא מצמידים את חצי השנה ל־340% בלי לוודא שזה אכן חלון המדידה של הנתון.",
+  "composition_range": [
+    {
+      "idea": "A single oversized value beside the widest empty cut in the deck, with a quiet explanatory line below. Reserve width for changing figures and isolate numbers with percent signs from the surrounding RTL text.",
+      "use_for": "Peak claims. Keep the metric definition, measurement window, and source legible; distinguish the payback period from the return metric."
+    },
+    {
+      "idea": "A shared timesheet baseline carries matched rows across a dense right-hand field and a quieter left-hand field. Remove repeated keystroke marks, not task labels.",
+      "use_for": "Before-and-after turns where the same tasks and team must stay recognizable."
+    },
+    {
+      "idea": "An RTL route of five stations with generous spacing; one rectangular documentary photograph sits off the route so it never interrupts the reading order.",
+      "use_for": "Process evidence where the audience needs to see the first step happen on paper, not in code."
+    },
+    {
+      "idea": "A ranked bar field on one honest scale, with a single bracket spanning the leading three marks and neutral bars for the rest. Give the quote its own narrow margin, outside the plot.",
+      "use_for": "Concentration proof. Show the combined share only when the data supports it, keep remaining bars legible, and use only a verified quote."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F6F0E5",
+    "--c-surface": "#EBE1D2",
+    "--c-text": "#211C17",
+    "--c-muted": "#5F574E",
+    "--c-accent": "#922F20",
+    "--f-display": "Suez One",
+    "--f-text": "Assistant",
+    "--s-display": "224px",
+    "--s-title": "60px",
+    "--s-body": "38px",
+    "--s-caption": "26px",
+    "--w-display": "400",
+    "--w-title": "700",
+    "--w-body": "500",
+    "--lh-display": "1.05",
+    "--lh-title": "1.12",
+    "--lh-body": "1.36",
+    "--lh-caption": "1.30",
+    "--grid-columns": "12",
+    "--grid-margin": "96px",
+    "--grid-gutter": "24px",
+    "--direction": "rtl"
+  }
+}

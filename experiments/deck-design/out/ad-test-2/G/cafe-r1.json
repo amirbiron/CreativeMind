@@ -1,0 +1,142 @@
+{
+  "name_he": "מקום בשולחן",
+  "concept_he": "קו המדרכה של בוקר תל־אביבי הופך לשפת השולחן של Verdant, והקהל עובר מכוס ביד למקום שמחכה לו.",
+  "rationale_he": "המצגת לא רק מציגה בית קפה; היא משנה את נקודת המבט של הקהל. ברחוב רואים כוס באמצע תנועה. בפנים רואים יד שמגישה אותה. בשיא כבר רואים את השולחן מגובה העיניים של מי שהתיישב. אותו קו מחבר בין המצבים וממחיש גם ללקוחות וגם לשותפים מה Verdant מציעה מעבר לקפה: מקום לעצור בו יחד.",
+  "alternatives": [
+    {
+      "name_he": "מחברת אצווה",
+      "concept_he": "רישומי קלייה שבועיים ומרקמי נייר מט מספרים את הסיפור מהפול לכוס; כיוון מדויק למלאכה, אבל פחות מזמין לשבת."
+    },
+    {
+      "name_he": "חלון ראשון בבוקר",
+      "concept_he": "חלונות הקשת של בית הקפה ממסגרים את האור הראשון בתל אביב; כיוון שמחבר היטב לחלל, אבל נשען על דימוי מוכר יותר של בתי קפה."
+    }
+  ],
+  "mood": [
+    "unhurried",
+    "neighborly",
+    "tactile"
+  ],
+  "references": [
+    "Documentary food editorial photography",
+    "Architectural threshold studies"
+  ],
+  "palette": {
+    "background": "#F5F0E6",
+    "text": "#1F3D2B",
+    "text_muted": "#1F3D2B",
+    "accent": "#C67D5B",
+    "secondary": "#B88B58"
+  },
+  "type": {
+    "display_font": "Frank Ruhl Libre",
+    "text_font": "Assistant",
+    "scale": {
+      "display": "104px",
+      "title": "68px",
+      "body": "40px",
+      "caption": "28px"
+    },
+    "weights": {
+      "display": 600,
+      "title": 600,
+      "body": 500,
+      "caption": 500
+    },
+    "line_height": {
+      "display": 1.06,
+      "title": 1.1,
+      "body": 1.36,
+      "caption": 1.35
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": "96px horizontal / 72px vertical",
+    "gutter": "24px"
+  },
+  "motif": {
+    "description_he": "קו שפה אחד: מדרכה, שפת מגש הקירור, קצה משטח המטבח או חזית השולחן. כשאין צילום, פס טרקוטה ישר ממלא את תפקיד הקו.",
+    "usage": "On quiet slides, show only a short, cropped edge and leave the surrounding cream field open. At normal energy, extend the edge through the action so a hand, cup or tool can cross it. At the peak, use the actual table edge across the frame instead of a drawn rule. Keep it away from the reading area."
+  },
+  "imagery": {
+    "style_he": "צילום תיעודי באור בוקר צדדי, קרוב לגובה העיניים והידיים. הרחוב מעט בתנועה; בפנים נותנים לעין זמן לקרוא את הזיגוג, סיבי האלון, הטרוורטין והנייר המט. משלבים את צילומי המותג בחיתוך ששומר על החומר והאור המקוריים.",
+    "prompt_prefix_en": "Documentary editorial photography for a neighborhood coffee roastery in Tel Aviv, natural side-lit morning, observer viewpoint at hand or seated eye level, warm cream and forest-green color notes, true-to-life surfaces, candid gestures, one readable curb, counter or tabletop edge where natural, clean negative space at upper right for Hebrew copy, no rendered text. Subject:",
+    "avoid": [
+      "Sepia grading and crushed shadows",
+      "Glossy studio lighting or staged stock-photo smiles",
+      "Decorative latte art as the main subject",
+      "Invented packaging artwork, logos or venue details",
+      "Overhead flat lays that remove the guest's point of view"
+    ]
+  },
+  "signature_move_he": "ברגע השיא שפת השולחן נכנסת מקצה לקצה בשליש התחתון, כאילו השולחן ממשיך אל הקהל. מצלמים מגובה אורח יושב, עם הכוס ולחמניית ההל מעבר לקצה. לא מוסיפים פס גרפי: השולחן עצמו משלים את הקו שהתחיל במדרכה.",
+  "composition_range": [
+    {
+      "idea": "Hold a moving detail near a cropped edge, with an open cream field to its upper right.",
+      "use_for": "Quiet recognition: a familiar morning habit or an everyday brewing scene."
+    },
+    {
+      "idea": "Let one unposed gesture cross the edge, with the crop tight enough to make the action readable from the back row.",
+      "use_for": "The hospitality turn, craft proof, or a shared brewing moment."
+    },
+    {
+      "idea": "Set two clearly labeled tasting notes on one continuous terracotta rule, reading from right to left without cards or photography.",
+      "use_for": "An image-free comparison between the house blend and seasonal origins."
+    },
+    {
+      "idea": "Widen to seated eye level, with a full-width physical table edge and a quiet upper-right pocket for the headline.",
+      "use_for": "Peak immersion: the audience has a place at the table."
+    },
+    {
+      "idea": "Pair a calm forest-green invitation field with a close crop of a spoon or cup offered across the edge.",
+      "use_for": "The soft-launch invitation: make the next action easy to find and show how guests will take part."
+    }
+  ],
+  "overrides": [
+    {
+      "rule": "Use forest-green text on cream or cream text on forest green. Use terracotta and oak for non-text accents only.",
+      "reason": "The forest-green and cream pair provides approximately 10.4:1 contrast in either direction and stays within the brand palette."
+    },
+    {
+      "rule": "Use the same forest-green ink for primary and muted text; establish hierarchy through size, weight and space, not opacity. Set Hebrew copy RTL and isolate English product names as LTR runs. Do not add tracking to Hebrew.",
+      "reason": "Secondary information remains legible in live projection, and mixed-script names retain their reading order."
+    },
+    {
+      "rule": "Place the first reading anchor at the upper right. Use cream behind copy when a crop cannot provide a clean text pocket. Reserve 104px for short display copy and use 68px for longer headlines rather than compressing them.",
+      "reason": "The audience can read the headline at a glance without losing the gesture or texture that carries the image."
+    },
+    {
+      "rule": "Use supplied brand photography for identifiable packaging and venue views. Treat generated scenes as illustrative and do not use them as evidence of the actual space or product.",
+      "reason": "The launch should distinguish the real brand assets from the atmosphere it is inviting people to imagine."
+    }
+  ],
+  "tokens": {
+    "--c-bg": "#F5F0E6",
+    "--c-text": "#1F3D2B",
+    "--c-muted": "#1F3D2B",
+    "--c-accent": "#C67D5B",
+    "--c-secondary": "#B88B58",
+    "--c-inverse-bg": "#1F3D2B",
+    "--c-inverse-text": "#F5F0E6",
+    "--f-display": "Frank Ruhl Libre",
+    "--f-text": "Assistant",
+    "--s-display": "104px",
+    "--s-title": "68px",
+    "--s-body": "40px",
+    "--s-caption": "28px",
+    "--w-display": 600,
+    "--w-title": 600,
+    "--w-body": 500,
+    "--w-caption": 500,
+    "--lh-display": 1.06,
+    "--lh-title": 1.1,
+    "--lh-body": 1.36,
+    "--lh-caption": 1.35,
+    "--grid-columns": 12,
+    "--grid-margin-x": "96px",
+    "--grid-margin-y": "72px",
+    "--grid-gutter": "24px",
+    "--motif-stroke": "4px"
+  }
+}

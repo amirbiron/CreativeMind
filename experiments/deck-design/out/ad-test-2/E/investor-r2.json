@@ -1,0 +1,128 @@
+{
+  "name_he": "מפרק החזרה",
+  "concept_he": "המצגת בנויה סביב קו תפעולי שנקטע, מתחבר מחדש וממשיך מעבר לנקודת התיקון — ההבדל בין מערכת שמתריעה למערכת שמחזירה תהליך לפעולה.",
+  "rationale_he": "נקודת החיבור נותנת למשקיעים דרך לראות מה המוצר עושה, בלי להעמיס תרשים מערכת. בנתונים, אותה שפה מסמנת רק נקודת הכרעה: מתי הוחזרה עלות הגיוס, איפה מתמקדים במכירות או לאן הגיע ה־ARR. אומדן, תוצאת פיילוט, נתון לדוגמה ותחזית מקבלים תוויות מפורשות ליד הערך הרלוונטי; צבע לבדו לא מבדיל ביניהם.",
+  "alternatives": [
+    {
+      "name_he": "שעוני ההחלטה",
+      "concept_he": "חלונות זמן בקני מידה שונים מחברים בין תיקון תהליך, 30 ימי פיילוט, שנת מנוי ושנת הכנסות; הכיוון מחדד את ההוכחות, אבל פחות מבדל את פעולת התיקון."
+    },
+    {
+      "name_he": "מסדרון ההתרחבות",
+      "concept_he": "מסגרת רחבה מצטמצמת בהדרגה משוק בר־השגה למוקד המכירות ולאבן הדרך; הכיוון מחדד את בחירת השוק, אבל נותן לה משקל גדול מזה של המוצר וההכנסות."
+    }
+  ],
+  "mood": [
+    "measured",
+    "precise",
+    "decisive"
+  ],
+  "references": [
+    "signal timing diagrams",
+    "editorial financial charting"
+  ],
+  "palette": {
+    "background": "#101C27",
+    "surface": "#1B2B39",
+    "text": "#F2F7FA",
+    "text_muted": "#A8BBCB",
+    "accent": "#D8F261"
+  },
+  "type": {
+    "display_font": "Miriam Libre",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": 144,
+      "title": 56,
+      "body": 32,
+      "caption": 24
+    },
+    "weights": {
+      "display": 700,
+      "title": 600,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.06,
+      "body": 1.36
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 96,
+    "gutter": 24
+  },
+  "motif": {
+    "description_he": "מפרק מרובע וקצר מחבר שני מקטעים של קו דק. בתרשים המוצר רואים את החיבור עצמו; בשקפי הנתונים מופיע רק סימן המפרק, מיושר לנקודה שהוא מדגיש.",
+    "usage": "On quiet slides, use one muted joint marker at most. At a peak, scale up the joint or use the accent once, at the decision point. Keep the reading path anchored top-right and run conceptual sequences right to left. Preserve explicit chronological chart axes; position the motif beside a data point, never in place of one or as a fabricated break in the series."
+  },
+  "imagery": {
+    "style_he": "בלי צילום ובלי איור אווירה. השפה החזותית נשענת על תרשימים וקטוריים חדים: קו מסלול, סימוני זמן ומסגרות דקות. לכל סימון יש תפקיד קריא: שלב, נקודת מדידה או גבול שוק.",
+    "prompt_prefix_en": "Flat vector signal-timing diagram for a 1920 × 1080 RTL investor deck, deep navy ground, crisp square-ended strokes, restrained blue-gray guides, one optional yellow-green connection marker, ample negative space, no embedded text or unverified values:",
+    "avoid": [
+      "photography",
+      "glowing circuitry",
+      "dashboard chrome",
+      "3D renders",
+      "decorative waveforms",
+      "generated chart labels or values"
+    ]
+  },
+  "signature_move_he": "שתי גדות הקו נשארות גלויות סביב המפרק, כך שהחיבור נראה כפעולה ולא כקו רציף מלכתחילה. המקטע שאחריו מקבל מרחב נקי: רואים לא רק איפה בוצע התיקון, אלא שהתהליך המשיך.",
+  "composition_range": [
+    {
+      "idea": "An oversized proof figure with its definition and scope attached as one reading unit. Give the figure room to grow with its digit count; keep the unit editable and use directional isolation for mixed Hebrew and Latin text.",
+      "use_for": "Opening traction and quiet pilot proof; keep the active paying cohort or 30-day pilot scope next to the figure."
+    },
+    {
+      "idea": "One calibrated span and one decision mark: either a proportional segment of the whole or a precise tick on the time axis. Label the denominator or end point explicitly.",
+      "use_for": "Operational burden and payback; distinguish an illustrative time-share estimate from a pilot outcome, and payback from proof about a new sales region."
+    },
+    {
+      "idea": "A single causal trace with an open gap at failure and a square joint where measured operation returns. Place labels close to the trace rather than inside containers.",
+      "use_for": "The product turn: show one billing process move from mapping to measured recovery."
+    },
+    {
+      "idea": "A wide, uninterrupted time series with quiet intermediate quarter marks and explicit start and end values. Attach the headline ARR to the last point rather than floating it over the chart.",
+      "use_for": "Revenue peak; retain the Q4 2025 to Q4 2026 sequence, and populate it only when the missing quarterly values are supplied."
+    },
+    {
+      "idea": "One outer market boundary with unequal internal emphasis. Put the estimate on the combined boundary and reserve the joint marker for the chosen region.",
+      "use_for": "Commercial focus: distinguish the North America plus Europe estimate from the North America sales plan."
+    },
+    {
+      "idea": "Two deliberately unequal anchors connected by a short work path: the requested capital gets display scale, the projected ARR milestone gets a separate endpoint with its own label.",
+      "use_for": "Closing decision; distinguish the Seed ask from the illustrative forecast and show what the capital funds without implying achieved revenue."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#101C27",
+    "--c-surface": "#1B2B39",
+    "--c-text": "#F2F7FA",
+    "--c-muted": "#A8BBCB",
+    "--c-accent": "#D8F261",
+    "--f-display": "Miriam Libre",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "144px",
+    "--s-title": "56px",
+    "--s-body": "32px",
+    "--s-caption": "24px",
+    "--w-display": "700",
+    "--w-title": "600",
+    "--w-body": "400",
+    "--w-caption": "400",
+    "--lh-display": "1.06",
+    "--lh-title": "1.12",
+    "--lh-body": "1.36",
+    "--lh-caption": "1.35",
+    "--tracking-he": "0",
+    "--canvas-width": "1920px",
+    "--canvas-height": "1080px",
+    "--grid-columns": "12",
+    "--grid-margin": "96px",
+    "--grid-gutter": "24px",
+    "--grid-column-width": "122px",
+    "--dir": "rtl"
+  }
+}

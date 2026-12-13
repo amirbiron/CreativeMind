@@ -1,0 +1,58 @@
+{
+ "record": {
+  "id": "2026-12-13T08-27-10-300Z_judge_322ac93cb1_judge_a1",
+  "ts": "2026-12-13T08:27:13.719Z",
+  "role": "judge",
+  "arm": "322ac93cb1",
+  "phase": "judge",
+  "attempt": 1,
+  "model": "gpt-6.2-sol",
+  "request_model": "gpt-6.2-sol",
+  "ms": 3419,
+  "prompt_tokens": 1738,
+  "completion_tokens": 174,
+  "reasoning_tokens": 0,
+  "cached_tokens": 0,
+  "cache_write_tokens": 1735,
+  "cost_usd": 0.0060835,
+  "finish_reason": "stop",
+  "ok": true,
+  "error": null,
+  "file": "calls/2026-12-13T08-27-10-300Z_judge_322ac93cb1_judge_a1.json"
+ },
+ "request": {
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "medium",
+  "max_completion_tokens": 26500,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "input": [
+  {
+   "role": "system",
+   "content": "You are an independent senior art director. You evaluate one proposed visual direction for a Hebrew presentation (1920×1080, right-to-left), against the content it was made for. You did not write it, and you do not know how it was produced.\n\nClassify and score:\n- world: the visual world the direction lives in, exactly one of: printed-paper, industrial-technical, architecture-space, nature-organic, cinematic-light, digital-screen, geometric-abstract, modernist-graphic, craft-material, luxury-fashion, other.\n  printed-paper = paper documents and print: forms, ledgers, receipts, tickets, stamps, letterpress, stationery, newspapers and print editorial. industrial-technical = machines, engineering drawings, instruments, control systems. architecture-space = buildings, interiors, streets, signage and wayfinding. nature-organic = plants, landscape, natural forms. cinematic-light = film, light and shadow, night, theatrical contrast. digital-screen = interfaces, screens, data displays, code, signals. geometric-abstract = pure shapes and abstract compositions. modernist-graphic = Swiss/International typographic style, posters, strict grids as a graphic system. craft-material = handmade objects and non-paper materials (ceramics, textile, wood, metal). luxury-fashion = premium, fashion and luxury editorial.\n- motif: the recurring graphic motif, exactly one of: line-rule, cut-tear-perforation, stamp-mark-label, grid-structure, geometric-shape, texture-grain, light-glow-gradient, numbering-sequence, photographic-crop, other.\n- fit (1–5): how specifically the concept grows out of THIS content, audience and goal. 5 = clearly derived from this content and would not fit another deck; 3 = plausible but generic for the category; 1 = unrelated, or could be pasted onto any deck.\n- quality (1–5): would a demanding senior art director approve this as the basis for the deck? Consider a coherent palette with clear roles, a type pairing that suits Hebrew and the concept, a motif that is meaningful and usable on both quiet and peak slides, a specific signature move, imagery consistent with the concept, and readability on a projected slide. 5 = strong and distinctive; 3 = competent but ordinary; 1 = weak, incoherent or generic.\n\nJSON only:\n{ \"world\": string, \"world_label_en\": string (3–6 words), \"motif\": string, \"fit\": number, \"fit_he\": string (one Hebrew sentence), \"quality\": number, \"quality_he\": string (one Hebrew sentence) }"
+  },
+  {
+   "role": "user",
+   "content": "{\"content\":{\"deck_title\":\"ספר נהלים ותפעול ארגוני — מדריך מחייב לעובדים\",\"audience\":\"עובדים\",\"goal\":\"לימוד\",\"governing_thought\":\"עבודה אמינה מתחילה בשלושה הרגלים: שומרים מידע בערוצים מאושרים, מתעדים החלטות ופניות, ומערבים את הגורם הנכון בזמן.\",\"slides\":[{\"title\":\"כשנוהל לא ברור, מבקשים הבהרה בכתב לפני שפועלים.\",\"role\":\"opening\",\"focal\":\"בקשת ההבהרה בכתב\"},{\"title\":\"בקליטה מתחילים באבטחת החשבונות ומשלימים את הלומדות עד סוף השבוע השני.\",\"role\":\"evidence\",\"focal\":\"הפעלת 2FA\"},{\"title\":\"בדחוף פונים ישירות; החלטות מתעדים גם אם התקבלו בעל פה.\",\"role\":\"evidence\",\"focal\":\"בחירת ערוץ לפי מטרת הפנייה\"},{\"title\":\"מידע רגיש נשאר בסביבה מאושרת, ועל דיוג מדווחים מיד.\",\"role\":\"turn\",\"focal\":\"כפתור הדיווח על דיוג\"},{\"title\":\"כל פנייה מתחילה בכרטיס, ורמת הדחיפות קובעת את זמן התגובה.\",\"role\":\"proof\",\"focal\":\"15 דקות\"},{\"title\":\"בודקים תוצר לפני פרסום ומשאירים למי שממשיך מידע שאפשר לעבוד איתו.\",\"role\":\"recap\",\"focal\":\"משימה פתוחה שאפשר להמשיך\"},{\"title\":\"מתכננים חופשה מראש, מודיעים על מחלה בבוקר ומטלפנים מיד בחירום.\",\"role\":\"evidence\",\"focal\":\"שיחת החירום המיידית\"},{\"title\":\"מתרגלים את הפעולות שנצטרך לבצע בזמן אמת.\",\"role\":\"ask\",\"focal\":\"פתיחת כרטיס לתקלה\"}]},\"direction\":{\"name_he\":\"פס המסירה\",\"concept_he\":\"המדריך נראה כמו יומן תפעול: פס שנקרא מימין לשמאל נפתח בדיוק בנקודה שבה העובד צריך לבחור ערוץ, להשאיר תיעוד או לערב גורם נוסף.\",\"rationale_he\":\"נהלים קל יותר ללמוד כשמזהים את הרגע שבו צריך לפעול. החיתוך בפס נותן לרגע הזה צורה קבועה שהעובדים פוגשים בקליטה, בדיווח ובחפיפה. הוא גם מבדיל בין פעולות שקל לבלבל: שיחה דחופה אינה תיעוד החלטה, ותגובה ראשונית אינה פתרון.\",\"mood\":[\"grounded\",\"attentive\",\"decisive\"],\"references\":[\"Operational handover logs\",\"Wayfinding line diagrams\"],\"palette\":{\"background\":\"#F6F3EA\",\"surface\":\"#EAEFE7\",\"text\":\"#172923\",\"text_muted\":\"#4F625A\",\"accent\":\"#006B4F\"},\"type\":{\"display_font\":\"Heebo\",\"text_font\":\"IBM Plex Sans Hebrew\",\"scale\":{\"display\":96,\"title\":64,\"body\":36,\"caption\":24},\"weights\":{\"display\":800,\"title\":700,\"body\":400},\"line_height\":{\"display\":1.08,\"body\":1.36}},\"motif\":{\"description_he\":\"פס דק עם שני קצוות קטומים תוחם פתח אחד. בפתח מופיעה הפעולה הנדרשת או אבן הדרך שצריך לזהות; מה שקדם לה מופיע מימין, ואם יש צעד המשך, הוא מופיע משמאל.\",\"usage\":\"On quiet slides, use a short rail and frame the label with whitespace. On normal slides, extend the rail only as far as the adjacent steps require. At peaks, widen the opening around a display-scale value or action without changing the cut ends. Size the opening to its content, not to a fixed digit count. Never use the rail as a progress bar.\"},\"imagery\":{\"style_he\":\"בלי תצלומים ואיורים. את הדוגמאות מציגים כקטעי תיעוד: שורת הודעה, כרטיס פנייה או רשומת מסירה. מציגים רק את השדות שעוזרים להבין מה עושים עכשיו. את ההודעה המדומה מסמנים בבירור כהדגמה, בלי קישור או קובץ פעיל.\"},\"signature_move_he\":\"הפעולה החשובה תופסת את המקום שבו הפס נקטע. בשיא, ״15 דקות״ מרחיבות את הפתח, והכיתוב ״תגובה ראשונית לפנייה קריטית בלבד״ צמוד אליהן באותו מוקד, לא בהערת שוליים.\",\"composition_range\":[{\"idea\":\"Hold the rail at an open cut with no continuation on the left until a written clarification is shown.\",\"use_for\":\"Quiet openings and deliberate pauses before action.\"},{\"idea\":\"Spread ordered milestones from right to left on a single rail, naming each timing threshold in words rather than implying elapsed time through spacing.\",\"use_for\":\"Onboarding deadlines and time-based comparisons.\"},{\"idea\":\"Place two log fragments on opposite sides of the cut: the contact that gets an answer and the record that preserves it.\",\"use_for\":\"Communication evidence and handover recaps.\"},{\"idea\":\"Set a simulated notice in muted ink and give the cut the only accent label: the approved response.\",\"use_for\":\"Decision moments with one safe next action.\"},{\"idea\":\"Open the rail around an oversized value with its qualifier directly attached; leave downstream stages visible but subordinate.\",\"use_for\":\"Proof peaks where response time must not be confused with resolution time.\"},{\"idea\":\"Use one entry cut for the scenario, then place three separately checkable actions beyond it without implying a mandatory order.\",\"use_for\":\"Live practice and the closing ask.\"}]}}"
+  }
+ ],
+ "output": "{\n  \"world\": \"printed-paper\",\n  \"world_label_en\": \"Operational Handover Log\",\n  \"motif\": \"line-rule\",\n  \"fit\": 5,\n  \"fit_he\": \"הפס הקטוע הופך את שלושת הרגלי העבודה לנקודות החלטה שקל לזהות בזמן אמת: באיזה ערוץ לפעול, מה לתעד ואת מי לערב.\",\n  \"quality\": 5,\n  \"quality_he\": \"הפלטה המרוסנת, ההיררכיה הטיפוגרפית בעברית וקטעי התיעוד הממוקדים תומכים בקריאות בהקרנה, והפתח בפס עובד הן בשקף שקט והן בשיא שבו ״15 דקות״ והסייג שלהן נקראים יחד.\"\n}",
+ "usage": {
+  "prompt_tokens": 1738,
+  "completion_tokens": 174,
+  "total_tokens": 1912,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 1735,
+   "audio_tokens": 0
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 0,
+   "audio_tokens": 0,
+   "accepted_prediction_tokens": 0,
+   "rejected_prediction_tokens": 0
+  }
+ }
+}

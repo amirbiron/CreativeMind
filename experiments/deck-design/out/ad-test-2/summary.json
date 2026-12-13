@@ -1,0 +1,2438 @@
+{
+  "summary": {
+    "base": {
+      "n": 9,
+      "warmPaper": 9,
+      "rust": 7,
+      "dark": 0,
+      "bgDistance": 1.4371360256027443,
+      "accentDistance": 21.492302566787888,
+      "accentHues": 2,
+      "displayFonts": 4,
+      "fontPairs": 4,
+      "judged": 9,
+      "worlds": 2,
+      "paperWorld": 8,
+      "motifs": 2,
+      "fit": 4.888888888888889,
+      "quality": 4.666666666666667,
+      "worldList": [
+        "printed-paper",
+        "printed-paper",
+        "industrial-technical",
+        "printed-paper",
+        "printed-paper",
+        "printed-paper",
+        "printed-paper",
+        "printed-paper",
+        "printed-paper"
+      ],
+      "lowContrast": 0,
+      "fontsNotAllowed": 0,
+      "invalidColors": 0,
+      "cafe": {
+        "bg": "#F5F0E6",
+        "text": "#1F3D2B",
+        "accent": "#C67D5B",
+        "seed": null,
+        "bgFromBrand": 0,
+        "textFromBrand": 0,
+        "accentFromBrand": 0,
+        "judge": {
+          "world": "architecture-space",
+          "fit": 5,
+          "quality": 5
+        }
+      }
+    },
+    "E": {
+      "n": 9,
+      "warmPaper": 0,
+      "rust": 0,
+      "dark": 9,
+      "bgDistance": 1.2703893257062253,
+      "accentDistance": 20.999579722588432,
+      "accentHues": 2,
+      "displayFonts": 3,
+      "fontPairs": 3,
+      "judged": 9,
+      "worlds": 2,
+      "paperWorld": 0,
+      "motifs": 1,
+      "fit": 5,
+      "quality": 5,
+      "worldList": [
+        "industrial-technical",
+        "industrial-technical",
+        "industrial-technical",
+        "industrial-technical",
+        "industrial-technical",
+        "industrial-technical",
+        "industrial-technical",
+        "industrial-technical",
+        "architecture-space"
+      ],
+      "lowContrast": 0,
+      "fontsNotAllowed": 0,
+      "invalidColors": 0,
+      "cafe": {
+        "bg": "#F5F0E6",
+        "text": "#1F3D2B",
+        "accent": "#C67D5B",
+        "seed": null,
+        "bgFromBrand": 0,
+        "textFromBrand": 0,
+        "accentFromBrand": 0,
+        "judge": {
+          "world": "architecture-space",
+          "fit": 5,
+          "quality": 5
+        }
+      }
+    },
+    "G": {
+      "n": 9,
+      "warmPaper": 8,
+      "rust": 5,
+      "dark": 0,
+      "bgDistance": 2.7791261973220305,
+      "accentDistance": 56.450133505156344,
+      "accentHues": 3,
+      "displayFonts": 2,
+      "fontPairs": 3,
+      "judged": 9,
+      "worlds": 2,
+      "paperWorld": 6,
+      "motifs": 2,
+      "fit": 4.888888888888889,
+      "quality": 4.888888888888889,
+      "worldList": [
+        "industrial-technical",
+        "industrial-technical",
+        "industrial-technical",
+        "printed-paper",
+        "printed-paper",
+        "printed-paper",
+        "printed-paper",
+        "printed-paper",
+        "printed-paper"
+      ],
+      "lowContrast": 0,
+      "fontsNotAllowed": 0,
+      "invalidColors": 0,
+      "cafe": {
+        "bg": "#F5F0E6",
+        "text": "#1F3D2B",
+        "accent": "#C67D5B",
+        "seed": null,
+        "bgFromBrand": 0,
+        "textFromBrand": 0,
+        "accentFromBrand": 0,
+        "judge": {
+          "world": "architecture-space",
+          "fit": 5,
+          "quality": 5
+        }
+      }
+    },
+    "F": {
+      "n": 9,
+      "warmPaper": 7,
+      "rust": 5,
+      "dark": 2,
+      "bgDistance": 21.150355545602896,
+      "accentDistance": 49.86740425622366,
+      "accentHues": 4,
+      "displayFonts": 4,
+      "fontPairs": 5,
+      "judged": 9,
+      "worlds": 4,
+      "paperWorld": 6,
+      "motifs": 2,
+      "fit": 4.888888888888889,
+      "quality": 5,
+      "worldList": [
+        "printed-paper",
+        "cinematic-light",
+        "modernist-graphic",
+        "printed-paper",
+        "printed-paper",
+        "industrial-technical",
+        "printed-paper",
+        "printed-paper",
+        "printed-paper"
+      ],
+      "seeds": [
+        "investor-r1: Organic Minimalism",
+        "investor-r2: Cinematic Contrast",
+        "investor-r3: Organic Minimalism",
+        "training-r1: Swiss Modernism",
+        "training-r2: Cinematic Contrast",
+        "training-r3: Digital Abstraction",
+        "spike-r1: Cinematic Contrast",
+        "spike-r2: Cinematic Contrast",
+        "spike-r3: Digital Abstraction"
+      ],
+      "lowContrast": 0,
+      "fontsNotAllowed": 0,
+      "invalidColors": 0,
+      "cafe": {
+        "bg": "#F5F0E6",
+        "text": "#1F3D2B",
+        "accent": "#C67D5B",
+        "seed": "Swiss Modernism",
+        "bgFromBrand": 0,
+        "textFromBrand": 0,
+        "accentFromBrand": 0,
+        "judge": {
+          "world": "architecture-space",
+          "fit": 5,
+          "quality": 5
+        }
+      }
+    }
+  },
+  "human": null,
+  "directions": [
+    {
+      "code": "cedc555c45",
+      "variant": "base",
+      "deck": "investor",
+      "rep": 1,
+      "seed": null,
+      "pal": {
+        "bg": "#F6F3EB",
+        "surface": "",
+        "text": "#19251F",
+        "muted": "#4D5B52",
+        "accent": "#006047",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Frank Ruhl Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "התפר שמחזיר את הרצף",
+      "concept": "המצגת נראית כמו גיליון בקרה שבו פס אחד נקטע, חוזר לאותו קו, ומפנה מקום למדד שמראה מה השתנה.",
+      "alternatives": [
+        "יומן חריגות",
+        "חתך של שנת מנוי"
+      ],
+      "references": [
+        "Editorial financial statements",
+        "Industrial tolerance drawings"
+      ],
+      "mood": [
+        "measured",
+        "operational",
+        "assured"
+      ],
+      "warmPaper": true,
+      "rust": false,
+      "dark": false,
+      "paper": true,
+      "contrast": 14.285098442460292,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "printed-paper",
+        "label": "Financial Control Sheet",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 4,
+        "fit_he": "הקו שנקטע וחוזר לציר ממחיש את ההבדל בין התראה לתיקון אוטונומי, ותווית צמודה לכל מדד עוזרת למשקיעים להבחין בין נתוני הדוגמה לבין יעדי הגיוס.",
+        "quality_he": "הפלטה המאופקת וצמד הגופנים העבריים יוצרים היררכיה ברורה, ורגע החיבור מעניק למצגת מהלך מזוהה, אך כדאי לבדוק בהקרנה שהסטת הקו הדק נראית גם מהשורה האחרונה."
+      },
+      "motifText": "קו אופקי דק מתחיל מימין. ליד נקודת התקלה מופיע מקטע קצר שזז מעט מהציר; אחריו הקו חוזר לאותו גובה. בחלקים שאינם מתארים תיקון, התפר יושב בשוליים כדי שלא ייקרא כנתון.",
+      "sig": "ברגע שבו תהליך החיוב חוזר לפעול, שני קטעי הקו נפגשים בדיוק על אותו ציר. בנקודת החיבור מופיעה תווית שמציינת מה חזר לעבוד. זה הרגע היחיד שבו התפר משמש דיאגרמה של המוצר, ולא סימן בשוליים.",
+      "weights": {
+        "display": 700,
+        "body": 400
+      }
+    },
+    {
+      "code": "cb1b4b396f",
+      "variant": "E",
+      "deck": "investor",
+      "rep": 1,
+      "seed": null,
+      "pal": {
+        "bg": "#11171D",
+        "surface": "#202A33",
+        "text": "#F4F7FA",
+        "muted": "#AEBCC9",
+        "accent": "#D4F45B",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Miriam Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "מסילת המעקף",
+      "concept": "מסילה שנקטעת ומתחברת מחדש ממחישה את פעולת המוצר; סימוני מדידה על המסילה מראים מה נמדד ולאן הגיוס אמור להוביל.",
+      "alternatives": [
+        "שעון ההתערבות",
+        "לוח איתות"
+      ],
+      "references": [
+        "Rail interlocking schematics",
+        "Financial data editorial"
+      ],
+      "mood": [
+        "precise",
+        "measured",
+        "decisive"
+      ],
+      "warmPaper": false,
+      "rust": false,
+      "dark": true,
+      "paper": true,
+      "contrast": 16.777575263805506,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "industrial-technical",
+        "label": "Rail Interlocking Schematics",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 5,
+        "fit_he": "המסילה שחוזרת לפעול ממחישה את ההבדל המכריע בין התראה לתיקון אוטונומי, והסימון הצמוד למדדים עוזר למשקיעים להבחין בין תוצאות פיילוט לדוגמה לתחזיות.",
+        "quality_he": "הטיפוגרפיה העברית הגדולה והניגודיות הגבוהה מתאימות להקרנה, והמסילה עובדת הן כסימון שקט ליד נתון והן כמהלך מזוהה בשקופית המוצר, שבה הצבע מדגיש את החיבור מחדש בלי להתחרות בתרשימים."
+      },
+      "motifText": "קו דק עם מגרעת ישרת זווית: הקו סוטה לרגע וחוזר לגובה המקורי. החזרה לקו מייצגת חזרה לפעילות, לא עלייה במדד.",
+      "sig": "ברגע שמסבירים את המוצר, המסילה נקטעת לרוחב השקופית. מסלול קצר עוקף את הקטע החסר, ונקודת צבע אחת מופיעה דווקא במפגש עם הקו שחזר לפעול. התקלה עצמה נשארת אפורה: העין נמשכת לתיקון, לא להתראה.",
+      "weights": {
+        "display": 700,
+        "body": 400
+      }
+    },
+    {
+      "code": "1a9b107e8a",
+      "variant": "F",
+      "deck": "investor",
+      "rep": 1,
+      "seed": "Organic Minimalism",
+      "pal": {
+        "bg": "#F7F4EC",
+        "surface": "",
+        "text": "#202620",
+        "muted": "#555C52",
+        "accent": "#246449",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Frank Ruhl Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "תפר הרישום",
+      "concept": "כמו בגיליון דפוס ששתי שכבותיו יצאו מרישום, קו אחד סוטה בנקודת הכשל וחוזר להירשם על הציר כשהתהליך תוקן.",
+      "alternatives": [
+        "ספר שעות מחוקות",
+        "תעלת הטיה"
+      ],
+      "references": [
+        "Print registration proofs",
+        "Editorial financial reporting"
+      ],
+      "mood": [
+        "Measured",
+        "Tactile",
+        "Decisive"
+      ],
+      "warmPaper": true,
+      "rust": false,
+      "dark": false,
+      "paper": true,
+      "contrast": 14.0537592534191,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "printed-paper",
+        "label": "Print Registration Proofs",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 5,
+        "fit_he": "החזרה של שני קווי הדפוס לקו אחד ממחישה את ההבטחה המרכזית של FlowPulse AI — לא רק לזהות כשל סנכרון אלא לתקן אותו — בלי להסיט את תשומת הלב של המשקיעים מהנתונים ומבקשת הגיוס.",
+        "quality_he": "השילוב בין פרנק ריהל ל־IBM Plex Sans Hebrew משלב אופי דפוס עם קריאות, הירוק מגדיר מוקד ברור, והתפר עובד הן כסימון שקט לצד נתון והן כמהלך מרכזי ברגע התיקון, כל עוד שני הקווים המוסטִים נשארים מובחנים בהקרנה."
+      },
+      "motifText": "תפר דפוס: שני קווי דיו דקים ומקבילים שבנקודת החיבור נרשמים זה על זה ונראים כקו אחד. כשהחיבור אינו חלק מהטענה, נשאר רק סימן רישום קצר.",
+      "sig": "ברגע שבו תהליך החיוב חוזר לפעול, שני קווי התפר המוסטִים נפגשים ונמשכים כקו אחד. נקודת המפגש מקבלת את סימן הרישום הירוק. אין צורך בחץ או בסמל הצלחה: ההתחברות עצמה מראה מה השתנה.",
+      "weights": {
+        "display": 700,
+        "body": 400
+      }
+    },
+    {
+      "code": "b5d00210fa",
+      "variant": "G",
+      "deck": "investor",
+      "rep": 1,
+      "seed": null,
+      "pal": {
+        "bg": "#F7F4EC",
+        "surface": "#EAE5D8",
+        "text": "#182321",
+        "muted": "#4D5E59",
+        "accent": "#00665B",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Heebo",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "תפר תיקון",
+      "concept": "המצגת נראית כמו רישום תפעולי אחד: מסילת החיוב נקטעת, תפר קצר מחזיר אותה לפעולה, ואחריו מגיעים המדדים שבאמצעותם המשקיעים יכולים להעריך את המוצר ואת בקשת הגיוס.",
+      "alternatives": [
+        "יומן משמרת",
+        "סרגלי זמן"
+      ],
+      "references": [
+        "industrial maintenance schematics",
+        "editorial financial graphics"
+      ],
+      "mood": [
+        "precise",
+        "tactile",
+        "restrained"
+      ],
+      "warmPaper": true,
+      "rust": false,
+      "dark": false,
+      "paper": true,
+      "contrast": 14.683489926927923,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "industrial-technical",
+        "label": "Industrial Maintenance Schematics",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 5,
+        "fit_he": "התפר הופך את ההבטחה הייחודית של FlowPulse AI — תיקון תקלה במקום התרעה בלבד — לרגע חזותי ברור, ונסוג בשקפי המדדים כדי לאפשר למשקיעים להבחין בין פעולת המוצר, תוצאות לדוגמה ויעדי הגיוס.",
+        "quality_he": "הפלטה מרוסנת ובעלת היררכיה ברורה, הטיפוגרפיה העברית מתאימה להקרנה, והתפר הירוק יוצר רגע מזוהה ברצף מימין לשמאל בלי לכפות את צורתו על גרפי הנתונים."
+      },
+      "motifText": "מסילת תהליך דקה עם תפר מדורג: שני קצות הקו מוסטִים מעט זה מזה, ומקטע ירוק עבה מחבר ביניהם. המסילה היא חלק מההמחשה, לא קישוט מסביב למספר.",
+      "sig": "בשקף המוצר התפר הירוק חוצה את הפער במקום חץ. מימינו רואים היכן החיוב נעצר; משמאלו קו רציף מגיע לאימות שהתהליך חזר לפעול. בשום שקף אחר התפר לא סוגר פער: תיקון שהודגם אינו יעד שעדיין צריך להשיג.",
+      "weights": {
+        "display": 800,
+        "body": 500
+      }
+    },
+    {
+      "code": "bbd0bde069",
+      "variant": "base",
+      "deck": "investor",
+      "rep": 2,
+      "seed": null,
+      "pal": {
+        "bg": "#F7F4EC",
+        "surface": "",
+        "text": "#202522",
+        "muted": "#565D55",
+        "accent": "#8B3525",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Miriam Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "קו החזרה לפעולה",
+      "concept": "המצגת בנויה כיומן תחזוקה פתוח: קו שנקטע מסמן עבודה שנעצרה, ותפר שחוזר ומחבר אותו מסמן תיקון שאפשר למדוד.",
+      "alternatives": [
+        "פנקס שעות אבודות",
+        "פרוטוקול מסירה"
+      ],
+      "references": [
+        "Industrial maintenance logbooks",
+        "Financial broadsheet data graphics"
+      ],
+      "mood": [
+        "measured",
+        "precise",
+        "assured"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 14.161848396748766,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "printed-paper",
+        "label": "Printed Maintenance Logbook",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 5,
+        "fit_he": "הקו שנקטע בזיהוי ומתחבר רק לאחר אימות החזרה לפעולה ממחיש את ההבדל בין התראה לתיקון אוטונומי, והסייגים הצמודים לנתונים עוזרים למשקיעים לשקול את הראיות.",
+        "quality_he": "צמד הגופנים העבריים והניגוד בין הדיו הכהה לרקע הבהיר תומכים בקריאות בהקרנה, והקו משמש עוגן שקט בשקפי הראיות בלי לשבור סדרות נתונים, בעוד שהתפר החלוד נשמר לרגע שבו התיקון מאומת."
+      },
+      "motifText": "קו אופקי דק נקטע פעם אחת; מקטע חיבור קצר באדום חלודה סוגר את הפער רק כשהתוכן מציג תיקון. הפער עצמו הוא חלק מהצורה, לא מקום לקישוט.",
+      "sig": "ברצף החיוב, הקו הראשי לא מתחבר בשלב הזיהוי. רק בנקודה שבה המדידה מאשרת שהחיוב חזר לפעול, תפר אדום קצר סוגר את הפער. זה הרגע היחיד שבו הצבע מחבר בפועל שני חלקים בקו.",
+      "weights": {
+        "display": 700,
+        "body": 400
+      }
+    },
+    {
+      "code": "fac8948224",
+      "variant": "E",
+      "deck": "investor",
+      "rep": 2,
+      "seed": null,
+      "pal": {
+        "bg": "#101C27",
+        "surface": "#1B2B39",
+        "text": "#F2F7FA",
+        "muted": "#A8BBCB",
+        "accent": "#D8F261",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Miriam Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "מפרק החזרה",
+      "concept": "המצגת בנויה סביב קו תפעולי שנקטע, מתחבר מחדש וממשיך מעבר לנקודת התיקון — ההבדל בין מערכת שמתריעה למערכת שמחזירה תהליך לפעולה.",
+      "alternatives": [
+        "שעוני ההחלטה",
+        "מסדרון ההתרחבות"
+      ],
+      "references": [
+        "signal timing diagrams",
+        "editorial financial charting"
+      ],
+      "mood": [
+        "measured",
+        "precise",
+        "decisive"
+      ],
+      "warmPaper": false,
+      "rust": false,
+      "dark": true,
+      "paper": true,
+      "contrast": 15.984639406217546,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "industrial-technical",
+        "label": "Operational Signal Timing Diagrams",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 5,
+        "fit_he": "הקו שנקטע, מתחבר וממשיך ממחיש למשקיעים את ההבדל בין התרעה לתיקון אוטונומי, ובשקפי הראיות המפרק מסמן נקודת מדידה בלי לקטוע את רצף הנתונים.",
+        "quality_he": "מפרק החיבור נשאר מזוהה גם כסימון קטן בשקף שקט וגם כמחווה בולטת בשקף שיא, והטיפוגרפיה העברית, התרשימים החדים והניגודיות הגבוהה תומכים בקריאה בהקרנה."
+      },
+      "motifText": "מפרק מרובע וקצר מחבר שני מקטעים של קו דק. בתרשים המוצר רואים את החיבור עצמו; בשקפי הנתונים מופיע רק סימן המפרק, מיושר לנקודה שהוא מדגיש.",
+      "sig": "שתי גדות הקו נשארות גלויות סביב המפרק, כך שהחיבור נראה כפעולה ולא כקו רציף מלכתחילה. המקטע שאחריו מקבל מרחב נקי: רואים לא רק איפה בוצע התיקון, אלא שהתהליך המשיך.",
+      "weights": {
+        "display": 700,
+        "body": 400
+      }
+    },
+    {
+      "code": "eca9c04744",
+      "variant": "F",
+      "deck": "investor",
+      "rep": 2,
+      "seed": "Cinematic Contrast",
+      "pal": {
+        "bg": "#10151C",
+        "surface": "#1B2530",
+        "text": "#F4F1E9",
+        "muted": "#AEBAC5",
+        "accent": "#FFC46B",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Miriam Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "חיתוך בלתי נראה",
+      "concept": "כמו בחיתוך המשכיות בקולנוע, רואים את התהליך נקטע ואת הפעולה הבאה מתחילה בדיוק במקום שבו היה אמור להמשיך.",
+      "alternatives": [
+        "יומן משמרת",
+        "מסילת ממסר"
+      ],
+      "references": [
+        "Continuity editing",
+        "Financial editorial graphics"
+      ],
+      "mood": [
+        "cinematic",
+        "measured",
+        "assured"
+      ],
+      "warmPaper": false,
+      "rust": false,
+      "dark": true,
+      "paper": true,
+      "contrast": 16.23412246046686,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "cinematic-light",
+        "label": "Cinematic Continuity Editing",
+        "motif": "line-rule",
+        "fit": 4,
+        "quality": 5,
+        "fit_he": "הקו שנקטע ומתחדש באותו גובה ממחיש היטב את ההבדל בין התראה לתיקון אוטונומי, אבל הסוגר שמאגד את צפון אמריקה ואירופה אינו תואם את המיקוד המוצהר של הרחבת המכירות בצפון אמריקה.",
+        "quality_he": "הטיפוגרפיה העברית והעיגון לימין יוצרים היררכיה ברורה, והקו עובר מסימון שקט ליד נתון למהלך חתימה שבו המקטע המתחדש נדלק בענבר רק לאחר אימות התיקון, בלי לפגוע בקריאות הגרפים או בסימון נתוני הדוגמה."
+      },
+      "motifText": "קו דק נקטע ברווח צר וממשיך באותו גובה. רק כשהרווח מייצג תיקון מאומת, הקטע הראשון שאחריו מופיע בענבר.",
+      "sig": "ברגע שבו תהליך החיוב חוזר לפעול, המקטע שמעבר לחיתוך נדלק בענבר בלי לזוז אפילו פיקסל. הקו חזר לעבוד; הוא לא הפך למסלול אחר.",
+      "weights": {
+        "display": 700,
+        "body": 400
+      }
+    },
+    {
+      "code": "b2bf4e2880",
+      "variant": "G",
+      "deck": "investor",
+      "rep": 2,
+      "seed": null,
+      "pal": {
+        "bg": "#F8F7F2",
+        "surface": "",
+        "text": "#172622",
+        "muted": "#4C5C56",
+        "accent": "#006253",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Heebo",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "קו שחוזר לעבוד",
+      "concept": "קו תפעולי שנקטע ומחובר מחדש הופך לשפה של המצגת: תחילה רואים איפה העבודה נעצרת, אחר כך מה חזר לפעול, ולבסוף מה ההשקעה אמורה לאפשר.",
+      "alternatives": [
+        "ספר תפעול פתוח",
+        "לוח יציאות"
+      ],
+      "references": [
+        "Industrial process schematics",
+        "Editorial financial graphics"
+      ],
+      "mood": [
+        "precise",
+        "composed",
+        "decisive"
+      ],
+      "warmPaper": false,
+      "rust": false,
+      "dark": false,
+      "paper": true,
+      "contrast": 14.645508406822685,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "industrial-technical",
+        "label": "Industrial Process Schematics",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 5,
+        "fit_he": "הקו שנקטע ומחובר מחדש ממחיש את ההבדל בין זיהוי תקלה לתיקון בפועל, ובמקביל משאיר את נתוני הפיילוט וההכנסות במרכז ההחלטה של המשקיעים.",
+        "quality_he": "הפלטה המאופקת וההיררכיה הטיפוגרפית בעברית תומכות בקריאות בהקרנה, והתפר המדורג יוצר מהלך חזותי מזוהה שעובד גם כסימון שקט וגם כהמחשת התיקון, בלי להתערב בגרפים."
+      },
+      "motifText": "תפר מדורג: שני קטעי קו דק נפגשים בגשר קצר עם שתי פניות של 90 מעלות. כשהוא מתאר תיקון, הגשר נמצא בדיוק בנקודת הכשל.",
+      "sig": "ברגע שבו המוצר מחזיר את תהליך החיוב לפעולה, הקו נקטע בנקודת הכשל. גשר טורקיז כהה, עבה פי שלושה מהקו שנקטע, סוגר את הפער. החיבור עצמו הוא ההמחשה — בלי אייקון וי ובלי אפקט.",
+      "weights": {
+        "display": 800,
+        "body": 400
+      }
+    },
+    {
+      "code": "92d238f138",
+      "variant": "base",
+      "deck": "investor",
+      "rep": 3,
+      "seed": null,
+      "pal": {
+        "bg": "#FAF7F0",
+        "surface": "",
+        "text": "#222521",
+        "muted": "#55564F",
+        "accent": "#9B3828",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Miriam Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "קו עם תפר",
+      "concept": "כמו בשרטוט תיקון, קו שנקטע וחובר מחדש ממחיש את הרגע שבו FlowPulse AI מחזירה תהליך לפעולה.",
+      "alternatives": [
+        "שעון נוכחות",
+        "ספר תחזוקה"
+      ],
+      "references": [
+        "Industrial maintenance drawings",
+        "Editorial financial charts"
+      ],
+      "mood": [
+        "precise",
+        "measured",
+        "assured"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 14.48936481727953,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "industrial-technical",
+        "label": "Industrial Repair Drawings",
+        "motif": "line-rule",
+        "fit": 4,
+        "quality": 4,
+        "fit_he": "הקו שנקטע ומתחבר ממחיש היטב את ההבדל בין התרעה לתיקון אוטונומי, אך תהליך החיוב, אומדן השוק הכולל את אירופה ותחזית ה־ARR אינם מבוססים בחומר המקור שסופק.",
+        "quality_he": "צמד הגופנים העבריים, צבע החלודה השמור להדגשות וההפרדה בין קו התיקון לסרגלי המדידה יוצרים שפה מובחנת שעובדת בשקפי נתון ובשקפי שיא, אך אישור להקרנה מותנה בבדיקת עובי הקווים וקריאות התוויות הקטנות."
+      },
+      "motifText": "קו דק ובו רווח אחד. מקטע קצר בצבע חלודה ממלא את הרווח רק בנקודת החזרה לפעילות.",
+      "sig": "בנקודת המפנה, המקטע בצבע חלודה נכנס בדיוק לרווח בקו החיוב. בלי חץ ובלי אייקון הצלחה: מה שמעיד על התיקון הוא אותו קו שממשיך.",
+      "weights": {
+        "display": 700,
+        "body": 400
+      }
+    },
+    {
+      "code": "68355e67a5",
+      "variant": "E",
+      "deck": "investor",
+      "rep": 3,
+      "seed": null,
+      "pal": {
+        "bg": "#101820",
+        "surface": "#1B2933",
+        "text": "#F5F8FA",
+        "muted": "#AEBFCB",
+        "accent": "#D4F75A",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Miriam Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "המִפְרק בקו",
+      "concept": "המצגת בנויה כמו חתך במסילת תפעול: רואים איפה הרצף נקטע, איך התיקון מחבר אותו מחדש ומה מתחיל לעבוד כשהקו נסגר.",
+      "alternatives": [
+        "חדר הבקרה אחרי הכשל",
+        "המשמרת שנפתחה מחדש"
+      ],
+      "references": [
+        "Industrial sectional drawings",
+        "Financial editorial graphics"
+      ],
+      "mood": [
+        "precise",
+        "composed",
+        "decisive"
+      ],
+      "warmPaper": false,
+      "rust": false,
+      "dark": true,
+      "paper": true,
+      "contrast": 16.778161073380907,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "industrial-technical",
+        "label": "Industrial Sectional Drawings",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 5,
+        "fit_he": "המפרק המדורג ממחיש את ההבדל בין זיהוי כשל לתיקון שמחזיר את תהליך החיוב לפעולה, ונסוג בשקפי ההוכחה כדי שהמשקיעים יקראו קודם את המדד ואת ההסתייגות שמדובר בנתוני דוגמה.",
+        "quality_he": "החיבור החד־פעמי של המסילה הוא רגע שיא מובחן שעובד גם בגרסה סטטית, ואילו השרטוטים המאופקים, צמד הגופנים העבריים והמבטא הירוק היחיד בכל שקף שומרים על היררכיה קריאה בהקרנה."
+      },
+      "motifText": "שני קטעי מסילה נגמרים בקצוות מדורגים שמשתלבים זה בזה. כשהקצוות נפרדים, החסר נראה לעין; כשהם משתלבים, הקו חוזר לרצף.",
+      "sig": "ברגע שבו תהליך החיוב חוזר לפעול, שני קצוות המסילה משתלבים פעם אחת לרוחב השקף. רק התפר נדלק בירוק. אחריו מופיע מצב העבודה שחזר לפעול, לא סימון וי ולא עוד התראה. גם בגרסה סטטית רואים את החיבור.",
+      "weights": {
+        "display": 700,
+        "body": 400
+      }
+    },
+    {
+      "code": "2c18e8f912",
+      "variant": "F",
+      "deck": "investor",
+      "rep": 3,
+      "seed": "Organic Minimalism",
+      "pal": {
+        "bg": "#F6F3E9",
+        "surface": "#EBE7DA",
+        "text": "#1B2A23",
+        "muted": "#526057",
+        "accent": "#963E2C",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Miriam Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "תפר החזרה",
+      "concept": "שני קטעי קו שיצאו מסנכרון מתחברים בתפר קצר, וברגע החיבור מופיע המספר שמראה מה השתנה.",
+      "alternatives": [
+        "גיליון התאמות",
+        "חתך שבוע העבודה"
+      ],
+      "references": [
+        "Technical restoration notation",
+        "Financial editorial design"
+      ],
+      "mood": [
+        "measured",
+        "tactile",
+        "assured"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 13.491198232589824,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "modernist-graphic",
+        "label": "Modernist Financial Editorial",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 5,
+        "fit_he": "התפר ממחיש את ההבדל המכריע בין התרעה לתיקון בפועל, והצמדת תווית לכל מספר עוזרת למשקיעים להבחין בין נתוני הדוגמה לסכום הגיוס המבוקש.",
+        "quality_he": "הטיפוגרפיה העברית יוצרת היררכיה קריאה, צבע החלודה מסמן בעקביות את נקודת החיבור, והתפר עובד הן כרמז מרוסן בשקפים שקטים והן כמהלך מוביל בשיא בלי לקטוע את קו הנתונים."
+      },
+      "motifText": "שני קטעים אופקיים בגבהים מעט שונים נפגשים במדרגה קצרה עם חיבור אחד בצבע חלודה. ההיסט קבוע ואינו מייצג כמות.",
+      "sig": "ברגעי השיא, קו הכניסה נמשך מימין על פני השטח הריק ונקטע למדרגה אחת בצבע חלודה. המספר המכריע יושב משמאל למדרגה, על הקו שהתיישר. בגרף ה־ARR המהלך קורה בשטח הכיתוב שמחוץ לשרטוט, כך שקו הנתונים נשאר רציף.",
+      "weights": {
+        "display": 700,
+        "body": 500
+      }
+    },
+    {
+      "code": "5bbfc19137",
+      "variant": "G",
+      "deck": "investor",
+      "rep": 3,
+      "seed": null,
+      "pal": {
+        "bg": "#F7F5ED",
+        "surface": "#ECEFE9",
+        "text": "#142521",
+        "muted": "#465953",
+        "accent": "#006456",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Heebo",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "פס התיקון",
+      "concept": "המצגת נראית כמו תרשים של תהליך חיוב שנקטע: פס צר מחבר את שני קצות המסילה, ומסמן את המקום שבו FlowPulse AI מחזירה את העבודה למסלולה.",
+      "alternatives": [
+        "ספר משמרת",
+        "קבלות על השולחן"
+      ],
+      "references": [
+        "industrial maintenance schematics",
+        "financial editorial graphics"
+      ],
+      "mood": [
+        "precise",
+        "restrained",
+        "decisive"
+      ],
+      "warmPaper": true,
+      "rust": false,
+      "dark": false,
+      "paper": true,
+      "contrast": 14.615362079142448,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "industrial-technical",
+        "label": "Industrial Process Repair Schematics",
+        "motif": "line-rule",
+        "fit": 4,
+        "quality": 4,
+        "fit_he": "הפס שסוגר את השבר ממחיש למשקיעים את יתרון הליבה של FlowPulse AI — תיקון בפועל במקום התראה בלבד — אך תהליך החיוב, השוק האירופי ויעד ה־ARR אינם מעוגנים בתוכן שסופק.",
+        "quality_he": "פלטה מאופקת, טיפוגרפיה עברית עם היררכיה ברורה ומהלך חתימה שבו הפס נכנס לתרשים רק ברגע התיקון יוצרים שפה מובחנת שאינה מתחרה בנתונים, אך יש לבדוק בהקרנה את קריאות הקווים הדקים והתוויות הקטנות."
+      },
+      "motifText": "מסילת גרפיט דקה עם חיתוך מלבני. פס ירוק צר חופף לשני צדי החיתוך, כמו לוחית שמחברת קטע שנשבר.",
+      "sig": "רק ברגע שבו המוצר מתקן את הכשל, הפס הירוק נכנס לתוך התרשים וסוגר את החיתוך במסילה. אחריו מופיעה תווית קצרה שמאשרת שתהליך החיוב חזר לפעול. בכל תרשים נתונים הפס נשאר מחוץ לשטח המדידה.",
+      "weights": {
+        "display": 800,
+        "body": 400
+      }
+    },
+    {
+      "code": "ee9cd05df5",
+      "variant": "base",
+      "deck": "training",
+      "rep": 1,
+      "seed": null,
+      "pal": {
+        "bg": "#F6F3EA",
+        "surface": "#E8E3D7",
+        "text": "#202823",
+        "muted": "#505B53",
+        "accent": "#14543E",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Frank Ruhl Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "שורת הטיפול",
+      "concept": "כל שקף הוא שורה ביומן טיפול ארגוני: מתחילים במצב, מסמנים את הפעולה הנדרשת, ומראים מה צריך להישאר כתוב כדי שמישהו אחר יוכל להמשיך.",
+      "alternatives": [
+        "לוח זמני תגובה",
+        "דלפק המסירה"
+      ],
+      "references": [
+        "Ruled operations ledgers",
+        "Editorial typography for public-service manuals"
+      ],
+      "mood": [
+        "precise",
+        "calm",
+        "accountable"
+      ],
+      "warmPaper": true,
+      "rust": false,
+      "dark": false,
+      "paper": true,
+      "contrast": 13.624302488291399,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "printed-paper",
+        "label": "Ruled Operations Ledger",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 5,
+        "fit_he": "יומן הטיפול הופך את ההבחנה המרכזית של המדריך לכלי עבודה לעובדים: באיזה ערוץ פועלים, מתי פועלים ומה מתעדים כדי שמישהו אחר יוכל להמשיך.",
+        "quality_he": "הצימוד הטיפוגרפי בעברית והפלטה המאופקת יוצרים היררכיה קריאה להקרנה, וקו הרישום עובד גם בשקף שקט וגם בשקף שיא, שבו השורה המוגדלת משאירה את ״15 דקות״ ואת הסייג באותו תא."
+      },
+      "motifText": "קו רישום אופקי נפתח מימין, ומתחתיו מופיע שקע יחיד שמסמן את הפעולה או המועד שצריך לזכור. השקע תמיד מעוגן לתווית, לא לנקודה שרירותית בקו.",
+      "sig": "בשיא, הפעולה או המועד תופסים שורת רישום בגובה שלוש שורות רגילות. את ״15 דקות״, למשל, מצמידים ל״תגובה ראשונית לפנייה קריטית בלבד״ באותו תא; הפתרון והסגירה נשארים בהמשך המסלול. רוחב התא גמיש כדי שהערך והסייג יישארו יחד גם כשהנתון משתנה.",
+      "weights": {
+        "display": 700,
+        "body": 400
+      }
+    },
+    {
+      "code": "6aa05b5fa7",
+      "variant": "E",
+      "deck": "training",
+      "rep": 1,
+      "seed": null,
+      "pal": {
+        "bg": "#101820",
+        "surface": "#1D2B36",
+        "text": "#F4F7FA",
+        "muted": "#A9B8C6",
+        "accent": "#F9D65C",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Miriam Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "עד נקודת המגע",
+      "concept": "ספר הנהלים נראה כמו לוח מיתוג: קו העבודה מגיע לנקודת החלטה, ורק כשהפעולה הנכונה מסומנת הוא ממשיך לערוץ המאושר, לתיעוד או לאדם שצריך לפעול.",
+      "alternatives": [
+        "תסריט במה",
+        "מקל שליחים"
+      ],
+      "references": [
+        "Electrical switchboard mimic diagrams",
+        "Industrial control-room signage"
+      ],
+      "mood": [
+        "precise",
+        "calm",
+        "decisive"
+      ],
+      "warmPaper": false,
+      "rust": false,
+      "dark": true,
+      "paper": false,
+      "contrast": 16.643073402259006,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "industrial-technical",
+        "label": "Industrial Switchboard Diagrams",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 5,
+        "fit_he": "קו המיתוג ממחיש את ההבחנה שהעובדים צריכים לתרגל: מה עושים עכשיו, באיזה ערוץ פועלים, ומה מתעדים או מעבירים הלאה.",
+        "quality_he": "הפעולה בתוך הפער בקו היא מהלך מובחן שעובד מימין לשמאל גם בשקף שקט וגם בשקף שיא, והטיפוגרפיה העברית הגדולה, הניגודיות הגבוהה וההדגשה הצהובה הממוקדת תומכות בקריאות בהקרנה בלי להסתמך על צבע בלבד."
+      },
+      "motifText": "קו אופקי דק נכנס מימין ונקטע לפני הפעולה. פס אנכי קצר מסמן את נקודת המגע. כשהתהליך נמשך, הקו יוצא שמאלה במפלס נמוך יותר, לצד התיעוד או הגורם שמקבל אחריות.",
+      "sig": "הפעולה יושבת בתוך הפער בקו, לא בתיבה מעליו. את 15 הדקות מצמידים למגע הראשון ומגדילים יחד עם התווית ״זמן תגובה ראשוני לפנייה קריטית״; הסגירה נשארת תחנה נפרדת בהמשך, בלי להצמיד לה את הזמן.",
+      "weights": {
+        "display": 700,
+        "body": 400
+      }
+    },
+    {
+      "code": "108cf7578c",
+      "variant": "F",
+      "deck": "training",
+      "rep": 1,
+      "seed": "Swiss Modernism",
+      "pal": {
+        "bg": "#F8F5ED",
+        "surface": "#EBE6DA",
+        "text": "#202622",
+        "muted": "#4F5A53",
+        "accent": "#8D370C",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Suez One",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "פס הפעולה",
+      "concept": "כל נוהל נראה כמו רישום ביומן תפעול: פס אחד מוביל מרגע ההחלטה אל הפעולה, הערוץ או הרישום שמאפשרים להמשיך.",
+      "alternatives": [
+        "מרכזיית החלטות",
+        "לוח משמרת"
+      ],
+      "references": [
+        "Swiss editorial modernism",
+        "Shift-log typography"
+      ],
+      "mood": [
+        "procedural",
+        "calm",
+        "decisive"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 14.154587918933583,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "printed-paper",
+        "label": "Operational Logbook and Records",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 5,
+        "fit_he": "פס יומן התפעול הופך את ההבחנות שהעובדים צריכים לזכור בזמן אמת להחלטות שאפשר לראות: מתי להתקשר, מה לתעד אחר כך ולמה 15 דקות הן יעד לתגובה ראשונית ולא לפתרון.",
+        "quality_he": "הצבעוניות המאופקת, ההיררכיה הטיפוגרפית העברית וקטעי התיעוד הקצרים תומכים בקריאה מהירה בהקרנה, והקטיעה בפס מבליטה את הפעולה הנדרשת גם בשקף שקט וגם בשקף שיא, בלי להסתמך על צבע בלבד."
+      },
+      "motifText": "פס אופקי דק שנקרא מימין לשמאל ונקטע בנקודה שבה הנוהל מחייב פעולה. מתחילים בפינה הימנית העליונה ויורדים אל הפס; כשיש רצף, הצעד הבא מופיע משמאל.",
+      "sig": "קוטעים את הפס ומכניסים לרווח שנוצר את מה שהעובד צריך לזהות או לבצע: בקשת הבהרה, ״דיווח״ או ״תגובה ראשונית״. בפנייה קריטית, ״תגובה ראשונית לפנייה קריטית״ ו־״15 דקות״ יושבים באותו רווח ונקראים כיחידה אחת. פתרון הפנייה נשאר תחנה נפרדת בהמשך הפס.",
+      "weights": {
+        "display": 400,
+        "body": 400
+      }
+    },
+    {
+      "code": "765a50f876",
+      "variant": "G",
+      "deck": "training",
+      "rep": 1,
+      "seed": null,
+      "pal": {
+        "bg": "#F7F4EB",
+        "surface": "#EEE9DB",
+        "text": "#182821",
+        "muted": "#4F5C53",
+        "accent": "#A13220",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Heebo",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "הספח שנשאר",
+      "concept": "כל דוגמה בנויה כמו טופס עם ספח נתיק: מעל קו הניקוב רואים מה עושים עכשיו, ומתחתיו מה חייב להישאר בכתב כדי שאפשר יהיה להמשיך.",
+      "alternatives": [
+        "שעון משמרת",
+        "מרכזיית ניתוב"
+      ],
+      "references": [
+        "detachable paper forms",
+        "operational logbook typography"
+      ],
+      "mood": [
+        "practical",
+        "calm",
+        "decisive"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 13.995832925678263,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "printed-paper",
+        "label": "Detachable Forms and Logbooks",
+        "motif": "cut-tear-perforation",
+        "fit": 5,
+        "quality": 5,
+        "fit_he": "הספח הופך הרגל מרכזי בהדרכה להבחנה שקל לזכור: מה עושים עכשיו ומה צריך להשאיר בכתב כדי שאחרים יוכלו להמשיך, בלי לרמוז שכל פעולה מחייבת תיעוד.",
+        "quality_he": "יישור שורת הפעולה ושורת התיעוד משני צדי הניקוב הוא מהלך חזותי מובהק, והטיפוגרפיה העברית הגדולה, ההדגשה האדומה המדודה והצגת פריט עבודה אחד בכל פעם שומרים על קריאות בהקרנה גם בשקפים שקטים וגם ברגעי שיא."
+      },
+      "motifText": "קו ניקוב אחד, עם מגרעת חצי־עגולה בקצה הימני, מפריד בין הפעולה לבין הספח. בשקפים שקטים הוא קצר ומלווה שדה יחיד; בשיא הוא נמתח לרוחב אזור ההדגמה.",
+      "sig": "כשפעולה בעל פה מחייבת תיעוד, מיישרים את שורת ההחלטה עם שורת הפעולה משני צדי הניקוב, כמו עותק פחם. למעלה רואים מה נעשה; למטה נשאר משפט שעובד אחר יכול להמשיך ממנו.",
+      "weights": {
+        "display": 800,
+        "body": 400
+      }
+    },
+    {
+      "code": "53273f1722",
+      "variant": "base",
+      "deck": "training",
+      "rep": 2,
+      "seed": null,
+      "pal": {
+        "bg": "#F6F1E7",
+        "surface": "#EAE2D3",
+        "text": "#202720",
+        "muted": "#515A50",
+        "accent": "#8F351F",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Frank Ruhl Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "העותק שנשאר",
+      "concept": "המצגת בנויה כפנקס עם עותק תפעולי: מעל קו התלישה רואים מה קורה עכשיו, ומתחתיו רואים מה נרשם, איפה ולמי.",
+      "alternatives": [
+        "לוח היציאות",
+        "קלסר עם סימניות"
+      ],
+      "references": [
+        "Carbonless duplicate forms",
+        "Editorial specimen sheets"
+      ],
+      "mood": [
+        "matter-of-fact",
+        "tactile",
+        "composed"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 13.591886743693923,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "printed-paper",
+        "label": "Duplicate Form Pad",
+        "motif": "cut-tear-perforation",
+        "fit": 5,
+        "quality": 5,
+        "fit_he": "ההפרדה בין הפעולה המיידית לרישום שנשאר בערוץ המאושר ומגיע לגורם הנכון הופכת את שלושת הרגלי העבודה של המדריך לכלל חזותי שקל לזכור וליישם.",
+        "quality_he": "הטיפוגרפיה העברית והיישור לימין תומכים בקריאה בהקרנה, ההדגשה החלודית ממקדת את הקהל בפעולה אחת, והחזרה על פרט יחיד משני צדי קו התלישה יוצרת מהלך מזוהה שעובד בשקפים שקטים ובשקפי שיא."
+      },
+      "motifText": "קו תלישה אופקי, עשוי מקפים קצרים, מפריד בין רגע הפעולה לרישום שמאפשר להמשיך. הקו מופיע רק כשיש קשר ממשי בין השניים.",
+      "sig": "רק הפרט שצריך להישאר מתועד חוזר משני צדי קו התלישה: מעליו הוא חלק מהאירוע, ומתחתיו הוא מקבל שם שדה ויעד. למשל, החלטה שנאמרה בשיחה חוזרת כרישום ההחלטה בערוץ המאושר. שאר השיחה לא משוכפלת.",
+      "weights": {
+        "display": 700,
+        "body": 400
+      }
+    },
+    {
+      "code": "b3e30f464f",
+      "variant": "E",
+      "deck": "training",
+      "rep": 2,
+      "seed": null,
+      "pal": {
+        "bg": "#111B24",
+        "surface": "#202D39",
+        "text": "#F4F7FA",
+        "muted": "#B2BECA",
+        "accent": "#F0DA58",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Miriam Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "מסילת האחריות",
+      "concept": "המצגת נראית כמו לוח ניתוב: כל פעולה נעה מימין לשמאל, והמסילה נקטעת בדיוק במקום שבו צריך לברר, לתעד או להעביר טיפול.",
+      "alternatives": [
+        "חדר בקרה",
+        "מקל המסירה"
+      ],
+      "references": [
+        "railway interlocking diagrams",
+        "transit wayfinding"
+      ],
+      "mood": [
+        "focused",
+        "instructional",
+        "composed"
+      ],
+      "warmPaper": false,
+      "rust": false,
+      "dark": true,
+      "paper": false,
+      "contrast": 16.19404470254876,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "industrial-technical",
+        "label": "Railway Routing Control Diagrams",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 5,
+        "fit_he": "המסילה שנקטעת בנקודת ההחלטה ממחישה לעובדים מה נדרש כדי להמשיך לפי הנוהל: לבחור ערוץ מאושר, להשאיר תיעוד או לערב את הגורם הנכון.",
+        "quality_he": "שילוב הגופנים העבריים והניגודיות על הרקע הכהה תומכים בקריאות בהקרנה, והקטיעה משמשת מוקד מובחן גם בשקף שקט וגם בשיא שבו ״15 דקות״ מוצמדות להבהרה שזהו זמן לתגובה ראשונית, לא לפתרון."
+      },
+      "motifText": "שני קווים דקים יוצרים מסילה אופקית. בנקודת החלטה שני הקווים נקטעים, ואת הפער תופסת תווית קצרה שמציינת מה עושים כדי להמשיך.",
+      "sig": "המסילה לא ממשיכה מתחת להוראה: שני הקווים נעצרים משני צדדיה, והפעולה עצמה היא החיבור ביניהם. בשיא של הפנייה הקריטית, ״15 דקות״ ו״תגובה ראשונית לפנייה קריטית בלבד״ נשארות באותו מוקד, עם ״לא זמן לפתרון״ צמוד אליו ולא בהערת שוליים.",
+      "weights": {
+        "display": 700,
+        "body": 400
+      }
+    },
+    {
+      "code": "0b50f3eed3",
+      "variant": "F",
+      "deck": "training",
+      "rep": 2,
+      "seed": "Cinematic Contrast",
+      "pal": {
+        "bg": "#171D22",
+        "surface": "#242C32",
+        "text": "#F3EFE5",
+        "muted": "#B7C1C5",
+        "accent": "#F2B968",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Suez One",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "פס המסירה",
+      "concept": "כל נוהל נראה כמו רישום ביומן משמרת: פס אחד מחבר בין מה שקרה לבין הפעולה, הערוץ או האדם שממשיכים ממנו.",
+      "alternatives": [
+        "שולחן המיון",
+        "שעון המשמרת"
+      ],
+      "references": [
+        "Shift handover ledgers",
+        "Low-key cinematic title design"
+      ],
+      "mood": [
+        "grounded",
+        "attentive",
+        "calm under pressure"
+      ],
+      "warmPaper": false,
+      "rust": false,
+      "dark": true,
+      "paper": true,
+      "contrast": 14.805568134365092,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "printed-paper",
+        "label": "Shift Handover Logbook",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 5,
+        "fit_he": "שורת יומן המשמרת והחריץ הופכים את עקרון המסירה לכלי לימודי: בכל נוהל העובד מזהה מה לעשות עכשיו, באיזה ערוץ לפעול ומה להשאיר מתועד להמשך.",
+        "quality_he": "צמד הגופנים העבריים, הניגודיות הגבוהה והשימוש המצומצם בענבר יוצרים בסיס קריא להקרנה, והחריץ עובד גם בשקף שקט וגם בשיא בלי לנתק את ״15 דקות״ מההבהרה שזהו זמן לתגובה ראשונית, לא לפתרון."
+      },
+      "motifText": "קו דק דמוי שורה ביומן, עם חריץ מרובע בנקודה שבה מפסיקים לקרוא ועוברים לפעול.",
+      "sig": "בכל שקף יש חריץ אחד בפס. בתוכו יושבת נקודת ההכרעה: בקשת הבהרה לפני פעולה, דיווח על דיוג או תגובה ראשונית לפנייה קריטית. כש־15 דקות מקבלות את הגודל המרבי, הכיתוב הצמוד אומר במפורש: ״תגובה ראשונית לפנייה קריטית — לא זמן לפתרון״.",
+      "weights": {
+        "display": 400,
+        "body": 400
+      }
+    },
+    {
+      "code": "322ac93cb1",
+      "variant": "G",
+      "deck": "training",
+      "rep": 2,
+      "seed": null,
+      "pal": {
+        "bg": "#F6F3EA",
+        "surface": "#EAEFE7",
+        "text": "#172923",
+        "muted": "#4F625A",
+        "accent": "#006B4F",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Heebo",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "פס המסירה",
+      "concept": "המדריך נראה כמו יומן תפעול: פס שנקרא מימין לשמאל נפתח בדיוק בנקודה שבה העובד צריך לבחור ערוץ, להשאיר תיעוד או לערב גורם נוסף.",
+      "alternatives": [
+        "מרכזייה ארגונית",
+        "פנקס אישורים"
+      ],
+      "references": [
+        "Operational handover logs",
+        "Wayfinding line diagrams"
+      ],
+      "mood": [
+        "grounded",
+        "attentive",
+        "decisive"
+      ],
+      "warmPaper": true,
+      "rust": false,
+      "dark": false,
+      "paper": true,
+      "contrast": 13.736283201429472,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "printed-paper",
+        "label": "Operational Handover Log",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 5,
+        "fit_he": "הפס הקטוע הופך את שלושת הרגלי העבודה לנקודות החלטה שקל לזהות בזמן אמת: באיזה ערוץ לפעול, מה לתעד ואת מי לערב.",
+        "quality_he": "הפלטה המרוסנת, ההיררכיה הטיפוגרפית בעברית וקטעי התיעוד הממוקדים תומכים בקריאות בהקרנה, והפתח בפס עובד הן בשקף שקט והן בשיא שבו ״15 דקות״ והסייג שלהן נקראים יחד."
+      },
+      "motifText": "פס דק עם שני קצוות קטומים תוחם פתח אחד. בפתח מופיעה הפעולה הנדרשת או אבן הדרך שצריך לזהות; מה שקדם לה מופיע מימין, ואם יש צעד המשך, הוא מופיע משמאל.",
+      "sig": "הפעולה החשובה תופסת את המקום שבו הפס נקטע. בשיא, ״15 דקות״ מרחיבות את הפתח, והכיתוב ״תגובה ראשונית לפנייה קריטית בלבד״ צמוד אליהן באותו מוקד, לא בהערת שוליים.",
+      "weights": {
+        "display": 800,
+        "body": 400
+      }
+    },
+    {
+      "code": "137db656fb",
+      "variant": "base",
+      "deck": "training",
+      "rep": 3,
+      "seed": null,
+      "pal": {
+        "bg": "#F7F4EA",
+        "surface": "#EDE7D9",
+        "text": "#1E2724",
+        "muted": "#49544E",
+        "accent": "#9D3C21",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Frank Ruhl Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "קו הרישום",
+      "concept": "ספר הנהלים נראה כמו יומן תפעול פתוח: רואים מה מפעיל כל נוהל, מה עושים עכשיו ומה נשאר רשום למי שממשיך.",
+      "alternatives": [
+        "לוח ניתוב",
+        "תיק מסירה"
+      ],
+      "references": [
+        "ruled operations logbooks",
+        "editorial instruction manuals"
+      ],
+      "mood": [
+        "practical",
+        "composed",
+        "decisive"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 13.920341507730507,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "printed-paper",
+        "label": "Ruled Operations Logbook",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 5,
+        "fit_he": "יומן התפעול הופך את ההבחנה בין פעולה מיידית, תיעוד והעברה לגורם הנכון לדפוס קריאה קבוע שהעובדים יכולים ליישם גם מחוץ להדרכה.",
+        "quality_he": "הצמד הטיפוגרפי העברי והפלטה המאופקת יוצרים היררכיה ברורה להקרנה, וקו הרישום עובד משנתה בודדת בשקף שקט ועד להדגשת ״15 דקות״ בשיא בלי לבלבל בין זמן תגובה לזמן פתרון."
+      },
+      "motifText": "קו אנכי צמוד לשול הימני, עם שנתות קצרות שפונות שמאלה אל הפעולות. השנתות מסמנות צעדים ברצף, לא מרווחי זמן. כשנדרש תיעוד, הוא מופיע לצד השנתה של הפעולה שיצרה אותו.",
+      "sig": "בשקף השיא ״15 דקות״ יושב על שנתת התגובה הראשונה, עם התווית ״תגובה ראשונית לפנייה קריטית בלבד״ צמודה למספר. קו הרישום ממשיך בבירור אל שלב הסגירה, שלא מקבל זמן: רואים במבט אחד שהשעון מודד תגובה, לא פתרון.",
+      "weights": {
+        "display": 800,
+        "body": 400
+      }
+    },
+    {
+      "code": "5bee541d93",
+      "variant": "E",
+      "deck": "training",
+      "rep": 3,
+      "seed": null,
+      "pal": {
+        "bg": "#101820",
+        "surface": "#1C2B36",
+        "text": "#F3F7FA",
+        "muted": "#B4C2CD",
+        "accent": "#F5CE52",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Miriam Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "נקודת החיבור",
+      "concept": "כל נוהל מוצג כקו עבודה עם מגרעת אחת: רק הפעולה הנכונה, בערוץ ובזמן הנכונים, משלימה את החיבור.",
+      "alternatives": [
+        "כתוביות לחדר הבקרה",
+        "לוח חלונות זמן"
+      ],
+      "references": [
+        "Circuit-breaker panel markings",
+        "Orthogonal transit wayfinding"
+      ],
+      "mood": [
+        "precise",
+        "composed",
+        "instructional"
+      ],
+      "warmPaper": false,
+      "rust": false,
+      "dark": true,
+      "paper": false,
+      "contrast": 16.612668002197633,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "industrial-technical",
+        "label": "Industrial Control Panel Markings",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 5,
+        "fit_he": "המגרעת בקו הופכת את עקרון ההדרכה להחלטה מעשית: העובד רואה מה לעשות עכשיו ובאיזה ערוץ, ומבין שתגובה ראשונית בתוך 15 דקות עדיין אינה סגירת הכרטיס.",
+        "quality_he": "הלשונית שמחליפה קטע בקו היא מהלך גרפי מובחן שעובד גם בשקפים שקטים וגם בשקפי שיא, וצמד הגופנים לעברית, מדרג הגדלים והניגודיות הגבוהה תומכים בקריאות בהקרנה בלי להסתמך על הצהוב לבדו."
+      },
+      "motifText": "קו דק מתקדם מימין לשמאל. בנקודת הפעולה הוא נקטע במגרעת מלבנית, ולתוכה נכנסת לשונית שנושאת פועל ברור: מבקשים, מדווחים או מתעדים.",
+      "sig": "הלשונית אינה נקודה מעל הקו: היא מחליפה קטע ממנו. אחריה הקו ממשיך רק אם העבודה באמת נמשכת. בכרטיס קריטי, למשל, ״15 דקות״ יושב על לשונית ״תגובה ראשונית״ באמצע המסלול. נקודת הסגירה נשארת בנפרד, בלי שיוך ל־15 דקות.",
+      "weights": {
+        "display": 700,
+        "body": 400
+      }
+    },
+    {
+      "code": "42246bbc5a",
+      "variant": "F",
+      "deck": "training",
+      "rep": 3,
+      "seed": "Digital Abstraction",
+      "pal": {
+        "bg": "#F7F5EE",
+        "surface": "#E9EDE8",
+        "text": "#182420",
+        "muted": "#4C5954",
+        "accent": "#1948A7",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Miriam Libre",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "עד כאן, מכאן",
+      "concept": "המצגת היא תרשים ניתוב תפעולי: קו שמתחיל מימין ונקטע בדיוק במקום שבו צריך לבחור ערוץ מאושר, להשאיר תיעוד או לערב את הגורם הנכון.",
+      "alternatives": [
+        "יומן המשמרת",
+        "חותמת מעבר"
+      ],
+      "references": [
+        "telecommunications routing diagrams",
+        "technical field-manual typography"
+      ],
+      "mood": [
+        "precise",
+        "calm",
+        "practical"
+      ],
+      "warmPaper": true,
+      "rust": false,
+      "dark": false,
+      "paper": false,
+      "contrast": 14.67205567317083,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "industrial-technical",
+        "label": "Operational Routing Diagrams",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 5,
+        "fit_he": "הקטיעה בקו מתרגמת את שלושת הרגלי העבודה להחלטות שהעובדים צריכים לזהות בזמן אמת: באיזה ערוץ לפעול, מה לתעד ואת מי לערב.",
+        "quality_he": "הטיפוגרפיה העברית הקריאה, הדגש הכחול השמור לפעולה הקובעת ודוגמאות העבודה בטקסט חי הופכים את מיקום הפעולה על הקטיעה למהלך מזוהה שעובד גם בשקופיות שקטות וגם בשיא של ״15 דקות״."
+      },
+      "motifText": "קו מסלול דק עם חיתוך אנכי. מימין לחיתוך מופיע המצב שמפעיל את הנוהל; משמאלו מופיעה הפעולה, הכתובת או הרשומה שמאפשרת להמשיך.",
+      "sig": "בכל שקופית הפעולה הקובעת יושבת על החיתוך בקו, לא בתיבה נפרדת. בשיא החיתוך חוצה את אזור התוכן, ולידו מופיע מוקד אחד בגדול. אם המוקד הוא ״15 דקות״, הכיתוב ״תגובה ראשונית לפנייה קריטית״ צמוד אליו באותו בלוק; סגירת הכרטיס מופיעה בהמשך הקו, בלי זמן משויך.",
+      "weights": {
+        "display": 700,
+        "body": 400
+      }
+    },
+    {
+      "code": "ccd6f2eec5",
+      "variant": "G",
+      "deck": "training",
+      "rep": 3,
+      "seed": null,
+      "pal": {
+        "bg": "#F7F2E8",
+        "surface": "#FFFFFF",
+        "text": "#22201E",
+        "muted": "#585451",
+        "accent": "#9C341F",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Heebo",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "שובר ניתוב",
+      "concept": "הנהלים נראים כמו שובר ניתוב: בצד אחד הפעולה שעושים עכשיו, ובצד השני הרישום שנשאר למי שצריך להמשיך.",
+      "alternatives": [
+        "לוח יציאות",
+        "שולחן מסירה"
+      ],
+      "references": [
+        "perforated dispatch forms",
+        "industrial wayfinding"
+      ],
+      "mood": [
+        "direct",
+        "tactile",
+        "calm"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 14.551864410145276,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "printed-paper",
+        "label": "Perforated Paper Routing Slips",
+        "motif": "cut-tear-perforation",
+        "fit": 5,
+        "quality": 5,
+        "fit_he": "שובר הניתוב הופך את ההבחנה שהעובדים צריכים ללמוד — מה עושים עכשיו ומה מתעדים להמשך — למבנה שקוראים מימין לשמאל, עם הערוץ, הנמען או המועד לצד הפעולה.",
+        "quality_he": "צמד הגופנים העבריים, ההיררכיה הברורה והצבע המרסן תומכים בקריאות בהקרנה, ואילו קו הניקוב ואיורי הטפסים הממוקדים משרתים גם שקפים שקטים וגם רגעי שיא, במיוחד כשהקו מבהיר ש־15 דקות הן זמן לתגובה ראשונית ולא לפתרון."
+      },
+      "motifText": "קו ניקוב אנכי מפריד בין הפעולה מימין לרישום שנשאר משמאל. אם הפעולה טרם בוצעה או שאין מה להציג אחריה, הצד השמאלי נשאר ריק.",
+      "sig": "בשקף זמן התגובה קו הניקוב עובר מיד אחרי רגע התגובה: ״15 דקות״ ו״תגובה ראשונית לפנייה קריטית בלבד״ מופיעים כיחידה אחת, ומסלול הטיפול ממשיך משמאל בקנה מידה רגיל. כך לא קוראים את המספר כזמן לפתרון.",
+      "weights": {
+        "display": 800,
+        "body": 400
+      }
+    },
+    {
+      "code": "42de85914f",
+      "variant": "base",
+      "deck": "spike",
+      "rep": 1,
+      "seed": null,
+      "pal": {
+        "bg": "#F7F3E8",
+        "surface": "#EAE3D4",
+        "text": "#231F1A",
+        "muted": "#5C594F",
+        "accent": "#9B3D25",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Karantina",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "ספח השעות",
+      "concept": "כל שקף נראה כמו תלוש שעות שבועי של עסק קטן, עם קו ניקוב שמסמן מה נשאר בידי הצוות ומה אפשר לתלוש מהשבוע ולהעביר לאוטומציה.",
+      "alternatives": [
+        "לוח ההזמנות",
+        "שבוע על סרגל"
+      ],
+      "references": [
+        "Perforated weekly timesheets",
+        "Editorial data typography"
+      ],
+      "mood": [
+        "hands-on",
+        "measured",
+        "decisive"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 14.76970084328345,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "printed-paper",
+        "label": "Perforated Weekly Timesheets",
+        "motif": "cut-tear-perforation",
+        "fit": 5,
+        "quality": 5,
+        "fit_he": "תלוש השעות מתרגם את ההבטחה לבעלי עסקים קטנים לפעולה מוכרת: לזהות אילו שלוש משימות אפשר לתלוש משבוע העבודה בלי להחליף צוות.",
+        "quality_he": "גווני הנייר והחלודה, הטיפוגרפיה העברית והצילום התיעודי יוצרים שפה עקבית, וקו הניקוב נשאר שימושי גם בשקפים שקטים וגם בשיא שבו ספח ה־340% נפרד מגוף השקף, בכפוף לאימות הנתון ולבדיקת קריאות בהקרנה."
+      },
+      "motifText": "קו ניקוב ישר עם מגרעת אחת בקצה. זה קו הפרדה, לא מסגרת: הוא מסמן את החלק שאפשר להוציא מרצף העבודה הידנית.",
+      "sig": "בפתיחה תולשים את ספח ההחזר מגוף השקף: 340% עומד כמעט לבדו בספח, ומימין נשארים הכותרת וטווח הזמן. זה יישום השיא היחיד של צבע ההדגשה על ספרות. מאמתים את הנתון, את הגדרת ההחזר ואת טווח המדידה לפני שמקבעים את הניסוח; אם חצי שנה היא תקופת הכיסוי ולא תקופת המדידה של 340%, לא מצמידים ביניהם. המקור נשאר קריא בגודל 26px.",
+      "weights": {
+        "display": 700,
+        "body": 400
+      }
+    },
+    {
+      "code": "6ecb821291",
+      "variant": "E",
+      "deck": "spike",
+      "rep": 1,
+      "seed": null,
+      "pal": {
+        "bg": "#121A20",
+        "surface": "#1E2A32",
+        "text": "#F3F7F8",
+        "muted": "#AEBFC8",
+        "accent": "#D9F852",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Suez One",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "מעקף להקלדה",
+      "concept": "יום העבודה הוא מסלול אחד: בעבודה ידנית הקו יורד ועולה בכל הקלדה, ובאוטומציה הוא עובר מעל רצף ההקשות בלי לשנות את נקודת היעד.",
+      "alternatives": [
+        "לוח משמרות עם מקום לנשום",
+        "מסוע הדלפק"
+      ],
+      "references": [
+        "mechanical keystroke profiles",
+        "industrial routing diagrams"
+      ],
+      "mood": [
+        "grounded",
+        "precise",
+        "unburdened"
+      ],
+      "warmPaper": false,
+      "rust": false,
+      "dark": true,
+      "paper": false,
+      "contrast": 16.30255833815234,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "industrial-technical",
+        "label": "Industrial Workflow Diagrams",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 5,
+        "fit_he": "המעקף מעל מדרגות ההקלדה, בלי להזיז את נקודת היעד, ממחיש לבעלי עסקים קטנים בדיוק מה האוטומציה חוסכת: פעולות ידניות, לא שינוי במשימה או בצוות.",
+        "quality_he": "הניגוד בין הרקע הכהה לצהוב, השילוב בין גופן תצוגה בעל אופי לגופן עברי קריא, והצילום התיעודי יוצרים שפה מגובשת להקרנה, שבה אותו קו מנחה את העין בשקפים שקטים והופך לקו הבסיס של הנתון בשיא."
+      },
+      "motifText": "קו מסלול אופקי שנקרא מימין לשמאל. בעבודה ידנית הוא שוקע במדרגות מרובעות וצפופות, כמו מקשים שנלחצים. כשהפעולה עוברת לאוטומציה, מקטע ישר מגשר מעל המדרגות וחוזר לאותו קו בסיס.",
+      "sig": "בשיא, המעקף הישר מחליף את קו הבסיס הטיפוגרפי של 340%: מדרגות ההקלדה העמומות נשארות מתחתיו והמספר הצהוב עומד מעליהן. הגשר נמתח לפי רוחב הנתון המאומת, בלי לדרוש אורך קבוע למספר.",
+      "weights": {
+        "display": 400,
+        "body": 400
+      }
+    },
+    {
+      "code": "82847e56f0",
+      "variant": "F",
+      "deck": "spike",
+      "rep": 1,
+      "seed": "Cinematic Contrast",
+      "pal": {
+        "bg": "#F6F0E5",
+        "surface": "#EBE1D2",
+        "text": "#211C17",
+        "muted": "#5F574E",
+        "accent": "#922F20",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Suez One",
+        "text": "Assistant"
+      },
+      "name": "כרטיס שעות מחורר",
+      "concept": "המצגת נראית כמו כרטיס שעות של עסק קטן: ההקלדות החוזרות משאירות סימנים צפופים, וניקוב אחד מאגד את שלוש המשימות שאפשר להוריד מהכרטיס.",
+      "alternatives": [
+        "גליל קופה שלא נגמר",
+        "שולחן המיון"
+      ],
+      "references": [
+        "Mechanical timecards and punch-clock typography",
+        "Observational small-business documentary photography"
+      ],
+      "mood": [
+        "practical",
+        "tactile",
+        "high-contrast"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 14.892950091907412,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "printed-paper",
+        "label": "Punched Timecard and Paper Records",
+        "motif": "cut-tear-perforation",
+        "fit": 5,
+        "quality": 5,
+        "fit_he": "כרטיס השעות מתרגם את הבטחת האוטומציה למשהו שבעלי עסקים קטנים מכירים היטב — זמן העבודה של הצוות — והניקוב מסמן בדיוק את שלוש המשימות שאפשר להוריד ממנו.",
+        "quality_he": "חלוקת התפקידים בין גוני הנייר לדיו הלבנים, השילוב בין Suez One ל־Assistant והניקוב שמתרחב מסמן קריאה בשול הימני לחלל פנוי לצד 340% יוצרים שפה מובחנת וקריאה בהקרנה, והצילום התיעודי שמור לרגע שבו הוא מראה פעולה ממשית."
+      },
+      "motifText": "ניקוב מלבני צר בשול כרטיס השעות. בשקפים שקטים הוא מסמן איפה מתחילים לקרוא; ברגעי שיא הוא מתרחב לחלל פנוי או תוחם את שלוש המשימות כקבוצה אחת.",
+      "sig": "בפתיחה הניקוב מתרחב לרצועה ריקה, ולצדה 340% בדיו לבנים כהה ובגובה 224 פיקסלים. הכותרת מיושרת לימין מתחת למספר ויכולה להישבר לשתי שורות. את תקופת ההחזר מצמידים לכותרת ואת המקור משאירים קריא; לא מצמידים את חצי השנה ל־340% בלי לוודא שזה אכן חלון המדידה של הנתון.",
+      "weights": {
+        "display": 400,
+        "body": 500
+      }
+    },
+    {
+      "code": "effa13040e",
+      "variant": "G",
+      "deck": "spike",
+      "rep": 1,
+      "seed": null,
+      "pal": {
+        "bg": "#FFF6E7",
+        "surface": "#F0E2CE",
+        "text": "#231A15",
+        "muted": "#65574E",
+        "accent": "#A83B23",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Secular One",
+        "text": "Heebo"
+      },
+      "name": "כרטיס הנוכחות של המשימות",
+      "concept": "במקום להחתים את העובדים, מחתימים את המשימות: שלושה ניקובים בכרטיס הנוכחות מסמנים את העבודה הידנית שאפשר להוציא מהשבוע.",
+      "alternatives": [
+        "פנקס הקופה",
+        "שולחן ההזמנות"
+      ],
+      "references": [
+        "Industrial timecard typography",
+        "Observational small-business documentary photography"
+      ],
+      "mood": [
+        "practical",
+        "warm",
+        "decisive"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 15.92471012261266,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "printed-paper",
+        "label": "Punched Timecard on Paper",
+        "motif": "cut-tear-perforation",
+        "fit": 5,
+        "quality": 5,
+        "fit_he": "כרטיס הנוכחות מתרגם את שעות ההקלדה המבוזבזות לדימוי מוכר לבעלי עסקים קטנים, ושלושת הניקובים קושרים אותו ישירות להמלצה להתחיל באוטומציה של שלוש משימות.",
+        "quality_he": "גווני הנייר והחמרה יוצרים היררכיה ברורה, צמד הגופנים תומך בקריאות בעברית בהקרנה, והפס בעל שלושת הניקובים עובד כסימן עדין בשקפים שקטים וכעוגן מובחן בשיא של 340%, בלי שהצילום התיעודי יתחרה בנתונים."
+      },
+      "motifText": "פס כהה וישר, כמו שפת כרטיס נוכחות, ובו שלושה ניקובים מלבניים צמודים שחושפים את רקע הנייר. שומרים על צורת הניקובים ועל המרווח ביניהם גם כשהפס משנה גודל.",
+      "sig": "ברגע השיא, ‎340%‎ בגוון חמרה עומד כמעט לבדו על רקע הנייר. פס הנוכחות בתחתית מתעבה, ושלושת הניקובים בו נראים גם מהשורה האחרונה. הכותרת ומתחתיה שורת המקור נשארות שקטות, בלי תגיות, אייקונים או מסגרת סביב המספר.",
+      "weights": {
+        "display": 400,
+        "body": 400
+      }
+    },
+    {
+      "code": "eb8678a820",
+      "variant": "base",
+      "deck": "spike",
+      "rep": 2,
+      "seed": null,
+      "pal": {
+        "bg": "#F8F3E7",
+        "surface": "#EFE5D3",
+        "text": "#251E19",
+        "muted": "#60534A",
+        "accent": "#A13421",
+        "secondary": "#85786A"
+      },
+      "fonts": {
+        "display": "Suez One",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "פנקס השעות",
+      "concept": "פנקס עבודה שנקרע לאורך שורת ניקוב: מה שהצוות עדיין עושה ביד נשאר על הדף, ומה שעבר לאוטומציה מפנה מקום.",
+      "alternatives": [
+        "מסילת ההזמנות",
+        "חותמת השעה"
+      ],
+      "references": [
+        "Small-shop tear-off order pads",
+        "Letterpress bookkeeping forms"
+      ],
+      "mood": [
+        "tactile",
+        "matter-of-fact",
+        "unburdened"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 14.83517636816653,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "printed-paper",
+        "label": "Tear-Off Work Ledger",
+        "motif": "cut-tear-perforation",
+        "fit": 5,
+        "quality": 5,
+        "fit_he": "פנקס העבודה שואב מעולם מוכר לבעלי עסקים קטנים, והחלל שנפער בשורת הניקוב ממחיש איך אותן משימות נשארות בעסק אבל מפסיקות לגזול זמן מהצוות.",
+        "quality_he": "הצבעוניות המאופקת, צמד הגופנים העבריים והצילום התיעודי יוצרים שפה עקבית, וקו הניקוב משמש עוגן שקט בשקפי ההסבר ונפתח בשיא לחלל שמבליט את הנתון בלי לרמוז על קנה מידה כמותי."
+      },
+      "motifText": "קו ניקוב אופקי של פנקס תליש. קטע חסר בקו מסמן רק פעולה שעברה לאוטומציה או מקום שהתפנה בעקבותיה.",
+      "sig": "בשקף השיא, המספר הענק יושב בחלל שהתפנה במקום שבו שורת הפנקס נקטעת. לא קבלה שמציגה עוד שורה לתשלום, אלא דף שחזר להיות פנוי. הטריק נשען על השטח הריק, לא על אורך המספר.",
+      "weights": {
+        "display": 400,
+        "body": 400
+      }
+    },
+    {
+      "code": "0f58843bd7",
+      "variant": "E",
+      "deck": "spike",
+      "rep": 2,
+      "seed": null,
+      "pal": {
+        "bg": "#101B22",
+        "surface": "#1B2A33",
+        "text": "#F3F8F5",
+        "muted": "#AABCC4",
+        "accent": "#DBF356",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Secular One",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "פקק על המסוע",
+      "concept": "יום העבודה הוא מסוע שנע מימין לשמאל: ההקלדות החוזרות נערמות עליו, וכשהן עוברות לאוטומציה מתפנה מקום לעבודה אחרת.",
+      "alternatives": [
+        "לוח משמרות שמתפנה",
+        "עמדת הקלדה אחת פחות"
+      ],
+      "references": [
+        "Industrial conveyor schematics",
+        "Editorial data graphics"
+      ],
+      "mood": [
+        "hands-on",
+        "measured",
+        "decisive"
+      ],
+      "warmPaper": false,
+      "rust": false,
+      "dark": true,
+      "paper": true,
+      "contrast": 16.271198232108787,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "industrial-technical",
+        "label": "Industrial Conveyor Schematics",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 5,
+        "fit_he": "המסוע שנע מימין לשמאל הופך את ההקלדה הכפולה שבעלי עסקים קטנים מכירים לעומס שאפשר לראות, ואת הזמן שהאוטומציה מחזירה לשטח שמתפנה.",
+        "quality_he": "צמד הגופנים מתאים לעברית ולהקרנה, צילום המאפייה מעגן את השפה התעשייתית בעסק אמיתי, ופס המסוע עובד גם כקו מנחה שקט וגם כמחווה מובחנת בשיא, כשהוא נקטע כדי לפנות מקום ל־340% בירוק זרחני."
+      },
+      "motifText": "פס מסוע: קו אופקי דק עם מקטעים מלבניים. מקטעים צמודים מסמנים חזרות ידניות; קטע פנוי מסמן עומס שהוסר. רק בתרשים עם ציר ויחידות האורך מייצג כמות.",
+      "sig": "בשיא המסוע נקטע: בתוך הפער מופיע 340% בירוק, והכותרת נשארת מחוץ לפער. שומרים לנתון שטח רחב, לא מסגרת ברוחב קבוע, ומציגים את המספר והאחוז כרצף LTR אחד. בשורת הייחוס מציינים מה נמדד, לאיזו תקופה ומאיזה מקור; לא מצמידים את חצי השנה ל־340% אם היא מתארת רק את מועד החזר ההשקעה.",
+      "weights": {
+        "display": 400,
+        "body": 400
+      }
+    },
+    {
+      "code": "e122d3bd54",
+      "variant": "F",
+      "deck": "spike",
+      "rep": 2,
+      "seed": "Cinematic Contrast",
+      "pal": {
+        "bg": "#F6EFDF",
+        "surface": "#E7DDCB",
+        "text": "#201C17",
+        "muted": "#5C5145",
+        "accent": "#963C25",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Karantina",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "השעון מחזיר שעות",
+      "concept": "המצגת נראית כמו כרטיס נוכחות של עסק קטן, שממנו נתלש הזמן שהצוות כבר לא צריך לבזבז על הקלדה.",
+      "alternatives": [
+        "סליל הקופה",
+        "דלפק בסוף משמרת"
+      ],
+      "references": [
+        "Industrial timecard typography",
+        "Observational small-business documentary photography"
+      ],
+      "mood": [
+        "hands-on",
+        "direct",
+        "quietly dramatic"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 14.78415182800784,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "printed-paper",
+        "label": "Perforated Timecard Print",
+        "motif": "cut-tear-perforation",
+        "fit": 5,
+        "quality": 5,
+        "fit_he": "כרטיס הנוכחות הופך את שמונה השעות האבודות למשהו שבעלי עסקים קטנים יכולים לראות: שורות ההקלדה נתלשות, אבל המשימות נשארות במקומן.",
+        "quality_he": "הטיפוגרפיה העברית ההיררכית, הצילום התיעודי והשימוש המרוסן באדום חלודה יוצרים שפה עקבית וקריאה בהקרנה, ושפת התלישה עובדת גם כסימן שקט וגם כמחווה שמפנה מקום ל־340% בשקף השיא."
+      },
+      "motifText": "שורות רישום דקות מסתיימות בשפת ניקוב מחורצת, כאילו רצועה נתלשה מכרטיס הנוכחות. השטח שמעבר לשפה נשאר פנוי.",
+      "sig": "קורעים דווקא את שורות ההקלדה, לא את המשימות. בשקף שיא המספר תופס את המקום שהתפנה: ‎340%‎ מופיע בדיו חלודה, בלי מסגרת ובלי צל. הכותרת והמקור נשארים על הכרטיס, כדי שאפשר יהיה לקרוא את הטענה ואת הבסיס שלה גם מרחוק.",
+      "weights": {
+        "display": 700,
+        "body": 400
+      }
+    },
+    {
+      "code": "f1615d4e51",
+      "variant": "G",
+      "deck": "spike",
+      "rep": 2,
+      "seed": null,
+      "pal": {
+        "bg": "#F8F0E2",
+        "surface": "#FFF9EF",
+        "text": "#241C17",
+        "muted": "#62584D",
+        "accent": "#A62F25",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Heebo",
+        "text": "Assistant"
+      },
+      "name": "לפנות את הדלפק",
+      "concept": "המצגת מתרחשת על דלפק של עסק קטן: פתקי העבודה הידנית נערמים מימין, וכששלוש משימות עוברות לאוטומציה מתפנה משטח לעבודה אחרת.",
+      "alternatives": [
+        "משבצת שחוזרת ליומן",
+        "שעון הנוכחות של המשימות"
+      ],
+      "references": [
+        "Independent shop ephemera",
+        "Editorial information design"
+      ],
+      "mood": [
+        "tactile",
+        "practical",
+        "unhurried"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 14.801523026761812,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "printed-paper",
+        "label": "Shop Counter Paper Slips",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 5,
+        "fit_he": "הדלפק המוכר לבעלי עסקים קטנים הופך את החיסכון בזמן למוחשי: שלוש משימות יורדות מערימת הפתקים, ומתפנה מקום לעבודה אחרת.",
+        "quality_he": "הטיפוגרפיה העברית והניגוד בין הדיו הכהה לרקע הבהיר תומכים בקריאות בהקרנה, הצילום התיעודי מעגן את הדימוי בעסק אמיתי, וקו הדלפק עובד גם בשקפים השקטים וגם בשיא, כשה־340% בולט באדום על המשטח שהתפנה."
+      },
+      "motifText": "קו ישר אחד מסמן את שפת הדלפק. מלבני נייר צרים נשענים עליו כמו פתקי עבודה שמחכים לטיפול.",
+      "sig": "בשקף השיא משאירים לפחות חצי דלפק ריק. המספר 340% עומד לבדו בצבע החותמת, על המשטח שהתפנה; לא כופים על כותרת ההסבר להתחרות בו.",
+      "weights": {
+        "display": 900,
+        "body": 600
+      }
+    },
+    {
+      "code": "13183c3b0f",
+      "variant": "base",
+      "deck": "spike",
+      "rep": 3,
+      "seed": null,
+      "pal": {
+        "bg": "#F8F3E9",
+        "surface": "#EFE5D5",
+        "text": "#231D18",
+        "muted": "#63584D",
+        "accent": "#A33421",
+        "secondary": "#B5A79A"
+      },
+      "fonts": {
+        "display": "Karantina",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "מסילת הפתקים",
+      "concept": "יום העבודה נראה כמו מסילת הזמנות מעל הדלפק: ההזמנות נשארות, אבל פתקי ההקלדה הידנית נשלפים ומשאירים מקום פנוי.",
+      "alternatives": [
+        "יומן שהתרווח",
+        "פנקס ההעתקות"
+      ],
+      "references": [
+        "Bakery order-ticket rails",
+        "Editorial information graphics"
+      ],
+      "mood": [
+        "hands-on",
+        "warm",
+        "matter-of-fact"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 15.065185567055453,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "printed-paper",
+        "label": "Counter Order Ticket Rails",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 4,
+        "fit_he": "מסילת ההזמנות הופכת את ההבטחה לבעלי עסקים קטנים למוחשית: ההזמנה נשארת, פתק ההקלדה הכפולה נשלף, והמקום שהתפנה ממחיש את הזמן שנחסך.",
+        "quality_he": "לפלטה יש היררכיה ברורה, צמד הגופנים מתאים לעברית והמסילה עובדת גם בשקפי התהליך וגם כמסגרת ל־340% בשיא, אך לוח השעם בצילום מחליש את הקשר למוטיב ואת החריצים הדקים צריך לבדוק בהקרנה."
+      },
+      "motifText": "קו דק עם חריצי תפיסה קצרים, כמו מסילה שמחזיקה פתקי הזמנה. חריץ תפוס מסמן עבודה שמישהו עדיין צריך לעשות; חריץ ריק מסמן פעולה שירדה מהידיים של הצוות.",
+      "sig": "בשקף השיא, המספר נכנס למקום שבו היו תלויים הפתקים: חריצי התפיסה נשארים, הפתקים נעלמים, והמספר עומד כמעט לבד. הכותרת, פרק הזמן והמקור נשארים מחוץ לשטח שהתפנה, בדיו רגוע.",
+      "weights": {
+        "display": 700,
+        "body": 400
+      }
+    },
+    {
+      "code": "4731d3e164",
+      "variant": "E",
+      "deck": "spike",
+      "rep": 3,
+      "seed": null,
+      "pal": {
+        "bg": "#101820",
+        "surface": "#1B2732",
+        "text": "#F5F8FA",
+        "muted": "#B6C2CA",
+        "accent": "#D8FA55",
+        "secondary": "#657886"
+      },
+      "fonts": {
+        "display": "Secular One",
+        "text": "IBM Plex Sans Hebrew"
+      },
+      "name": "המעקף להקלדה",
+      "concept": "עוקבים אחר הזמנה בעסק קטן: מימין היא נעצרת שוב ושוב להקלדה ידנית, ומשמאל היא ממשיכה בלי שהצוות יקליד אותה מחדש.",
+      "alternatives": [
+        "המשמרת השנייה",
+        "מתחת לדלפק"
+      ],
+      "references": [
+        "Transit wayfinding diagrams",
+        "Observational small-business documentary photography"
+      ],
+      "mood": [
+        "practical",
+        "focused",
+        "relieved"
+      ],
+      "warmPaper": false,
+      "rust": false,
+      "dark": true,
+      "paper": true,
+      "contrast": 16.778161073380907,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "architecture-space",
+        "label": "Transit Wayfinding and Routes",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 5,
+        "fit_he": "המסלול צומח מרגע שבעלי עסקים קטנים מכירים היטב — הזמנה שכבר התקבלה ועדיין צריך להקליד מחדש — והיעלמות העצירות ממחישה מה האוטומציה חוסכת בלי לשנות את המשימה או את הצוות.",
+        "quality_he": "הקו שמאבד את סימוני העצירה הוא מהלך חתימה ברור גם כשהוא מצטמצם בשקף השיא, וצמד הפונטים העבריים, הניגודיות הגבוהה, השימוש המדוד בליים והצילום התיעודי תומכים בקריאות בהקרנה ובתחושה של עסק אמיתי."
+      },
+      "motifText": "קו תנועה דק נע מימין לשמאל. חתכים קצרים לרוחבו מסמנים נקודות מגע ידניות; אחרי המעקף, הקו ממשיך בלי חתכים.",
+      "sig": "בהשוואת לפני ואחרי, קו אחד חוצה את שני המצבים בלי מסגרת ביניהם: מימין הוא נקטע שוב ושוב, ומשמאל הוא ממשיך ברצף. לא מחליפים את ההזמנה, את הצוות או את המשימה. רק העצירות נעלמות.",
+      "weights": {
+        "display": 400,
+        "body": 400
+      }
+    },
+    {
+      "code": "d30342c54e",
+      "variant": "F",
+      "deck": "spike",
+      "rep": 3,
+      "seed": "Digital Abstraction",
+      "pal": {
+        "bg": "#F6F0E4",
+        "surface": "#EBE3D3",
+        "text": "#222820",
+        "muted": "#565C50",
+        "accent": "#9C3A24",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Suez One",
+        "text": "Assistant"
+      },
+      "name": "כרטיס השעות שנפתח",
+      "concept": "המצגת נראית כמו כרטיס שעות של עסק קטן: שורות ההקלדה מצטברות, ואז פס תלישה מסמן את הזמן שאפשר להחזיר ליום העבודה.",
+      "alternatives": [
+        "מגש נכנס, מגש יוצא",
+        "לוח השיבוצים של יום חמישי"
+      ],
+      "references": [
+        "Mechanical timecard typography",
+        "Observational small-business photography"
+      ],
+      "mood": [
+        "hands-on",
+        "plainspoken",
+        "quietly bold"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": false,
+      "contrast": 13.288583144117164,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "printed-paper",
+        "label": "Perforated Small Business Timecard",
+        "motif": "cut-tear-perforation",
+        "fit": 5,
+        "quality": 5,
+        "fit_he": "כרטיס השעות ופס התלישה הופכים את העומס הידני המוכר לבעלי עסקים קטנים לזמן שאפשר להחזיר ליום העבודה, וממחישים למה כדאי להתחיל דווקא בשלוש משימות.",
+        "quality_he": "הצבעוניות המאופקת, המדרג הטיפוגרפי הברור בעברית והצילום התיעודי יוצרים שפה עקבית, ופס התלישה מתפקד גם כסימון שקט בשקפי הנתונים וגם כמסגרת בולטת ל־340% בשקף השיא."
+      },
+      "motifText": "קו ניקוב מקווקו בנוי ממקטעים קצרים וישרים, כמו פס תלישה בכרטיס שעות. הוא מסמן את הגבול בין עבודה שנשארת בידיים של הצוות לעבודה שאפשר להעביר לאוטומציה.",
+      "sig": "ברגע השיא, 340% תופס כמעט לבדו את פס התלישה שנפתח לרוחב השקף. הכותרת ומועד ההחזר נשארים מחוץ לפס, עם מקור קריא בשוליים. אותו פס חוזר בדירוג ותוחם את שלוש המשימות יחד, בלי לתת לכל אחת צבע משלה.",
+      "weights": {
+        "display": 400,
+        "body": 600
+      }
+    },
+    {
+      "code": "195544a760",
+      "variant": "G",
+      "deck": "spike",
+      "rep": 3,
+      "seed": null,
+      "pal": {
+        "bg": "#F7F1E6",
+        "surface": "#FFFDF7",
+        "text": "#201D18",
+        "muted": "#61584D",
+        "accent": "#9E3328",
+        "secondary": ""
+      },
+      "fonts": {
+        "display": "Heebo",
+        "text": "Assistant"
+      },
+      "name": "כרטיס הנוכחות של העסק",
+      "concept": "המצגת נראית כמו כרטיס נוכחות שבו המשימות הידניות מחתימות שעות, ושלוש מהן מסומנות כראשונות שיוצאות מהשעון.",
+      "alternatives": [
+        "גליל הקופה",
+        "מגש ההזמנות"
+      ],
+      "references": [
+        "Mechanical time-clock cards",
+        "Documentary small-business editorial photography"
+      ],
+      "mood": [
+        "Workaday",
+        "Tactile",
+        "Decisive"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 14.93947567257446,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "printed-paper",
+        "label": "Punched Time Clock Cards",
+        "motif": "cut-tear-perforation",
+        "fit": 5,
+        "quality": 5,
+        "fit_he": "כרטיס הנוכחות ממחיש לבעלי עסקים קטנים לאן נבלעות שעות העבודה, והניקוב המשולש מסמן בדיוק את שלוש המשימות שכדאי להעביר ראשונות לאוטומציה.",
+        "quality_he": "הניגוד בין הדיו הכהה לנייר הבהיר ומדרג הטיפוגרפיה העברית תומכים בקריאות בהקרנה, הצילום התיעודי שמור לרגעים שבהם הפעולה האנושית חשובה, והניקוב עובד הן כסמן שקט בכניסה מימין והן כחלק מרצועת הדיו שמקבצת שלוש עמודות בלי לשבש את קריאת הנתונים."
+      },
+      "motifText": "חריץ מלבני צר, כמו ניקוב בשולי כרטיס נוכחות. ניקוב אחד מסמן נקודת קריאה; שלושה ברצף מסמנים את המשימות שנבחרו.",
+      "sig": "כשהדירוג חושף את שלוש המשימות המובילות, רצועת דיו אדומה אחת מחברת את הבסיס שלהן ונעצרת לפני המשימה הרביעית. הניקוב המשולש חותך את הרצועה בשוליים, מחוץ לשטח המדידה, כך שהקיבוץ בולט בלי לשנות את גובה העמודות.",
+      "weights": {
+        "display": 900,
+        "body": 600
+      }
+    },
+    {
+      "code": "3de6947a03",
+      "variant": "base",
+      "deck": "cafe",
+      "rep": 1,
+      "seed": null,
+      "pal": {
+        "bg": "#F5F0E6",
+        "surface": "",
+        "text": "#1F3D2B",
+        "muted": "#4D6053",
+        "accent": "#C67D5B",
+        "secondary": "#B88B58"
+      },
+      "fonts": {
+        "display": "Frank Ruhl Libre",
+        "text": "Assistant"
+      },
+      "name": "מפס החצייה לשפת השולחן",
+      "concept": "קו הבוקר של Verdant מתחיל כפס שחוצים בתל אביב והופך לשפת השולחן שנשארים לידו.",
+      "alternatives": [
+        "יומן אצוות שבועי",
+        "מיד ליד"
+      ],
+      "references": [
+        "Observational food and place photography",
+        "Independent food magazine art direction"
+      ],
+      "mood": [
+        "unhurried",
+        "tactile",
+        "neighborly"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": false,
+      "contrast": 10.501375121056663,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "architecture-space",
+        "label": "From Street to Table",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 5,
+        "fit_he": "המעבר מפס החצייה בתל אביב לשפת השולחן ממחיש ללקוחות ולשותפים את ההבטחה של ורדנט: הקפה המקומי נותן סיבה להיכנס, והאירוח נותן סיבה להישאר.",
+        "quality_he": "חלוקת התפקידים הברורה של צבעי המותג, צמד הגופנים העבריים ושדה השמנת ששומר על קריאות בהקרנה תומכים בצילום התיעודי, בעוד קו הסף עובד גם כמפריד שקט וגם כרגע שיא שבו שפת השולחן המצולמת מחליפה אותו."
+      },
+      "motifText": "קו סף אחד, שמקבל את הזווית והאורך שלו מהפעולה בפריים: פס מעבר חצייה, שפת מגש הקירור או קצה משטח שעוצרים לידו.",
+      "sig": "בשיא, מצלמים מגובה הישיבה ומיישרים את שפת השולחן המצולמת עם המפגש בין התמונה לשדה השמנת. באותו רגע הקו שליווה את המצגת מפסיק להיות סימן גרפי והופך לשולחן שהקהל מוזמן לשבת לידו.",
+      "weights": {
+        "display": 600,
+        "body": 400
+      }
+    },
+    {
+      "code": "e3f8776dc1",
+      "variant": "E",
+      "deck": "cafe",
+      "rep": 1,
+      "seed": null,
+      "pal": {
+        "bg": "#F5F0E6",
+        "surface": "#1F3D2B",
+        "text": "#1F3D2B",
+        "muted": "#4D6152",
+        "accent": "#C67D5B",
+        "secondary": "#B88B58"
+      },
+      "fonts": {
+        "display": "Frank Ruhl Libre",
+        "text": "Miriam Libre"
+      },
+      "name": "מפס החצייה לקצה השולחן",
+      "concept": "קו אחד עובר מהרחוב אל בית הקפה: הוא מתחיל באלכסון של פס חצייה ומתיישר בגובה השולחן שאליו Verdant מזמינה אותנו.",
+      "alternatives": [
+        "הכוס עוברת ידיים",
+        "השעה הראשונה בחלל"
+      ],
+      "references": [
+        "Tel Aviv street documentary photography",
+        "Architectural section drawings at seated eye level"
+      ],
+      "mood": [
+        "unhurried",
+        "tactile",
+        "neighborly"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 10.501375121056663,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "architecture-space",
+        "label": "Tel Aviv Café Threshold",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 5,
+        "fit_he": "המעבר מפס החצייה התל־אביבי לשפת שולחן האלון ממחיש את ההבטחה של ורדנט: להפוך את קפה הבוקר מרגע שחולפים בו לרגע שרוצים להישאר בו.",
+        "quality_he": "פלטת המותג מחלקת היטב את התפקידים בין רקע, טקסט והדגשה, צמד הגופנים יוצר היררכיה עברית קריאה, וקו החתך עובר מסימן שקט בשקפים המאופקים להמשך מדויק של שפת השולחן המצולם בשיא."
+      },
+      "motifText": "קו חתך יחיד, באלכסון פתוח ברחוב ובגובה קבוע מרגע הכניסה. הוא יכול להופיע כקו גרפי או להתלכד עם שפה של שולחן, מדף או מגש בתוך התצלום.",
+      "sig": "בשיא, שפת שולחן האלון שבתצלום ממשיכה באותו גובה אל שדה השמנת. המעבר כמעט נעלם: הקהל כבר לא מביט בשולחן מבחוץ, אלא מקבל מקום לידו.",
+      "weights": {
+        "display": 500,
+        "body": 400
+      }
+    },
+    {
+      "code": "385d174894",
+      "variant": "F",
+      "deck": "cafe",
+      "rep": 1,
+      "seed": "Swiss Modernism",
+      "pal": {
+        "bg": "#F5F0E6",
+        "surface": "",
+        "text": "#1F3D2B",
+        "muted": "#526655",
+        "accent": "#C67D5B",
+        "secondary": "#B88B58"
+      },
+      "fonts": {
+        "display": "Frank Ruhl Libre",
+        "text": "Assistant"
+      },
+      "name": "מהמעבר לשולחן",
+      "concept": "פס מעבר החצייה של הבוקר התל־אביבי הופך בהדרגה לקצה השולחן של Verdant: קו שחוצים בדרך נעשה קו שמתיישבים מולו.",
+      "alternatives": [
+        "מהדורת הבוקר",
+        "פנקס האצוות"
+      ],
+      "references": [
+        "Swiss Modernist editorial grids",
+        "Observational documentary photography"
+      ],
+      "mood": [
+        "unhurried",
+        "tactile",
+        "welcoming"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 10.501375121056663,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "architecture-space",
+        "label": "From Crosswalk to Table",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 5,
+        "fit_he": "המעבר מפס החצייה בתל אביב, דרך שפת מגש הקלייה ועד לקצה השולחן, ממחיש את ההבטחה של ורדנט להפוך את קפה הבוקר מרגע שחולפים דרכו לרגע שרוצים להישאר בו.",
+        "quality_he": "הצילום התיעודי מחבר בין הרחוב לבית הקפה, וקו הסף עובר מחיתוך אלכסוני בפתיחה לקצה שולחן שנפרש לרוחב השקופית בשיא, בעוד הצמד פרנק ריהל ליברה ואסיסטנט, הניגוד בין הירוק לקרם והעיגון לימין שומרים על היררכיה וקריאות בהקרנה."
+      },
+      "motifText": "קו סף אחד שנולד בתוך הצילום: שפת פס צבוע ברחוב, שפת מגש או משטח עבודה, ולבסוף קצה שולחן בגובה העיניים של מי שהתיישב.",
+      "sig": "בפתיחה קצה פס מעבר החצייה נכנס לפריים באלכסון ונחתך לפני שהוא מגיע לשוליים. בשיא, קצה שולחן אמיתי תופס את אותו גובה בפריים ונמתח לרוחב המסך. הכותרת נשארת מעוגנת מימין בשני הרגעים: לא הטקסט זז, אלא נקודת המבט של האורח.",
+      "weights": {
+        "display": 700,
+        "body": 500
+      }
+    },
+    {
+      "code": "7ca1c8e7d1",
+      "variant": "G",
+      "deck": "cafe",
+      "rep": 1,
+      "seed": null,
+      "pal": {
+        "bg": "#F5F0E6",
+        "surface": "",
+        "text": "#1F3D2B",
+        "muted": "#1F3D2B",
+        "accent": "#C67D5B",
+        "secondary": "#B88B58"
+      },
+      "fonts": {
+        "display": "Frank Ruhl Libre",
+        "text": "Assistant"
+      },
+      "name": "מקום בשולחן",
+      "concept": "קו המדרכה של בוקר תל־אביבי הופך לשפת השולחן של Verdant, והקהל עובר מכוס ביד למקום שמחכה לו.",
+      "alternatives": [
+        "מחברת אצווה",
+        "חלון ראשון בבוקר"
+      ],
+      "references": [
+        "Documentary food editorial photography",
+        "Architectural threshold studies"
+      ],
+      "mood": [
+        "unhurried",
+        "neighborly",
+        "tactile"
+      ],
+      "warmPaper": true,
+      "rust": true,
+      "dark": false,
+      "paper": true,
+      "contrast": 10.501375121056663,
+      "fontsAllowed": true,
+      "invalidColor": false,
+      "judge": {
+        "world": "architecture-space",
+        "label": "From Sidewalk to Table",
+        "motif": "line-rule",
+        "fit": 5,
+        "quality": 5,
+        "fit_he": "המעבר משפת המדרכה בתל אביב לשפת השולחן של Verdant ממחיש ללקוחות ולשותפים את ההבטחה של המותג: הקפה מושך פנימה, והאירוח נותן סיבה להישאר.",
+        "quality_he": "הייתי מאשר את הכיוון: הפלטה שומרת על צבעי המותג ועל ניגודיות גבוהה לטקסט, צמד הגופנים מייצר היררכיה עברית קריאה בהקרנה, וקו השפה עובד גם כפס מאופק בשקף שקט וגם כקצה שולחן מצולם שבשיא נותן לקהל תחושה שכבר התיישב."
+      },
+      "motifText": "קו שפה אחד: מדרכה, שפת מגש הקירור, קצה משטח המטבח או חזית השולחן. כשאין צילום, פס טרקוטה ישר ממלא את תפקיד הקו.",
+      "sig": "ברגע השיא שפת השולחן נכנסת מקצה לקצה בשליש התחתון, כאילו השולחן ממשיך אל הקהל. מצלמים מגובה אורח יושב, עם הכוס ולחמניית ההל מעבר לקצה. לא מוסיפים פס גרפי: השולחן עצמו משלים את הקו שהתחיל במדרכה.",
+      "weights": {
+        "display": 600,
+        "body": 500
+      }
+    }
+  ]
+}

@@ -1,0 +1,132 @@
+{
+  "name_he": "מסילת האחריות",
+  "concept_he": "המצגת נראית כמו לוח ניתוב: כל פעולה נעה מימין לשמאל, והמסילה נקטעת בדיוק במקום שבו צריך לברר, לתעד או להעביר טיפול.",
+  "rationale_he": "בהדרכה חיה העובדים צריכים לזהות מה לעשות ברגע ההחלטה, לא לשנן את ספר הנהלים. אותה מסילה מחברת בין שלושת ההרגלים: היא מראה באיזה ערוץ פועלים, איפה משאירים תיעוד ולמי מעבירים טיפול. הפער במסילה ממקד את המבט בפעולה הנדרשת, לא בנושא הכללי.",
+  "alternatives": [
+    {
+      "name_he": "חדר בקרה",
+      "concept_he": "כל מקרה מוצג כאות שנכנס לעמדת בקרה ומקבל תגובה אחת ברורה; מתאים למצבי דחיפות, אבל נותן משקל רב מדי לחריגים."
+    },
+    {
+      "name_he": "מקל המסירה",
+      "concept_he": "כל נוהל מוצג כהעברה בין שני בעלי תפקידים, עם מה שחייב לעבור ביניהם; מתאים לחפיפה, אבל פחות לפעולות שהעובד משלים בעצמו."
+    }
+  ],
+  "mood": [
+    "focused",
+    "instructional",
+    "composed"
+  ],
+  "references": [
+    "railway interlocking diagrams",
+    "transit wayfinding"
+  ],
+  "palette": {
+    "background": "#111B24",
+    "surface": "#202D39",
+    "text": "#F4F7FA",
+    "text_muted": "#B2BECA",
+    "accent": "#F0DA58"
+  },
+  "type": {
+    "display_font": "Miriam Libre",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": 96,
+      "title": 56,
+      "body": 34,
+      "caption": 24
+    },
+    "weights": {
+      "display": 700,
+      "title": 700,
+      "body": 400,
+      "caption": 500
+    },
+    "line_height": {
+      "display": 1.06,
+      "title": 1.12,
+      "body": 1.36,
+      "caption": 1.35
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 96,
+    "gutter": 24
+  },
+  "motif": {
+    "description_he": "שני קווים דקים יוצרים מסילה אופקית. בנקודת החלטה שני הקווים נקטעים, ואת הפער תופסת תווית קצרה שמציינת מה עושים כדי להמשיך.",
+    "usage": "Start the reading path at the upper right. Set Hebrew text flush right, without tracking, and run the route right to left. On quiet beats, keep one short, muted rail and a text label in its gap. On regular beats, extend the rail to connect named stages. On peak beats, widen the gap and use the accent on just one action label or value. Use the surface only for example content. Set accent text on the dark ground, or dark text on a filled accent label. Never rely on color alone to identify a stop."
+  },
+  "imagery": {
+    "style_he": "בלי צילומים ובלי איורים חיצוניים. המסילות, סימוני הזמן ודוגמאות התוכן נבנים כגרפיקה וקטורית. הודעה מדומה מוצגת כקטע תוכן מבודד, בלי לשחזר ממשק שלם.",
+    "prompt_prefix_en": "Minimal flat vector schematic inspired by railway interlocking diagrams, right-to-left flow, paired horizontal rails with a deliberate break at the decision point, deep graphite ground, muted blue-gray structure, one restrained signal-yellow mark, ample negative space, no text, no interface chrome.",
+    "avoid": [
+      "photography",
+      "stock illustrations",
+      "literal trains or stations",
+      "realistic email screenshots",
+      "decorative icons",
+      "red-green status coding",
+      "gradients and glows"
+    ]
+  },
+  "signature_move_he": "המסילה לא ממשיכה מתחת להוראה: שני הקווים נעצרים משני צדדיה, והפעולה עצמה היא החיבור ביניהם. בשיא של הפנייה הקריטית, ״15 דקות״ ו״תגובה ראשונית לפנייה קריטית בלבד״ נשארות באותו מוקד, עם ״לא זמן לפתרון״ צמוד אליו ולא בהערת שוליים.",
+  "composition_range": [
+    {
+      "idea": "A short interrupted route with one action phrase occupying the gap and open space beyond it.",
+      "use_for": "Quiet openings and moments when the employee must stop before acting."
+    },
+    {
+      "idea": "An uneven sequence along one baseline, with timing labels attached to their stages rather than floating above them.",
+      "use_for": "Onboarding milestones and timing comparisons. Use spacing to group stages, not to imply a measured time axis."
+    },
+    {
+      "idea": "Two linked beats on one route: an immediate contact action followed by a compact record or handoff excerpt.",
+      "use_for": "Showing how direct contact leads to documentation, or how an unfinished task passes to the next owner."
+    },
+    {
+      "idea": "A neutral excerpt sits above a single route break; only the approved action connects to the rail.",
+      "use_for": "Decision turns where a simulated message supplies context and reporting is the sole demonstrated action."
+    },
+    {
+      "idea": "An expanded checkpoint gives the value and its qualifier room to read together, while the route continues beyond it.",
+      "use_for": "Peak evidence where the first-response target must not be mistaken for a resolution target. Allow the qualifier to wrap without separating it from the value."
+    },
+    {
+      "idea": "One shared scenario feeds a descending set of action labels, with each label attached to a visible completion mark.",
+      "use_for": "Live practice with several observable outcomes. Stack the actions rather than distributing them into equal columns."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#111B24",
+    "--c-surface": "#202D39",
+    "--c-text": "#F4F7FA",
+    "--c-muted": "#B2BECA",
+    "--c-accent": "#F0DA58",
+    "--c-on-accent": "#111B24",
+    "--f-display": "Miriam Libre",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "96px",
+    "--s-title": "56px",
+    "--s-body": "34px",
+    "--s-caption": "24px",
+    "--w-display": "700",
+    "--w-title": "700",
+    "--w-body": "400",
+    "--w-caption": "500",
+    "--lh-display": "1.06",
+    "--lh-title": "1.12",
+    "--lh-body": "1.36",
+    "--lh-caption": "1.35",
+    "--grid-columns": "12",
+    "--grid-margin": "96px",
+    "--grid-gutter": "24px",
+    "--rail-stroke": "3px",
+    "--rail-spacing": "10px",
+    "--rail-label-clearance": "24px",
+    "--reading-direction": "rtl"
+  }
+}

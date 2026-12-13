@@ -1,0 +1,138 @@
+{
+  "name_he": "פס המסירה",
+  "concept_he": "המדריך נראה כמו יומן תפעול: פס שנקרא מימין לשמאל נפתח בדיוק בנקודה שבה העובד צריך לבחור ערוץ, להשאיר תיעוד או לערב גורם נוסף.",
+  "rationale_he": "נהלים קל יותר ללמוד כשמזהים את הרגע שבו צריך לפעול. החיתוך בפס נותן לרגע הזה צורה קבועה שהעובדים פוגשים בקליטה, בדיווח ובחפיפה. הוא גם מבדיל בין פעולות שקל לבלבל: שיחה דחופה אינה תיעוד החלטה, ותגובה ראשונית אינה פתרון.",
+  "alternatives": [
+    {
+      "name_he": "מרכזייה ארגונית",
+      "concept_he": "כל מקרה נכנס למרכזייה שמנתבת אותו לערוץ ולגורם המתאימים; הדימוי מחדד למי פונים, אבל פחות מתאים למה שנשאר כתוב אחרי הפנייה."
+    },
+    {
+      "name_he": "פנקס אישורים",
+      "concept_he": "כל נוהל משאיר בפנקס סימן קריא למה שבוצע ולמה שעוד פתוח; הכיוון מחזק תיעוד, אבל נותן פחות משקל לפעולה מיידית."
+    }
+  ],
+  "mood": [
+    "grounded",
+    "attentive",
+    "decisive"
+  ],
+  "references": [
+    "Operational handover logs",
+    "Wayfinding line diagrams"
+  ],
+  "palette": {
+    "background": "#F6F3EA",
+    "surface": "#EAEFE7",
+    "text": "#172923",
+    "text_muted": "#4F625A",
+    "accent": "#006B4F"
+  },
+  "type": {
+    "display_font": "Heebo",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": 96,
+      "title": 64,
+      "body": 36,
+      "caption": 24
+    },
+    "weights": {
+      "display": 800,
+      "title": 700,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.08,
+      "body": 1.36
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 96,
+    "gutter": 24
+  },
+  "motif": {
+    "description_he": "פס דק עם שני קצוות קטומים תוחם פתח אחד. בפתח מופיעה הפעולה הנדרשת או אבן הדרך שצריך לזהות; מה שקדם לה מופיע מימין, ואם יש צעד המשך, הוא מופיע משמאל.",
+    "usage": "On quiet slides, use a short rail and frame the label with whitespace. On normal slides, extend the rail only as far as the adjacent steps require. At peaks, widen the opening around a display-scale value or action without changing the cut ends. Size the opening to its content, not to a fixed digit count. Never use the rail as a progress bar."
+  },
+  "imagery": {
+    "style_he": "בלי תצלומים ואיורים. את הדוגמאות מציגים כקטעי תיעוד: שורת הודעה, כרטיס פנייה או רשומת מסירה. מציגים רק את השדות שעוזרים להבין מה עושים עכשיו. את ההודעה המדומה מסמנים בבירור כהדגמה, בלי קישור או קובץ פעיל.",
+    "prompt_prefix_en": "Flat vector fragment of a printed operations log, warm ivory ground, dark ink, one deep green accent, crisp squared geometry, sparse blank fields for Hebrew typesetting, no generated text.",
+    "avoid": [
+      "Photographs",
+      "Full application screenshots",
+      "Stock security icons",
+      "Product logos",
+      "Decorative illustrations",
+      "Clickable mock links or attachments"
+    ]
+  },
+  "signature_move_he": "הפעולה החשובה תופסת את המקום שבו הפס נקטע. בשיא, ״15 דקות״ מרחיבות את הפתח, והכיתוב ״תגובה ראשונית לפנייה קריטית בלבד״ צמוד אליהן באותו מוקד, לא בהערת שוליים.",
+  "composition_range": [
+    {
+      "idea": "Hold the rail at an open cut with no continuation on the left until a written clarification is shown.",
+      "use_for": "Quiet openings and deliberate pauses before action."
+    },
+    {
+      "idea": "Spread ordered milestones from right to left on a single rail, naming each timing threshold in words rather than implying elapsed time through spacing.",
+      "use_for": "Onboarding deadlines and time-based comparisons."
+    },
+    {
+      "idea": "Place two log fragments on opposite sides of the cut: the contact that gets an answer and the record that preserves it.",
+      "use_for": "Communication evidence and handover recaps."
+    },
+    {
+      "idea": "Set a simulated notice in muted ink and give the cut the only accent label: the approved response.",
+      "use_for": "Decision moments with one safe next action."
+    },
+    {
+      "idea": "Open the rail around an oversized value with its qualifier directly attached; leave downstream stages visible but subordinate.",
+      "use_for": "Proof peaks where response time must not be confused with resolution time."
+    },
+    {
+      "idea": "Use one entry cut for the scenario, then place three separately checkable actions beyond it without implying a mandatory order.",
+      "use_for": "Live practice and the closing ask."
+    }
+  ],
+  "overrides": [
+    {
+      "rule": "Start the reading path at the top right. Keep Hebrew right-aligned with normal letter spacing and isolate mixed-direction terms such as 2FA.",
+      "reason": "The instruction and its evidence must read in the same order in Hebrew, including when technical terms appear."
+    },
+    {
+      "rule": "Use the imagery prefix only as a reference for vector styling. Typeset every fragment directly; do not add generated images.",
+      "reason": "All briefs specify no imagery, and participants need to read each example live."
+    },
+    {
+      "rule": "Use captions for sources or optional metadata only. Keep deadlines, approved channels, and scope qualifiers at body size or larger.",
+      "reason": "A condition that changes what an employee does cannot be treated as small print."
+    },
+    {
+      "rule": "Use accent ink on the background or surface and pair it with a visible cut and an explicit label. Never encode urgency or action through color alone.",
+      "reason": "The cue needs to survive projection and grayscale."
+    }
+  ],
+  "tokens": {
+    "--c-bg": "#F6F3EA",
+    "--c-surface": "#EAEFE7",
+    "--c-text": "#172923",
+    "--c-muted": "#4F625A",
+    "--c-accent": "#006B4F",
+    "--f-display": "Heebo",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "96px",
+    "--s-title": "64px",
+    "--s-body": "36px",
+    "--s-caption": "24px",
+    "--w-display": "800",
+    "--w-title": "700",
+    "--w-body": "400",
+    "--lh-display": "1.08",
+    "--lh-body": "1.36",
+    "--grid-columns": "12",
+    "--grid-margin": "96px",
+    "--grid-gutter": "24px",
+    "--rail-stroke": "3px"
+  }
+}

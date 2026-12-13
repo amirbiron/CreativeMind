@@ -1,0 +1,122 @@
+{
+  "name_he": "תפר הרישום",
+  "concept_he": "כמו בגיליון דפוס ששתי שכבותיו יצאו מרישום, קו אחד סוטה בנקודת הכשל וחוזר להירשם על הציר כשהתהליך תוקן.",
+  "rationale_he": "התפר הופך את ההבדל בין זיהוי כשל לתיקונו למשהו שאפשר לראות: הסימון מצביע על הסטייה, אבל רק החיבור מחדש מעיד על תיקון. מול משקיעים, השפה הזאת משאירה את הבמה למספרים ולגיוס. הצבע מסמן מוקד קריאה, לא רמת ודאות: אומדן, מדידת פיילוט, יעד ונתוני דוגמה מזוהים במילים, צמוד לערך הרלוונטי.",
+  "alternatives": [
+    {
+      "name_he": "ספר שעות מחוקות",
+      "concept_he": "יומן עבודה שבו תחזוקה ידנית מוחקת חלק מהשבוע, והתיקון מחזיר אותו לצוות — דימוי חד לבעיה, אבל צר מדי לסיפור ההכנסות והגיוס."
+    },
+    {
+      "name_he": "תעלת הטיה",
+      "concept_he": "ערוץ שמתפצל למעקף בזמן כשל וחוזר למסלול הראשי לאחר תיקון — דימוי שמסביר זרימה היטב, אבל קרוב מדי לתרשימי תהליכים מוכרים."
+    }
+  ],
+  "mood": [
+    "Measured",
+    "Tactile",
+    "Decisive"
+  ],
+  "references": [
+    "Print registration proofs",
+    "Editorial financial reporting"
+  ],
+  "palette": {
+    "background": "#F7F4EC",
+    "text": "#202620",
+    "text_muted": "#555C52",
+    "accent": "#246449"
+  },
+  "type": {
+    "display_font": "Frank Ruhl Libre",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": "136px",
+      "title": "56px",
+      "body": "36px",
+      "caption": "28px"
+    },
+    "weights": {
+      "display": 700,
+      "title": 600,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.05,
+      "body": 1.38
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": "108px",
+    "gutter": "24px"
+  },
+  "motif": {
+    "description_he": "תפר דפוס: שני קווי דיו דקים ומקבילים שבנקודת החיבור נרשמים זה על זה ונראים כקו אחד. כשהחיבור אינו חלק מהטענה, נשאר רק סימן רישום קצר.",
+    "usage": "Start the RTL reading path at the top right. On quiet slides, place a short muted registration mark beside the value and its qualifier. In process diagrams, use the offset only where it denotes an actual interruption. At peaks, let the seam span the composition, but keep it outside any calibrated plot. Use green once per focal composition: for the verified return point, the final plotted observation, or the funding ask. Render all text on the paper background; the text, muted, and accent colors each exceed 4.5:1 against it."
+  },
+  "imagery": {
+    "style_he": "בלי תצלומים ובלי איורים נלווים. כל הדימויים בנויים מקווי וקטור שטוחים על רקע בגוון נייר: תרשים תהליך, גרף או סרגל מדידה. בלי מרקם נייר ובלי הצללות.",
+    "prompt_prefix_en": "Abstract vector registration proof on a flat warm ivory field, fine charcoal rules, a single restrained forest-green registration mark, generous negative space, crisp geometry, no text or numerals. Generate only abstract motif studies; build all data marks and labels manually.",
+    "avoid": [
+      "Stock photography",
+      "Neon pulse traces",
+      "Circuit-board backgrounds",
+      "Decorative paper grain",
+      "AI-generated charts or maps",
+      "Gradients and shadows"
+    ]
+  },
+  "signature_move_he": "ברגע שבו תהליך החיוב חוזר לפעול, שני קווי התפר המוסטִים נפגשים ונמשכים כקו אחד. נקודת המפגש מקבלת את סימן הרישום הירוק. אין צורך בחץ או בסמל הצלחה: ההתחברות עצמה מראה מה השתנה.",
+  "composition_range": [
+    {
+      "idea": "An oversized value with its definition and measurement scope on the same right-hand edge. Give the numeral enough grid width for replacement values; keep the unit attached and isolate left-to-right numeric runs.",
+      "use_for": "Opening traction and quiet single-metric proof"
+    },
+    {
+      "idea": "A measured span with one visible boundary or marker. Use proportional length only for quantitative comparisons; use nested outlines, not proportional areas, to distinguish geographic scope from commercial focus.",
+      "use_for": "Manual workload, subscription payback, and geographic focus"
+    },
+    {
+      "idea": "A right-to-left causal trace with labels at the transitions. Break the trace at the failure and bring it back into register only at measured recovery.",
+      "use_for": "The product turn from detection to restored billing"
+    },
+    {
+      "idea": "A wide chronological plot that keeps the date axis left to right inside the RTL page. Label the first and last values, keep all intermediate quarters visible, and reserve the accent for the endpoint.",
+      "use_for": "The ARR peak, from Q4 2025 through Q4 2026"
+    },
+    {
+      "idea": "A typographic handoff: the funding ask anchors the right, a short workstream line connects it to the milestone, and the ARR target uses smaller type with an adjacent example-forecast label.",
+      "use_for": "Closing decision and use of funds"
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F7F4EC",
+    "--c-text": "#202620",
+    "--c-muted": "#555C52",
+    "--c-accent": "#246449",
+    "--f-display": "Frank Ruhl Libre",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "136px",
+    "--s-title": "56px",
+    "--s-body": "36px",
+    "--s-caption": "28px",
+    "--w-display": "700",
+    "--w-title": "600",
+    "--w-body": "400",
+    "--w-caption": "500",
+    "--lh-display": "1.05",
+    "--lh-title": "1.12",
+    "--lh-body": "1.38",
+    "--lh-caption": "1.32",
+    "--canvas-width": "1920px",
+    "--canvas-height": "1080px",
+    "--grid-columns": "12",
+    "--grid-margin": "108px",
+    "--grid-gutter": "24px",
+    "--seam-stroke": "2px",
+    "--seam-offset": "12px",
+    "--direction": "rtl"
+  }
+}

@@ -1,0 +1,58 @@
+{
+ "record": {
+  "id": "2026-12-13T08-27-06-789Z_judge_765a50f876_judge_a1",
+  "ts": "2026-12-13T08:27:10.299Z",
+  "role": "judge",
+  "arm": "765a50f876",
+  "phase": "judge",
+  "attempt": 1,
+  "model": "gpt-6.2-sol",
+  "request_model": "gpt-6.2-sol",
+  "ms": 3510,
+  "prompt_tokens": 1726,
+  "completion_tokens": 201,
+  "reasoning_tokens": 0,
+  "cached_tokens": 0,
+  "cache_write_tokens": 1723,
+  "cost_usd": 0.0063235,
+  "finish_reason": "stop",
+  "ok": true,
+  "error": null,
+  "file": "calls/2026-12-13T08-27-06-789Z_judge_765a50f876_judge_a1.json"
+ },
+ "request": {
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "medium",
+  "max_completion_tokens": 26500,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "input": [
+  {
+   "role": "system",
+   "content": "You are an independent senior art director. You evaluate one proposed visual direction for a Hebrew presentation (1920×1080, right-to-left), against the content it was made for. You did not write it, and you do not know how it was produced.\n\nClassify and score:\n- world: the visual world the direction lives in, exactly one of: printed-paper, industrial-technical, architecture-space, nature-organic, cinematic-light, digital-screen, geometric-abstract, modernist-graphic, craft-material, luxury-fashion, other.\n  printed-paper = paper documents and print: forms, ledgers, receipts, tickets, stamps, letterpress, stationery, newspapers and print editorial. industrial-technical = machines, engineering drawings, instruments, control systems. architecture-space = buildings, interiors, streets, signage and wayfinding. nature-organic = plants, landscape, natural forms. cinematic-light = film, light and shadow, night, theatrical contrast. digital-screen = interfaces, screens, data displays, code, signals. geometric-abstract = pure shapes and abstract compositions. modernist-graphic = Swiss/International typographic style, posters, strict grids as a graphic system. craft-material = handmade objects and non-paper materials (ceramics, textile, wood, metal). luxury-fashion = premium, fashion and luxury editorial.\n- motif: the recurring graphic motif, exactly one of: line-rule, cut-tear-perforation, stamp-mark-label, grid-structure, geometric-shape, texture-grain, light-glow-gradient, numbering-sequence, photographic-crop, other.\n- fit (1–5): how specifically the concept grows out of THIS content, audience and goal. 5 = clearly derived from this content and would not fit another deck; 3 = plausible but generic for the category; 1 = unrelated, or could be pasted onto any deck.\n- quality (1–5): would a demanding senior art director approve this as the basis for the deck? Consider a coherent palette with clear roles, a type pairing that suits Hebrew and the concept, a motif that is meaningful and usable on both quiet and peak slides, a specific signature move, imagery consistent with the concept, and readability on a projected slide. 5 = strong and distinctive; 3 = competent but ordinary; 1 = weak, incoherent or generic.\n\nJSON only:\n{ \"world\": string, \"world_label_en\": string (3–6 words), \"motif\": string, \"fit\": number, \"fit_he\": string (one Hebrew sentence), \"quality\": number, \"quality_he\": string (one Hebrew sentence) }"
+  },
+  {
+   "role": "user",
+   "content": "{\"content\":{\"deck_title\":\"ספר נהלים ותפעול ארגוני — מדריך מחייב לעובדים\",\"audience\":\"עובדים\",\"goal\":\"לימוד\",\"governing_thought\":\"עבודה אמינה מתחילה בשלושה הרגלים: שומרים מידע בערוצים מאושרים, מתעדים החלטות ופניות, ומערבים את הגורם הנכון בזמן.\",\"slides\":[{\"title\":\"כשנוהל לא ברור, מבקשים הבהרה בכתב לפני שפועלים.\",\"role\":\"opening\",\"focal\":\"בקשת ההבהרה בכתב\"},{\"title\":\"בקליטה מתחילים באבטחת החשבונות ומשלימים את הלומדות עד סוף השבוע השני.\",\"role\":\"evidence\",\"focal\":\"הפעלת 2FA\"},{\"title\":\"בדחוף פונים ישירות; החלטות מתעדים גם אם התקבלו בעל פה.\",\"role\":\"evidence\",\"focal\":\"בחירת ערוץ לפי מטרת הפנייה\"},{\"title\":\"מידע רגיש נשאר בסביבה מאושרת, ועל דיוג מדווחים מיד.\",\"role\":\"turn\",\"focal\":\"כפתור הדיווח על דיוג\"},{\"title\":\"כל פנייה מתחילה בכרטיס, ורמת הדחיפות קובעת את זמן התגובה.\",\"role\":\"proof\",\"focal\":\"15 דקות\"},{\"title\":\"בודקים תוצר לפני פרסום ומשאירים למי שממשיך מידע שאפשר לעבוד איתו.\",\"role\":\"recap\",\"focal\":\"משימה פתוחה שאפשר להמשיך\"},{\"title\":\"מתכננים חופשה מראש, מודיעים על מחלה בבוקר ומטלפנים מיד בחירום.\",\"role\":\"evidence\",\"focal\":\"שיחת החירום המיידית\"},{\"title\":\"מתרגלים את הפעולות שנצטרך לבצע בזמן אמת.\",\"role\":\"ask\",\"focal\":\"פתיחת כרטיס לתקלה\"}]},\"direction\":{\"name_he\":\"הספח שנשאר\",\"concept_he\":\"כל דוגמה בנויה כמו טופס עם ספח נתיק: מעל קו הניקוב רואים מה עושים עכשיו, ומתחתיו מה חייב להישאר בכתב כדי שאפשר יהיה להמשיך.\",\"rationale_he\":\"בהדרכה חיה העובדים צריכים לזהות את הצעד הבא, לא לקרוא ספר נהלים על המסך. הטופס מפריד בין הפעולה, הערוץ והתיעוד: שיחה דחופה לא מחליפה רישום החלטה, דיווח על דיוג לא דורש לפתוח קובץ, וזמן תגובה אינו זמן פתרון. הספח נותן לתיעוד מקום קבוע בלי להמציא חובת רישום במקום שאין כזו.\",\"mood\":[\"practical\",\"calm\",\"decisive\"],\"references\":[\"detachable paper forms\",\"operational logbook typography\"],\"palette\":{\"background\":\"#F7F4EB\",\"surface\":\"#EEE9DB\",\"text\":\"#182821\",\"text_muted\":\"#4F5C53\",\"accent\":\"#A13220\"},\"type\":{\"display_font\":\"Heebo\",\"text_font\":\"IBM Plex Sans Hebrew\",\"scale\":{\"display\":100,\"title\":64,\"body\":38,\"caption\":26},\"weights\":{\"display\":800,\"title\":700,\"body\":400},\"line_height\":{\"display\":1.08,\"body\":1.38}},\"motif\":{\"description_he\":\"קו ניקוב אחד, עם מגרעת חצי־עגולה בקצה הימני, מפריד בין הפעולה לבין הספח. בשקפים שקטים הוא קצר ומלווה שדה יחיד; בשיא הוא נמתח לרוחב אזור ההדגמה.\",\"usage\":\"Read from the upper right. Give the perforation a single contrast accent at the active decision. Use the stub for a written clarification, decision record, ticket or handoff note only when the example calls for one. Otherwise omit the stub and use a short perforation to mark the action boundary.\"},\"imagery\":{\"style_he\":\"בלי תמונות. מראים רק את הפריט שעובדים איתו: שדה בטופס, שורת הודעה, כפתור דיווח או רשומה קצרה. בונים אותם ב־Vector שטוח, בלי לשחזר מסך שלם.\"},\"signature_move_he\":\"כשפעולה בעל פה מחייבת תיעוד, מיישרים את שורת ההחלטה עם שורת הפעולה משני צדי הניקוב, כמו עותק פחם. למעלה רואים מה נעשה; למטה נשאר משפט שעובד אחר יכול להמשיך ממנו.\",\"composition_range\":[{\"idea\":\"A mostly empty form with one active field and generous space around it.\",\"use_for\":\"Quiet openings and moments when the correct action is to pause and ask.\"},{\"idea\":\"An RTL sequence with explicit time labels and one visual stop at the deadline or immediate action.\",\"use_for\":\"Onboarding and reporting windows; treat the sequence as ordered steps, not a time-proportional chart.\"},{\"idea\":\"Two aligned rows across a perforation: the immediate action above, its durable record below.\",\"use_for\":\"Direct communication, decision logging and handoffs.\"},{\"idea\":\"A cropped work artifact with one dominant action label and no competing control.\",\"use_for\":\"Decision turns such as reporting a suspicious message.\"},{\"idea\":\"An oversized value with its qualifying phrase attached; keep the rest of the process at body scale.\",\"use_for\":\"Peak proof. Keep 15 minutes visually attached to initial response for critical tickets only, never to resolution or closure.\"},{\"idea\":\"One case above the perforation and three clearly separated response fields below.\",\"use_for\":\"Peak practice: make each requested action independently checkable.\"}]}}"
+  }
+ ],
+ "output": "{\n  \"world\": \"printed-paper\",\n  \"world_label_en\": \"Detachable Forms and Logbooks\",\n  \"motif\": \"cut-tear-perforation\",\n  \"fit\": 5,\n  \"fit_he\": \"הספח הופך הרגל מרכזי בהדרכה להבחנה שקל לזכור: מה עושים עכשיו ומה צריך להשאיר בכתב כדי שאחרים יוכלו להמשיך, בלי לרמוז שכל פעולה מחייבת תיעוד.\",\n  \"quality\": 5,\n  \"quality_he\": \"יישור שורת הפעולה ושורת התיעוד משני צדי הניקוב הוא מהלך חזותי מובהק, והטיפוגרפיה העברית הגדולה, ההדגשה האדומה המדודה והצגת פריט עבודה אחד בכל פעם שומרים על קריאות בהקרנה גם בשקפים שקטים וגם ברגעי שיא.\"\n}",
+ "usage": {
+  "prompt_tokens": 1726,
+  "completion_tokens": 201,
+  "total_tokens": 1927,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 1723,
+   "audio_tokens": 0
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 0,
+   "audio_tokens": 0,
+   "accepted_prediction_tokens": 0,
+   "rejected_prediction_tokens": 0
+  }
+ }
+}

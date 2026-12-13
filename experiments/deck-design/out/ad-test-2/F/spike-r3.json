@@ -1,0 +1,117 @@
+{
+  "name_he": "כרטיס השעות שנפתח",
+  "concept_he": "המצגת נראית כמו כרטיס שעות של עסק קטן: שורות ההקלדה מצטברות, ואז פס תלישה מסמן את הזמן שאפשר להחזיר ליום העבודה.",
+  "rationale_he": "בעלי עסקים מכירים את הרגע שבו עוד הזמנה, עוד תזכורת ועוד העתקה ממלאות את הבוקר. הכרטיס הופך את העומס הזה למשהו שאפשר לראות. פס תלישה אחד מחבר בין הזמן שחוזר לבין ההחלטה להתחיל בשלוש משימות, בלי להפוך את המצגת להדגמת תוכנה. את 340% ואת חצי השנה מציגים כמדדים נפרדים, ולפני ההקרנה מאמתים את ההגדרה והמקור של כל נתון.",
+  "alternatives": [
+    {
+      "name_he": "מגש נכנס, מגש יוצא",
+      "concept_he": "הזמנות נערמות בצד אחד ויוצאות מסודרות בצד השני; דימוי מוחשי לעומס, אבל פחות מדויק כשמדברים על שעות והחזר השקעה."
+    },
+    {
+      "name_he": "לוח השיבוצים של יום חמישי",
+      "concept_he": "משבצות מתפנות בלוח שבועי ומראות לאן הזמן חוזר; דימוי מוכר לקהל, אבל המבנה הקבוע מגביל את רגעי השיא."
+    }
+  ],
+  "mood": [
+    "hands-on",
+    "plainspoken",
+    "quietly bold"
+  ],
+  "references": [
+    "Mechanical timecard typography",
+    "Observational small-business photography"
+  ],
+  "palette": {
+    "background": "#F6F0E4",
+    "surface": "#EBE3D3",
+    "text": "#222820",
+    "text_muted": "#565C50",
+    "accent": "#9C3A24"
+  },
+  "type": {
+    "display_font": "Suez One",
+    "text_font": "Assistant",
+    "scale": {
+      "display": "192px",
+      "title": "56px",
+      "body": "36px",
+      "caption": "26px"
+    },
+    "weights": {
+      "display": 400,
+      "title": 700,
+      "body": 600,
+      "caption": 600
+    },
+    "line_height": {
+      "display": 1.05,
+      "title": 1.15,
+      "body": 1.36,
+      "caption": 1.3
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": "96px horizontal / 72px vertical",
+    "gutter": "24px"
+  },
+  "motif": {
+    "description_he": "קו ניקוב מקווקו בנוי ממקטעים קצרים וישרים, כמו פס תלישה בכרטיס שעות. הוא מסמן את הגבול בין עבודה שנשארת בידיים של הצוות לעבודה שאפשר להעביר לאוטומציה.",
+    "usage": "Start the reading path at the top right. On quiet slides, confine the perforation to one short muted seam; it may carry milestones only when it represents a transition from manual to automated work. At the peak, extend it across the field as the edge of a broad blank strip. Use the accent on one focal element per slide, never on routine rules or labels."
+  },
+  "imagery": {
+    "style_he": "צילום תיעודי בגובה העיניים, בתוך העסק. במאפייה, אור הבוקר נופל על היד שמצמידה פתק ללוח השעם. משטחי העבודה נראים בשימוש, ובעלת העסק מרוכזת בלוח ולא במצלמה. התצלום נכנס למסגרת מלבנית חדה, בלי פילטר נוסטלגי.",
+    "prompt_prefix_en": "Observational editorial photograph inside a real small business, eye-level perspective, available morning light, hands mid-task, lightly worn work surfaces, restrained warm neutrals, candid expression, no posing, no readable text. Subject and action:",
+    "avoid": [
+      "Stock-photo smiles and staged gestures",
+      "Glowing dashboards, robots, and floating UI",
+      "Invented lettering on notes",
+      "Sepia filters and faux paper wear"
+    ]
+  },
+  "signature_move_he": "ברגע השיא, 340% תופס כמעט לבדו את פס התלישה שנפתח לרוחב השקף. הכותרת ומועד ההחזר נשארים מחוץ לפס, עם מקור קריא בשוליים. אותו פס חוזר בדירוג ותוחם את שלוש המשימות יחד, בלי לתת לכל אחת צבע משלה.",
+  "composition_range": [
+    {
+      "idea": "Oversized figure in an otherwise empty tear-off strip; keep the right-aligned explanation outside the strip and render the percentage as one isolated LTR unit.",
+      "use_for": "Peak claims where the audience needs to register one number before reading the explanation."
+    },
+    {
+      "idea": "Run the same underlying row grid across a dense right field and a spare left field. Remove marks, not structure, so both sides read as the same workday.",
+      "use_for": "Before-and-after turns that change who does the work, not the work itself."
+    },
+    {
+      "idea": "Set a right-to-left path of milestones on a shallow band, with a rectangular documentary photo opening below or beside it rather than sitting behind labels.",
+      "use_for": "Practical walkthroughs where the audience should see the first step as something they can do by hand."
+    },
+    {
+      "idea": "Keep one common baseline and scale for the ranked bars. Use one continuous perforated boundary for the top group, keep the remaining bars subdued but legible, and set the quote outside the plot.",
+      "use_for": "Concentration proofs where the top three matter as a group, not as three separate winners."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F6F0E4",
+    "--c-surface": "#EBE3D3",
+    "--c-text": "#222820",
+    "--c-muted": "#565C50",
+    "--c-accent": "#9C3A24",
+    "--f-display": "Suez One",
+    "--f-text": "Assistant",
+    "--s-display": "192px",
+    "--s-title": "56px",
+    "--s-body": "36px",
+    "--s-caption": "26px",
+    "--w-display": "400",
+    "--w-title": "700",
+    "--w-body": "600",
+    "--w-caption": "600",
+    "--lh-display": "1.05",
+    "--lh-title": "1.15",
+    "--lh-body": "1.36",
+    "--lh-caption": "1.3",
+    "--grid-columns": "12",
+    "--grid-margin-inline": "96px",
+    "--grid-margin-block": "72px",
+    "--grid-gutter": "24px"
+  }
+}

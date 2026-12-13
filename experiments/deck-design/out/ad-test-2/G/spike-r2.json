@@ -1,0 +1,130 @@
+{
+  "name_he": "לפנות את הדלפק",
+  "concept_he": "המצגת מתרחשת על דלפק של עסק קטן: פתקי העבודה הידנית נערמים מימין, וכששלוש משימות עוברות לאוטומציה מתפנה משטח לעבודה אחרת.",
+  "rationale_he": "בעלי עסקים מכירים דלפק שמתמלא מהר יותר מכפי שמספיקים לפנות אותו. במקום להציג אוטומציה כטכנולוגיה שצריך ללמוד, הכיוון מראה מה יורד מהדלפק ומה חוזר לעסק: שעות עבודה. הפתקים נותנים צורה לעומס, והשטח הפנוי ממחיש את ההקלה בלי להוסיף עוד טקסט.",
+  "alternatives": [
+    {
+      "name_he": "משבצת שחוזרת ליומן",
+      "concept_he": "יומן שבועי שבו גושי העבודה החוזרת מתכווצים וחושפים מחדש את השעות שתפסו."
+    },
+    {
+      "name_he": "שעון הנוכחות של המשימות",
+      "concept_he": "כל משימה מחתימה כרטיס, עד שמתברר מי נשארת על השעון הרבה אחרי שהייתה צריכה לצאת."
+    }
+  ],
+  "mood": [
+    "tactile",
+    "practical",
+    "unhurried"
+  ],
+  "references": [
+    "Independent shop ephemera",
+    "Editorial information design"
+  ],
+  "palette": {
+    "background": "#F8F0E2",
+    "surface": "#FFF9EF",
+    "text": "#241C17",
+    "text_muted": "#62584D",
+    "accent": "#A62F25"
+  },
+  "type": {
+    "display_font": "Heebo",
+    "text_font": "Assistant",
+    "scale": {
+      "display": 224,
+      "title": 58,
+      "body": 36,
+      "caption": 24
+    },
+    "weights": {
+      "display": 900,
+      "title": 700,
+      "body": 600
+    },
+    "line_height": {
+      "display": 1.04,
+      "body": 1.36
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 96,
+    "gutter": 24
+  },
+  "motif": {
+    "description_he": "קו ישר אחד מסמן את שפת הדלפק. מלבני נייר צרים נשענים עליו כמו פתקי עבודה שמחכים לטיפול.",
+    "usage": "On quiet slides, keep the line thin and use a few flat slips as anchors. Build density with overlapping slips only where the slide needs to show workload. At peak energy, leave the line nearly bare so its uninterrupted length makes the cleared space visible."
+  },
+  "imagery": {
+    "style_he": "צילום תיעודי בגובה העיניים, בתוך עסק קטן שעובד באמת. במאפייה, אור בוקר מהצד מאיר את הידיים, את לוח השעם ואת הפתקים שבעלת העסק מסדרת. היא מרוכזת בעבודה, לא במצלמה.",
+    "prompt_prefix_en": "Observational editorial photography inside a working independent small business, eye-level framing, warm side light, honest paper and work-surface textures, candid hands engaged in the task, restrained color, no legible generated text:",
+    "avoid": [
+      "Stock-photo smiles and staged corporate teams",
+      "Robots, dashboards, floating UI and glowing circuitry",
+      "Heavy sepia, faux vintage distress and decorative stationery",
+      "Generated legible writing, brand marks and staged product placement"
+    ]
+  },
+  "signature_move_he": "בשקף השיא משאירים לפחות חצי דלפק ריק. המספר 340% עומד לבדו בצבע החותמת, על המשטח שהתפנה; לא כופים על כותרת ההסבר להתחרות בו.",
+  "composition_range": [
+    {
+      "idea": "Cleared counter: a freestanding display figure, a quiet explanation and an uninterrupted expanse of paper.",
+      "use_for": "Peak claims and the first moment of attention."
+    },
+    {
+      "idea": "Shared work surface: two states on one continuous edge, with overlapping slips on the right and breathing room on the left. Preserve the same task labels on both sides.",
+      "use_for": "Before-and-after turns where the work stays the same but the manual input changes."
+    },
+    {
+      "idea": "Counter route: five numbered stops on a right-to-left edge, with a documentary image inset off the reading path.",
+      "use_for": "Process evidence where the audience should see both the sequence and a real person starting it."
+    },
+    {
+      "idea": "Grouped workload: three adjacent bars share the accent and a single group marker; the remaining bars stay muted. Place the quote outside the plotting area.",
+      "use_for": "Ranked proof where the combined share matters more than the individual leaders."
+    }
+  ],
+  "overrides": [
+    {
+      "rule": "Start reading at the top-right and run sequences right to left. Isolate percentages and other mixed-direction values as LTR runs. Use no tracking on running Hebrew.",
+      "reason": "Keeps the reading order and percent signs stable in Hebrew."
+    },
+    {
+      "rule": "Reserve documentary photography for the process evidence. Keep the opening claim, comparison and ranked proof entirely graphic.",
+      "reason": "The photo shows that mapping starts by hand; the other slides need nothing competing with their focal points."
+    },
+    {
+      "rule": "Keep the opening source at 24px or larger in muted text. Give the metric room to change width without shrinking the source or crowding the explanation.",
+      "reason": "The claim should read across the room, and its source should remain visible when the final wording and figures arrive."
+    },
+    {
+      "rule": "Verify what 340% measures and over which period before pairing it with the six-month payback claim. Do not fabricate bar values, a source or a quote.",
+      "reason": "ROI and time to payback are distinct measures. The visual hierarchy must not imply a relationship the source does not support."
+    }
+  ],
+  "tokens": {
+    "--c-bg": "#F8F0E2",
+    "--c-surface": "#FFF9EF",
+    "--c-text": "#241C17",
+    "--c-muted": "#62584D",
+    "--c-accent": "#A62F25",
+    "--f-display": "Heebo",
+    "--f-text": "Assistant",
+    "--s-display": "224px",
+    "--s-title": "58px",
+    "--s-body": "36px",
+    "--s-caption": "24px",
+    "--w-display": "900",
+    "--w-title": "700",
+    "--w-body": "600",
+    "--w-caption": "600",
+    "--lh-display": "1.04",
+    "--lh-title": "1.12",
+    "--lh-body": "1.36",
+    "--lh-caption": "1.30",
+    "--grid-columns": "12",
+    "--grid-margin": "96px",
+    "--grid-gutter": "24px"
+  }
+}

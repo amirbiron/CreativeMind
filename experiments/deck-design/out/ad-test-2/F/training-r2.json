@@ -1,0 +1,125 @@
+{
+  "name_he": "פס המסירה",
+  "concept_he": "כל נוהל נראה כמו רישום ביומן משמרת: פס אחד מחבר בין מה שקרה לבין הפעולה, הערוץ או האדם שממשיכים ממנו.",
+  "rationale_he": "העובדים לא צריכים לזכור איך נראה ספר הנהלים; הם צריכים לזהות מה עושים עכשיו ומה משאירים אחריהם. הפס נותן להם נקודת אחיזה קבועה, והחריץ בו מסמן בדיוק איפה נדרשת פעולה. הניגוד בין רקע כהה לטקסט בהיר ממקד את המבט ברגע הזה, בלי להפוך כל נוהל לאזעקה.",
+  "alternatives": [
+    {
+      "name_he": "שולחן המיון",
+      "concept_he": "כל מקרה מונח על שולחן מיון ומשויך לערוץ הנכון; הכיוון מתאים לבחירת ערוץ, אבל פחות טוב בהמחשת מה נשאר בתיעוד אחרי הטיפול."
+    },
+    {
+      "name_he": "שעון המשמרת",
+      "concept_he": "כל נוהל מקבל מקום על ציר שבין מראש, עכשיו ואחר כך; הכיוון מחדד דחיפות, אבל נותן לזמן משקל גדול מדי גם כשההחלטה היא היכן לשמור מידע."
+    }
+  ],
+  "mood": [
+    "grounded",
+    "attentive",
+    "calm under pressure"
+  ],
+  "references": [
+    "Shift handover ledgers",
+    "Low-key cinematic title design"
+  ],
+  "palette": {
+    "background": "#171D22",
+    "surface": "#242C32",
+    "text": "#F3EFE5",
+    "text_muted": "#B7C1C5",
+    "accent": "#F2B968"
+  },
+  "type": {
+    "display_font": "Suez One",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": 104,
+      "title": 60,
+      "body": 36,
+      "caption": 24
+    },
+    "weights": {
+      "display": 400,
+      "title": 400,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.08,
+      "body": 1.38
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 108,
+    "gutter": 24
+  },
+  "motif": {
+    "description_he": "קו דק דמוי שורה ביומן, עם חריץ מרובע בנקודה שבה מפסיקים לקרוא ועוברים לפעול.",
+    "usage": "Start at the upper-right reading anchor; horizontal sequences progress leftward. On quiet slides, use a short muted rule and one small notch. On routine slides, extend the rule only as far as the sequence requires. At a peak, enlarge the notch to frame one action or threshold and reserve amber for that mark. Pair every marked point with a text label so meaning never depends on color."
+  },
+  "imagery": {
+    "style_he": "ללא צילומים או איורים. בקשות, הודעות וכרטיסים מופיעים כקטעי טקסט ערוכים מיומן תפעולי: משטח שטוח, שדות מעטים ורק הפרטים שצריך כדי להחליט. בדוגמת הדיוג רק פעולת הדיווח מקבלת צורה של כפתור.",
+    "prompt_prefix_en": "Flat 2D editorial graphic for a Hebrew RTL shift handover ledger, charcoal background, warm ivory text areas, thin square-ended rules, one restrained amber notch reserved for the required action, generous negative space; leave all labels blank for typesetting.",
+    "avoid": [
+      "Photography",
+      "Illustrated office scenes",
+      "Full interface replicas",
+      "Brand logos",
+      "Rendered Hebrew text",
+      "Decorative warning icons",
+      "Glow",
+      "Rounded cards"
+    ]
+  },
+  "signature_move_he": "בכל שקף יש חריץ אחד בפס. בתוכו יושבת נקודת ההכרעה: בקשת הבהרה לפני פעולה, דיווח על דיוג או תגובה ראשונית לפנייה קריטית. כש־15 דקות מקבלות את הגודל המרבי, הכיתוב הצמוד אומר במפורש: ״תגובה ראשונית לפנייה קריטית — לא זמן לפתרון״.",
+  "composition_range": [
+    {
+      "idea": "A short right-aligned entry reaches one notch and stops, with the written clarification visible at the stop.",
+      "use_for": "Quiet openings and cases where work pauses until a condition is met."
+    },
+    {
+      "idea": "An uneven right-to-left sequence separates immediate steps from a deadline or a different reporting channel.",
+      "use_for": "Onboarding and absence reporting; space steps according to meaning rather than forcing equal columns."
+    },
+    {
+      "idea": "Two offset records share one baseline: the first shows what happens in the moment, the second shows what gets recorded.",
+      "use_for": "Direct escalation followed by documentation, or a handover that makes checked work and the open task easy to distinguish."
+    },
+    {
+      "idea": "A cropped excerpt takes a subordinate position while a single action or threshold occupies the notch at display scale; its qualifier stays attached as the value changes.",
+      "use_for": "Phishing reporting and critical ticket response, with enough room for the action label or timing qualifier."
+    },
+    {
+      "idea": "One incident feeds a vertical checklist along the right-hand rail; the first action anchors the notch and the others remain independently checkable.",
+      "use_for": "Live practice where employees open a ticket, report a suspicious message, and record a follow-up task."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#171D22",
+    "--c-surface": "#242C32",
+    "--c-text": "#F3EFE5",
+    "--c-muted": "#B7C1C5",
+    "--c-accent": "#F2B968",
+    "--f-display": "Suez One",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "104px",
+    "--s-title": "60px",
+    "--s-body": "36px",
+    "--s-caption": "24px",
+    "--w-display": "400",
+    "--w-title": "400",
+    "--w-body": "400",
+    "--w-label": "600",
+    "--lh-display": "1.08",
+    "--lh-title": "1.12",
+    "--lh-body": "1.38",
+    "--lh-caption": "1.35",
+    "--grid-columns": "12",
+    "--grid-margin": "108px",
+    "--grid-gutter": "24px",
+    "--grid-column-width": "120px",
+    "--motif-rule-width": "2px",
+    "--motif-notch-quiet": "12px",
+    "--motif-notch-peak": "28px"
+  }
+}

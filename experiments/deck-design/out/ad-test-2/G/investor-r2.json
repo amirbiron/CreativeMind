@@ -1,0 +1,149 @@
+{
+  "name_he": "קו שחוזר לעבוד",
+  "concept_he": "קו תפעולי שנקטע ומחובר מחדש הופך לשפה של המצגת: תחילה רואים איפה העבודה נעצרת, אחר כך מה חזר לפעול, ולבסוף מה ההשקעה אמורה לאפשר.",
+  "rationale_he": "החיבור בקו ממחיש את ההבדל בין התראה לתיקון: המוצר לא רק מסמן תקלה, אלא מחזיר תהליך לפעולה. למשקיעים שחייבים לקלוט את הטיעון בזמן אמת, השפה הזאת משאירה את המספרים במרכז ומבדילה בין נתוני דוגמה, אומדן ותחזית בלי לשלוח אותם לאותיות הקטנות.",
+  "alternatives": [
+    {
+      "name_he": "ספר תפעול פתוח",
+      "concept_he": "רישומי תפעול נקיים מציגים מה השתבש, מה תוקן ומה נמדד; הם נותנים משקל לראיות, אבל פחות ממחישים את החזרה לפעולה."
+    },
+    {
+      "name_he": "לוח יציאות",
+      "concept_he": "לוח תחנות קושר בין מצב נוכחי, אבן דרך ויעד; הוא מתאים לבקשת הגיוס, אבל עלול לגרום לתחזית להיראות כמו תחנה שכבר נקבעה."
+    }
+  ],
+  "mood": [
+    "precise",
+    "composed",
+    "decisive"
+  ],
+  "references": [
+    "Industrial process schematics",
+    "Editorial financial graphics"
+  ],
+  "palette": {
+    "background": "#F8F7F2",
+    "text": "#172622",
+    "text_muted": "#4C5C56",
+    "accent": "#006253"
+  },
+  "type": {
+    "display_font": "Heebo",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": 148,
+      "title": 58,
+      "body": 34,
+      "caption": 26
+    },
+    "weights": {
+      "display": 800,
+      "title": 700,
+      "body": 400,
+      "caption": 500
+    },
+    "line_height": {
+      "display": 1.02,
+      "title": 1.12,
+      "body": 1.36,
+      "caption": 1.32
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 108,
+    "gutter": 24,
+    "column_width": 120,
+    "direction": "RTL",
+    "reading_origin": "top right"
+  },
+  "motif": {
+    "description_he": "תפר מדורג: שני קטעי קו דק נפגשים בגשר קצר עם שתי פניות של 90 מעלות. כשהוא מתאר תיקון, הגשר נמצא בדיוק בנקודת הכשל.",
+    "usage": "Use a 2 px seam beside a metric definition on quiet slides and a 6 px seam when the diagram itself carries the argument. Keep the seam outside quantitative plots and time axes. Never let the motif imply a data gap, a change in value, or a completed milestone."
+  },
+  "imagery": {
+    "style_he": "ללא תצלומים או דימויי אווירה. כל הגרפיקה וקטורית: קווי תהליך, צירים וסימוני מדידה. עובי הקו וקנה המידה יוצרים את ההבדל בין רגע שקט לשיא.",
+    "prompt_prefix_en": "Flat vector process schematic on warm off-white, precise right-angle geometry, charcoal structure, one deep teal focal segment, generous negative space, no text, no invented data:",
+    "avoid": [
+      "Stock photography",
+      "AI glow and gradients",
+      "Decorative dashboards",
+      "Generated charts, labels or numerals"
+    ]
+  },
+  "signature_move_he": "ברגע שבו המוצר מחזיר את תהליך החיוב לפעולה, הקו נקטע בנקודת הכשל. גשר טורקיז כהה, עבה פי שלושה מהקו שנקטע, סוגר את הפער. החיבור עצמו הוא ההמחשה — בלי אייקון וי ובלי אפקט.",
+  "composition_range": [
+    {
+      "idea": "Set one large value against open space. Attach its definition and scope directly beneath it; the numeral block can grow without shifting the reading anchor.",
+      "use_for": "Opening traction and quiet pilot proof"
+    },
+    {
+      "idea": "Show one proportional measure on a calibrated span, with only the measured share or threshold emphasized. Keep the full reference span visible.",
+      "use_for": "Operational time burden and payback relative to the annual term"
+    },
+    {
+      "idea": "Run an RTL causal chain with one interruption and one repair. Give the restored process and its verification a clear endpoint.",
+      "use_for": "Product mechanism and the shift from detection to repair"
+    },
+    {
+      "idea": "Give one unbroken time series a wide plot. Label the endpoints directly, mark every intermediate quarter, and keep the repair seam out of the data layer.",
+      "use_for": "ARR growth peak"
+    },
+    {
+      "idea": "Use one shared market bracket across both regions, then mark only the planned sales region with the accent and a direct label.",
+      "use_for": "Commercial focus within the broader market estimate"
+    },
+    {
+      "idea": "Set two labeled poles: the funding ask and the illustrative ARR milestone. Connect them through the work to be funded, ending in an open marker for the forecast.",
+      "use_for": "Seed decision and use of funds"
+    }
+  ],
+  "overrides": [
+    {
+      "rule": "Keep Hebrew text and process sequences RTL. Isolate numerals, currency, ARR, and quarter labels in LTR runs. Use a left-to-right chronological axis for ARR, with both endpoints explicitly labeled. Do not add letter spacing to Hebrew.",
+      "reason": "Preserves Hebrew reading order without reversing the financial series or breaking mixed-script labels."
+    },
+    {
+      "rule": "Use visible labels at caption size for illustrative data, estimates, pilot scope, and forecasts; keep each label beside the relevant value. Do not fabricate missing quarterly values or the ARR target.",
+      "reason": "The deck supports a live investment decision, but the figures are illustrative and some values are not supplied."
+    },
+    {
+      "rule": "Keep the exact scope attached to the claim: active paying organizations at a point in time, 30-day pilot results, payback against an annual term rather than proven North American channel economics, and a market estimate for North America and Europe combined.",
+      "reason": "Prevents the visual hierarchy from widening a claim beyond its stated scope."
+    },
+    {
+      "rule": "Proof and illustrative historical series use solid marks. Forecast endpoints use an open marker, a dashed approach, and a direct forecast label. Allow the forecast label to carry the distinction even in grayscale.",
+      "reason": "Separates the funding request, past-period example data, and the planned revenue milestone without relying on color."
+    },
+    {
+      "rule": "Use all foreground colors on the deck background. Do not place muted text over accent graphics. Reserve accent for one focal relationship per composition.",
+      "reason": "Text, muted text, and accent each exceed WCAG 4.5:1 against the background."
+    }
+  ],
+  "tokens": {
+    "--c-bg": "#F8F7F2",
+    "--c-text": "#172622",
+    "--c-muted": "#4C5C56",
+    "--c-accent": "#006253",
+    "--f-display": "Heebo",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "148px",
+    "--s-title": "58px",
+    "--s-body": "34px",
+    "--s-caption": "26px",
+    "--w-display": "800",
+    "--w-title": "700",
+    "--w-body": "400",
+    "--w-caption": "500",
+    "--lh-display": "1.02",
+    "--lh-title": "1.12",
+    "--lh-body": "1.36",
+    "--lh-caption": "1.32",
+    "--grid-columns": "12",
+    "--grid-margin": "108px",
+    "--grid-gutter": "24px",
+    "--grid-column": "120px",
+    "--stroke-quiet": "2px",
+    "--stroke-peak": "6px"
+  }
+}

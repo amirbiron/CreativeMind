@@ -1,0 +1,117 @@
+{
+  "name_he": "המעקף להקלדה",
+  "concept_he": "עוקבים אחר הזמנה בעסק קטן: מימין היא נעצרת שוב ושוב להקלדה ידנית, ומשמאל היא ממשיכה בלי שהצוות יקליד אותה מחדש.",
+  "rationale_he": "בעלי עסקים מכירים את הרגע שבו הזמנה כבר התקבלה, אבל עדיין צריך להעתיק אותה למקום אחר. המצגת הופכת את העצירות האלה לדבר שאפשר לראות: בפרק אחד משווים את אותו יום עבודה לפני ואחרי, בפרק אחר עוקבים אחר חמש תחנות המיפוי, ובדירוג מזהים איפה משתלם להתחיל. בשקף השיא המסלול מפנה כמעט את כל הבמה ל־340%, בלי מסכי תוכנה ובלי קישוטים.",
+  "alternatives": [
+    {
+      "name_he": "המשמרת השנייה",
+      "concept_he": "סרגל יום עבודה חושף את משמרת ההקלדה החבויה; הוא ממחיש היטב את שמונה השעות, אבל פחות מתאים להצגת חמשת צעדי המיפוי."
+    },
+    {
+      "name_he": "מתחת לדלפק",
+      "concept_he": "חתך בדלפק העסק חושף מה קורה להזמנה אחרי שהלקוח כבר הלך; זו המחשה מוחשית, אבל היא דורשת יותר איור ופחות מתאימה לשקף מספר כמעט ריק."
+    }
+  ],
+  "mood": [
+    "practical",
+    "focused",
+    "relieved"
+  ],
+  "references": [
+    "Transit wayfinding diagrams",
+    "Observational small-business documentary photography"
+  ],
+  "palette": {
+    "background": "#101820",
+    "surface": "#1B2732",
+    "text": "#F5F8FA",
+    "text_muted": "#B6C2CA",
+    "accent": "#D8FA55",
+    "secondary": "#657886"
+  },
+  "type": {
+    "display_font": "Secular One",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": "280px",
+      "title": "58px",
+      "body": "34px",
+      "caption": "24px"
+    },
+    "weights": {
+      "display": 400,
+      "title": 600,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.04,
+      "body": 1.35
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": "96px",
+    "gutter": "24px"
+  },
+  "motif": {
+    "description_he": "קו תנועה דק נע מימין לשמאל. חתכים קצרים לרוחבו מסמנים נקודות מגע ידניות; אחרי המעקף, הקו ממשיך בלי חתכים.",
+    "usage": "Start reading at the top right. On quiet slides, use the route as a short orientation cue or crop it against a photo edge. In comparisons, pair the marks with labels so density is never the only cue. Use numbered stations for implementation steps, distinct from the manual-stop marks. At the peak, let the route fall away to a single short accent stroke. Reserve lime for one decisive segment or one grouped data annotation per slide. Use secondary only for non-text marks; keep every label in text or text_muted."
+  },
+  "imagery": {
+    "style_he": "צילום תיעודי בגובה העיניים, מתוך העסק עצמו. במאפייה, אור הבוקר נופל מהצד על היד שמצמידה פתק ללוח השעם. משאירים בפריים מספיק מהלוח כדי להבין שהבעלת העסק ממפה הזמנות, לא מדגמנת לידן. החום נשאר בתוך הצילום; המשטח סביבו כהה וקריר.",
+    "prompt_prefix_en": "Observational documentary photograph inside a real small business during opening hours, eye-level framing, natural side light, candid hands mid-task, tactile working materials, believable lived-in details, restrained color, no posing, compose around the action and leave a clean crop edge for an adjacent diagram:",
+    "avoid": [
+      "Stock-photo smiles or staged teamwork",
+      "Glowing automation interfaces or futuristic overlays",
+      "Heavy orange grading",
+      "Readable customer details or generated text that must be legible"
+    ]
+  },
+  "signature_move_he": "בהשוואת לפני ואחרי, קו אחד חוצה את שני המצבים בלי מסגרת ביניהם: מימין הוא נקטע שוב ושוב, ומשמאל הוא ממשיך ברצף. לא מחליפים את ההזמנה, את הצוות או את המשימה. רק העצירות נעלמות.",
+  "composition_range": [
+    {
+      "idea": "One figure in an open field. Keep the long explanatory headline anchored at the right and the source at caption size. Give the six-month payback its own readable phrase; do not attach that period to 340% unless the source confirms the same measurement window. Set the percentage as an isolated LTR run and check it at projection size.",
+      "use_for": "Peak financial claim"
+    },
+    {
+      "idea": "Use one shared baseline and repeat the same task labels on each side. Put before on the right and after on the left. Keep the typography stable; make the change visible through fewer stops and more empty space, not smaller type.",
+      "use_for": "Before-and-after turn"
+    },
+    {
+      "idea": "Read five numbered stations from right to left. Let the first station meet the photo crop so the hand pinning an order makes the starting action tangible. Keep the image and labels distinct rather than overlaying type on the photograph.",
+      "use_for": "Implementation evidence"
+    },
+    {
+      "idea": "Keep a common zero baseline and rank from the right. Draw one lime bracket across the three leading bars; leave the remaining bars quieter but their labels readable. Place the quote at the edge of the chart as a short voice, not a second headline.",
+      "use_for": "Concentration of manual time"
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#101820",
+    "--c-surface": "#1B2732",
+    "--c-text": "#F5F8FA",
+    "--c-muted": "#B6C2CA",
+    "--c-accent": "#D8FA55",
+    "--c-secondary": "#657886",
+    "--f-display": "Secular One",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "280px",
+    "--s-title": "58px",
+    "--s-body": "34px",
+    "--s-caption": "24px",
+    "--w-display": "400",
+    "--w-title": "600",
+    "--w-body": "400",
+    "--w-caption": "400",
+    "--lh-display": "1.04",
+    "--lh-title": "1.12",
+    "--lh-body": "1.35",
+    "--lh-caption": "1.3",
+    "--grid-columns": "12",
+    "--grid-margin": "96px",
+    "--grid-gutter": "24px",
+    "--grid-column-width": "122px",
+    "--direction": "rtl"
+  }
+}
