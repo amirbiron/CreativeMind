@@ -30,3 +30,15 @@
 - **איזו שכבה לאיזה תפקיד:** ה-Art Director וה-Slide Designer מקבלים Base + Voice, כי הם כותבים טקסט עברי שאנשים קוראים (`_he`), כמו `visual-language` ו-`presentation` בטבלה של הפרודקשן. ה-Critic מקבל רק Base, כמו `quality-reviewer`.
 - **התמונה:** להנחיה של מחולל התמונות נוסף משפט אחד משלי: "No text, letters or logos anywhere in the image". זה בנוסף ל-`prompt_prefix_en` ולרשימת ה-avoid של הכיוון.
 - **אופי הגופנים במילה אחת** (`src/fonts.mjs`): הניסוח שלי, לא נתון מהחבילות.
+
+## שלב 2 (אחרי ה-Spike, באישור של אמיר)
+
+| כרטיס | מה | למה |
+|---|---|---|
+| Presentation Architect | הועתק מילה במילה מסעיף 1 של `deck-role-cards-v2.md` ל-`cards/architect.txt`, בלי שינוי. מקבל Base + Voice, כמו `presentation` בפרודקשן | נבדקה מול Ck שורה מורכבת אחת (זהה) |
+| Slide Designer, זרוע A | שורה חדשה בניב: כל טקסט גלוי נכתב ב-HTML, כולל מספרים. ‏CSS `content` רק ריק. ה-sanitizer אוכף (`generated text`) | ב-Spike מספרי השלבים נבנו ב-`counter()`, ו-dom-to-pptx כתבה את הנוסחה עצמה בקובץ |
+| Visual Critic | משפט חדש ב-Rules: התוכן קבוע — אסור לבקש הסרה, קיצור, ניסוח מחדש, שינוי סדר או העברה להערות | ב-Spike ה-Critic ביקש להעביר תוכן להערות, והתיקון מחק שלושה פריטים |
+
+**קלט שאינו שינוי בכרטיס:** לבקשה של ה-Architect למצגת המשקיעים נוסף `sample_data_note` — המקור מסמן את הנתונים כ"לדוגמה", וה-Architect מתבקש להשאיר את הסימון גלוי (דגש 5 של אמיר). קהל ומטרה לכל מצגת — מילה במילה מהטבלה בבריף (4.1). למצגת בית הקפה: מסמך המותג כ-brand constraints ל-Art Director, ושלוש התמונות מהמסמך כנכסים (התיאורים שלהן — שלי).
+
+**הכרטיסים ב-`cards/generated/` משקפים עכשיו את שלב 2.** מה שה-Spike קיבל בפועל שמור בקלט של כל קריאה ב-`out/spike/calls/`.

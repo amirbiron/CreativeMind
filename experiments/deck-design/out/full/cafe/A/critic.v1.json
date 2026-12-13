@@ -1,0 +1,129 @@
+{
+  "deck": {
+    "score": 1,
+    "sameness_he": "בשבעה מתוך שמונה שקפים התצלום חסר. בקונטקט שיט נשארת בעיקר אותה תבנית: כותרת מימין, שדה שמנת ריק וקו אופקי. הצבע והטיפוגרפיה עקביים, אבל לקו אין קצה ממשי להישען עליו, ובלעדיו קשה לזהות את Verdant אם מסתירים את הטקסט.",
+    "rhythm_he": "הפתיחה, מחוות ההגשה והקלייה נקראות באותו קצב כי אין מעבר מחיתוך רחוב צר לפריים פנימי. שקף ההשוואה משנה את המבנה, אבל מיד אחריו שקף השיא משאיר את רוב החלק העליון ריק במקום לפתוח את הפריים בגובה הישיבה. בסיום, סימן הטרקוטה מבדיל את ההזמנה, אך אין מחווה מצולמת שמושכת אליה.",
+    "weakest": [
+      {
+        "slide_id": "sl_1336e0",
+        "why_he": "בלי הכוס, לחמניית ההל וקצה השולחן, שקף השיא מאבד גם את המוקד וגם את המהלך החזותי שמחבר את כל המצגת."
+      },
+      {
+        "slide_id": "sl_669fff",
+        "why_he": "בלי הכוס ביד וקצה המדרכה, הפתיחה לא קובעת את קצב הרחוב ולא מציגה את המקור של קו הסף. הקו נראה כמו מפריד גנרי."
+      }
+    ]
+  },
+  "slides": [
+    {
+      "slide_id": "sl_669fff",
+      "score": 1,
+      "pass": false,
+      "issues": [
+        {
+          "type": "imagery",
+          "severity": "blocker",
+          "observation_he": "תצלום הרחוב לא נטען. הכותרת היא הדבר הראשון שרואים, ובצד שמאל אין לא כוס בתנועה ולא קצה מדרכה שייתן לקו הסף נקודת מוצא.",
+          "fix_en": "Restore the street_takeaway image binding. Use a narrow, hard-edged crop on the left, with the takeaway cup clearly visible in the hand and the curb meeting the forest rule. Keep all copy on cream."
+        },
+        {
+          "type": "fit",
+          "severity": "minor",
+          "observation_he": "השורה הראשונה נגמרת ב״של״, ולכן הצירוף ״של הבוקר״ נקטע.",
+          "fix_en": "Rebalance the title across two lines so that של הבוקר stays together, without changing the copy or reducing the display size."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_34be2b",
+      "score": 2,
+      "pass": false,
+      "issues": [
+        {
+          "type": "imagery",
+          "severity": "blocker",
+          "observation_he": "תצלום ההגשה לא נטען. בלי הכוס שעוברת מיד ליד, השקף חוזר על מבנה הפתיחה במקום לסמן את הכניסה לבית הקפה.",
+          "fix_en": "Restore the ceramic_cup_handoff image binding. Use a wider crop than on the opener, at hand height, with the ceramic cup and both sides of the handoff visible. Align the counter edge with the threshold and keep the copy on cream."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_17e32d",
+      "score": 2,
+      "pass": false,
+      "issues": [
+        {
+          "type": "imagery",
+          "severity": "blocker",
+          "observation_he": "תצלום מגש הקירור לא נטען. אין אצווה שתשמש מוקד, והקו הירוק לא מתחבר לשום קצה של משטח עבודה.",
+          "fix_en": "Restore the roast_cooling_tray image binding. Crop tightly enough to make the batch the focal point, while retaining the tray rim and enough of the machine to read as a working roaster. Align the rim with the green rule."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_da0ab6",
+      "score": 3,
+      "pass": false,
+      "issues": [
+        {
+          "type": "hierarchy",
+          "severity": "major",
+          "observation_he": "המרווח הגדול בין הכותרת לקו, ובין שתי קבוצות הטעימה, גורם להן להיקרא כשני אזורים נפרדים במקום כהשוואה אחת. בדיקת הגלישה של הכותרת אינה חוסמת כאן: בתצלום המסך כל האותיות גלויות, בתוך השוליים וללא חפיפה.",
+          "fix_en": "Bring the threshold and both tasting groups upward as a single unit, and shift the seasonal group one grid column toward the house blend. Align the two labels on one baseline, keep the house blend heavier on the right, and retain the existing type sizes and copy."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_1336e0",
+      "score": 1,
+      "pass": false,
+      "issues": [
+        {
+          "type": "imagery",
+          "severity": "blocker",
+          "observation_he": "תצלום השולחן לא נטען. הכותרת נשארת נמוך מתחת לשדה שמנת ריק, בלי הכוס כמוקד ובלי קצה השולחן שאמור להיות קו החיתוך לרוחב השקף.",
+          "fix_en": "Restore the seated_oak_table image binding. Run the seated-eye-level photograph full width above the cream text field, cropping so the actual foreground oak edge forms the seam. Keep the cup and cardamom bun fully above it, preserve open space at the guest's place, and do not add a drawn rule."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_ee96ff",
+      "score": 2,
+      "pass": false,
+      "issues": [
+        {
+          "type": "imagery",
+          "severity": "blocker",
+          "observation_he": "תצלום השקית לא נטען. במקום מוצר שנמצא בשימוש במטבח ביתי, רואים רשימת מוצרים מימין ושטח ריק משמאל.",
+          "fix_en": "Restore the home_open_verdant_bag image binding. Place the crop left of the copy, showing the original open Verdant bag as the largest object, with the brewer secondary and a real countertop edge visible."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_a734f9",
+      "score": 2,
+      "pass": false,
+      "issues": [
+        {
+          "type": "imagery",
+          "severity": "blocker",
+          "observation_he": "תצלום הסדנה לא נטען. בלי מזיגה אחת שסביבה מתכנסים המשתתפים, השקף נקרא כמו רשימת שירותים וחוזר על מבנה השקף הקודם.",
+          "fix_en": "Restore the shared_pourover_workshop image binding. Use a wider crop than on the home slide, centered on one visible pour, with participants entering the frame around it. Align the shared work surface with the green rule and leave the text on cream."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_e82fe3",
+      "score": 2,
+      "pass": false,
+      "issues": [
+        {
+          "type": "imagery",
+          "severity": "blocker",
+          "observation_he": "תצלום הטעימה לא נטען. סימן הטרקוטה נשאר מעל הכותרת, אבל אין כפית מושטת שתהפוך את ההזמנה למחווה שמופנית אל הצופה.",
+          "fix_en": "Restore the tasting_spoon_offer image binding. Crop around the offered spoon and tasting bowls, leaving open space on the receiving side of the table. Retain the short terracotta mark above the right-aligned copy and keep the text off the photograph."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,129 @@
+{
+  "deck": {
+    "score": 2,
+    "sameness_he": "השמנת, הירוק והטיפוגרפיה עקביים, אבל כותרת מימין וקו אופקי מחליפים לעיתים קרובות מדי מוקד חזותי. החזרה על אותו חלל בשקפים 2 ו־7 מטשטשת את ההבדל בין קבלת אורח למפגש סביב חליטה.",
+    "rhythm_he": "בלי תנועת הרחוב בפתיחה, המעבר פנימה לא מורגש. שקף 5 משנה את קנה המידה, אבל התקריב דווקא סוגר את הפריים במקום לפתוח מקום לאורח. הסיום חוזר לשקף טקסט במקום להשלים את המעבר במחוות הזמנה.",
+    "weakest": [
+      {
+        "slide_id": "sl_669fff",
+        "why_he": "הכוס לדרך ושפת המדרכה חסרות, ולכן המהלך החזותי שאמור להוביל מהרחוב אל השולחן לא מתחיל."
+      },
+      {
+        "slide_id": "sl_17e32d",
+        "why_he": "אצוות הקלייה אינה נראית, והקו הארוך מפריד בין שני גושי טקסט במקום לחבר את ההסבר לרגע העבודה."
+      }
+    ]
+  },
+  "slides": [
+    {
+      "slide_id": "sl_669fff",
+      "score": 1,
+      "pass": false,
+      "issues": [
+        {
+          "type": "focal",
+          "severity": "blocker",
+          "observation_he": "כוס הקפה לדרך, המוקד שנקבע לפתיחה, אינה מופיעה. בלי היד ושפת המדרכה, הקו הירוק נקרא כעיטור ולא כתחילתו של המעבר מהרחוב לשולחן.",
+          "fix_en": "Add a narrow, hard-edged documentary crop on the left showing a hand carrying a paper cup at a Tel Aviv crossing. Keep the cup distinct, allow slight motion in the street only, and align a real curb edge with the short green rule while retaining the upper-right title on cream."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_34be2b",
+      "score": 2,
+      "pass": false,
+      "issues": [
+        {
+          "type": "imagery",
+          "severity": "major",
+          "observation_he": "החלונות והבר הם מוקד התצלום. האנשים נשארים ברקע, ומחוות ההגשה שאמורה להמחיש את האירוח אינה נראית.",
+          "fix_en": "Replace the room overview with a hand-level brand photograph of a ceramic cup being passed directly to a guest. Keep both sides of the handoff legible in projection and align a visible counter edge with the threshold rule."
+        },
+        {
+          "type": "hierarchy",
+          "severity": "major",
+          "observation_he": "גוש ההבטחה שמתחת לקו גדול בהרבה מהכותרת, ולכן העין נוחתת בו במקום להתחיל את הקריאה מימין למעלה.",
+          "fix_en": "Keep the upper-right title in the title tier and set the statement below the rule in a clearly smaller supporting tier, preserving the existing copy and order."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_17e32d",
+      "score": 1,
+      "pass": false,
+      "issues": [
+        {
+          "type": "focal",
+          "severity": "blocker",
+          "observation_he": "מגש הקירור והפולים אינם מופיעים. במקום תקריב של אצווה אחת, נותרים כותרת בימין העליון וטקסט מנותק בשמאל התחתון.",
+          "fix_en": "Use the left field for a tactile close-up of one batch in the cooling tray. Leave enough of the rim and machinery visible to identify the process, align the rim with the threshold, and group the supporting text under the title in the right-hand cream field."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_da0ab6",
+      "score": 4,
+      "pass": true,
+      "issues": [
+        {
+          "type": "fit",
+          "severity": "minor",
+          "observation_he": "הבדיקה האוטומטית סימנה גלישה בכותרת, אך בתצלום המסך כל האותיות נראות בתוך השוליים, ללא חיתוך או חפיפה. החריגה אינה פוגעת בתצוגה הזאת.",
+          "fix_en": "On the next export, fit the heading box to the existing single-line title without reducing the type size or changing its right alignment."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_1336e0",
+      "score": 2,
+      "pass": false,
+      "issues": [
+        {
+          "type": "direction",
+          "severity": "blocker",
+          "observation_he": "החיבור לשדה השמנת חוצה את הצלחת והמאפה במקום להישען על קצה השולחן. שפת הכוס נחתכת מלמעלה, והתקריב נקרא כתצלום מוצר במקום כמבט של אורח שמתיישב.",
+          "fix_en": "Replace the close-up with a wider, seated-eye-level frame of the cup and bun on oak. Keep both fully above the seam, leave open tabletop on the guest side, and make the actual near table edge form the full-width boundary with the cream field. Keep the title below it on the right."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_ee96ff",
+      "score": 3,
+      "pass": false,
+      "issues": [
+        {
+          "type": "imagery",
+          "severity": "major",
+          "observation_he": "שלוש שקיות סגורות ופולים מפוזרים יוצרים צילום קטלוגי. אין שקית פתוחה אחת שמושכת את העין, ולא נראית פעולת הכנה בבית.",
+          "fix_en": "Show one authentic Verdant bag open beside an identifiable brewer on a home worktop. Preserve the supplied packaging artwork, avoid decorative bean scatter, and frame the bag as the single focal point."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_a734f9",
+      "score": 2,
+      "pass": false,
+      "issues": [
+        {
+          "type": "imagery",
+          "severity": "major",
+          "observation_he": "זהו שוב החלל משקף 2, בחיתוך רחב יותר. הבר והחלונות תופסים את העין, ולא נראית פעולה משותפת שמחברת בין האנשים.",
+          "fix_en": "Replace the repeated interior photograph with a documentary workshop crop centered on one visible pour into a filter. Include participants at the margins oriented toward the same action, leave the receiving side of the worktop open, and align its edge with the existing divider."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_e82fe3",
+      "score": 2,
+      "pass": false,
+      "issues": [
+        {
+          "type": "focal",
+          "severity": "major",
+          "observation_he": "סימון הטרקוטה מבדיל את הסיום, אבל בלי קערות הטעימה והכפית המושטת ההזמנה נשארת טיפוגרפית, בדומה לפתיחה.",
+          "fix_en": "Use the open left field for a tight documentary crop of prepared cupping bowls and a hand extending a spoon across the table. Leave visible room for the recipient, keep the terracotta mark short, and retain all copy on cream to the right."
+        }
+      ]
+    }
+  ]
+}

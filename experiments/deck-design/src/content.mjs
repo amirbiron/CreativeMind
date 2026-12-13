@@ -116,3 +116,9 @@ export function deckDesignHash(design) {
   return sha256(canonical({ tokens: design.tokens, css: design.css, slides: design.slides, assets: design.assets ?? {} }));
 }
 export const artifactHash = (contentHash, designHash) => sha256(contentHash + ":" + designHash);
+
+/** DeckOutline v2 כפי שה-Architect מחזיר (שלב 2): בלי שדות הבריף של ה-Spike */
+export const DeckOutline = z.object({
+  governing_thought: text, arc: z.enum(["pyramid", "narrative", "teaching", "other"]), live: z.boolean(),
+  assumptions: z.array(z.string()), slides: z.array(Slide).min(1),
+});

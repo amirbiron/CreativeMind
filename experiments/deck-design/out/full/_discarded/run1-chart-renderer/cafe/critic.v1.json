@@ -1,0 +1,129 @@
+{
+  "deck": {
+    "score": 1,
+    "sameness_he": "שבעה תצלומים לא מופיעים. בגיליון המגע התוצאה חוזרת על עצמה: כותרת מימין, שדה שמנת גדול ולעיתים קו דק ללא נקודת אחיזה. כשמסירים את הטקסט, כמעט לא נשאר דבר שמזהה את המצגת כמצגת של Verdant.",
+    "rhythm_he": "המעבר מחיתוך רחוב הדוק לפריים פתוח בגובה הישיבה לא נקרא. שקף ההשוואה הוא השינוי הקומפוזיציוני היחיד באמצע הרצף; שקף השיא משאיר את החלק העליון ריק, והסיום נבדל בעיקר בסימון הטרקוטה.",
+    "weakest": [
+      {
+        "slide_id": "sl_1336e0",
+        "why_he": "בלי תצלום השולחן, שקף השיא מאבד גם את הכוס כמוקד וגם את קצה השולחן שאמור לשמש קו החיתוך המזוהה עם המצגת."
+      },
+      {
+        "slide_id": "sl_669fff",
+        "why_he": "בלי הכוס בתנועה וקצה המדרכה, הפתיחה לא קובעת את נקודת המוצא החזותית של המצגת; הקו הקצר תלוי בשדה ריק."
+      }
+    ]
+  },
+  "slides": [
+    {
+      "slide_id": "sl_669fff",
+      "score": 1,
+      "pass": false,
+      "issues": [
+        {
+          "type": "imagery",
+          "severity": "blocker",
+          "observation_he": "תצלום הרחוב חסר. הכוס לדרך, שאמורה להיות המוקד הראשון, אינה נראית, וקו הסף אינו מתחבר לקצה ממשי.",
+          "fix_en": "Restore the street_crossing_cup image in a narrow, hard-edged crop on the left. Keep the hand and paper cup clearly legible, align the green rule with the actual curb, and retain the upper-right headline on cream."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_34be2b",
+      "score": 1,
+      "pass": false,
+      "issues": [
+        {
+          "type": "imagery",
+          "severity": "blocker",
+          "observation_he": "תצלום ההגשה חסר. בלי נקודת המפגש בין הכוס ליד האורח, הכותרת נושאת לבדה את השקף.",
+          "fix_en": "Restore the ceramic_cup_handoff image. Crop at hand height so the ceramic cup and the guest's receiving hand are visible together, and align the rule with the counter edge."
+        },
+        {
+          "type": "hierarchy",
+          "severity": "major",
+          "observation_he": "יותר מ־350 פיקסלים מפרידים בין הכותרת לגוף הטקסט. שני בלוקי הקריאה מימין נראים מנותקים.",
+          "fix_en": "After restoring the photo, move the body and caption upward together so the body starts about 64–96 px below the headline. Keep all copy right-aligned on cream."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_17e32d",
+      "score": 1,
+      "pass": false,
+      "issues": [
+        {
+          "type": "imagery",
+          "severity": "blocker",
+          "observation_he": "תצלום מגש הקירור חסר. אין אצווה שהעין יכולה להתמקד בה, והקו האופקי נשאר ללא קשר למשטח עבודה.",
+          "fix_en": "Restore the roast_cooling_tray image as a close-up that shows one batch and enough of the machine to identify the cooling tray. Align the green rule to a real horizontal edge on the machine."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_da0ab6",
+      "score": 3,
+      "pass": false,
+      "issues": [
+        {
+          "type": "hierarchy",
+          "severity": "major",
+          "observation_he": "הכותרת מרוחקת כמעט 300 פיקסלים מקו ההשוואה, ובין שני הטורים יש פער של יותר מ־400 פיקסלים. העין פוגשת שני גושי טקסט נפרדים במקום השוואה אחת. דגל הגלישה בכותרת אינו חוסם כאן: כל האותיות נראות בתוך השקף, ללא חיתוך או חפיפה.",
+          "fix_en": "Raise the shared rule and both tasting notes together, and move the seasonal note one grid column toward the house blend. Align the two headings on a common baseline while keeping the house blend larger and darker. Preserve the headline size and verify that it still renders fully."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_1336e0",
+      "score": 1,
+      "pass": false,
+      "issues": [
+        {
+          "type": "imagery",
+          "severity": "blocker",
+          "observation_he": "תצלום השולחן חסר והחלק העליון של השקף ריק. הכוס אינה מוקד, וקצה השולחן שאמור ליצור את החיבור בין התצלום לשדה השמנת אינו קיים.",
+          "fix_en": "Restore the seated_oak_table image as a full-width crop at seated eye level. Keep the cup and cardamom bun above the real foreground table edge, and make that edge the seam with the cream field. Keep the existing copy below the seam, aligned right, with no drawn rule."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_ee96ff",
+      "score": 1,
+      "pass": false,
+      "issues": [
+        {
+          "type": "imagery",
+          "severity": "blocker",
+          "observation_he": "תצלום החליטה הביתית חסר. השקית, שאמורה להיות המוקד, אינה מופיעה, והשקף נראה כרשימת מוצרים לצד שטח ריק.",
+          "fix_en": "Restore the verdant_bag_home_brew image in the left field. Frame the open, authentic Verdant bag as the largest object, keep a brewer visible beside it, and use the kitchen counter edge as the crop datum."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_a734f9",
+      "score": 1,
+      "pass": false,
+      "issues": [
+        {
+          "type": "imagery",
+          "severity": "blocker",
+          "observation_he": "תצלום הסדנה חסר. בלי מזיגה אחת שסביבה מתכנסים המשתתפים, השקף חוזר על מבנה הרשימה של השקף הקודם.",
+          "fix_en": "Restore the workshop_filter_pour image in the open left field. Frame the water stream and shared brewer as one focal point, with participants at the edges, and align the photographed work surface with the horizontal rule."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_e82fe3",
+      "score": 2,
+      "pass": false,
+      "issues": [
+        {
+          "type": "imagery",
+          "severity": "blocker",
+          "observation_he": "תצלום הטעימה חסר. סימון הטרקוטה מסמן את ההזמנה, אבל בלי היד המושיטה כפית אין מחווה שמכניסה את הצופה לסצנה.",
+          "fix_en": "Restore the cupping_spoon_invitation image on the left. Keep the bowls visible and crop the hand extending the spoon across the table, leaving open space on the receiving side. Keep the short terracotta mark above the right-aligned headline and all copy on cream."
+        }
+      ]
+    }
+  ]
+}

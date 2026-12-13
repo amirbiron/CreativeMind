@@ -1,0 +1,133 @@
+{
+  "deck": {
+    "score": 3,
+    "sameness_he": "הטיפוגרפיה, רקע הנייר והיישור לימין שומרים על שפה אחידה. החזרתיות נוצרת בעיקר כשהחותמת הופכת למסגרת סביב משפט שלם: בלי הטקסט, כמה שקפים נראים כמו אותה תבנית הדגשה במקום כמו רישומים מסוגים שונים.",
+    "rhythm_he": "שקף 5 מייצר שיא מובחן כי החותמת קוטעת את קו הרישום. אחריו, הטקסט הגדול בשקף 6 מחליש את ההפוגה המתוכננת. בשקף 8 יש שוב שיא חזותי, אבל שתי הפעולות שמתחת לחותמת נראות משניות מדי ביחס לתפקידן בתרגול.",
+    "weakest": [
+      {
+        "slide_id": "sl_c60ba9",
+        "why_he": "המסגרת האדומה מבליטה הוראה שלמה, אך אינה נותנת לכפתור הדיווח צורה מובחנת. רגע ההחלטה נראה כמו שקף נהלים נוסף."
+      },
+      {
+        "slide_id": "sl_a5ea14",
+        "why_he": "גודל הטקסט מושך את העין למשך החפיפה, בעוד מצב העבודה, הסיכונים ואנשי הקשר נשארים חלק ממשפט במקום להיקרא כשדות שאפשר לסרוק."
+      }
+    ]
+  },
+  "slides": [
+    {
+      "slide_id": "sl_d570cc",
+      "score": 3,
+      "pass": false,
+      "issues": [
+        {
+          "type": "focal",
+          "severity": "major",
+          "observation_he": "המסגרת מסמנת ביטוי בתוך הכותרת, אבל קו הרישום שמתחתיה אינו מגיע לנקודת העצירה. בפועל רואים כותרת מודגשת, לא עצירה לפני פעולה.",
+          "fix_en": "Keep the title wording and order intact. Set the existing written-clarification phrase as a compact monochrome stamp within the headline and bring a short RTL ledger rule into its right edge, with no continuation on the left."
+        },
+        {
+          "type": "fit",
+          "severity": "minor",
+          "observation_he": "״לפני שפועלים״ נחתך בין שתי שורות, ובטקסט התומך ״מתועדת״ נשארת לבדה.",
+          "fix_en": "Keep the final two title words on the same line. Widen the supporting measure enough to avoid a one-word last line while preserving the shared right edge."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_74825e",
+      "score": 3,
+      "pass": false,
+      "issues": [
+        {
+          "type": "hierarchy",
+          "severity": "major",
+          "observation_he": "הסימון השמאלי של סוף הרצף רחוק מהקצה הימני של תווית הלומדות, בניגוד לסימונים של שתי התחנות הקודמות. לכן נקודת הסיום נראית מנותקת מהפעולה שהיא מסמנת.",
+          "fix_en": "Align the left terminal tick to the right edge of the course-completion label, matching the anchoring of the two intermediate milestones. End the rule at that tick and keep the 2FA stamp as the only accent."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_f0aa14",
+      "score": 4,
+      "pass": true,
+      "issues": [
+        {
+          "type": "alignment",
+          "severity": "minor",
+          "observation_he": "הטקסט האדום בשורה הראשונה מיושר לפי הריפוד הפנימי של החותמת, ואילו טקסט התיעוד בשורה השנייה מתחיל מעט ימינה ממנו. העמודה נקראת פחות כרישום אחד.",
+          "fix_en": "Snap both action text blocks to the same right-hand inset, aligning the documentation text to the ink edge of the stamped text rather than to the frame."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_c60ba9",
+      "score": 2,
+      "pass": false,
+      "issues": [
+        {
+          "type": "focal",
+          "severity": "major",
+          "observation_he": "המסגרת תופסת כמעט חצי שקף ועוטפת את כל ההנחיה, כולל ההסתייגות. אין בתוכה רכיב מובחן שאפשר לזהות כפעולת הדיווח.",
+          "fix_en": "Use the existing reporting clause as the compact, square-corner action stamp at the end of the RTL ledger rule. Keep the existing forwarding caveat immediately after it in unframed dark type, preserving the wording and order."
+        },
+        {
+          "type": "fit",
+          "severity": "minor",
+          "observation_he": "בפסקה העליונה מימין, ״מאושר״ נשארת לבדה בשורה השלישית.",
+          "fix_en": "Widen the right-hand text column or adjust its line breaks so the final word stays with the phrase it qualifies, without reducing body size."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_474668",
+      "score": 5,
+      "pass": true,
+      "issues": []
+    },
+    {
+      "slide_id": "sl_a5ea14",
+      "score": 2,
+      "pass": false,
+      "issues": [
+        {
+          "type": "focal",
+          "severity": "major",
+          "observation_he": "כל משפט החפיפה מוצג בגודל של כותרת נוספת. ״20 דקות״ בולט בתוך הגוש, אבל פרטי המסירה אינם נראים כרישום שהמחליף יכול לסרוק ולהמשיך ממנו.",
+          "fix_en": "Set the handoff sentence in body-scale IBM Plex Sans Hebrew. Use line breaks and light field rules to distinguish the existing duration phrase from the existing documentation details, keeping all wording and its order intact."
+        },
+        {
+          "type": "alignment",
+          "severity": "minor",
+          "observation_he": "חותמת ההעברה בולטת מעט ימינה מהקו האנכי שמתחתיה, כך שהחיבור נראה מקרי.",
+          "fix_en": "Align the stamp’s right edge exactly with the vertical rule below it."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_8d17dd",
+      "score": 4,
+      "pass": true,
+      "issues": []
+    },
+    {
+      "slide_id": "sl_d5c9ee",
+      "score": 3,
+      "pass": false,
+      "issues": [
+        {
+          "type": "hierarchy",
+          "severity": "major",
+          "observation_he": "רק שתי הפעולות התחתונות מקבלות תיבות סימון, ולכן פתיחת הכרטיס נקראת ככותרת נפרדת ולא כפעולה הראשונה מתוך שלוש פעולות שאפשר לבדוק.",
+          "fix_en": "Give the stamped ticket action the same square check marker as the other two actions. Keep it larger and red, but repeat the same marker-to-text inset across all three staggered entries so they read as one unnumbered checklist."
+        },
+        {
+          "type": "fit",
+          "severity": "minor",
+          "observation_he": "בשורה האחרונה ״ההמשך״ נשארת לבדה מתחת לשאר הפעולה.",
+          "fix_en": "Adjust the final entry’s measure or line break to keep the final two words together without shrinking the type."
+        }
+      ]
+    }
+  ]
+}

@@ -35,7 +35,7 @@ const HEBREW = /[֐-׿]/;
  * מחזיר { buffer, log, blocked }. weights — המשקלים שהטקסט משתמש בהם בפועל לכל משפחה (מתוך דו"ח המדידה): ב-PowerPoint יש לכל
  * משפחה רק regular ו-bold, ו-dom-to-pptx מזהירה כשכמה משקלים מוצהרים "מתמוטטים" לאותו מקום. לכן מוצהרים רק המשקלים שבשימוש.
  */
-export async function exportPptx(browser, deck, { rtlFix, weights = null }) {
+export async function exportPptx(browser, deck, { rtlFix, weights = null, materialize = true }) {
   const nonce = crypto.randomBytes(16).toString("base64");
   const html = buildDocument(deck, { mode: "export", nonce, weights, bodyExtra: `<script nonce="${nonce}" src="https://assets.local/dom-to-pptx.bundle.js"></script>` });
   const n = deck.slides.length;
@@ -70,6 +70,7 @@ export async function exportPptx(browser, deck, { rtlFix, weights = null }) {
         }
       });
     }
+    if (materialize) await page.evaluate(prepareDomForExport);
     const b64 = await page.evaluate(async () => {
       const slides = [...document.querySelectorAll("section.slide")];
       const blob = await window.domToPptx.exportToPptx(slides, { skipDownload: true, width: 13.333, height: 7.5, autoEmbedFonts: true });
@@ -84,6 +85,75 @@ export async function exportPptx(browser, deck, { rtlFix, weights = null }) {
   } finally {
     await ctx.close();
   }
+}
+
+/**
+ * pseudo-elements ← אלמנטים אמיתיים, לפני הייצוא (החלטה אחרי ה-Spike). dom-to-pptx לא יכולה למדוד pseudo-element (אין לו
+ * getBoundingClientRect), ולכן היא ממקמת אותו לפי הקצה השמאלי של ההורה (getPseudoElementRect ב-dist/dom-to-pptx.mjs). ב-grid מימין
+ * לשמאל הוא מתהפך — נמדד ב-Spike, שקופית 2 של C. אחרי ההמרה יש לו תיבה אמיתית, והספרייה מודדת אותה כמו כל אלמנט.
+ *
+ * שני שלבים, בסדר הזה:
+ * 1. הקפאה: הסגנון המחושב של כל אלמנט בשקופיות נכתב לתוכו (inline). בלי זה, הוספת אלמנט הייתה משנה אילו אלמנטים תופסים
+ *    סלקטורים כמו :first-child או :nth-child של המודל, והפריסה הייתה זזה.
+ * 2. המרה: לכל ::before / ::after עם content (אחרי ה-sanitizer זה רק ריק — קישוט), נוסף span עם הסגנון המחושב של ה-pseudo, באותו
+ *    מקום (ילד ראשון / אחרון), וה-pseudo המקורי מבוטל.
+ * 3. רשימות: dom-to-pptx הופכת כל ol/ul לרשימה של PowerPoint (שורה 6791 ב-dist/dom-to-pptx.mjs), וב-ol תמיד עם מספור
+ *    ("nodeTag === 'ol'" ← type: number, גם כש-list-style הוא none). היא בודקת flex/grid רק על ה-li (isComplexHierarchy), לא על
+ *    הרשימה עצמה — ולכן תהליך שהמודל סידר ב-grid אופקי נפרש לרשימה ממוספרת אנכית (נמדד: Spike, ‏A שקופית 3, אחרי שהמונה הוסר).
+ *    רשימה שמסודרת כ-grid/flex, או שאין לה סימני תבליט נראים, הופכת ל-div עם הסגנון המוקפא. רשימת תבליטים אנכית אמיתית נשארת.
+ * רצה בתוך הדף (page.evaluate), ולכן עצמאית — בלי סגירות ובלי ייבוא. מחזירה כמה pseudo-elements וכמה רשימות הומרו.
+ */
+export function prepareDomForExport() {
+  const els = [...document.querySelectorAll("section.slide"), ...document.querySelectorAll("section.slide *")].filter((el) => el.namespaceURI === "http://www.w3.org/1999/xhtml");
+  // אוספים הכול לפני שמשנים משהו: גם את הסגנון של האלמנטים וגם את זה של ה-pseudo-elements
+  const plan = els.map((el) => {
+    const pseudos = [];
+    for (const [pseudo, flag] of [["::before", "b"], ["::after", "a"]]) {
+      const cs = getComputedStyle(el, pseudo);
+      if (cs.content === "none" || cs.content === "normal" || cs.display === "none") continue;
+      const snapshot = {};
+      for (let i = 0; i < cs.length; i++) snapshot[cs[i]] = cs.getPropertyValue(cs[i]);
+      pseudos.push({ flag, snapshot });
+    }
+    return { el, style: getComputedStyle(el), pseudos };
+  });
+  const frozen = plan.map((x) => { const o = {}; for (let i = 0; i < x.style.length; i++) o[x.style[i]] = x.style.getPropertyValue(x.style[i]); return o; });
+  plan.forEach((x, i) => { for (const [p, v] of Object.entries(frozen[i])) x.el.style.setProperty(p, v); });
+  const off = document.createElement("style");
+  off.textContent = '[data-cm-mat~="b"]::before{content:none!important}[data-cm-mat~="a"]::after{content:none!important}';
+  document.head.appendChild(off);
+  let n = 0;
+  for (const { el, pseudos } of plan) {
+    for (const { flag, snapshot } of pseudos) {
+      const span = document.createElement("span");
+      for (const [p, v] of Object.entries(snapshot)) if (p !== "content") span.style.setProperty(p, v);
+      span.setAttribute("data-cm", "pseudo");
+      if (flag === "b") el.insertBefore(span, el.firstChild); else el.appendChild(span);
+      el.setAttribute("data-cm-mat", `${el.getAttribute("data-cm-mat") ?? ""} ${flag}`.trim());
+      n++;
+    }
+  }
+  // רשימות — אחרי ההקפאה, כך שהסגנון שה-ol/li קיבלו מהדפדפן (ריווח, שוליים) כבר כתוב עליהם
+  let lists = 0;
+  const swap = (el) => {
+    const div = document.createElement("div");
+    for (const a of [...el.attributes]) div.setAttribute(a.name, a.value);
+    div.setAttribute("data-cm-list", el.tagName.toLowerCase());
+    while (el.firstChild) div.appendChild(el.firstChild);
+    el.replaceWith(div);
+    return div;
+  };
+  for (const list of [...document.querySelectorAll("section.slide ol, section.slide ul")]) {
+    if (!list.isConnected) continue;
+    const items = [...list.children].filter((c) => c.tagName === "LI");
+    const laidOut = /^(inline-)?(grid|flex)$/.test(getComputedStyle(list).display);
+    const markers = items.some((li) => { const c = getComputedStyle(li); return c.display === "list-item" && c.listStyleType !== "none"; });
+    if (!laidOut && markers) continue;
+    items.forEach(swap);
+    swap(list);
+    lists++;
+  }
+  return { pseudo: n, lists };
 }
 
 const A_NS = "http://schemas.openxmlformats.org/drawingml/2006/main";

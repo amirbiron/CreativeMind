@@ -211,8 +211,11 @@ export function mergeSlide({ html, slide, assets, arm, notes = false }) {
     } catch {
       add("dialect", "data-spec is not valid JSON");
     }
-    if (!fig.getAttribute("data-el")) fig.setAttribute("data-el", `chart-${block.id}`);
-    for (const f of renderChart(doc, fig, block, spec)) add("chart", f);
+    // ה-data-el נכנס לסלקטור ב-CSS שהקוד מייצר (מיקום תוויות): רק תווים בטוחים, אחרת מזהה שלנו — כמו בתמונות למעלה
+    if (!/^[A-Za-z0-9_~-]+$/.test(fig.getAttribute("data-el") ?? "")) fig.setAttribute("data-el", `chart-${block.id}`);
+    const chart = renderChart(doc, fig, block, spec, `section[data-slide="${slide.id}"]`);
+    for (const f of chart.findings) add("chart", f);
+    if (chart.css) extraCss.push(chart.css);
   }
 
   // A: הטקסט כבר בקוד; מבודדים קטעים לטיניים/מספריים בכל צומת טקסט שהמודל כתב (מחוץ ל-SVG ולתרשים)

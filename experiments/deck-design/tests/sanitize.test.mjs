@@ -54,3 +54,12 @@ test("בידוד דו-כיווני: קטעים לטיניים ומספריים",
   assert.deepEqual(iso("₪1,250,000 בשנה"), ["₪1,250,000"]);
   assert.deepEqual(iso("Make או Zapier"), ["Make", "Zapier"]);
 });
+
+test("CSS לא יוצר טקסט: content רק ריק (החלטה אחרי ה-Spike)", () => {
+  const r = sanitizeCss(`.a::before{content:counter(step)} .b::before{content:"01"} .c::after{content:attr(data-x)} .d::before{content:''} .e::after{content:none} .f::before{content:""!important}`);
+  const rejected = r.violations.filter((v) => /generated text/.test(v.why)).map((v) => v.selector);
+  assert.deepEqual(rejected, [".a::before", ".b::before", ".c::after"]);
+  assert.match(r.css, /\.d::before\{content:''\}/);
+  assert.match(r.css, /\.e::after\{content:none\}/);
+  assert.match(r.css, /\.f::before\{content:""!important\}/);
+});

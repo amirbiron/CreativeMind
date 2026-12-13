@@ -134,6 +134,9 @@ export function sanitizeCss(cssText, { scope = null, sectionClasses = [] } = {})
     if (/^position$/i.test(d.prop) && /fixed/i.test(d.value)) return reject(d, "position: fixed");
     if (/^font-family$/i.test(d.prop) && !familyAllowed(d.value)) return reject(d, `font-family: ${d.value}`);
     if (/^font$/i.test(d.prop)) return reject(d, "font shorthand (use font-family from tokens)");
+    // טקסט שנוצר ב-CSS (החלטה של אמיר אחרי ה-Spike): ‏content רק ריק — לקישוט. מונים, attr() ומחרוזות עם תוכן נדחים: הם לא
+    // עוברים את הבידוד הדו-כיווני, ו-dom-to-pptx כותבת את הנוסחה עצמה ("counter(station)") במקום הערך (נמדד ב-Spike, שקופית 3)
+    if (/^content$/i.test(d.prop) && !/^\s*(none|normal|""|'')\s*(!important)?\s*$/i.test(d.value)) return reject(d, `generated text: content: ${d.value}`);
     // משתנה CSS מקומי בגיליון של שקופית מותר: ה-selector מוצמד לשקופית, ומשתנה עובר בירושה רק בתוך העץ שלה. (בריצה 3 כלל
     // שאסר אותו מחק את --strip-offset של C, וה-signature move נשבר — כלל שהמצאתי, לא מהבריף ולא מהכרטיס.)
   });

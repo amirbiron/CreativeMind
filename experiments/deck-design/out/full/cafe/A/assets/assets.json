@@ -1,0 +1,23 @@
+{
+  "cafe_packaging": {
+    "file": "../../../../content/full/assets/cafe/packaging.jpg",
+    "source": "brand document",
+    "width": 1999,
+    "height": 1500,
+    "subject_he": "שלוש שקיות פולי קפה של Verdant על מדף עץ בהיר, אור בוקר מהצד"
+  },
+  "cafe_space": {
+    "file": "../../../../content/full/assets/cafe/space.jpg",
+    "source": "brand document",
+    "width": 1999,
+    "height": 1125,
+    "subject_he": "החלל של בית הקפה: קירות טרקוטה, חלונות קשתיים, בר אספרסו מעץ אלון וצמחייה"
+  },
+  "cafe_cup": {
+    "file": "../../../../content/full/assets/cafe/cup.jpg",
+    "source": "brand document",
+    "width": 1999,
+    "height": 1500,
+    "subject_he": "כוס קפוצ'ינו בקרמיקה בעבודת יד ולחמניית הל על משטח טרוורטין, אור בוקר"
+  }
+}

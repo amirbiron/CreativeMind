@@ -8,3 +8,6 @@ out/spike/_discarded/**/*.png
 out/spike/_discarded/**/*.jpg
 !out/spike/_discarded/run2-linebox-measure/B/v1/contact-sheet.png
 !out/spike/_discarded/run2-linebox-measure/C/v1/contact-sheet.png
+# שלב 2: תמונות של ריצות שנפסלו לא נכנסות (ההסבר ב-NOTE.md של כל ריצה)
+out/full/_discarded/**/*.png
+out/full/_discarded/**/*.jpg

@@ -1,0 +1,121 @@
+{
+  "deck": {
+    "score": 3.5,
+    "sameness_he": "הטיפוגרפיה, רקע הנייר והקווים הדקים שומרים על שפה אחת, אבל המסגרת האדומה חוזרת גם כשהיא לא קוטעת את קו הרישום. בשקפים 3, 4 ו־8 היא נקראת יותר כהדגשת טקסט מאשר כחותמת שמסמנת רגע פעולה.",
+    "rhythm_he": "שקף 5 הוא שיא ברור בקנה המידה, ואחריו שקף 6 מוריד את העוצמה כמתוכנן. הסיום חוזר לעוצמה בעיקר דרך הגדלת הטקסט; רשימת התרגול עדיין נקראת כפריט ראשי ושתי הערות, במקום כשלוש פעולות לבדיקה.",
+    "weakest": [
+      {
+        "slide_id": "sl_c60ba9",
+        "why_he": "הקווים הריקים בכרטיס נראים כמציין מקום, והכפתור שאמור להיות מוקד ההדגמה לא מובחן מההנחיה על הדיווח."
+      },
+      {
+        "slide_id": "sl_a5ea14",
+        "why_he": "המסגרת מדגישה את כותרת שלב ההעברה, אבל המידע שנדרש למי שממשיך נשאר בפסקה כללית ולא נקרא כרישום מסירה שאפשר לסרוק."
+      }
+    ]
+  },
+  "slides": [
+    {
+      "slide_id": "sl_d570cc",
+      "score": 4,
+      "pass": true,
+      "issues": [
+        {
+          "type": "fit",
+          "severity": "minor",
+          "observation_he": "המילה „מתועדת” נשארת לבדה בשורה התחתונה של הטקסט התומך.",
+          "fix_en": "Widen the supporting text block by one grid column, keeping its right edge fixed, so the final phrase stays together."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_74825e",
+      "score": 3,
+      "pass": false,
+      "issues": [
+        {
+          "type": "hierarchy",
+          "severity": "major",
+          "observation_he": "החותמת מושכת את העין ל־2FA, אבל על הקו עצמו אין קשר חזותי בין השלמת הלומדות בקצה השמאלי לבין המועד שמופיע בכותרת. נקודת הסיום נקראת כעוד תחנה ברצף.",
+          "fix_en": "Keep the 2FA stamp as the only red element. Give the existing deadline phrase and the final milestone a matching monochrome marker, and add more space before the final milestone to distinguish it from the onboarding cluster. Keep all wording in its current reading order."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_f0aa14",
+      "score": 4,
+      "pass": true,
+      "issues": [
+        {
+          "type": "fit",
+          "severity": "minor",
+          "observation_he": "„החלטות” נשארת בסוף השורה הראשונה בכותרת, בנפרד מהפועל „מתעדים” שפותח את השורה הבאה.",
+          "fix_en": "Break the title after the semicolon so the second clause starts together on the next line, without changing any wording."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_c60ba9",
+      "score": 2,
+      "pass": false,
+      "issues": [
+        {
+          "type": "focal",
+          "severity": "major",
+          "observation_he": "המסגרת האדומה מדגישה משפט על דיווח, אבל הקווים הריקים מעליו לא נקראים כהודעה מזוהה. לכן הכפתור אינו מובחן כפעולה שאפשר לזהות בתוך הדוגמה.",
+          "fix_en": "Separate the mock-message area from the action area with a horizontal ledger rule. Give the existing report instruction one clearly bounded square-corner action area at the rule break; keep the gray placeholder rules away from it and the continuation outside the stamp. Preserve all wording."
+        },
+        {
+          "type": "alignment",
+          "severity": "minor",
+          "observation_he": "הקצה הימני של החותמת כמעט חופף למסגרת הכרטיס ובולט ממנה בפיקסל או שניים. זה נראה כמו פספוס יישור ולא כמו חצייה מכוונת.",
+          "fix_en": "Inset the stamp from the card edge by a full gutter so its only intersection is with the ledger rule."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_474668",
+      "score": 5,
+      "pass": true,
+      "issues": []
+    },
+    {
+      "slide_id": "sl_a5ea14",
+      "score": 2,
+      "pass": false,
+      "issues": [
+        {
+          "type": "focal",
+          "severity": "major",
+          "observation_he": "העין נעצרת בכותרת הממוסגרת „לפני העברה לעובד או לצוות”. השדות שהמחליף צריך לזהות נשארים בשורה מודגשת אחת, בלי מבנה של רישום שאפשר לסרוק.",
+          "fix_en": "Set the existing handoff copy as one compact monochrome ledger entry. Use the current section heading as its header, then give the existing status, risks, and contacts terms distinct aligned field positions in their current order without adding labels or changing the copy. Put the visual emphasis on the field row rather than the header."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_8d17dd",
+      "score": 4,
+      "pass": true,
+      "issues": []
+    },
+    {
+      "slide_id": "sl_d5c9ee",
+      "score": 3,
+      "pass": false,
+      "issues": [
+        {
+          "type": "direction",
+          "severity": "major",
+          "observation_he": "חותמת פתיחת הכרטיס צפה בלי קו רישום. הריבוע שלידה מנותק מהטור של שני הריבועים האחרים, ולכן שתי הפעולות התחתונות נקראות כהערות ולא כחלק מאותו תרגיל.",
+          "fix_en": "Anchor all three checkbox markers to a shared RTL grid column. Keep the first action larger, but seat its stamp in a break in a short ledger rule. Give the two remaining actions their own staggered rows under the same visual group, without numbering or arrows."
+        },
+        {
+          "type": "fit",
+          "severity": "minor",
+          "observation_he": "המילה „ההמשך” נותרת לבדה בשורה האחרונה אף שיש מקום פנוי משמאל.",
+          "fix_en": "Extend the final action's text measure leftward so the closing phrase stays together, without reducing the type size."
+        }
+      ]
+    }
+  ]
+}
