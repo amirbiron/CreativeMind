@@ -6,4 +6,5 @@ const compat = new FlatCompat({
   baseDirectory: dirname(fileURLToPath(import.meta.url)),
 });
 
-export default [...compat.extends("next/core-web-vitals", "next/typescript")];
+// experiments/ — ניסויים מבודדים עם תלויות משלהם; לא חלק מהאפליקציה
+export default [{ ignores: ["experiments/**"] }, ...compat.extends("next/core-web-vitals", "next/typescript")];

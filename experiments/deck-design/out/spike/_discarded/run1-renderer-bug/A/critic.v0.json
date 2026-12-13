@@ -1,0 +1,95 @@
+{
+  "deck": {
+    "score": 3,
+    "sameness_he": "ארבע הקומפוזיציות נבדלות זו מזו, והיישור לימין, צבע הנייר וקו התלישה קושרים ביניהן. בשקף ההשוואה הדמיון לקבלה נחלש: שני הצדדים כבר לא נקראים כשורות מקבילות באותו פנקס.",
+    "rhythm_he": "השיא המספרי פותח את המצגת, ואחריו עוברים להשוואה, לתהליך ולתרשים. המעבר נתקע בשקף 2, שבו צריך לפענח את השורות, ובשקף 3 העין נעצרת בתצלום לפני שהיא מגיעה למסלול.",
+    "weakest": [
+      {
+        "slide_id": "sl_7c5006",
+        "why_he": "עברית, שמות מוצרים ושעה מפוזרים בתוך שורות ההשוואה, והחלל הריק בראש צד ה״אחרי״ מקשה לזהות מה מקביל למה."
+      },
+      {
+        "slide_id": "sl_254944",
+        "why_he": "התצלום גובר על מסלול חמש התחנות כמוקד, ובדיקת התמונה נכשלה ב־alt; הופעת התצלום בצילום המסך לא פותרת את בעיית הנגישות."
+      }
+    ]
+  },
+  "slides": [
+    {
+      "slide_id": "sl_c29bc9",
+      "score": 4,
+      "pass": true,
+      "issues": [
+        {
+          "type": "direction",
+          "severity": "minor",
+          "observation_he": "הרצועה המוסטת נחתכת בשול השמאלי, ולכן היא נקראת יותר כבאנר שנמשך מחוץ לשקף מאשר כפיסת נייר שניתקה.",
+          "fix_en": "Keep the one-column leftward offset at the strip's right edge, but trim its width so the left edge remains visible inside the frame. Keep the figure, headline, and source fixed."
+        },
+        {
+          "type": "fit",
+          "severity": "minor",
+          "observation_he": "בדיקת החפיפה סימנה את p#0 ו־p#2, אבל בפריים המוצג אין התנגשות גלויה: האותיות והספרות שלמות ויש רווח בין גושי הטקסט.",
+          "fix_en": "Fit the flagged text boxes to their rendered lines so their bounds no longer intersect, without moving the visible text or reducing its size."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_7c5006",
+      "score": 2,
+      "pass": false,
+      "issues": [
+        {
+          "type": "rtl",
+          "severity": "blocker",
+          "observation_he": "בשורה הראשונה של ה״לפני״ ובשורת ההזמנות של ה״אחרי״, שמות המוצרים והשעה מנותקים מרצף המשפט, ואותיות היחס עם המקף יורדות בנפרד לשורה הבאה.",
+          "fix_en": "Set each affected row as one RTL text block with inline LTR isolation for product names and the time. Keep Hebrew prefixes attached to their tokens and wrap only at phrase boundaries."
+        },
+        {
+          "type": "hierarchy",
+          "severity": "major",
+          "observation_he": "מול השורה הראשונה ב״לפני״ יש חלל ריק ב״אחרי״, ללא סימון שמבהיר אם זו השמטה מכוונת או שורה חסרה. ההשוואה לא נקראת שורה מול שורה.",
+          "fix_en": "Use one shared three-row grid for both states. Keep the same task labels and row positions, and remove only the repeated-entry marks on the after side. Keep the after-side rules lighter."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_254944",
+      "score": 2,
+      "pass": false,
+      "issues": [
+        {
+          "type": "imagery",
+          "severity": "blocker",
+          "observation_he": "בדיקת התמונה נכשלה ב־alt. התצלום מופיע בצילום המסך, אבל אי אפשר לאמת ממנו שתיאור התמונה נשמר בגרסה המיוצאת.",
+          "fix_en": "Provide the image description through the slide exporter's supported accessibility field. Re-export and verify that the description is retained and the automated check passes."
+        },
+        {
+          "type": "focal",
+          "severity": "major",
+          "observation_he": "התצלום הוא האלמנט הראשון שמושך את העין מתחת לכותרת. הספרות נראות כמו סימונים קטנים על הקו, במקום להוביל את הקריאה מתחנה 1 עד תחנה 5.",
+          "fix_en": "Reduce the photo's footprint above the first two stations and enlarge the five station numerals. Give each numeral clear space on both sides so the perforation reads as a sequence rather than a divider."
+        },
+        {
+          "type": "fit",
+          "severity": "minor",
+          "observation_he": "בתחנה 1 המילה ״אחת״ נשארת לבדה בכותרת, וגם ״בשבוע״ נשארת לבדה בתיאור.",
+          "fix_en": "Give station 1 more width by shifting the boundary with station 2 left. Keep 'משימה אחת' together and reflow the description so its last line contains more than one word."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_c2ffbf",
+      "score": 4,
+      "pass": true,
+      "issues": [
+        {
+          "type": "readability",
+          "severity": "minor",
+          "observation_he": "שמות המשימות וערכי השעות קטנים ביחס לעמודות ולציטוט. מרחוק קל לזהות את שלוש העמודות המודגשות, אבל קשה יותר לקרוא אילו משימות הן מייצגות.",
+          "fix_en": "Increase the task labels and numeric values to about 30–32 px. Preserve the common bar baseline, row centers, and single rust bracket."
+        }
+      ]
+    }
+  ]
+}

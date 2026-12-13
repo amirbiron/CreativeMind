@@ -1,0 +1,113 @@
+{
+  "deck": {
+    "score": 3,
+    "sameness_he": "הכותרות המעוגנות לימין, הטיפוגרפיה והפלטה שומרים על שפה אחידה בלי לחזור על אותה קומפוזיציה. עם זאת, בשקפים 2–4 הניקוב נקרא כקישוט בפינה ולא כקו שמפריד בין העבודה הידנית לשטח שהתפנה.",
+    "rhythm_he": "אחרי שיא מספרי ברור, ההשוואה והתהליך מאטים את הקריאה בדיוק במקום שבו היא אמורה להיות מהירה: קשה להתאים שורות בשקף 2 ולעקוב אחר התחנות בשקף 3. בשקף הסיום המבט נמשך הלוך ושוב בין התרשים לציטוט.",
+    "weakest": [
+      {
+        "slide_id": "sl_7c5006",
+        "why_he": "השורה הראשונה מימין נשארת מול חלל ריק, ובצד שמאל מופיעה שורה נוספת בתחתית. במקום לקרוא כל משימה לרוחב ולראות מה השתנה, צריך לסרוק שני טורים נפרדים."
+      },
+      {
+        "slide_id": "sl_254944",
+        "why_he": "התצלום מושך את העין לפני המסלול, והתחנות הלא ממוספרות נראות כמו חמישה פריטים נפרדים במקום רצף אחד מימין לשמאל."
+      }
+    ]
+  },
+  "slides": [
+    {
+      "slide_id": "sl_c29bc9",
+      "score": 4,
+      "pass": false,
+      "issues": [
+        {
+          "type": "direction",
+          "severity": "major",
+          "observation_he": "הרצועה אכן מוסטת שמאלה, אבל החורים הבהירים כמעט נעלמים בהקרנה. בלי קו תלישה ברור שמתחיל ביישור הימני הקבוע, ההיסט נראה כמו מיקום מקרי של מלבן ריק.",
+          "fix_en": "Make the perforation visible across the occupied grid and anchor its right end to the title grid. Give the holes enough contrast to survive projection; keep only the lower strip shifted left by one grid column."
+        },
+        {
+          "type": "fit",
+          "severity": "minor",
+          "observation_he": "שבירת הכותרת מפרידה את ״בלבד״ מ״שלוש משימות״ ופותחת בו את שורת ההמשך.",
+          "fix_en": "Adjust the headline measure or set a deliberate line break so the full phrase 'שלוש משימות בלבד' stays together without reducing the title size."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_7c5006",
+      "score": 2,
+      "pass": false,
+      "issues": [
+        {
+          "type": "hierarchy",
+          "severity": "major",
+          "observation_he": "ההשוואה לא נקראת שורה מול שורה: מול השורה העליונה ב״לפני״ אין מקבילה, ואילו ״בודקים רק חריגים״ יושב מתחת לכל השורות ונראה כמו משימה חדשה.",
+          "fix_en": "Use a shared RTL grid with three paired task rows. Keep each task in the same row on both sides, align the paired baselines, and place the exception-check note as a subordinate annotation outside the comparison rows."
+        },
+        {
+          "type": "generic",
+          "severity": "major",
+          "observation_he": "המלבן הגדול מימין מייצר הבדל בין שני הטורים, אבל זהו הבדל של רקע, לא של עומס עבודה. ההדגשה בצד שמאל אף גורמת ל״אחרי״ להיראות כבד יותר.",
+          "fix_en": "Use the receipt rows to show the change: put muted manual-entry marks in the right-hand rows and remove those marks, not the task labels, on the left. Set paired text at the same weight so the cleared space makes the after state quieter."
+        },
+        {
+          "type": "fit",
+          "severity": "minor",
+          "observation_he": "בשורת העברת ההזמנה, ״ל־Excel״ נשאר לבדו בשורת המשך ומבליט דווקא את השורה שאמורה להרגיש קלה יותר.",
+          "fix_en": "Widen the after-state text field or break before the complete destination phrase. Keep the Hebrew prefix and 'Excel' together as a single unbroken RTL-safe unit."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_254944",
+      "score": 2,
+      "pass": false,
+      "issues": [
+        {
+          "type": "hierarchy",
+          "severity": "major",
+          "observation_he": "עיגול מלא מסמן התחלה, אבל אין מספרים או חיבור בין התחנות. החץ הנטוי בקצה השמאלי נראה כסימן נפרד ולא כהמשך של המסלול.",
+          "fix_en": "Replace the dots with explicit numerals 1–5 on a shared baseline, increasing from right to left. Connect them with one restrained continuous rule and remove the stray arrow at the left edge."
+        },
+        {
+          "type": "focal",
+          "severity": "major",
+          "observation_he": "התצלום הוא הגוש הראשון שתופס את העין אחרי הכותרת. הוא מופרד מהתחנות, כך שהמבט נעצר בו במקום להיכנס למסלול בצד ימין.",
+          "fix_en": "Reduce the photo footprint and keep the hand and corkboard visible in the crop. Align the window with the opening two stations, keep it clear of the strip, and give the numbered strip the stronger graphic weight beneath the title."
+        },
+        {
+          "type": "alignment",
+          "severity": "minor",
+          "observation_he": "הכותרות של שתי התחנות הימניות כמעט נוגעות זו בזו, בעוד שלתחנה האחרונה יש חלל גדול משני צדדיה. המרווחים לא מסמנים בבירור איפה תחנה נגמרת והבאה מתחילה.",
+          "fix_en": "Set a consistent minimum gutter between station text blocks. Reclaim width from the short final station for the two rightmost stations, while keeping unequal station widths where the copy requires them."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_c2ffbf",
+      "score": 3,
+      "pass": false,
+      "issues": [
+        {
+          "type": "direction",
+          "severity": "major",
+          "observation_he": "שלוש העמודות הראשונות חולקות צבע, אבל כל אחת מקבלת הדגשה מלאה משלה. בלי סוגר משותף שמחבר אותן לנתון המצטבר, הן נקראות בעיקר כשלוש תוצאות נפרדות.",
+          "fix_en": "Use one rust-colored bracket spanning the first three rows and align it with the aggregate annotation. Render the bars in neutral ink tones, with the lower two muted but legible, and preserve the common baseline and scale."
+        },
+        {
+          "type": "readability",
+          "severity": "major",
+          "observation_he": "תוויות המשימות קטנות ומרוחקות מקצות העמודות הימניים. בשורות הקצרות גם הערכים רחוקים מהעמודות, כך שהעין צריכה לחצות שני פערים כדי לקרוא שורה אחת.",
+          "fix_en": "Increase task labels and values to a projection-friendly size. Move the right-hand label column closer to the common bar baseline and place each value just beyond its own left bar tip, with a consistent offset."
+        },
+        {
+          "type": "hierarchy",
+          "severity": "minor",
+          "observation_he": "הציטוט הכבד והמרווח הגדול לפני הייחוס גורמים לציטוט להיראות כמו כותרת מתחרה ולייחוס כמו הערה נפרדת.",
+          "fix_en": "Set the quote in a lighter weight than the chart summary and tuck the attribution directly beneath it, keeping both in the separate left text field."
+        }
+      ]
+    }
+  ]
+}

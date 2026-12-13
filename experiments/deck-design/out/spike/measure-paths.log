@@ -1,0 +1,10 @@
+A v0 {"name":"A v0","compared":42,"shrunk":0,"maxDev":0,"over2":0,"mismatches":[],"blocked1":0,"blocked2":0,"rejected2":0}
+A v1 {"name":"A v1","compared":42,"shrunk":0,"maxDev":0,"over2":0,"mismatches":[],"blocked1":0,"blocked2":0,"rejected2":0}
+B v0 {"name":"B v0","compared":40,"shrunk":1,"maxDev":0,"over2":0,"mismatches":[],"blocked1":0,"blocked2":0,"rejected2":0}
+B v1 {"name":"B v1","compared":40,"shrunk":1,"maxDev":0,"over2":0,"mismatches":[],"blocked1":0,"blocked2":0,"rejected2":0}
+C v0 {"name":"C v0","compared":40,"shrunk":0,"maxDev":0,"over2":0,"mismatches":[],"blocked1":0,"blocked2":0,"rejected2":0}
+C v1 {"name":"C v1","compared":40,"shrunk":0,"maxDev":0,"over2":0,"mismatches":[],"blocked1":0,"blocked2":0,"rejected2":0}
+C v1, title +40% {"name":"C v1, title +40%","compared":40,"shrunk":2,"maxDev":0,"over2":0,"mismatches":[],"blocked1":0,"blocked2":0,"rejected2":0}
+C v1, title +100% {"name":"C v1, title +100%","compared":40,"shrunk":2,"maxDev":0,"over2":0,"mismatches":[],"blocked1":0,"blocked2":0,"rejected2":0}
+PASS
+ALLDONE

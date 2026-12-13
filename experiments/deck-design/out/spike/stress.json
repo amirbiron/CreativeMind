@@ -1,0 +1,489 @@
+{
+  "C": {
+    "title+40%": [
+      {
+        "slide": 1,
+        "png": "C/stress/title+40%/slide-1.png",
+        "shrunk": [
+          {
+            "el": "title",
+            "from": 64,
+            "to": 54.9,
+            "min": 52,
+            "atMin": false
+          },
+          {
+            "el": "source",
+            "from": 27,
+            "to": 24.4,
+            "min": 24,
+            "atMin": false
+          }
+        ],
+        "fitSaved": true,
+        "newDefects": [],
+        "defects": 0
+      },
+      {
+        "slide": 2,
+        "png": "C/stress/title+40%/slide-2.png",
+        "shrunk": [],
+        "fitSaved": false,
+        "newDefects": [],
+        "defects": 0
+      },
+      {
+        "slide": 3,
+        "png": "C/stress/title+40%/slide-3.png",
+        "shrunk": [],
+        "fitSaved": false,
+        "newDefects": [],
+        "defects": 0
+      },
+      {
+        "slide": 4,
+        "png": "C/stress/title+40%/slide-4.png",
+        "shrunk": [],
+        "fitSaved": false,
+        "newDefects": [],
+        "defects": 0
+      }
+    ],
+    "title+100%": [
+      {
+        "slide": 1,
+        "png": "C/stress/title+100%/slide-1.png",
+        "shrunk": [
+          {
+            "el": "title",
+            "from": 64,
+            "to": 52,
+            "min": 52,
+            "atMin": true
+          },
+          {
+            "el": "source",
+            "from": 27,
+            "to": 24,
+            "min": 24,
+            "atMin": true
+          }
+        ],
+        "fitSaved": true,
+        "newDefects": [
+          {
+            "check": "overlap",
+            "el": "title × source",
+            "detail": "45812px²"
+          }
+        ],
+        "defects": 1
+      },
+      {
+        "slide": 2,
+        "png": "C/stress/title+100%/slide-2.png",
+        "shrunk": [],
+        "fitSaved": false,
+        "newDefects": [],
+        "defects": 0
+      },
+      {
+        "slide": 3,
+        "png": "C/stress/title+100%/slide-3.png",
+        "shrunk": [],
+        "fitSaved": false,
+        "newDefects": [],
+        "defects": 0
+      },
+      {
+        "slide": 4,
+        "png": "C/stress/title+100%/slide-4.png",
+        "shrunk": [],
+        "fitSaved": false,
+        "newDefects": [],
+        "defects": 0
+      }
+    ],
+    "steps=3": [
+      {
+        "slide": 3,
+        "png": "C/stress/steps=3/slide-3.png",
+        "shrunk": [],
+        "fitSaved": false,
+        "newDefects": [
+          {
+            "check": "missing-binding",
+            "el": "data-bind=\"i_9eef39.label\""
+          },
+          {
+            "check": "missing-binding",
+            "el": "data-bind=\"i_9eef39.detail\""
+          },
+          {
+            "check": "missing-binding",
+            "el": "data-bind=\"i_1af9cd.label\""
+          },
+          {
+            "check": "missing-binding",
+            "el": "data-bind=\"i_1af9cd.detail\""
+          }
+        ],
+        "defects": 4
+      }
+    ],
+    "steps=7": [
+      {
+        "slide": 3,
+        "png": "C/stress/steps=7/slide-3.png",
+        "shrunk": [],
+        "fitSaved": false,
+        "newDefects": [
+          {
+            "check": "unbound-content",
+            "el": "\"מתעדים\""
+          },
+          {
+            "check": "unbound-content",
+            "el": "\"כותבים בעמוד אחד מה החיבור עושה ומי אחראי עליו\""
+          },
+          {
+            "check": "unbound-content",
+            "el": "\"מרחיבים\""
+          },
+          {
+            "check": "unbound-content",
+            "el": "\"מוסיפים משימה שנייה רק אחרי שהראשונה עבדה חודש\""
+          }
+        ],
+        "defects": 4
+      }
+    ],
+    "₪1,250,000": [
+      {
+        "slide": 1,
+        "png": "C/stress/_1_250_000/slide-1.png",
+        "shrunk": [],
+        "fitSaved": false,
+        "newDefects": [],
+        "defects": 0
+      }
+    ]
+  },
+  "B": {
+    "title+40%": [
+      {
+        "slide": 1,
+        "png": "B/stress/title+40%/slide-1.png",
+        "shrunk": [
+          {
+            "el": "title",
+            "from": 62,
+            "to": 55,
+            "min": 55,
+            "atMin": true
+          }
+        ],
+        "fitSaved": false,
+        "newDefects": [
+          {
+            "check": "overflow",
+            "el": "title"
+          },
+          {
+            "check": "fit-exhausted",
+            "el": "title"
+          }
+        ],
+        "defects": 2
+      },
+      {
+        "slide": 2,
+        "png": "B/stress/title+40%/slide-2.png",
+        "shrunk": [
+          {
+            "el": "title",
+            "from": 70,
+            "to": 56,
+            "min": 56,
+            "atMin": true
+          }
+        ],
+        "fitSaved": false,
+        "newDefects": [
+          {
+            "check": "overflow",
+            "el": "title"
+          },
+          {
+            "check": "fit-exhausted",
+            "el": "title"
+          }
+        ],
+        "defects": 2
+      },
+      {
+        "slide": 3,
+        "png": "B/stress/title+40%/slide-3.png",
+        "shrunk": [
+          {
+            "el": "title",
+            "from": 70,
+            "to": 56,
+            "min": 56,
+            "atMin": true
+          },
+          {
+            "el": "choose",
+            "from": 35,
+            "to": 33.3,
+            "min": 32,
+            "atMin": false
+          }
+        ],
+        "fitSaved": false,
+        "newDefects": [
+          {
+            "check": "overflow",
+            "el": "title"
+          },
+          {
+            "check": "fit-exhausted",
+            "el": "title"
+          }
+        ],
+        "defects": 2
+      },
+      {
+        "slide": 4,
+        "png": "B/stress/title+40%/slide-4.png",
+        "shrunk": [
+          {
+            "el": "title",
+            "from": 70,
+            "to": 56,
+            "min": 56,
+            "atMin": true
+          },
+          {
+            "el": "takeaway",
+            "from": 38,
+            "to": 32,
+            "min": 32,
+            "atMin": true
+          }
+        ],
+        "fitSaved": false,
+        "newDefects": [
+          {
+            "check": "overflow",
+            "el": "title"
+          },
+          {
+            "check": "fit-exhausted",
+            "el": "title"
+          }
+        ],
+        "defects": 2
+      }
+    ],
+    "title+100%": [
+      {
+        "slide": 1,
+        "png": "B/stress/title+100%/slide-1.png",
+        "shrunk": [
+          {
+            "el": "title",
+            "from": 62,
+            "to": 55,
+            "min": 55,
+            "atMin": true
+          }
+        ],
+        "fitSaved": false,
+        "newDefects": [
+          {
+            "check": "overflow",
+            "el": "title"
+          },
+          {
+            "check": "fit-exhausted",
+            "el": "title"
+          }
+        ],
+        "defects": 2
+      },
+      {
+        "slide": 2,
+        "png": "B/stress/title+100%/slide-2.png",
+        "shrunk": [
+          {
+            "el": "title",
+            "from": 70,
+            "to": 56,
+            "min": 56,
+            "atMin": true
+          }
+        ],
+        "fitSaved": false,
+        "newDefects": [
+          {
+            "check": "overflow",
+            "el": "title"
+          },
+          {
+            "check": "fit-exhausted",
+            "el": "title"
+          }
+        ],
+        "defects": 2
+      },
+      {
+        "slide": 3,
+        "png": "B/stress/title+100%/slide-3.png",
+        "shrunk": [
+          {
+            "el": "title",
+            "from": 70,
+            "to": 56,
+            "min": 56,
+            "atMin": true
+          },
+          {
+            "el": "choose",
+            "from": 35,
+            "to": 33.3,
+            "min": 32,
+            "atMin": false
+          }
+        ],
+        "fitSaved": false,
+        "newDefects": [
+          {
+            "check": "overflow",
+            "el": "title"
+          },
+          {
+            "check": "fit-exhausted",
+            "el": "title"
+          }
+        ],
+        "defects": 2
+      },
+      {
+        "slide": 4,
+        "png": "B/stress/title+100%/slide-4.png",
+        "shrunk": [
+          {
+            "el": "title",
+            "from": 70,
+            "to": 56,
+            "min": 56,
+            "atMin": true
+          },
+          {
+            "el": "takeaway",
+            "from": 38,
+            "to": 32,
+            "min": 32,
+            "atMin": true
+          }
+        ],
+        "fitSaved": false,
+        "newDefects": [
+          {
+            "check": "overflow",
+            "el": "title"
+          },
+          {
+            "check": "fit-exhausted",
+            "el": "title"
+          }
+        ],
+        "defects": 2
+      }
+    ],
+    "steps=3": [
+      {
+        "slide": 3,
+        "png": "B/stress/steps=3/slide-3.png",
+        "shrunk": [
+          {
+            "el": "choose",
+            "from": 35,
+            "to": 33.3,
+            "min": 32,
+            "atMin": false
+          }
+        ],
+        "fitSaved": true,
+        "newDefects": [
+          {
+            "check": "missing-binding",
+            "el": "data-bind=\"i_9eef39.label\""
+          },
+          {
+            "check": "missing-binding",
+            "el": "data-bind=\"i_9eef39.detail\""
+          },
+          {
+            "check": "missing-binding",
+            "el": "data-bind=\"i_1af9cd.label\""
+          },
+          {
+            "check": "missing-binding",
+            "el": "data-bind=\"i_1af9cd.detail\""
+          }
+        ],
+        "defects": 4
+      }
+    ],
+    "steps=7": [
+      {
+        "slide": 3,
+        "png": "B/stress/steps=7/slide-3.png",
+        "shrunk": [
+          {
+            "el": "choose",
+            "from": 35,
+            "to": 33.3,
+            "min": 32,
+            "atMin": false
+          }
+        ],
+        "fitSaved": true,
+        "newDefects": [
+          {
+            "check": "unbound-content",
+            "el": "\"מתעדים\""
+          },
+          {
+            "check": "unbound-content",
+            "el": "\"כותבים בעמוד אחד מה החיבור עושה ומי אחראי עליו\""
+          },
+          {
+            "check": "unbound-content",
+            "el": "\"מרחיבים\""
+          },
+          {
+            "check": "unbound-content",
+            "el": "\"מוסיפים משימה שנייה רק אחרי שהראשונה עבדה חודש\""
+          }
+        ],
+        "defects": 4
+      }
+    ],
+    "₪1,250,000": [
+      {
+        "slide": 1,
+        "png": "B/stress/_1_250_000/slide-1.png",
+        "shrunk": [],
+        "fitSaved": false,
+        "newDefects": [],
+        "defects": 0
+      }
+    ]
+  },
+  "A": {
+    "note": "A: הטקסט כתוב בתוך הקוד, אין binding — כל שינוי תוכן דורש קריאה למודל"
+  }
+}

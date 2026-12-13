@@ -1,0 +1,90 @@
+[
+  {
+    "name": "A v0",
+    "compared": 42,
+    "shrunk": 0,
+    "maxDev": 0,
+    "over2": 0,
+    "mismatches": [],
+    "blocked1": 0,
+    "blocked2": 0,
+    "rejected2": 0
+  },
+  {
+    "name": "A v1",
+    "compared": 42,
+    "shrunk": 0,
+    "maxDev": 0,
+    "over2": 0,
+    "mismatches": [],
+    "blocked1": 0,
+    "blocked2": 0,
+    "rejected2": 0
+  },
+  {
+    "name": "B v0",
+    "compared": 40,
+    "shrunk": 1,
+    "maxDev": 0,
+    "over2": 0,
+    "mismatches": [],
+    "blocked1": 0,
+    "blocked2": 0,
+    "rejected2": 0
+  },
+  {
+    "name": "B v1",
+    "compared": 40,
+    "shrunk": 1,
+    "maxDev": 0,
+    "over2": 0,
+    "mismatches": [],
+    "blocked1": 0,
+    "blocked2": 0,
+    "rejected2": 0
+  },
+  {
+    "name": "C v0",
+    "compared": 40,
+    "shrunk": 0,
+    "maxDev": 0,
+    "over2": 0,
+    "mismatches": [],
+    "blocked1": 0,
+    "blocked2": 0,
+    "rejected2": 0
+  },
+  {
+    "name": "C v1",
+    "compared": 40,
+    "shrunk": 0,
+    "maxDev": 0,
+    "over2": 0,
+    "mismatches": [],
+    "blocked1": 0,
+    "blocked2": 0,
+    "rejected2": 0
+  },
+  {
+    "name": "C v1, title +40%",
+    "compared": 40,
+    "shrunk": 2,
+    "maxDev": 0,
+    "over2": 0,
+    "mismatches": [],
+    "blocked1": 0,
+    "blocked2": 0,
+    "rejected2": 0
+  },
+  {
+    "name": "C v1, title +100%",
+    "compared": 40,
+    "shrunk": 2,
+    "maxDev": 0,
+    "over2": 0,
+    "mismatches": [],
+    "blocked1": 0,
+    "blocked2": 0,
+    "rejected2": 0
+  }
+]

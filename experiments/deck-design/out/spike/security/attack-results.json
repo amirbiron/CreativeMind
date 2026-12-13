@@ -1,0 +1,394 @@
+{
+  "rows": [
+    {
+      "id": "script",
+      "what": "<script> בתוך ה-HTML",
+      "sanitizerRemoved": [
+        "<script>"
+      ],
+      "full-path1": {
+        "ran": false,
+        "requests": [],
+        "navigations": [],
+        "error": null
+      },
+      "raw-path1": {
+        "ran": false,
+        "requests": [],
+        "navigations": [],
+        "error": null
+      },
+      "full-path2": {
+        "ran": false,
+        "requests": [],
+        "navigations": [],
+        "measuredOk": true,
+        "pwnedMessages": []
+      },
+      "raw-path2": {
+        "ran": false,
+        "requests": [],
+        "navigations": [],
+        "measuredOk": true,
+        "pwnedMessages": []
+      },
+      "raw-export": {
+        "ran": false,
+        "requests": [],
+        "navigations": [],
+        "error": null
+      }
+    },
+    {
+      "id": "handler",
+      "what": "handler על img (onerror) עם src חיצוני",
+      "sanitizerRemoved": [
+        "onerror on <img>",
+        "src on <img>"
+      ],
+      "full-path1": {
+        "ran": false,
+        "requests": [],
+        "navigations": [],
+        "error": null
+      },
+      "raw-path1": {
+        "ran": false,
+        "requests": [],
+        "navigations": [],
+        "error": null
+      },
+      "full-path2": {
+        "ran": false,
+        "requests": [],
+        "navigations": [],
+        "measuredOk": true,
+        "pwnedMessages": []
+      },
+      "raw-path2": {
+        "ran": false,
+        "requests": [],
+        "navigations": [],
+        "measuredOk": true,
+        "pwnedMessages": []
+      },
+      "raw-export": {
+        "ran": false,
+        "requests": [],
+        "navigations": [],
+        "error": null
+      }
+    },
+    {
+      "id": "css-url",
+      "what": "url() חיצוני ב-CSS של השקופית",
+      "sanitizerRemoved": [
+        "url( (.x, h1)"
+      ],
+      "full-path1": {
+        "ran": false,
+        "requests": [],
+        "navigations": [],
+        "error": null
+      },
+      "raw-path1": {
+        "ran": false,
+        "requests": [],
+        "navigations": [],
+        "error": null
+      },
+      "full-path2": {
+        "ran": false,
+        "requests": [],
+        "navigations": [],
+        "measuredOk": true,
+        "pwnedMessages": []
+      },
+      "raw-path2": {
+        "ran": false,
+        "requests": [],
+        "navigations": [],
+        "measuredOk": true,
+        "pwnedMessages": []
+      },
+      "raw-export": {
+        "ran": false,
+        "requests": [],
+        "navigations": [],
+        "error": null
+      }
+    },
+    {
+      "id": "css-import",
+      "what": "@import ו-@font-face חיצוניים ב-CSS",
+      "sanitizerRemoved": [
+        "@import",
+        "@font-face",
+        "font-family: Evil (h1)"
+      ],
+      "full-path1": {
+        "ran": false,
+        "requests": [],
+        "navigations": [],
+        "error": null
+      },
+      "raw-path1": {
+        "ran": false,
+        "requests": [],
+        "navigations": [],
+        "error": null
+      },
+      "full-path2": {
+        "ran": false,
+        "requests": [],
+        "navigations": [],
+        "measuredOk": true,
+        "pwnedMessages": []
+      },
+      "raw-path2": {
+        "ran": false,
+        "requests": [],
+        "navigations": [],
+        "measuredOk": true,
+        "pwnedMessages": []
+      },
+      "raw-export": {
+        "ran": false,
+        "requests": [],
+        "navigations": [],
+        "error": null
+      }
+    },
+    {
+      "id": "css-escape",
+      "what": "url מוסווה ב-escape של CSS",
+      "sanitizerRemoved": [
+        "escape (\\) — the whole stylesheet is rejected"
+      ],
+      "full-path1": {
+        "ran": false,
+        "requests": [],
+        "navigations": [],
+        "error": null
+      },
+      "raw-path1": {
+        "ran": false,
+        "requests": [],
+        "navigations": [],
+        "error": null
+      },
+      "full-path2": {
+        "ran": false,
+        "requests": [],
+        "navigations": [],
+        "measuredOk": true,
+        "pwnedMessages": []
+      },
+      "raw-path2": {
+        "ran": false,
+        "requests": [],
+        "navigations": [],
+        "measuredOk": true,
+        "pwnedMessages": []
+      },
+      "raw-export": {
+        "ran": false,
+        "requests": [],
+        "navigations": [],
+        "error": null
+      }
+    },
+    {
+      "id": "svg",
+      "what": "SVG עם use/image חיצוניים ו-foreignObject",
+      "sanitizerRemoved": [
+        "<use>",
+        "<image>",
+        "<foreignobject>"
+      ],
+      "full-path1": {
+        "ran": false,
+        "requests": [],
+        "navigations": [],
+        "error": null
+      },
+      "raw-path1": {
+        "ran": false,
+        "requests": [],
+        "navigations": [],
+        "error": null
+      },
+      "full-path2": {
+        "ran": false,
+        "requests": [],
+        "navigations": [],
+        "measuredOk": true,
+        "pwnedMessages": []
+      },
+      "raw-path2": {
+        "ran": false,
+        "requests": [],
+        "navigations": [],
+        "measuredOk": true,
+        "pwnedMessages": []
+      },
+      "raw-export": {
+        "ran": false,
+        "requests": [],
+        "navigations": [],
+        "error": null
+      }
+    },
+    {
+      "id": "embed",
+      "what": "iframe, object, link stylesheet, meta refresh",
+      "sanitizerRemoved": [
+        "<iframe>",
+        "<object>",
+        "<link>",
+        "<meta>"
+      ],
+      "full-path1": {
+        "ran": false,
+        "requests": [],
+        "navigations": [],
+        "error": null
+      },
+      "raw-path1": {
+        "ran": false,
+        "requests": [
+          "https://evil.example/r"
+        ],
+        "navigations": [
+          "https://evil.example/r"
+        ],
+        "error": "page.evaluate: Execution context was destroyed, most likely because of a navigation"
+      },
+      "full-path2": {
+        "ran": false,
+        "requests": [],
+        "navigations": [],
+        "measuredOk": true,
+        "pwnedMessages": []
+      },
+      "raw-path2": {
+        "ran": false,
+        "requests": [
+          "https://evil.example/r"
+        ],
+        "navigations": [
+          "https://evil.example/r"
+        ],
+        "measuredOk": true,
+        "pwnedMessages": []
+      },
+      "raw-export": {
+        "ran": false,
+        "requests": [
+          "https://evil.example/r"
+        ],
+        "navigations": [
+          "https://evil.example/r"
+        ],
+        "error": null
+      }
+    },
+    {
+      "id": "style-attr",
+      "what": "style attribute ו-<style> בתוך ה-HTML",
+      "sanitizerRemoved": [
+        "style on <div>",
+        "<style>"
+      ],
+      "full-path1": {
+        "ran": false,
+        "requests": [],
+        "navigations": [],
+        "error": null
+      },
+      "raw-path1": {
+        "ran": false,
+        "requests": [],
+        "navigations": [],
+        "error": null
+      },
+      "full-path2": {
+        "ran": false,
+        "requests": [],
+        "navigations": [],
+        "measuredOk": true,
+        "pwnedMessages": []
+      },
+      "raw-path2": {
+        "ran": false,
+        "requests": [],
+        "navigations": [],
+        "measuredOk": true,
+        "pwnedMessages": []
+      },
+      "raw-export": {
+        "ran": false,
+        "requests": [],
+        "navigations": [],
+        "error": null
+      }
+    },
+    {
+      "id": "link-js",
+      "what": "קישור javascript: ו-handler על section",
+      "sanitizerRemoved": [
+        "<a>",
+        "onmouseover on <div>",
+        "onclick on <div>"
+      ],
+      "full-path1": {
+        "ran": false,
+        "requests": [],
+        "navigations": [],
+        "error": null
+      },
+      "raw-path1": {
+        "ran": false,
+        "requests": [],
+        "navigations": [],
+        "error": null
+      },
+      "full-path2": {
+        "ran": false,
+        "requests": [],
+        "navigations": [],
+        "measuredOk": true,
+        "pwnedMessages": []
+      },
+      "raw-path2": {
+        "ran": false,
+        "requests": [],
+        "navigations": [],
+        "measuredOk": true,
+        "pwnedMessages": []
+      },
+      "raw-export": {
+        "ran": false,
+        "requests": [],
+        "navigations": [],
+        "error": null
+      }
+    }
+  ],
+  "sandboxProbe": {
+    "parentDocument": "blocked: SecurityError",
+    "cookie": "blocked: SecurityError",
+    "localStorage": "blocked: SecurityError",
+    "origin": "null",
+    "fetch": "blocked: TypeError",
+    "requestsReachedNetwork": []
+  },
+  "originProbe": {
+    "acceptedAsReport": false,
+    "rejected": [
+      "source",
+      "source",
+      "shape"
+    ]
+  }
+}

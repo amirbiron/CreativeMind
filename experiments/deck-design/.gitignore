@@ -1,0 +1,10 @@
+node_modules/
+scratch/
+fonts/ttf/
+.env
+out/**/.lo-*/
+# תמונות של ריצות שנפסלו: לא נכנסות, חוץ מהראיה למסקנה 2 בדו"ח (v1 של B ו-C בריצה 2)
+out/spike/_discarded/**/*.png
+out/spike/_discarded/**/*.jpg
+!out/spike/_discarded/run2-linebox-measure/B/v1/contact-sheet.png
+!out/spike/_discarded/run2-linebox-measure/C/v1/contact-sheet.png

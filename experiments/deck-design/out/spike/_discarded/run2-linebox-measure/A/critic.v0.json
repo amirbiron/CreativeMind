@@ -1,0 +1,89 @@
+{
+  "deck": {
+    "score": 3.5,
+    "sameness_he": "ארבע הקומפוזיציות נבדלות זו מזו בלי לאבד את השפה המשותפת של יישור לימין, נייר בהיר וקו מחורר. דווקא בשקף ההשוואה, שורות הקבלה לא משמשות למעקב אחר אותה משימה משני צדי השקף.",
+    "rhythm_he": "אחרי הפתיחה עתירת השטח הלבן, ההשוואה אמורה להיקרא במבט אחד והמסלול אמור להוביל את העין ברצף. התא הריק בשקף 2 עוצר את ההשוואה, ובשקף 3 הצילום מעכב את הכניסה למסלול. התרשים מחזיר בסיום מוקד אחד ברור.",
+    "weakest": [
+      {
+        "slide_id": "sl_7c5006",
+        "why_he": "השורה הראשונה בצד ״אחרי״ ריקה, ולכן ההשוואה נראית חלקית במקום להמחיש מה ירד מכל שורת עבודה."
+      },
+      {
+        "slide_id": "sl_254944",
+        "why_he": "חלון הצילום מושך את העין לפני רצועת חמש התחנות, אף שהמסלול עצמו אמור להיות מוקד השקף."
+      }
+    ]
+  },
+  "slides": [
+    {
+      "slide_id": "sl_c29bc9",
+      "score": 4,
+      "pass": true,
+      "issues": [
+        {
+          "type": "direction",
+          "severity": "minor",
+          "observation_he": "הרצועה מוזחת שמאלה, אבל הקצה השמאלי שלה נבלע בגבול השקף. לכן היא נקראת יותר כרצועת רקע מאשר כפיסת קבלה שנתלשה.",
+          "fix_en": "Shorten the strip at its left end so a sliver of the cream background remains visible. Keep the one-column offset at the right and leave the figure, headline, and source on their shared right edge."
+        },
+        {
+          "type": "fit",
+          "severity": "minor",
+          "observation_he": "בדיקת החפיפה בין שתי תיבות הטקסט אינה מצביעה על תקלה חזותית: בצילום אין מגע בין האותיות, והרווחים בין גושי הטקסט נשמרים.",
+          "fix_en": "If clearing the automated warning, fit the flagged text boxes to their rendered lines without moving the visible text or changing its line breaks."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_7c5006",
+      "score": 3,
+      "pass": false,
+      "issues": [
+        {
+          "type": "hierarchy",
+          "severity": "major",
+          "observation_he": "מול השורה הראשונה של ״לפני״ יש חלל גדול ללא סימון. שתי השורות הבאות מיושרות, אבל אי אפשר לסרוק את כל שלוש המשימות כזוגות ולראות מה השתנה בכל שורה.",
+          "fix_en": "Use the same three row positions and task labels on both sides. Give the first After row a visible task label and a restrained mark showing that the manual entry is gone. Keep the After side unfilled and place the exceptions note below the matched rows."
+        },
+        {
+          "type": "fit",
+          "severity": "minor",
+          "observation_he": "בשורת העברת ההזמנה, ״ל־Excel״ נשאר לבדו בשורה השנייה ושובר את קצב הסריקה.",
+          "fix_en": "Widen the After text measure or move the preceding word onto the second line so the Excel phrase does not sit alone. Keep the row height matched to Before."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_254944",
+      "score": 3,
+      "pass": false,
+      "issues": [
+        {
+          "type": "focal",
+          "severity": "major",
+          "observation_he": "אחרי הכותרת, גודל הצילום והניגודיות שלו מושכים את העין לפני המספרים. רצועת התחנות נקראת כשכבה משנית בתחתית, במקום כנתיב שמתחילים לעקוב אחריו מימין.",
+          "fix_en": "Reduce the photo's height, crop closer to the hand and pinned notes, and bring the numbered strip up beneath the crop. Increase the visual weight of the station numerals so the first stop is the next clear anchor after the headline."
+        },
+        {
+          "type": "fit",
+          "severity": "minor",
+          "observation_he": "בתחנה 1, ״אחת״ נשארת לבדה בשורה השנייה של הכותרת ודוחפת את ההסבר מתחת לקו ההתחלה של שאר התחנות.",
+          "fix_en": "Reallocate enough width to step 1 to keep its heading on one line at the current type size. Preserve a clear gutter to step 2 and align the supporting text to the common baseline."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_c2ffbf",
+      "score": 4,
+      "pass": true,
+      "issues": [
+        {
+          "type": "readability",
+          "severity": "minor",
+          "observation_he": "שמות המשימות קטנים ביחס לציטוט ולסיכום. מרחוק רואים את שלוש העמודות החלודיות לפני שאפשר לזהות אילו משימות הן מייצגות.",
+          "fix_en": "Raise the task labels from caption size to 28–30 px and widen their column as needed to keep them on one line. Keep the shared bracket and the numeric scale unchanged."
+        }
+      ]
+    }
+  ]
+}

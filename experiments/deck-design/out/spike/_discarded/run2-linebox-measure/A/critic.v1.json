@@ -1,0 +1,89 @@
+{
+  "deck": {
+    "score": 4,
+    "sameness_he": "ארבע הקומפוזיציות מובחנות, והיישור לימין, גוני הנייר וקו התלישה שומרים על שפה אחת. בשקף 2 הקו מנותק משורות העבודה, ולכן בלעדיו ההשוואה נראית כמו טבלה מתבנית.",
+    "rhythm_he": "השיא המספרי מופיע מיד, אחריו הקצב יורד להשוואה ולמסלול, והדירוג מחזיר את צבע החלודה בלי להתחרות בפתיחה. בשקף 2 המעבר בין שני המצבים אינו חד מספיק במבט ראשון.",
+    "weakest": [
+      {
+        "slide_id": "sl_7c5006",
+        "why_he": "משטח הרקע מבדיל בין המצבים, אבל לא מראה מיד מה הוסר מכל שורה. צריך לקרוא את שני הטורים כדי להבין את ההבדל."
+      },
+      {
+        "slide_id": "sl_c2ffbf",
+        "why_he": "הערכים של העמודות הקצרות נשארים רחוק משמאל, כך שהעין צריכה לחצות רווח גדול כדי לשייך ערך לעמודה."
+      }
+    ]
+  },
+  "slides": [
+    {
+      "slide_id": "sl_c29bc9",
+      "score": 5,
+      "pass": true,
+      "issues": [
+        {
+          "type": "fit",
+          "severity": "minor",
+          "observation_he": "הבדיקה מדווחת על חפיפה בין תיבות, אך בתצלום כל שורות הטקסט מופרדות ברווח גלוי ואין חפיפה או חיתוך של אותיות. זו אינה חסימה.",
+          "fix_en": "Keep the rendered positions unchanged. If the checker needs cleanup, tighten the flagged text bounds without moving or resizing the visible type."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_7c5006",
+      "score": 3,
+      "pass": false,
+      "issues": [
+        {
+          "type": "hierarchy",
+          "severity": "major",
+          "observation_he": "שורות ה׳לפני׳ וה׳אחרי׳ מיושרות בגובה, אבל הזהות של כל משימה לא בולטת בשני הצדדים. המקף הבודד בשורה הראשונה נקרא כתא ריק, לא כהסרה של פעולה ידנית.",
+          "fix_en": "Use the same visible task identifier in matching positions on both sides of each row. Put the manual-entry marks in a consistent position on the right; leave those positions empty on the left without removing the task identifiers."
+        },
+        {
+          "type": "direction",
+          "severity": "minor",
+          "observation_he": "קו התלישה הקצר יושב ליד משפט הסיום, רחוק מהשורות שבהן העבודה הידנית נגרעת, ולכן הוא נראה כמו עיטור של הכותרת התחתונה.",
+          "fix_en": "Move the short muted perforation to the lower edge of the manual-state panel and align its right end with the row insets."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_254944",
+      "score": 4,
+      "pass": true,
+      "issues": [
+        {
+          "type": "fit",
+          "severity": "minor",
+          "observation_he": "בתחנה 1 המילה ״אחת״ נשארת לבדה בשורת הכותרת, ודוחפת את הטקסט שמתחתיה נמוך יותר משאר התחנות.",
+          "fix_en": "Rebalance the width of station 1 so its heading fits on one line at the existing type size. Preserve a clear gutter from station 2 and align the body text to the shared baseline."
+        },
+        {
+          "type": "alignment",
+          "severity": "minor",
+          "observation_he": "חלון הצילום מרחף מעל תחנה 2 ומשאיר את תחנה 1 מחוץ לקשר החזותי עם תחילת המסלול.",
+          "fix_en": "Align the right edge of the photo with the start of the route, keeping the hands and corkboard in frame and the photo clear of the numbered strip."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_c2ffbf",
+      "score": 3,
+      "pass": false,
+      "issues": [
+        {
+          "type": "chart",
+          "severity": "major",
+          "observation_he": "הערכים מיושרים בטור שמאלי קבוע. ב־0.9 וב־0.6 נוצר רווח של מאות פיקסלים בין הערך לעמודה שלו, והקורא צריך לעקוב לרוחב השורה כדי לחבר ביניהם.",
+          "fix_en": "Place each value 12–16 px beyond the left tip of its own bar, vertically centered on the row. Preserve the shared right baseline, proportional bar lengths, and the single bracket spanning the top three."
+        },
+        {
+          "type": "readability",
+          "severity": "minor",
+          "observation_he": "שמות המשימות נקראים בגודל של הערת שוליים, אף שהם התוויות העיקריות של התרשים.",
+          "fix_en": "Set the task labels to 28–30 px and keep them on one line. Use the existing gap between labels and bars to absorb the added width without changing the bar scale."
+        }
+      ]
+    }
+  ]
+}

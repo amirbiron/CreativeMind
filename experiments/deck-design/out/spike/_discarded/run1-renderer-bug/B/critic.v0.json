@@ -1,0 +1,101 @@
+{
+  "deck": {
+    "score": 3,
+    "sameness_he": "היישור לימין, הטיפוגרפיה והפלטה עקביים, והקומפוזיציות אינן חוזרות על עצמן. מה שחוזר בלי למלא תפקיד הוא מקבץ החורים בתחתית שקפים 2–4: הוא נראה כמו סימון עמודים, לא כמו קו תלישה שמפריד בין חלקים בשקף.",
+    "rhythm_he": "אחרי השיא המספרי, הקצב אמור לעבור להשוואה, להתקדם לאורך מסלול ולהיסגר בגרף. בשקף 2 העין יורדת בכל טור במקום להשוות לרוחב, ובשקף 3 התצלום מושך אותה לפני שהמסלול מתחיל.",
+    "weakest": [
+      {
+        "slide_id": "sl_7c5006",
+        "why_he": "השורות המקבילות אינן מזוהות מיד כזוגות, ולכן ההבדל בין עבודה ידנית לאוטומטית לא נקלט במבט אחד."
+      },
+      {
+        "slide_id": "sl_254944",
+        "why_he": "התצלום מקבל קדימות על פני חמש התחנות, והעיגולים המנותקים אינם מייצרים מסלול ברור מימין לשמאל."
+      }
+    ]
+  },
+  "slides": [
+    {
+      "slide_id": "sl_c29bc9",
+      "score": 3,
+      "pass": false,
+      "issues": [
+        {
+          "type": "direction",
+          "severity": "major",
+          "observation_he": "הרצועה אמנם מוזחת שמאלה, אבל החירור כמעט נבלע בשפתה העליונה. בלי קו תלישה שנשאר מיושר לשול הימני, אין נקודת ייחוס להסטה והרצועה נראית כמו מלבן ריק.",
+          "fix_en": "Add a clearly legible muted perforation across the occupied grid, anchored to the right margin. Leave a slim vertical gap below it and keep only the strip shifted one grid column to the left. Do not move the figure, title, or source."
+        },
+        {
+          "type": "fit",
+          "severity": "minor",
+          "observation_he": "שבירת הכותרת משאירה את ״בלבד״ בתחילת השורה השנייה, בנפרד מהביטוי שאותו היא מסייגת.",
+          "fix_en": "Keep the Hebrew phrase for “only three tasks” together on the first line and begin the second line with the payback clause. Adjust the text measure rather than reducing the type size."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_7c5006",
+      "score": 2,
+      "pass": false,
+      "issues": [
+        {
+          "type": "hierarchy",
+          "severity": "major",
+          "observation_he": "מול השורה הראשונה של ״לפני״ יש חלל, ו״בודקים רק חריגים״ מופיע משמאל כשורה נוספת ללא מקבילה. כך מתקבלות שתי רשימות נפרדות במקום שורות שאפשר להשוות לרוחב.",
+          "fix_en": "Set both states on one shared transaction-row grid, with the same task labels and aligned first baselines. Place exception checking below the matched rows as a secondary note. Show removed manual entry through the absence of entry marks, not by leaving an unexplained gap in the task grid."
+        },
+        {
+          "type": "focal",
+          "severity": "major",
+          "observation_he": "המלבן הימני מבדיל בין הטורים, אבל הטקסט המודגש ב״אחרי״ כבד יותר מהטקסט הידני. הצד שאמור להרגיש שקט מושך תשומת לב בזכות המשקל, לא בזכות מה שנגרע ממנו.",
+          "fix_en": "Use regular-weight body text in both states. Confine repeated entry marks to the manual column and leave the corresponding space clear in the automated column so the reduction reads before the copy."
+        },
+        {
+          "type": "fit",
+          "severity": "minor",
+          "observation_he": "בשורת ההעברה ב״אחרי״, ״ל־Excel״ נשאר לבדו בשורה השנייה.",
+          "fix_en": "Widen the automated-order text field enough to keep the transfer line together. If it must wrap, keep the destination attached to the preceding phrase rather than reducing the type size."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_254944",
+      "score": 2,
+      "pass": false,
+      "issues": [
+        {
+          "type": "focal",
+          "severity": "major",
+          "observation_he": "התצלום הוא מוקד הגוף הראשון, והתחנות שמתחתיו נראות כמו טורים עצמאיים. העיגולים אינם ממוספרים, והסימן האלכסוני ליד ״משחררים״ לא מבהיר היכן המסלול מסתיים.",
+          "fix_en": "Replace the detached circles and end stroke with explicit numerals 1–5, ordered from right to left on a single work strip. Give the numerals and station titles a shared visual spine so the sequence reads as one unit."
+        },
+        {
+          "type": "hierarchy",
+          "severity": "major",
+          "observation_he": "חלון הצילום תופס כמעט את כל השטח שמעל שתי התחנות הראשונות. הוא נקרא כיחידה עצמאית, והקשר בין היד שמצמידה פתק לבין תחנת המיפוי לא מספיק מיידי.",
+          "fix_en": "Reduce the photo window and align it directly above the mapping station, outside the numbered strip. Keep the hand, note, and corkboard in the crop, and use the recovered space to give the strip more visual weight."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_c2ffbf",
+      "score": 3,
+      "pass": false,
+      "issues": [
+        {
+          "type": "direction",
+          "severity": "major",
+          "observation_he": "שלוש העמודות הראשונות מקבלות אותו צבע, אבל אין סימן שמאגד אותן עם הסכום שמעל התרשים. כך רואים שלושה פריטים מודגשים לפני שרואים ממצא אחד.",
+          "fix_en": "Use one rust-colored bracket alongside the shared baseline to span only the first three rows. Align the existing combined-total line with that bracket, and keep all five bars on the same scale."
+        },
+        {
+          "type": "hierarchy",
+          "severity": "major",
+          "observation_he": "הציטוט משמאל גדול וכבד יותר מתוויות התרשים. הוא מתחרה בקבוצת העמודות, ובינתיים שמות המשימות דקים וקטנים יחסית לקריאה בהקרנה.",
+          "fix_en": "Set the quote in regular-weight body type and pull its attribution closer. Increase the task labels to about 30–32 px, preserving their right alignment and vertical centering on each bar."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+[llm] visual-critic/A/critique a1: 17782ms, in 15344 out 1405 (reasoning 127), $0.0524 ok
+[llm] visual-critic/C/critique a1: 18573ms, in 15320 out 1512 (reasoning 117), $0.0534 ok
+[llm] visual-critic/B/critique a1: 18687ms, in 15320 out 1515 (reasoning 0), $0.0167 ok
+[llm] slide-designer/A/fix a1: 23887ms, in 6617 out 2077 (reasoning 475), $0.0335 ok
+[llm] slide-designer/C/fix a1: 47839ms, in 7528 out 4223 (reasoning 1459), $0.0567 ok
+[llm] slide-designer/B/fix a1: 89560ms, in 10526 out 7996 (reasoning 1077), $0.1020 ok
+/home/user/CreativeMind/experiments/deck-design/scripts/images.py:54: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  n = sum(1 for p in d.getdata() if p != (0, 0, 0))
+/home/user/CreativeMind/experiments/deck-design/scripts/images.py:54: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  n = sum(1 for p in d.getdata() if p != (0, 0, 0))
+/home/user/CreativeMind/experiments/deck-design/scripts/images.py:54: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  n = sum(1 for p in d.getdata() if p != (0, 0, 0))
+/home/user/CreativeMind/experiments/deck-design/scripts/images.py:54: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  n = sum(1 for p in d.getdata() if p != (0, 0, 0))
+/home/user/CreativeMind/experiments/deck-design/scripts/images.py:54: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  n = sum(1 for p in d.getdata() if p != (0, 0, 0))
+/home/user/CreativeMind/experiments/deck-design/scripts/images.py:54: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  n = sum(1 for p in d.getdata() if p != (0, 0, 0))
+/home/user/CreativeMind/experiments/deck-design/scripts/images.py:54: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  n = sum(1 for p in d.getdata() if p != (0, 0, 0))
+/home/user/CreativeMind/experiments/deck-design/scripts/images.py:54: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  n = sum(1 for p in d.getdata() if p != (0, 0, 0))
+[llm] visual-critic/C/verify a1: 14888ms, in 15390 out 1214 (reasoning 95), $0.0506 ok
+[llm] visual-critic/A/verify a1: 17378ms, in 15344 out 1363 (reasoning 148), $0.0520 ok
+[llm] visual-critic/B/verify a1: 18466ms, in 15412 out 1526 (reasoning 218), $0.0538 ok
+done: A, B, C

@@ -1,0 +1,1590 @@
+{
+  "arm": "A",
+  "version": "v0",
+  "hashes": {
+    "content_hash": "f8f7ae2c8d6ec9df9cb4cf20a214bf64bdd124e58178c06ea2192db58d682e8f",
+    "design_hash": "78b8a5b87a4083f7125b0df5fe4f3b9716d3474ec73ec642d0ed54d879a909e6",
+    "slides": {
+      "sl_c29bc9": {
+        "content_hash": "8cd6ac62df9b032da8bb6e4f2554687fcf33709fe867561e7847173382b9db84",
+        "design_hash": "258745964c5b713c117a456a976a8c664a5def29e458ae77b898ed70aec63777"
+      },
+      "sl_7c5006": {
+        "content_hash": "9e8378aa0db6c89049a62581d1d736b120975a518e42a9fac8abfc16e3375567",
+        "design_hash": "4fc30f9f6afb87fb11bc435c52d5b75e47391c30ab0353b8835b3fbb2841e4bf"
+      },
+      "sl_254944": {
+        "content_hash": "a6bae788048bf36d8d221f49e5e1fe5dbe6c1a8a70d5fffaf725b8b76514c167",
+        "design_hash": "64d73f6a41e99fccb03e5efabfe5f0347bf1619d574543e5fbeef6adce504939"
+      },
+      "sl_c2ffbf": {
+        "content_hash": "3cf9b3f2dee063e9e9f84ee9e99cf738fedf781604d65c102ce17a5e88cba266",
+        "design_hash": "fdea1b4718e48cf5427f59c0e1cc11f035264e93bc3304e0f1d4008dbcbc2bd6"
+      }
+    },
+    "artifact_hash": "08fcf5e1e832a7685805541f72bab573a8f51e7f56517a77b0773de835e37b53"
+  },
+  "blockedRequests": [],
+  "slides": [
+    {
+      "order": 1,
+      "id": "sl_c29bc9",
+      "png": "A/v0/slide-1.png",
+      "measured": [
+        {
+          "check": "overlap",
+          "el": "p#0 × p#3",
+          "detail": "12662px²"
+        }
+      ],
+      "pipeline": [],
+      "defects": 1
+    },
+    {
+      "order": 2,
+      "id": "sl_7c5006",
+      "png": "A/v0/slide-2.png",
+      "measured": [],
+      "pipeline": [],
+      "defects": 0
+    },
+    {
+      "order": 3,
+      "id": "sl_254944",
+      "png": "A/v0/slide-3.png",
+      "measured": [],
+      "pipeline": [],
+      "defects": 0
+    },
+    {
+      "order": 4,
+      "id": "sl_c2ffbf",
+      "png": "A/v0/slide-4.png",
+      "measured": [],
+      "pipeline": [],
+      "defects": 0
+    }
+  ],
+  "measurement": {
+    "slides": [
+      {
+        "id": "sl_c29bc9",
+        "texts": [
+          {
+            "id": "p#0",
+            "tag": "p",
+            "bound": null,
+            "text": "340%",
+            "box": {
+              "x": 1242,
+              "y": 54,
+              "w": 576,
+              "h": 378
+            },
+            "textBox": {
+              "x": 1242,
+              "y": 54,
+              "w": 576,
+              "h": 378
+            },
+            "fontSize": 360,
+            "fontWeight": "700",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 6.74,
+              "need": 3
+            },
+            "font": {
+              "family": "Karantina",
+              "loaded": true,
+              "faces": 6
+            }
+          },
+          {
+            "id": "p#3",
+            "tag": "p",
+            "bound": null,
+            "text": "ROI ב-6 חודשים",
+            "box": {
+              "x": 1493.7,
+              "y": 423,
+              "w": 324.3,
+              "h": 51.5
+            },
+            "textBox": {
+              "x": 1493.7,
+              "y": 422.2,
+              "w": 324.3,
+              "h": 51.5
+            },
+            "fontSize": 46,
+            "fontWeight": "600",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 15.23,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "h1#7",
+            "tag": "h1",
+            "bound": null,
+            "text": "עסק קטן שמכניס אוטומציה לשלוש משימות בלבד מחזיר את ההשקעה של",
+            "box": {
+              "x": 548,
+              "y": 534,
+              "w": 1270,
+              "h": 132.2
+            },
+            "textBox": {
+              "x": 598.3,
+              "y": 534,
+              "w": 1219.7,
+              "h": 132.2
+            },
+            "fontSize": 59,
+            "fontWeight": "600",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 15.23,
+              "need": 3
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "p#11",
+            "tag": "p",
+            "bound": null,
+            "text": "ממוצע בעסקים של עד 10 עובדים",
+            "box": {
+              "x": -1,
+              "y": 772,
+              "w": 1632,
+              "h": 49
+            },
+            "textBox": {
+              "x": 1143.4,
+              "y": 771,
+              "w": 487.6,
+              "h": 49
+            },
+            "fontSize": 36,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 13.14,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "p#14",
+            "tag": "p",
+            "bound": null,
+            "text": "מקור מדומה: סקר לקוחות 2026, נתון לדוגמה בלבד",
+            "box": {
+              "x": 1320,
+              "y": 944.4,
+              "w": 498,
+              "h": 32.6
+            },
+            "textBox": {
+              "x": 1320,
+              "y": 944.1,
+              "w": 498,
+              "h": 32.6
+            },
+            "fontSize": 24,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 6.79,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          }
+        ],
+        "overlaps": [
+          {
+            "a": "p#0",
+            "b": "p#3",
+            "area": 12662
+          }
+        ],
+        "bleed": [
+          {
+            "id": "div#9",
+            "box": {
+              "x": -43,
+              "y": 730,
+              "w": 1716,
+              "h": 138
+            }
+          },
+          {
+            "id": "div#10",
+            "box": {
+              "x": -43,
+              "y": 730,
+              "w": 1716,
+              "h": 6
+            }
+          }
+        ]
+      },
+      {
+        "id": "sl_7c5006",
+        "texts": [
+          {
+            "id": "h1#0",
+            "tag": "h1",
+            "bound": null,
+            "text": "אותן משימות, אותו צוות; ההבדל הוא מי מקליד",
+            "box": {
+              "x": 541.5,
+              "y": 88,
+              "w": 1276.5,
+              "h": 73.9
+            },
+            "textBox": {
+              "x": 541.5,
+              "y": 87,
+              "w": 1276.5,
+              "h": 73.9
+            },
+            "fontSize": 66,
+            "fontWeight": "600",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 15.23,
+              "need": 3
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "h2#4",
+            "tag": "h2",
+            "bound": null,
+            "text": "לפני",
+            "box": {
+              "x": 1090,
+              "y": 240,
+              "w": 692,
+              "h": 72
+            },
+            "textBox": {
+              "x": 1708.2,
+              "y": 240,
+              "w": 73.8,
+              "h": 62
+            },
+            "fontSize": 62,
+            "fontWeight": "700",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 13.14,
+              "need": 3
+            },
+            "font": {
+              "family": "Karantina",
+              "loaded": true,
+              "faces": 6
+            }
+          },
+          {
+            "id": "p#6",
+            "tag": "p",
+            "bound": null,
+            "text": "עונים ידנית לכל הודעת WhatsApp, גם ב-23:00",
+            "box": {
+              "x": 1090,
+              "y": 312,
+              "w": 692,
+              "h": 126
+            },
+            "textBox": {
+              "x": 1154,
+              "y": 332.4,
+              "w": 628,
+              "h": 86.1
+            },
+            "fontSize": 35,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 13.14,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "p#10",
+            "tag": "p",
+            "bound": null,
+            "text": "מקלידים כל הזמנה ל-Excel; ואז בודקים שוב",
+            "box": {
+              "x": 1090,
+              "y": 438,
+              "w": 692,
+              "h": 126
+            },
+            "textBox": {
+              "x": 1161.7,
+              "y": 479.9,
+              "w": 620.3,
+              "h": 43.6
+            },
+            "fontSize": 35,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 13.14,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "p#13",
+            "tag": "p",
+            "bound": null,
+            "text": "שולחים תזכורות ללקוחות אחת-אחת",
+            "box": {
+              "x": 1090,
+              "y": 564,
+              "w": 692,
+              "h": 126
+            },
+            "textBox": {
+              "x": 1267.5,
+              "y": 605.9,
+              "w": 514.5,
+              "h": 43.6
+            },
+            "fontSize": 35,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 13.14,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "h2#16",
+            "tag": "h2",
+            "bound": null,
+            "text": "אחרי",
+            "box": {
+              "x": 102,
+              "y": 240,
+              "w": 852,
+              "h": 72
+            },
+            "textBox": {
+              "x": 868.3,
+              "y": 240,
+              "w": 85.8,
+              "h": 62
+            },
+            "fontSize": 62,
+            "fontWeight": "700",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 15.23,
+              "need": 3
+            },
+            "font": {
+              "family": "Karantina",
+              "loaded": true,
+              "faces": 6
+            }
+          },
+          {
+            "id": "p#18",
+            "tag": "p",
+            "bound": null,
+            "text": "Make מעביר כל הזמנה מ-WhatsApp ישר ל-Excel",
+            "box": {
+              "x": 264,
+              "y": 438,
+              "w": 690,
+              "h": 126
+            },
+            "textBox": {
+              "x": 320,
+              "y": 458.4,
+              "w": 634,
+              "h": 86.1
+            },
+            "fontSize": 35,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 15.23,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "p#23",
+            "tag": "p",
+            "bound": null,
+            "text": "תזכורות יוצאות לבד, יום לפני הפגישה",
+            "box": {
+              "x": 264,
+              "y": 564,
+              "w": 690,
+              "h": 126
+            },
+            "textBox": {
+              "x": 428,
+              "y": 605.9,
+              "w": 526,
+              "h": 43.6
+            },
+            "fontSize": 35,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 15.23,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "p#25",
+            "tag": "p",
+            "bound": null,
+            "text": "בודקים רק חריגים; פעם ביום",
+            "box": {
+              "x": 264,
+              "y": 690,
+              "w": 690,
+              "h": 76
+            },
+            "textBox": {
+              "x": 607.6,
+              "y": 693.1,
+              "w": 346.4,
+              "h": 37.8
+            },
+            "fontSize": 30,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 6.79,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "p#29",
+            "tag": "p",
+            "bound": null,
+            "text": "אף אחד לא פוטר. פשוט אף אחד לא מקליד פעמיים",
+            "box": {
+              "x": 897,
+              "y": 928.5,
+              "w": 921,
+              "h": 58.5
+            },
+            "textBox": {
+              "x": 897,
+              "y": 928.3,
+              "w": 921,
+              "h": 58.5
+            },
+            "fontSize": 43,
+            "fontWeight": "600",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 15.23,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          }
+        ],
+        "overlaps": [],
+        "bleed": []
+      },
+      {
+        "id": "sl_254944",
+        "texts": [
+          {
+            "id": "h1#0",
+            "tag": "h1",
+            "bound": null,
+            "text": "חמישה צעדים, ואף אחד מהם לא דורש מתכנת",
+            "box": {
+              "x": 534.7,
+              "y": 88,
+              "w": 1283.3,
+              "h": 73.9
+            },
+            "textBox": {
+              "x": 534.7,
+              "y": 87,
+              "w": 1283.3,
+              "h": 73.9
+            },
+            "fontSize": 66,
+            "fontWeight": "600",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 15.23,
+              "need": 3
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "h2#5",
+            "tag": "h2",
+            "bound": null,
+            "text": "בוחרים משימה אחת",
+            "box": {
+              "x": 1554,
+              "y": 691,
+              "w": 264,
+              "h": 90.4
+            },
+            "textBox": {
+              "x": 1563.8,
+              "y": 690.4,
+              "w": 254.2,
+              "h": 90.4
+            },
+            "fontSize": 40,
+            "fontWeight": "600",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 15.23,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "p#7",
+            "tag": "p",
+            "bound": null,
+            "text": "זו שחוזרת הכי הרבה פעמים בשבוע",
+            "box": {
+              "x": 1554,
+              "y": 795.4,
+              "w": 264,
+              "h": 128.7
+            },
+            "textBox": {
+              "x": 1629.3,
+              "y": 794.4,
+              "w": 188.7,
+              "h": 128.7
+            },
+            "fontSize": 33,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 15.23,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "h2#10",
+            "tag": "h2",
+            "bound": null,
+            "text": "ממפים אותה",
+            "box": {
+              "x": 1065,
+              "y": 691,
+              "w": 449,
+              "h": 45.2
+            },
+            "textBox": {
+              "x": 1296.6,
+              "y": 690.4,
+              "w": 217.4,
+              "h": 45.2
+            },
+            "fontSize": 40,
+            "fontWeight": "600",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 15.23,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "p#12",
+            "tag": "p",
+            "bound": null,
+            "text": "רושמים על דף מה נכנס, מה יוצא ומי מעורב בכל שלב, כולל החריגי",
+            "box": {
+              "x": 1065,
+              "y": 750.2,
+              "w": 449,
+              "h": 128.7
+            },
+            "textBox": {
+              "x": 1065.2,
+              "y": 749.2,
+              "w": 448.8,
+              "h": 128.7
+            },
+            "fontSize": 33,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 15.23,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "h2#15",
+            "tag": "h2",
+            "bound": null,
+            "text": "מחברים",
+            "box": {
+              "x": 806,
+              "y": 691,
+              "w": 219,
+              "h": 45.2
+            },
+            "textBox": {
+              "x": 887.2,
+              "y": 690.4,
+              "w": 137.8,
+              "h": 45.2
+            },
+            "fontSize": 40,
+            "fontWeight": "600",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 15.23,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "p#17",
+            "tag": "p",
+            "bound": null,
+            "text": "Make או Zapier",
+            "box": {
+              "x": 806,
+              "y": 750.2,
+              "w": 219,
+              "h": 42.9
+            },
+            "textBox": {
+              "x": 806.3,
+              "y": 749.2,
+              "w": 218.7,
+              "h": 42.9
+            },
+            "fontSize": 33,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 15.23,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "h2#22",
+            "tag": "h2",
+            "bound": null,
+            "text": "בודקים שבוע",
+            "box": {
+              "x": 382,
+              "y": 691,
+              "w": 384,
+              "h": 45.2
+            },
+            "textBox": {
+              "x": 547.6,
+              "y": 690.4,
+              "w": 218.4,
+              "h": 45.2
+            },
+            "fontSize": 40,
+            "fontWeight": "600",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 15.23,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "p#24",
+            "tag": "p",
+            "bound": null,
+            "text": "מריצים במקביל לעבודה הידנית, ומשווים בסוף כל יום",
+            "box": {
+              "x": 382,
+              "y": 750.2,
+              "w": 384,
+              "h": 85.8
+            },
+            "textBox": {
+              "x": 397.3,
+              "y": 749.2,
+              "w": 368.7,
+              "h": 85.8
+            },
+            "fontSize": 33,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 15.23,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "h2#27",
+            "tag": "h2",
+            "bound": null,
+            "text": "משחררים",
+            "box": {
+              "x": 118,
+              "y": 691,
+              "w": 224,
+              "h": 45.2
+            },
+            "textBox": {
+              "x": 172.4,
+              "y": 690.4,
+              "w": 169.6,
+              "h": 45.2
+            },
+            "fontSize": 40,
+            "fontWeight": "600",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 15.23,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          }
+        ],
+        "overlaps": [],
+        "bleed": []
+      },
+      {
+        "id": "sl_c2ffbf",
+        "texts": [
+          {
+            "id": "h1#0",
+            "tag": "h1",
+            "bound": null,
+            "text": "שלוש משימות אוכלות יותר מ-80% מהזמן הידני",
+            "box": {
+              "x": 501.9,
+              "y": 88,
+              "w": 1316.1,
+              "h": 73.9
+            },
+            "textBox": {
+              "x": 501.9,
+              "y": 87,
+              "w": 1316.1,
+              "h": 73.9
+            },
+            "fontSize": 66,
+            "fontWeight": "600",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 15.23,
+              "need": 3
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "p#4",
+            "tag": "p",
+            "bound": null,
+            "text": "זמן ידני",
+            "box": {
+              "x": 1670.8,
+              "y": 240,
+              "w": 101.2,
+              "h": 44.9
+            },
+            "textBox": {
+              "x": 1670.8,
+              "y": 239.1,
+              "w": 101.2,
+              "h": 44.9
+            },
+            "fontSize": 33,
+            "fontWeight": "600",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 15.23,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "p#6",
+            "tag": "p",
+            "bound": null,
+            "text": "שעות בשבוע",
+            "box": {
+              "x": 1521.9,
+              "y": 249,
+              "w": 124.9,
+              "h": 32.6
+            },
+            "textBox": {
+              "x": 1521.9,
+              "y": 248.7,
+              "w": 124.9,
+              "h": 32.6
+            },
+            "fontSize": 24,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 6.79,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "div#12",
+            "tag": "div",
+            "bound": null,
+            "text": "מענה ב-WhatsApp ובמייל",
+            "box": {
+              "x": 1432.8,
+              "y": 343.8,
+              "w": 339.2,
+              "h": 28.8
+            },
+            "textBox": {
+              "x": 1515,
+              "y": 343.4,
+              "w": 257,
+              "h": 28.8
+            },
+            "fontSize": 24,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 15.23,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "div#18",
+            "tag": "div",
+            "bound": null,
+            "text": "3.1",
+            "box": {
+              "x": 712,
+              "y": 341.9,
+              "w": 36.3,
+              "h": 32.6
+            },
+            "textBox": {
+              "x": 712,
+              "y": 341.6,
+              "w": 36.3,
+              "h": 32.6
+            },
+            "fontSize": 24,
+            "fontWeight": "800",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 15.23,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "div#22",
+            "tag": "div",
+            "bound": null,
+            "text": "הקלדת הזמנות ל-Excel",
+            "box": {
+              "x": 1432.8,
+              "y": 439.7,
+              "w": 339.2,
+              "h": 28.8
+            },
+            "textBox": {
+              "x": 1542.4,
+              "y": 439.3,
+              "w": 229.6,
+              "h": 28.8
+            },
+            "fontSize": 24,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 15.23,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "div#28",
+            "tag": "div",
+            "bound": null,
+            "text": "2.4",
+            "box": {
+              "x": 712,
+              "y": 437.8,
+              "w": 36.3,
+              "h": 32.6
+            },
+            "textBox": {
+              "x": 712,
+              "y": 437.5,
+              "w": 36.3,
+              "h": 32.6
+            },
+            "fontSize": 24,
+            "fontWeight": "800",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 15.23,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "div#32",
+            "tag": "div",
+            "bound": null,
+            "text": "תזכורות ותיאום פגישות",
+            "box": {
+              "x": 1432.8,
+              "y": 535.6,
+              "w": 339.2,
+              "h": 28.8
+            },
+            "textBox": {
+              "x": 1546,
+              "y": 535.2,
+              "w": 226,
+              "h": 28.8
+            },
+            "fontSize": 24,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 15.23,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "div#37",
+            "tag": "div",
+            "bound": null,
+            "text": "1.8",
+            "box": {
+              "x": 712,
+              "y": 533.7,
+              "w": 36.3,
+              "h": 32.6
+            },
+            "textBox": {
+              "x": 712,
+              "y": 533.4,
+              "w": 36.3,
+              "h": 32.6
+            },
+            "fontSize": 24,
+            "fontWeight": "800",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 15.23,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "div#41",
+            "tag": "div",
+            "bound": null,
+            "text": "הפקת חשבוניות",
+            "box": {
+              "x": 1432.8,
+              "y": 631.5,
+              "w": 339.2,
+              "h": 28.8
+            },
+            "textBox": {
+              "x": 1616.2,
+              "y": 631.1,
+              "w": 155.8,
+              "h": 28.8
+            },
+            "fontSize": 24,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 15.23,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "div#46",
+            "tag": "div",
+            "bound": null,
+            "text": "0.9",
+            "box": {
+              "x": 712,
+              "y": 629.6,
+              "w": 36.3,
+              "h": 32.6
+            },
+            "textBox": {
+              "x": 712,
+              "y": 629.2,
+              "w": 36.3,
+              "h": 32.6
+            },
+            "fontSize": 24,
+            "fontWeight": "700",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 15.23,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "div#50",
+            "tag": "div",
+            "bound": null,
+            "text": "עדכון ה-CRM",
+            "box": {
+              "x": 1432.8,
+              "y": 727.4,
+              "w": 339.2,
+              "h": 28.8
+            },
+            "textBox": {
+              "x": 1640.3,
+              "y": 727,
+              "w": 131.7,
+              "h": 28.8
+            },
+            "fontSize": 24,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 15.23,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "div#56",
+            "tag": "div",
+            "bound": null,
+            "text": "0.6",
+            "box": {
+              "x": 712,
+              "y": 725.4,
+              "w": 36.3,
+              "h": 32.6
+            },
+            "textBox": {
+              "x": 712,
+              "y": 725.1,
+              "w": 36.3,
+              "h": 32.6
+            },
+            "fontSize": 24,
+            "fontWeight": "700",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 15.23,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "blockquote#61",
+            "tag": "blockquote",
+            "bound": null,
+            "text": "חשבתי שאני צריכה עוד עובדת. בסוף הייתי צריכה שני חיבורים ב-M",
+            "box": {
+              "x": 102,
+              "y": 419,
+              "w": 447,
+              "h": 211.5
+            },
+            "textBox": {
+              "x": 125.6,
+              "y": 418.6,
+              "w": 423.4,
+              "h": 211.5
+            },
+            "fontSize": 43,
+            "fontWeight": "600",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 15.23,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "p#64",
+            "tag": "p",
+            "bound": null,
+            "text": "מירב, בעלת סטודיו לפילאטיס (דמות מדומה לדוגמה)",
+            "box": {
+              "x": 149,
+              "y": 652.5,
+              "w": 400,
+              "h": 65.3
+            },
+            "textBox": {
+              "x": 204.1,
+              "y": 652.2,
+              "w": 344.9,
+              "h": 65.3
+            },
+            "fontSize": 24,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 6.79,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "p#66",
+            "tag": "p",
+            "bound": null,
+            "text": "שלוש המשימות הראשונות הן 7.3 מתוך 8.8 שעות",
+            "box": {
+              "x": 879.5,
+              "y": 837,
+              "w": 892.5,
+              "h": 58.5
+            },
+            "textBox": {
+              "x": 879.5,
+              "y": 836.8,
+              "w": 892.5,
+              "h": 58.5
+            },
+            "fontSize": 43,
+            "fontWeight": "600",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 15.23,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "p#70",
+            "tag": "p",
+            "bound": null,
+            "text": "מקור מדומה: סקר לקוחות 2026, נתונים לדוגמה בלבד",
+            "box": {
+              "x": 1250.7,
+              "y": 954.4,
+              "w": 521.3,
+              "h": 32.6
+            },
+            "textBox": {
+              "x": 1250.7,
+              "y": 954.1,
+              "w": 521.3,
+              "h": 32.6
+            },
+            "fontSize": 24,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 6.79,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          }
+        ],
+        "overlaps": [],
+        "bleed": []
+      }
+    ],
+    "fonts": [
+      {
+        "family": "IBM Plex Sans Hebrew",
+        "weight": "400",
+        "status": "loaded"
+      },
+      {
+        "family": "IBM Plex Sans Hebrew",
+        "weight": "400",
+        "status": "loaded"
+      },
+      {
+        "family": "IBM Plex Sans Hebrew",
+        "weight": "600",
+        "status": "loaded"
+      },
+      {
+        "family": "IBM Plex Sans Hebrew",
+        "weight": "600",
+        "status": "loaded"
+      },
+      {
+        "family": "IBM Plex Sans Hebrew",
+        "weight": "700",
+        "status": "loaded"
+      },
+      {
+        "family": "Karantina",
+        "weight": "700",
+        "status": "loaded"
+      },
+      {
+        "family": "Karantina",
+        "weight": "700",
+        "status": "loaded"
+      }
+    ]
+  }
+}

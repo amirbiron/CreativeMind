@@ -1,0 +1,30 @@
+[
+  {
+    "slide": 1,
+    "id": "sl_c29bc9",
+    "fixed": true,
+    "pixels": "diff (102, 792, 1817, 987) 79063",
+    "ok": true
+  },
+  {
+    "slide": 2,
+    "id": "sl_7c5006",
+    "fixed": true,
+    "pixels": "diff (264, 280, 1818, 899) 81107",
+    "ok": true
+  },
+  {
+    "slide": 3,
+    "id": "sl_254944",
+    "fixed": false,
+    "pixels": "same",
+    "ok": true
+  },
+  {
+    "slide": 4,
+    "id": "sl_c2ffbf",
+    "fixed": false,
+    "pixels": "same",
+    "ok": true
+  }
+]
