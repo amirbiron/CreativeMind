@@ -12,7 +12,7 @@ import {OUTLINE_LIMITS, deckFromColumns, isDeckOutline, withOutlineIds, type Blo
 import type {DeckDesign,FixIssue} from "@/lib/studio/design/types";
 import {acceptFix,fixIssues} from "@/lib/studio/design/fix-issues";
 import {defectsFromSlide,parseFindings} from "@/lib/studio/design/measure-report";
-import {addRtlToHebrewParagraphs,pptxFileName} from "@/lib/studio/design/pptx-post";
+import {finishPptx,pptxFileName} from "@/lib/studio/design/pptx-post";
 // מצגת שמורה כפי שהיא מגיעה מהשרת: הכותרת, השקופיות ו-outline (השדות של המצגת כולה) בעמודות נפרדות; העורך מרכיב מהן את המצגת
 // (deckFromColumns) ובודק אותה כשהיא נפתחת (openSaved). revision — מונה השמירות; נשלח בחזרה בשמירה הבאה, כדי שעותק ישן לא ידרוס
 // מצגת שנשמרה אחריו (save_presentation)
@@ -151,8 +151,8 @@ function PresentationsStudio(){
   return {text:parts.join(" "),merge,candidate};
  }
  // הייצוא ל-PowerPoint (שלב 4א): השרת מרכיב את מסמך הייצוא מהמצגת והעיצוב שבעורך — גם לפני שמירה; הקובץ נבנה במסגרת נסתרת
- // (exportDocument), מקבל את תיקון הכיוון (addRtlToHebrewParagraphs) ויורד בשם של המצגת. מייצאים גם כשיש הערות על השקופיות, כמו
- // שהן בתצוגה, ואומרים איפה (החלטה של אמיר, 14.12.2026). כל כשל — הודעה כללית בעברית; הפירוט לקונסולה
+ // (exportDocument), עובר את הבדיקה של הגופנים ואת תיקון הכיוון (finishPptx) ויורד בשם של המצגת. מייצאים גם כשיש הערות על השקופיות,
+ // כמו שהן בתצוגה, וגם כשגופן לא הוטמע — ואומרים (החלטות של אמיר, 14.12.2026). כל כשל — הודעה כללית בעברית; הפירוט לקונסולה
  async function exportDeck(){
   if(!deck||!design||exporting!=="idle")return;
   const title=deck.title,slides=deck.slides.length,notes=noted,body={action:"export",deck,design,projectId,origin:window.location.origin};
@@ -165,10 +165,13 @@ function PresentationsStudio(){
     if(!res.ok){setMessage(typeof d.error==="string"?`${EXPORT_FAILED} ${d.error}`:EXPORT_FAILED);return;}
     if(typeof d.document!=="string"||typeof d.token!=="string")throw Error("invalid export response");
     const raw=await exportDocument(d.document,d.token,slides);
-    const file=await addRtlToHebrewParagraphs(raw,{parse:(s)=>new DOMParser().parseFromString(s,"application/xml"),serialize:(x)=>new XMLSerializer().serializeToString(x)});
-    download(new Blob([file],{type:PPTX_TYPE}),pptxFileName(title));
+    const file=await finishPptx(raw.data,{parse:(s)=>new DOMParser().parseFromString(s,"application/xml"),serialize:(x)=>new XMLSerializer().serializeToString(x)},raw.fonts);
+    download(new Blob([file.data],{type:PPTX_TYPE}),pptxFileName(title));
     ok=true;
-    setMessage(notes?.length?`המצגת יוצאה ל-PowerPoint. ${notes.length>1?"בשקופיות":"בשקופית"} ${numbers(notes)} יש הערות, והן יוצאו כמו שהן בתצוגה.`:"המצגת יוצאה ל-PowerPoint.");
+    if(file.missing.length)console.error("presentation export: fonts not embedded",file.missing);
+    const parts=[file.missing.length?`המצגת יוצאה ל-PowerPoint, אבל לא כל הגופנים הוטמעו בקובץ (${file.missing.join(", ")}), ובמחשב שאין בו אותם היא תיראה אחרת.`:"המצגת יוצאה ל-PowerPoint."];
+    if(notes?.length)parts.push(`${notes.length>1?"בשקופיות":"בשקופית"} ${numbers(notes)} יש הערות, והן יוצאו כמו שהן בתצוגה.`);
+    setMessage(parts.join(" "));
    }catch(e){
     console.error("presentation export failed",e);
     setMessage(EXPORT_FAILED);

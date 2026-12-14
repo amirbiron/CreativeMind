@@ -16,16 +16,22 @@
  * על כל המשקלים של Heebo הייתה מטמיעה את ה-Thin (100) כ"רגיל". לכן ההטמעה ידנית (autoEmbedFonts: false), ולכל מקום — משקל אחד: 400
  * (או 700) אם הטקסט משתמש בו, ואחרת המשקל שהכי הרבה תווים כתובים בו; והקובץ שלו — המשקל המוצהר הקרוב, כמו שהדפדפן בוחר. הקבצים —
  * WOFF מהשרת שלנו (תוכנית הגופנים מ-font-faces.ts): woff2 היה מפעיל בספרייה מפענח WASM שמריץ new Function, וה-CSP חוסם אותו.
+ * גופן שלא הצליח להיטמע (הורדה שנכשלה, קובץ פגום) הספרייה בולעת — רק console.error, והקובץ יוצא בלעדיו (exportToPptx ב-dist). לכן
+ * חוזרת גם רשימת המקומות שביקשנו (fonts), והעורך בודק אותם על הקובץ עצמו (finishPptx ב-pptx-post.ts).
  */
 
 /** משפחה ← משקל ← הקישורים לקבצים (העברית והלטינית) */
 export type FontPlan = Record<string, Record<string, string[]>>;
 export type ExportOptions = { plan: FontPlan; lang: string };
+/** מקום של גופן שביקשנו להטמיע: משפחה, ורגיל או מודגש */
+export type FontSlot = { name: string; bold: boolean };
+/** מה שחוזר מהייצוא: הקובץ, והמקומות שביקשנו להטמיע בו */
+export type ExportResult = { data: ArrayBuffer; fonts: FontSlot[] };
 
 /** הנתיב של הספרייה בתוך האפליקציה (public/). משתנה רק עם גרסה חדשה — ראו public/vendor/dom-to-pptx/2.1.3/README.md */
 export const DOM_TO_PPTX_PATH = "/vendor/dom-to-pptx/2.1.3/dom-to-pptx.bundle.js";
 
-export async function exportInPage(opts: ExportOptions): Promise<ArrayBuffer> {
+export async function exportInPage(opts: ExportOptions): Promise<ExportResult> {
   const ROOT = "body > .cm-cell > section.slide";
   const HTML_NS = "http://www.w3.org/1999/xhtml";
   await document.fonts.ready;
@@ -135,17 +141,18 @@ export async function exportInPage(opts: ExportOptions): Promise<ArrayBuffer> {
   }
 
   const blob = await lib.exportToPptx(slides, { skipDownload: true, width: 13.333, height: 7.5, autoEmbedFonts: false, fonts, lang: opts.lang });
-  return await blob.arrayBuffer();
+  return { data: await blob.arrayBuffer(), fonts: fonts.map((f) => ({ name: f.name, bold: f.weight >= 600 })) };
 }
 
 /**
- * הסקריפט של מסמך הייצוא: exportInPage, והקובץ חוזר לעורך ב-postMessage — כ-ArrayBuffer שמועבר (transfer) ולא מועתק. token — מזהה
+ * הסקריפט של מסמך הייצוא: exportInPage, והקובץ חוזר לעורך ב-postMessage — כ-ArrayBuffer שמועבר (transfer) ולא מועתק, עם המקומות של
+ * הגופנים שביקשנו. token — מזהה
  * ההרכבה, כמו במדידה: העורך מקבל רק את ההודעה של המסמך ששלח. הפרמטרים נכנסים כ-JSON, עם "<" מוחלף, כדי שלא יסגרו את תגית הסקריפט
  */
 export function exportScript(token: string, opts: ExportOptions): string {
   if (!/^[0-9a-f]{16,64}$/.test(token)) throw new Error("exportScript: invalid token");
   const json = JSON.stringify(opts).replace(/</g, "\\u003c");
-  return `(${exportInPage.toString()})(${json}).then(function (data) {
-  parent.postMessage({ type: "cm-pptx", token: "${token}", data: data }, "*", [data]);
+  return `(${exportInPage.toString()})(${json}).then(function (r) {
+  parent.postMessage({ type: "cm-pptx", token: "${token}", data: r.data, fonts: r.fonts }, "*", [r.data]);
 }, function (err) { parent.postMessage({ type: "cm-pptx-error", token: "${token}", message: String((err && err.message) || err).slice(0, 300) }, "*"); });`;
 }

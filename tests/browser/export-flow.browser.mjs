@@ -5,7 +5,8 @@
  *
  * נבדק: הנתיב של הגופנים (CORS, סוג, 404 לקובץ שאינו ברשימה) והקובץ של הספרייה; הורדה בשם של המצגת, עם rtl="1" בעברית וגופנים מוטמעים;
  * מצבי הכפתור (מתכווץ לעיגול בזמן הייצוא, וי כשהקובץ ירד, וחוזר) והנעילה של השמירה בזמן הייצוא; ההודעה — ואם יש הערות על השקופיות,
- * איפה; ושגיאה מהשרת — הודעה, בלי הורדה, והכפתור חוזר.
+ * איפה; גופן שלא הגיע — הקובץ יורד, וההודעה אומרת שלא כל הגופנים הוטמעו (החלטה של אמיר, 14.12.2026); הודעה מהמסמך עם גופן שאינו
+ * ברשימה — נדחית; ושגיאה מהשרת — הודעה, בלי הורדה, והכפתור חוזר.
  *     node tests/browser/export-flow.browser.mjs        (מול שרת שרץ על 3100 — ראו tests/browser/README)
  */
 import { readFileSync } from "node:fs";
@@ -35,7 +36,11 @@ const GEN = {
 const browser = await chromium.launch({ env: { ...process.env, LANG: "C.UTF-8", LC_ALL: "C.UTF-8" } });
 try {
   const page = await browser.newPage({ viewport: { width: 1366, height: 1024 }, acceptDownloads: true });
-  let failExport = false;
+  let failExport = false, badFonts = false;
+  // חבילה אמיתית (עם ppt/presentation.xml): אם העורך היה מקבל את ההודעה עם הגופן הזר, הייתה הורדה — וכך הבדיקה נופלת רק על הדחייה עצמה
+  const pkg = new JSZip();
+  pkg.file("ppt/presentation.xml", '<p:presentation xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"/>');
+  const pkgB64 = Buffer.from(await pkg.generateAsync({ type: "uint8array" })).toString("base64");
   const exports = [];
   await page.route("**/api/**", async (route) => {
     const req = route.request();
@@ -46,7 +51,12 @@ try {
     const body = JSON.parse(req.postData() || "{}");
     if (body.action === "generate") return json(200, { deck: GEN, warnings: [], manifest: null });
     if (body.action === "design") return json(200, { design: mockDesign(body.deck), warnings: [] });
-    if (body.action === "export") { exports.push(body); if (failExport) return json(400, { error: "עיצוב לא תקין" }); }
+    if (body.action === "export") {
+      exports.push(body);
+      if (failExport) return json(400, { error: "עיצוב לא תקין" });
+      // מסמך ששולח קובץ עם רשימת גופנים שאינה מהרשימה הסגורה — העורך דוחה את ההודעה (fontSlots ב-measure-frame.ts)
+      if (badFonts) return json(200, { token: "b".repeat(32), document: `<!doctype html><script>const d=Uint8Array.from(atob("${pkgB64}"),(c)=>c.charCodeAt(0)).buffer;parent.postMessage({type:"cm-pptx",token:"${"b".repeat(32)}",data:d,fonts:[{name:"Evil Sans",bold:false}]},"*",[d]);</script>` });
+    }
     const reply = designReply(body);
     return reply ? json(200, reply) : json(404, { error: "לא נמצא" });
   });
@@ -111,6 +121,30 @@ try {
   await Promise.all([page.waitForEvent("download", { timeout: 120_000 }), button.click()]);
   await page.getByText("המצגת יוצאה ל-PowerPoint. בשקופית 1 יש הערות, והן יוצאו כמו שהן בתצוגה.", { exact: true }).waitFor();
   ok(true, "עם הערות — מייצאים, וההודעה אומרת באיזו שקופית");
+
+  // גופן שלא הגיע (הבקשות של ה-iframe לנתיב של הגופנים נכשלות): הספרייה בולעת את זה, אבל הבדיקה על הקובץ תופסת — הקובץ יורד, בלי
+  // גופנים מוטמעים, וההודעה אומרת את זה לפני השורה של ההערות
+  await button.and(page.locator('[data-state="idle"]')).waitFor({ timeout: 10_000 });
+  await page.route("**/presentation-fonts/**", (route) => route.abort());
+  const [noFonts] = await Promise.all([page.waitForEvent("download", { timeout: 120_000 }), button.click()]);
+  await page.getByText("המצגת יוצאה ל-PowerPoint, אבל לא כל הגופנים הוטמעו בקובץ (Heebo), ובמחשב שאין בו אותם היא תיראה אחרת. בשקופית 1 יש הערות, והן יוצאו כמו שהן בתצוגה.", { exact: true }).waitFor();
+  const noFontsZip = await JSZip.loadAsync(readFileSync(await noFonts.path()));
+  ok(!Object.keys(noFontsZip.files).some((f) => /^ppt\/fonts\//.test(f)) && /rtl="1"/.test(await noFontsZip.file("ppt/slides/slide1.xml").async("string")),
+    "גופן שלא הגיע — הקובץ יורד (עם rtl, בלי גופנים), וההודעה אומרת שלא כל הגופנים הוטמעו");
+  await page.unroute("**/presentation-fonts/**");
+
+  // הודעה מהמסמך עם גופן שאינו ברשימה: נדחית — הודעת כשל, בלי הורדה
+  await button.and(page.locator('[data-state="idle"]')).waitFor({ timeout: 10_000 });
+  badFonts = true;
+  let rejectedDownload = false;
+  const onBad = () => { rejectedDownload = true; };
+  page.on("download", onBad);
+  await button.click();
+  await page.getByText("הייצוא ל-PowerPoint לא הצליח. נסו שוב.", { exact: true }).waitFor();
+  await button.and(page.locator('[data-state="idle"]')).waitFor();
+  page.off("download", onBad);
+  badFonts = false;
+  ok(!rejectedDownload, "הודעה מהמסמך עם גופן שאינו ברשימה — נדחית: הודעת כשל, בלי הורדה");
 
   // שגיאה מהשרת: הודעה, בלי הורדה, והכפתור חוזר
   await button.and(page.locator('[data-state="idle"]')).waitFor({ timeout: 10_000 });

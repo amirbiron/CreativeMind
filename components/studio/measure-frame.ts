@@ -1,4 +1,6 @@
 import {reportFromMessage,type MeasureReport} from "@/lib/studio/design/measure-report";
+import {DESIGN_FONTS} from "@/lib/studio/design/fonts";
+import type {ExportResult,FontSlot} from "@/lib/studio/design/export-page";
 
 /**
  * מסמך שרץ בלי שמציגים אותו — המדידה של המועמד בתיקון (שלב 3ב) והייצוא ל-PowerPoint (שלב 4א). אותו iframe אטום כמו בתצוגה
@@ -34,11 +36,11 @@ function runHidden<T>(document:string,slides:number,title:string,timeoutMs:numbe
  });
 }
 
-const isError=(d:unknown,type:string,token:string)=>typeof d==="object"&&d!==null&&(d as {type?:unknown}).type===type&&(d as {token?:unknown}).token===token;
+const isMessage=(d:unknown,type:string,token:string)=>typeof d==="object"&&d!==null&&(d as {type?:unknown}).type===type&&(d as {token?:unknown}).token===token;
 
 /** המדידה של מסמך (המועמד של התיקון), והעורך מחליט לפי הדוח אם לקבל כל שקופית (החלטה 2) */
 export function measureDocument(document:string,token:string,slides:number,timeoutMs=30_000):Promise<MeasureReport>{
- return runHidden(document,slides,"מדידה",timeoutMs,"המדידה לא הסתיימה בזמן",(d)=>reportFromMessage(d,token)??(isError(d,"cm-error",token)?new Error("המדידה נכשלה"):null));
+ return runHidden(document,slides,"מדידה",timeoutMs,"המדידה לא הסתיימה בזמן",(d)=>reportFromMessage(d,token)??(isMessage(d,"cm-error",token)?new Error("המדידה נכשלה"):null));
 }
 
 /**
@@ -47,13 +49,28 @@ export function measureDocument(document:string,token:string,slides:number,timeo
  */
 export const MAX_PPTX_BYTES=100*1024*1024;
 
-/** הייצוא ל-PowerPoint (export-page.ts): הקובץ, כפי שהספרייה בנתה אותו — לפני תיקון הכיוון (pptx-post.ts) */
-export function exportDocument(document:string,token:string,slides:number,timeoutMs=120_000):Promise<ArrayBuffer>{
+const FAMILIES=new Set(DESIGN_FONTS.map((f)=>f.family));
+/** המקומות של הגופנים שחזרו מהמסמך: מערך של {name, bold}, כל משפחה מהרשימה הסגורה (fonts.ts) וכל מקום פעם אחת — ולכן לכל היותר שני מקומות לכל משפחה. אחרת null */
+function fontSlots(v:unknown):FontSlot[]|null{
+ if(!Array.isArray(v)||v.length>2*FAMILIES.size)return null;
+ const seen=new Set<string>();
+ for(const f of v){
+  if(typeof f!=="object"||f===null)return null;
+  const {name,bold}=f as {name?:unknown;bold?:unknown};
+  if(typeof name!=="string"||!FAMILIES.has(name)||typeof bold!=="boolean"||seen.has(`${name}/${bold}`))return null;
+  seen.add(`${name}/${bold}`);
+ }
+ return (v as FontSlot[]).map(({name,bold})=>({name,bold}));
+}
+
+/** הייצוא ל-PowerPoint (export-page.ts): הקובץ, כפי שהספרייה בנתה אותו — לפני הבדיקה של הגופנים ותיקון הכיוון (finishPptx ב-pptx-post.ts) — והמקומות של הגופנים שביקשנו */
+export function exportDocument(document:string,token:string,slides:number,timeoutMs=120_000):Promise<ExportResult>{
  return runHidden(document,slides,"ייצוא",timeoutMs,"הייצוא לא הסתיים בזמן",(d)=>{
   // הפירוט מהספרייה (ההודעה של החריגה בתוך המסמך) נשמר ב-cause, לקונסולה של העורך — לא למשתמש
-  if(isError(d,"cm-pptx-error",token))return new Error("הייצוא נכשל",{cause:(d as {message?:unknown}).message});
-  if(!isError(d,"cm-pptx",token))return null;
-  const data=(d as {data?:unknown}).data;
-  return data instanceof ArrayBuffer&&data.byteLength>0&&data.byteLength<=MAX_PPTX_BYTES?data:new Error("הקובץ שחזר מהייצוא לא תקין");
+  if(isMessage(d,"cm-pptx-error",token))return new Error("הייצוא נכשל",{cause:(d as {message?:unknown}).message});
+  if(!isMessage(d,"cm-pptx",token))return null;
+  const {data,fonts}=d as {data?:unknown;fonts?:unknown};
+  const slots=fontSlots(fonts);
+  return data instanceof ArrayBuffer&&data.byteLength>0&&data.byteLength<=MAX_PPTX_BYTES&&slots?{data,fonts:slots}:new Error("הקובץ שחזר מהייצוא לא תקין");
  });
 }

@@ -7,7 +7,8 @@
  * - הבאגים של הניסוי (tests/export.browser.test.mjs בענף claude/presentation-v2-ad-test): pseudo-element ב-grid מימין לשמאל יוצא בחצי
  *   הימני; רשימה שמסודרת ב-grid לא הופכת לרשימה ממוספרת; רווח בין טקסט לאלמנט שכן נשמר.
  * - כל הטקסט של השקופיות יוצא כטקסט שאפשר לערוך, וכל פסקה בעברית — rtl="1".
- * - הגופנים: בדיוק הקבצים של המשקלים שהטקסט משתמש בהם (400 ו-700, ובמצגת שנייה — 300 ו-800 בלבד), ושני גופנים מוטמעים.
+ * - הגופנים: בדיוק הקבצים של המשקלים שהטקסט משתמש בהם (400 ו-700, ובמצגת שנייה — 300 ו-800 בלבד), ושני גופנים מוטמעים; המסמך מחזיר
+ *   את המקומות שביקש, והבדיקה על הקובץ (finishPptx) מוצאת את כולם. וקובץ גופן שלא הורד — הקובץ עדיין חוזר, והבדיקה מדווחת על המשפחה.
  * - הערות המרצה בקובץ, ולא על השקופית; והתמונה בקובץ.
  * - ספרייה שלא נטענה — הודעת שגיאה מהמסמך, ולא שתיקה.
  *     node tests/browser/export-page.browser.mjs
@@ -21,7 +22,7 @@ import { assembleDeck } from "../../lib/studio/design/assemble.ts";
 import { slideTexts } from "../../lib/studio/design/design.ts";
 import { DOM_TO_PPTX_PATH } from "../../lib/studio/design/export-page.ts";
 import { FONT_ROUTE, fontFile } from "../../lib/studio/design/font-faces.ts";
-import { addRtlToHebrewParagraphs } from "../../lib/studio/design/pptx-post.ts";
+import { finishPptx } from "../../lib/studio/design/pptx-post.ts";
 import { domWindow } from "../../lib/studio/design/sanitize.ts";
 import { MOCK_DIRECTION } from "./design-mocks.mjs";
 
@@ -72,7 +73,7 @@ const lightCss = { [light.slides[0].id]: `${scope(light.slides[0].id)} h1{font-w
 html[light.slides[0].id] = `<h1>כותרת כבדה</h1><p>גוף דק</p>`;
 
 /** מייצא מסמך בעמוד של https://app.local; מחזיר את ההודעה מהמסמך ואת קובצי הגופנים שהורדו (רק ההטמעה — התצוגה משתמשת ב-data:) */
-async function exportIn(browser, srcdoc, n, { bundle = true } = {}) {
+async function exportIn(browser, srcdoc, n, { bundle = true, failFont = null } = {}) {
   const page = await browser.newPage();
   const fonts = [];
   await page.route("**/*", async (route) => {
@@ -83,7 +84,7 @@ async function exportIn(browser, srcdoc, n, { bundle = true } = {}) {
     if (u.pathname === "/") return route.fulfill({ status: 200, contentType: "text/html", body: `<!doctype html><html><body><iframe id="f" sandbox="allow-scripts" width="1920" height="${1080 * n}"></iframe></body></html>` });
     if (u.pathname === DOM_TO_PPTX_PATH && bundle) return route.fulfill({ status: 200, contentType: "text/javascript", body: BUNDLE });
     const m = new RegExp(`^${FONT_ROUTE}/([^/]+)/([^/]+)$`).exec(u.pathname);
-    const file = m && fontFile(m[1], m[2]);
+    const file = m && m[2] !== failFont && fontFile(m[1], m[2]);
     if (file) { fonts.push(m[2]); return route.fulfill({ status: 200, contentType: "font/woff", headers: cors, body: readFileSync(file) }); }
     return route.fulfill({ status: 404, body: "" });
   });
@@ -93,7 +94,7 @@ async function exportIn(browser, srcdoc, n, { bundle = true } = {}) {
     if (e.data?.type === "cm-pptx" && e.data.data instanceof ArrayBuffer) {
       const b = new Uint8Array(e.data.data); let s = "";
       for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000));
-      resolve({ type: e.data.type, origin: e.origin, token: e.data.token, b64: btoa(s) });
+      resolve({ type: e.data.type, origin: e.origin, token: e.data.token, b64: btoa(s), fonts: e.data.fonts });
     } else if (e.data?.type === "cm-pptx-error") resolve({ type: e.data.type, origin: e.origin, token: e.data.token, message: e.data.message });
   })));
   await page.evaluate((d) => { document.getElementById("f").srcdoc = d; }, srcdoc);
@@ -114,7 +115,8 @@ try {
   const { msg, fonts } = await exportIn(browser, first.document, deck.slides.length);
   ok(msg.type === "cm-pptx" && msg.origin === "null" && msg.token === first.token, `הקובץ חזר מהמסמך — מהמקור "null" ועם ה-token שלו (${msg.type}${msg.message ? `: ${msg.message}` : ""})`);
   if (msg.type === "cm-pptx") {
-    const zip = await JSZip.loadAsync(await addRtlToHebrewParagraphs(Buffer.from(msg.b64, "base64"), xmlTools));
+    const done = await finishPptx(Buffer.from(msg.b64, "base64"), xmlTools, msg.fonts);
+    const zip = await JSZip.loadAsync(done.data);
     const slideXml = async (i) => zip.file(`ppt/slides/slide${i}.xml`).async("string");
     const [x1, x2, x3] = [await slideXml(1), await slideXml(2), await slideXml(3)];
     const pres = await zip.file("ppt/presentation.xml").async("string");
@@ -143,6 +145,8 @@ try {
     ok(JSON.stringify([...new Set(fonts)].sort()) === JSON.stringify(["heebo-hebrew-400-normal.woff", "heebo-hebrew-700-normal.woff", "heebo-latin-400-normal.woff", "heebo-latin-700-normal.woff"]),
       `הורדו בדיוק הקבצים של 400 ו-700, ולא כל המשקלים (${[...new Set(fonts)].join(", ")})`);
     ok(embedded.length === 2, `שני גופנים מוטמעים — רגיל ומודגש (${embedded.length})`);
+    ok(JSON.stringify(msg.fonts) === JSON.stringify([{ name: "Heebo", bold: false }, { name: "Heebo", bold: true }]) && done.missing.length === 0,
+      `המסמך מחזיר את המקומות שביקש, והבדיקה על הקובץ מוצאת את כולם (${JSON.stringify(msg.fonts)}; חסרים: ${JSON.stringify(done.missing)})`);
 
     // הערות המרצה, והתמונה
     const notesFiles = Object.keys(zip.files).filter((f) => /^ppt\/notesSlides\/notesSlide\d+\.xml$/.test(f));
@@ -156,6 +160,11 @@ try {
   const lightRun = await exportIn(browser, second.document, 1);
   ok(lightRun.msg.type === "cm-pptx" && JSON.stringify([...new Set(lightRun.fonts)].sort()) === JSON.stringify(["heebo-hebrew-300-normal.woff", "heebo-hebrew-800-normal.woff", "heebo-latin-300-normal.woff", "heebo-latin-800-normal.woff"]),
     `בלי 400 ו-700 בטקסט — לכל מקום המשקל שבשימוש: 300 ו-800 (${[...new Set(lightRun.fonts)].join(", ")})`);
+
+  // קובץ גופן שלא הורד (404): הספרייה בולעת את זה, והקובץ חוזר — והבדיקה על הקובץ מדווחת על המשפחה
+  const noBold = await exportIn(browser, assembleDeck({ deck: light, design: design(light, lightCss), images: new Map(), exportFor: { origin: ORIGIN } }).document, 1, { failFont: "heebo-latin-800-normal.woff" });
+  const noBoldDone = noBold.msg.type === "cm-pptx" ? await finishPptx(Buffer.from(noBold.msg.b64, "base64"), xmlTools, noBold.msg.fonts) : null;
+  ok(noBoldDone && JSON.stringify(noBoldDone.missing) === JSON.stringify(["Heebo"]), `קובץ גופן שלא הורד — הקובץ חוזר, והמשפחה מדווחת כחסרה (${noBold.msg.type}: ${JSON.stringify(noBoldDone?.missing)})`);
 
   // ספרייה שלא נטענה: המסמך מדווח, ולא שותק
   const broken = await exportIn(browser, assembleDeck({ deck: light, design: design(light, lightCss), images: new Map(), exportFor: { origin: ORIGIN } }).document, 1, { bundle: false });

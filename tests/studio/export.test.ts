@@ -16,7 +16,7 @@ import { slideContentHash } from "../../lib/studio/deck-outline-hash.ts";
 import { appOrigin, assembleDeck } from "../../lib/studio/design/assemble.ts";
 import { DOM_TO_PPTX_PATH, exportScript } from "../../lib/studio/design/export-page.ts";
 import { FONT_ROUTE, exportFontPlan, fontFile } from "../../lib/studio/design/font-faces.ts";
-import { addRtlToHebrewParagraphs, pptxFileName } from "../../lib/studio/design/pptx-post.ts";
+import { finishPptx, pptxFileName } from "../../lib/studio/design/pptx-post.ts";
 import { domWindow } from "../../lib/studio/design/sanitize.ts";
 import { validateDirection } from "../../lib/studio/design/direction.ts";
 import type { DeckDesign } from "../../lib/studio/design/types.ts";
@@ -125,11 +125,13 @@ const slideXml = `<?xml version="1.0" encoding="UTF-8"?><p:sld ${P_NS}><p:cSld><
 </p:txBody></p:sp></p:spTree></p:cSld></p:sld>`;
 const xmlTools = { parse: (s: string) => new domWindow.DOMParser().parseFromString(s, "application/xml"), serialize: (d: Document) => new domWindow.XMLSerializer().serializeToString(d) };
 
-test("addRtlToHebrewParagraphs: rtl=\"1\" בכל פסקה שיש בה עברית — גם כשיש לה כבר pPr — ובפסקה באנגלית לא; קבצים אחרים לא משתנים", async () => {
+test("finishPptx: rtl=\"1\" בכל פסקה שיש בה עברית — גם כשיש לה כבר pPr — ובפסקה באנגלית לא; קבצים אחרים לא משתנים", async () => {
   const zip = new JSZip();
   zip.file("ppt/slides/slide1.xml", slideXml);
   zip.file("ppt/presentation.xml", "<x>שלום</x>");
-  const out = await JSZip.loadAsync(await addRtlToHebrewParagraphs(await zip.generateAsync({ type: "uint8array" }), xmlTools));
+  const done = await finishPptx(await zip.generateAsync({ type: "uint8array" }), xmlTools, []);
+  assert.deepEqual(done.missing, []);
+  const out = await JSZip.loadAsync(done.data);
   const doc = xmlTools.parse(await out.file("ppt/slides/slide1.xml")!.async("string"));
   const A = "http://schemas.openxmlformats.org/drawingml/2006/main";
   const paras = [...doc.getElementsByTagNameNS(A, "p")].map((p) => {
@@ -140,8 +142,50 @@ test("addRtlToHebrewParagraphs: rtl=\"1\" בכל פסקה שיש בה עברית
   assert.equal(await out.file("ppt/presentation.xml")!.async("string"), "<x>שלום</x>");
 });
 
-test("addRtlToHebrewParagraphs: שקופית שאינה XML תקין — זריקה, ולא קובץ חצי מתוקן", async () => {
+test("finishPptx: שקופית שאינה XML תקין — זריקה, ולא קובץ חצי מתוקן", async () => {
   const zip = new JSZip();
   zip.file("ppt/slides/slide1.xml", "<p:sld><a:p>שבור");
-  await assert.rejects(addRtlToHebrewParagraphs(await zip.generateAsync({ type: "uint8array" }), xmlTools), /not valid XML/);
+  await assert.rejects(finishPptx(await zip.generateAsync({ type: "uint8array" }), xmlTools, []), /not valid XML/);
+});
+
+// חבילה במבנה שהספרייה כותבת (updatePresentationXML ו-updateRelsPresentationXML ב-dist): Heebo רגיל ומודגש, כל אחד עם קשר וקובץ
+type Pkg = { slots?: string; rels?: string; files?: Record<string, Uint8Array | string>; presentation?: boolean };
+async function fontPkg({ slots = '<p:regular r:id="rId9"/><p:bold r:id="rId10"/>', rels, files, presentation = true }: Pkg = {}) {
+  const zip = new JSZip();
+  if (presentation) {
+    zip.file("ppt/presentation.xml", `<?xml version="1.0" encoding="UTF-8"?><p:presentation xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><p:embeddedFontLst><p:embeddedFont><p:font typeface="Heebo"/>${slots}</p:embeddedFont></p:embeddedFontLst></p:presentation>`);
+  }
+  zip.file("ppt/_rels/presentation.xml.rels", `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${rels ?? '<Relationship Id="rId9" Target="fonts/9.fntdata" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/font"/><Relationship Id="rId10" Target="fonts/10.fntdata" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/font"/>'}</Relationships>`);
+  for (const [name, body] of Object.entries(files ?? { "ppt/fonts/9.fntdata": new Uint8Array([1, 2, 3]), "ppt/fonts/10.fntdata": new Uint8Array([4, 5]) })) zip.file(name, body);
+  return zip.generateAsync({ type: "uint8array" });
+}
+const HEEBO = [{ name: "Heebo", bold: false }, { name: "Heebo", bold: true }];
+
+test("finishPptx: כל מקום שביקשנו מוטמע — המשפחה, המקום, הקשר והקובץ — ואז missing ריק", async () => {
+  assert.deepEqual((await finishPptx(await fontPkg(), xmlTools, HEEBO)).missing, []);
+  // יעד מוחלט מהשורש של החבילה
+  const abs = '<Relationship Id="rId9" Target="/ppt/fonts/9.fntdata"/><Relationship Id="rId10" Target="/ppt/fonts/10.fntdata"/>';
+  assert.deepEqual((await finishPptx(await fontPkg({ rels: abs }), xmlTools, HEEBO)).missing, []);
+});
+
+test("finishPptx: מקום שלא הוטמע — המשפחה שלו ב-missing, פעם אחת, והקובץ עדיין חוזר עם rtl", async () => {
+  const cases: [string, Pkg, typeof HEEBO][] = [
+    ["בלי המקום המודגש", { slots: '<p:regular r:id="rId9"/>' }, HEEBO],
+    ["בלי הקשר", { rels: '<Relationship Id="rId9" Target="fonts/9.fntdata"/>' }, HEEBO],
+    ["בלי הקובץ", { files: { "ppt/fonts/9.fntdata": new Uint8Array([1]) } }, HEEBO],
+    ["קובץ ריק", { files: { "ppt/fonts/9.fntdata": new Uint8Array([1]), "ppt/fonts/10.fntdata": new Uint8Array(0) } }, HEEBO],
+    ["בלי אף מקום", { slots: "" }, HEEBO],
+  ];
+  for (const [label, pkg, fonts] of cases) assert.deepEqual((await finishPptx(await fontPkg(pkg), xmlTools, fonts)).missing, ["Heebo"], label);
+  // משפחה שלא הוטמעה בכלל, לצד אחת שכן
+  assert.deepEqual((await finishPptx(await fontPkg(), xmlTools, [...HEEBO, { name: "Assistant", bold: false }])).missing, ["Assistant"]);
+  const withSlide = await JSZip.loadAsync(await fontPkg({ slots: "" }));
+  withSlide.file("ppt/slides/slide1.xml", slideXml);
+  const done = await finishPptx(await withSlide.generateAsync({ type: "uint8array" }), xmlTools, HEEBO);
+  assert.deepEqual(done.missing, ["Heebo"]);
+  assert.match(await (await JSZip.loadAsync(done.data)).file("ppt/slides/slide1.xml")!.async("string"), /rtl="1"/);
+});
+
+test("finishPptx: ביקשנו גופנים ואין ppt/presentation.xml — זריקה", async () => {
+  await assert.rejects(finishPptx(await fontPkg({ presentation: false }), xmlTools, HEEBO), /presentation\.xml is missing/);
 });
