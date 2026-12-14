@@ -96,8 +96,14 @@ try {
       label: "מצגות", path: "/presentations", api: "/api/presentations", list: { presentations: [] },
       fill: (page) => page.getByLabel("נושא המצגת").fill("ים"), button: /יצירה באמצעות AI/,
       reply: { deck: { ...SAMPLE, title: "מצגת", slides: [{ ...SAMPLE.slides[0], title: "א" }, { ...SAMPLE.slides[1], title: "ב" }] }, warnings: ["התבקשו 6 שקופיות, והמצגת כוללת 2."] },
-      // הוספת שקופיות — בשלב 5 (Presentation Studio V2); מחיקה משנה את מספר השקופיות באותה דרך
+      // שינוי במספר השקופיות: מחיקה, והוספה (Presentation Studio V2, שלב 5) — בתרחיש הבא
       change: (page) => page.getByRole("button", { name: "הסרת שקופית" }).click(), changed: "הסרת שקופית",
+    },
+    {
+      label: "מצגות", path: "/presentations", api: "/api/presentations", list: { presentations: [] },
+      fill: (page) => page.getByLabel("נושא המצגת").fill("ים"), button: /יצירה באמצעות AI/,
+      reply: { deck: { ...SAMPLE, title: "מצגת", slides: [{ ...SAMPLE.slides[0], title: "א" }, { ...SAMPLE.slides[1], title: "ב" }] }, warnings: ["התבקשו 6 שקופיות, והמצגת כוללת 2."] },
+      change: (page) => page.getByRole("button", { name: "שקופית חדשה" }).click(), changed: "הוספת שקופית",
     },
     {
       label: "לוחות סיפור", path: "/storyboards", api: "/api/storyboards", list: { stories: [] },
