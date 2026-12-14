@@ -228,7 +228,8 @@ const fakeJpeg: ImageTools = {
     return out.buffer;
   },
 };
-const rels = (targets: string[]) => `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${targets.map((t, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/${t.startsWith("http") ? "hyperlink" : "image"}" Target="${t}"${t.startsWith("http") ? ' TargetMode="External"' : ""}/>`).join("")}</Relationships>`;
+// "ext:" — קשר חיצוני (TargetMode="External"): ה-Target הוא כתובת ולא חלק בחבילה, גם כשהוא נראה כמו נתיב יחסי
+const rels = (targets: string[]) => `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${targets.map((t, i) => { const ext = t.startsWith("ext:"); const target = ext ? t.slice(4) : t; return `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/${ext ? "hyperlink" : "image"}" Target="${target}"${ext ? ' TargetMode="External"' : ""}/>`; }).join("")}</Relationships>`;
 async function mediaPkg(withJpegDefault: boolean) {
   const zip = new JSZip();
   zip.file("[Content_Types].xml", `<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="xml" ContentType="application/xml"/>${withJpegDefault ? '<Default Extension="jpeg" ContentType="image/jpeg"/>' : ""}<Default Extension="png" ContentType="image/png"/></Types>`);
@@ -243,7 +244,7 @@ async function mediaPkg(withJpegDefault: boolean) {
   zip.file("ppt/slides/_rels/slide2.xml.rels", rels(["../media/image-2-1.png"]));
   zip.file("ppt/slides/_rels/slide3.xml.rels", rels(["../media/image-3-1.png"]));
   zip.file("ppt/slides/_rels/slide4.xml.rels", rels(["../media/image-4-1.png"]));
-  zip.file("ppt/slides/_rels/slide5.xml.rels", rels(["../media/image-5-1.png", "../media/image-5-2.svg", "https://example.org/a.png"]));
+  zip.file("ppt/slides/_rels/slide5.xml.rels", rels(["../media/image-5-1.png", "../media/image-5-2.svg", "ext:https://example.org/a.png", "ext:../media/image-1-1.png"]));
   zip.file("ppt/slides/_rels/slide6.xml.rels", rels(["../media/image-6-1.png"]));
   zip.file("ppt/notesSlides/_rels/notesSlide1.xml.rels", rels(["/ppt/media/image-2-1.png", "../slides/slide1.xml"]));
   return zip.generateAsync({ type: "uint8array" });
@@ -260,13 +261,15 @@ test("finishPptx: תמונה אטומה ← JPEG (אם קטן יותר), שקו�
   assert.deepEqual(await targetsOf(out, "ppt/slides/_rels/slide1.xml.rels"), ["../media/image-1-1.jpeg"]);
   assert.deepEqual(await targetsOf(out, "ppt/slides/_rels/slide2.xml.rels"), ["../media/image-1-1.jpeg"], "השקופית השנייה מצביעה על אותו קובץ");
   assert.deepEqual(await targetsOf(out, "ppt/slides/_rels/slide6.xml.rels"), ["../media/image-3-1.png"], "כפילות של PNG שקוף");
-  assert.deepEqual(await targetsOf(out, "ppt/slides/_rels/slide5.xml.rels"), ["../media/image-5-1.png", "../media/image-5-2.svg", "https://example.org/a.png"], "JPEG גדול יותר, SVG וקישור חיצוני — כמו שהם");
+  assert.deepEqual(await targetsOf(out, "ppt/slides/_rels/slide5.xml.rels"), ["../media/image-5-1.png", "../media/image-5-2.svg", "https://example.org/a.png", "../media/image-1-1.png"],
+    "JPEG גדול יותר, SVG וקישורים חיצוניים — כמו שהם, גם קישור חיצוני שנראה כמו הנתיב של תמונה שעברה");
   assert.deepEqual(await targetsOf(out, "ppt/notesSlides/_rels/notesSlide1.xml.rels"), ["/ppt/media/image-1-1.jpeg", "../slides/slide1.xml"], "Target מוחלט מהשורש");
   // כל Target פנימי מצביע על קובץ שקיים בחבילה
   for (const name of Object.keys(out.files).filter((f) => f.endsWith(".rels"))) {
     const dir = name.replace(/_rels\/[^/]+$/, "");
-    for (const t of await targetsOf(out, name)) {
-      if (!t || t.startsWith("http")) continue;
+    const internal = [...xmlTools.parse(await out.file(name)!.async("string")).getElementsByTagName("Relationship")].filter((r) => r.getAttribute("TargetMode") !== "External").map((r) => r.getAttribute("Target"));
+    for (const t of internal) {
+      if (!t) continue;
       const path = t.startsWith("/") ? t.slice(1) : (dir + t).split("/").reduce((acc: string[], seg) => (seg === ".." ? acc.slice(0, -1) : [...acc, seg]), []).join("/");
       if (path.startsWith("ppt/media/")) assert.ok(out.file(path), `${name} → ${t}`);
     }
