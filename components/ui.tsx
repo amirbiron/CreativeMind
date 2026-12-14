@@ -123,6 +123,19 @@ export function Spinner({ className = "" }: { className?: string }) {
   return <span className={`mk-spinner ${className}`} aria-hidden />;
 }
 
+/**
+ * שורה של "ה-AI עובד עכשיו": הטקסט עם ברק סגול שעובר עליו, ושלוש נקודות קופצות במקום "..." (בהשראת thinking-text של finesse;
+ * הסגנון ב-app/globals.css, ‏.mk-thinking). הנקודות קישוט בלבד — קורא מסך מקריא רק את הטקסט
+ */
+export function ThinkingText({ text, className = "" }: { text: string; className?: string }) {
+  return (
+    <span className={`inline-flex items-center gap-1.5 ${className}`}>
+      <span className="mk-thinking">{text}</span>
+      {[0, 1, 2].map((i) => <span key={i} aria-hidden className="mk-thinking-dot" style={{ animationDelay: `${i * 0.18}s` }} />)}
+    </span>
+  );
+}
+
 /** שורת טעינה: ספינר וטקסט */
 export function Loading({ children }: { children: ReactNode }) {
   return (
