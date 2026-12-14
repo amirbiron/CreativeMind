@@ -7,7 +7,7 @@ import {generatePresentation} from "@/lib/studio/presentation-service";
 import {loadOwnedProject} from "@/lib/projects/context";
 import {verifyManifest} from "@/lib/provenance/build";
 import {designImages,fixDesign,generateDesign,generateDirection} from "@/lib/studio/design/design-service";
-import {assembleDeck} from "@/lib/studio/design/assemble";
+import {appOrigin,assembleDeck} from "@/lib/studio/design/assemble";
 import {validateDirection} from "@/lib/studio/design/direction";
 import {parseFixIssues,validateStoredDesign} from "@/lib/studio/design/design";
 import {isUuid} from "@/lib/uuid";
@@ -54,6 +54,21 @@ export async function POST(req:NextRequest){
  if(b.projectId&&!project)return NextResponse.json({error:"פרויקט לא נמצא"},{status:404});
  const r=assembleDeck({deck,design,images:await designImages(db,user.id,project?.id??null,design)});
  return NextResponse.json({document:r.document,token:r.token,findings:r.findings});
+ }
+ // הייצוא ל-PowerPoint (Presentation Studio V2, שלב 4א): כמו התצוגה — אותן בדיקות ואותה הרכבה — במצב ייצוא: הערות המרצה בכל שקופית,
+ // הספרייה dom-to-pptx וסקריפט הייצוא במקום המדידה. origin — location.origin של העורך, שנכנס ל-CSP של המסמך (appOrigin). הקובץ נבנה
+ // בדפדפן, ב-iframe האטום, ולא בשרת (החלטה: המדידה והייצוא רצים בדפדפן של המשתמש). בלי מודל, ולכן בלי מכסה ותקציב
+ if(b.action==="export"){
+ if(!isDeckOutline(b.deck))return NextResponse.json({error:"מצגת לא תקינה"},{status:400});
+ const deck=withOutlineIds(b.deck);
+ const design=validateStoredDesign(b.design,deck.slides.map((s)=>s.id));
+ if(!design)return NextResponse.json({error:"עיצוב לא תקין"},{status:400});
+ const origin=appOrigin(b.origin);
+ if(!origin)return NextResponse.json({error:"בקשה לא תקינה"},{status:400});
+ const project=b.projectId?await loadOwnedProject(db,user.id,b.projectId):null;
+ if(b.projectId&&!project)return NextResponse.json({error:"פרויקט לא נמצא"},{status:404});
+ const r=assembleDeck({deck,design,images:await designImages(db,user.id,project?.id??null,design),exportFor:{origin}});
+ return NextResponse.json({document:r.document,token:r.token});
  }
  // הכיוון האמנותי והעיצוב (Presentation Studio V2, שלב 2ב): הבקשה השנייה והשלישית אחרי התוכן (החלטה של אמיר: שלוש בקשות קצרות ולא
  // אחת ארוכה). הדפדפן שולח את התוכן — ובעיצוב גם את הכיוון — מהבקשות הקודמות, והם נבדקים שוב כאן: הדפדפן אינו מקור מהימן. מכסת

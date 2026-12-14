@@ -4,7 +4,8 @@ import type { DeckOutline, OutlineSlide } from "../deck-outline.ts";
 import { textFragment } from "./bidi.ts";
 import { CHART_CSS, renderChart, type ChartFinding, type ChartSpec, type DataBlock } from "./chart.ts";
 import { missingTexts } from "./design.ts";
-import { fontFaceCss } from "./font-faces.ts";
+import { DOM_TO_PPTX_PATH, exportScript } from "./export-page.ts";
+import { exportFontPlan, fontFaceCss } from "./font-faces.ts";
 import { FONT_FAMILIES } from "./fonts.ts";
 import { measureScript } from "./measure-page.ts";
 import { domWindow, sanitizeHtml } from "./sanitize.ts";
@@ -27,6 +28,10 @@ import type { DeckDesign, SlideFinding } from "./types.ts";
  * כל שקופית יושבת בתא משלה (div.cm-cell) בגודל קבוע של 1920 על 1080, עם !important: ה-CSS המשותף של העיצוב לא מוצמד לשקופית, ושקופית
  * שהמעצב נתן לה גובה אחר לא תזיז את השקופיות שאחריה — העורך מזיז את המסגרת בכפולות של 1080 (SlideStage.tsx), והמדידה מודדת כל
  * שקופית מול התא שלה.
+ *
+ * מצב ייצוא (שלב 4א, exportFor): אותו מסמך — אותן שקופיות, אותו ניקוי ואותם גופנים לתצוגה — ובמקום סקריפט המדידה, הספרייה dom-to-pptx
+ * (public/vendor) וסקריפט הייצוא (export-page.ts). בכל שקופית נוספות הערות המרצה, באלמנט מוסתר עם data-pptx-notes, שממנו הספרייה כותבת
+ * את ההערות לקובץ. ה-CSP מתיר connect-src רק למקור של האפליקציה, שממנו הספרייה מורידה את קובצי הגופנים להטמעה.
  */
 
 export type { SlideFinding } from "./types.ts";
@@ -59,6 +64,19 @@ export const slotKey = (slot: string) => slot.trim().toLowerCase();
 const CHART_FINDINGS: Partial<Record<ChartFinding, SlideFinding["check"]>> = {
   "extra-series": "chart-series", "unknown-type": "chart-type", "donut-as-bar": "chart-type", "unknown-highlight": "chart-highlight",
 };
+
+/**
+ * המקור של האפליקציה, כפי שהעורך שולח אותו בבקשת הייצוא (location.origin) ← ערך שנכנס ל-CSP של מסמך הייצוא, או null (400). התחביר
+ * נבדק מלא (U3): פירוק, ההשוואה ל-origin המנורמל — בלי נתיב, שאילתה או לוכסן — והדקדוק של ORIGIN; https, או http רק בכתובת מקומית,
+ * כמו בתמונות. הערך הוא של המשתמש עצמו ומשפיע רק על המסמך שלו, ולכן אין לו רשימה מותרת מעבר לתחביר
+ */
+export function appOrigin(v: unknown): string | null {
+  if (typeof v !== "string" || v.length > 200) return null;
+  let u: URL;
+  try { u = new URL(v); } catch { return null; }
+  if (u.origin !== v || (u.protocol !== "https:" && !(u.protocol === "http:" && LOOPBACK.has(u.hostname)))) return null;
+  return ORIGIN.test(v) ? v : null;
+}
 
 /**
  * המקור של קישור חתום, אחרי פירוק (K16 — לא השוואת מחרוזת): https, או http רק לכתובת מקומית (השרת המדומה של הבדיקות). אחרת null,
@@ -94,8 +112,19 @@ function emptySection(doc: Document, slideId: string): HTMLElement {
   return s;
 }
 
+// הערות המרצה בייצוא: אלמנט מוסתר בסוף השקופית, עם הטקסט כ-textContent (K4), ש-dom-to-pptx כותבת לקובץ (extractSpeakerNotesFromElement).
+// נוסף אחרי הניקוי הסופי, כי הוא שלנו ולא של המעצב
+function withNotes(section: Element, notes: string): void {
+  if (!notes.trim()) return;
+  const el = section.ownerDocument.createElement("div");
+  el.setAttribute("data-pptx-notes", "");
+  el.setAttribute("hidden", "");
+  el.textContent = notes;
+  section.appendChild(el);
+}
+
 /** שקופית אחת: ה-HTML אחרי ההרכבה והניקוי הסופי, ה-CSS שהקוד ייצר, והממצאים */
-function assembleSlide(slide: OutlineSlide, html: string, images: ReadonlyMap<string, string>): { html: string; extraCss: string; findings: SlideFinding[] } {
+function assembleSlide(slide: OutlineSlide, html: string, images: ReadonlyMap<string, string>, exporting: boolean): { html: string; extraCss: string; findings: SlideFinding[] } {
   const findings: SlideFinding[] = [];
   const extraCss: string[] = [];
   const scope = `section[data-slide="${slide.id}"]`;
@@ -162,6 +191,8 @@ function assembleSlide(slide: OutlineSlide, html: string, images: ReadonlyMap<st
     const url = images.get(slotKey(img.getAttribute("data-asset") ?? ""));
     if (url) img.setAttribute("src", url);
   }
+  const root = out.body.querySelector("section");
+  if (exporting && root) withNotes(root, slide.notes);
   return { html: out.body.innerHTML, extraCss: extraCss.join("\n"), findings };
 }
 
@@ -170,7 +201,10 @@ function assembleSlide(slide: OutlineSlide, html: string, images: ReadonlyMap<st
  * שהמקור שלו לא עובר את imageOrigin לא משמש. המסמך נושא nonce חדש ו-token חדש בכל הרכבה: ה-token חוזר בהודעה של המדידה, והעורך
  * מקבל רק את ההודעה של המסמך האחרון
  */
-export function assembleDeck({ deck, design, images }: { deck: DeckOutline; design: DeckDesign; images: ReadonlyMap<string, string> }): AssembledDeck {
+export function assembleDeck({ deck, design, images, exportFor }: { deck: DeckOutline; design: DeckDesign; images: ReadonlyMap<string, string>; exportFor?: { origin: string } }): AssembledDeck {
+  const exporting = exportFor !== undefined;
+  const origin = exportFor ? appOrigin(exportFor.origin) : null;
+  if (exporting && !origin) throw new Error("assembleDeck: invalid export origin");
   const usable = new Map<string, string>();
   const origins = new Set<string>();
   for (const [slot, url] of images) {
@@ -187,11 +221,13 @@ export function assembleDeck({ deck, design, images }: { deck: DeckOutline; desi
     const d = design.slides[slide.id];
     if (!d) {
       findings[slide.id] = [{ check: "not-designed" }];
-      sections.push(`<div class="cm-cell">${emptySection(domWindow.document, slide.id).outerHTML}</div>`);
+      const empty = emptySection(domWindow.document, slide.id);
+      if (exporting) withNotes(empty, slide.notes);
+      sections.push(`<div class="cm-cell">${empty.outerHTML}</div>`);
       continue;
     }
     const own: SlideFinding[] = [];
-    const built = assembleSlide(slide, d.html, usable);
+    const built = assembleSlide(slide, d.html, usable, exporting);
     // תוכן שהשתנה אחרי העיצוב: ה-HTML מציג את הנוסח הקודם. במקרה כזה החוסר בטקסט צפוי, והממצא הוא stale ולא content-missing. אחרת —
     // הטקסט שנשאר בשקופית **אחרי** ההרכבה והניקוי: טקסט שהמעצב כתב בתוך figure של גרף נמחק כשהגרף מצויר, והוא חסר בשקופית
     if (d.content_hash !== slideContentHash(slide)) own.push({ check: "stale" });
@@ -206,13 +242,19 @@ export function assembleDeck({ deck, design, images }: { deck: DeckOutline; desi
   }
 
   const tokens = design.direction.tokens;
-  const fonts = fontFaceCss(usedFamilies(tokens, [design.css, ...slideCss]));
+  const families = usedFamilies(tokens, [design.css, ...slideCss]);
+  const fonts = fontFaceCss(families);
   const nonce = randomBytes(16).toString("base64");
   const token = randomBytes(16).toString("hex");
   const csp = [
     "default-src 'none'", "style-src 'unsafe-inline'", "font-src data:", `img-src data:${[...origins].map((o) => ` ${o}`).join("")}`,
-    `script-src 'nonce-${nonce}'`, "connect-src 'none'", "base-uri 'none'", "form-action 'none'",
+    `script-src 'nonce-${nonce}'`, `connect-src ${origin ?? "'none'"}`, "base-uri 'none'", "form-action 'none'",
   ].join("; ");
+  // הסקריפטים: במצב ייצוא — הספרייה (עם ה-nonce, כקובץ מהאפליקציה) ואחריה סקריפט הייצוא; אחרת — המדידה
+  const scripts = origin
+    ? `<script nonce="${nonce}" src="${origin}${DOM_TO_PPTX_PATH}"></script>
+<script nonce="${nonce}">${exportScript(token, { plan: exportFontPlan(families, origin), lang: "he-IL" })}</script>`
+    : `<script nonce="${nonce}">${measureScript(token)}</script>`;
   const document = `<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="${csp}">
 <style>${fonts}</style>
@@ -222,7 +264,7 @@ ${tokensCss(tokens)}</style>
 ${slideCss.map((c) => `<style>${c}</style>`).join("\n")}
 </head><body>
 ${sections.join("\n")}
-<script nonce="${nonce}">${measureScript(token)}</script>
+${scripts}
 </body></html>`;
   return { document, token, findings };
 }

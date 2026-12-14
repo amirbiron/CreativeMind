@@ -637,6 +637,25 @@ async function designChecks(fake) {
   ].map((r) => r.status);
   ok(JSON.stringify(renderBad) === JSON.stringify([400, 400, 404]), `תצוגה: מצגת לא תקינה 400, עיצוב לא תקין 400, פרויקט זר 404 (${renderBad.join(",")})`);
 
+  // הייצוא (שלב 4א, פעולה export): מסמך הייצוא — הספרייה וסקריפט הייצוא עם ה-nonce, connect-src למקור שהעורך שלח, הערות המרצה, ובלי
+  // קריאה למודל; מקור לא תקין, עיצוב לא תקין — 400; פרויקט זר — 404
+  const exportCalls = fake.log.filter((l) => l.path === "/v1/chat/completions").length;
+  const notedDeck = { ...deck, slides: deck.slides.map((s, i) => (i === 0 ? { ...s, notes: "הערה <b>לא תגית</b>" } : { ...s, notes: "" })) };
+  const exported = await read("/api/presentations", { action: "export", deck: notedDeck, design: des.data.design, origin: "https://app.example.org" });
+  const exDoc = typeof exported.data.document === "string" ? exported.data.document : "";
+  ok(exported.status === 200 && exDoc.includes("connect-src https://app.example.org;") && exDoc.includes('src="https://app.example.org/vendor/dom-to-pptx/2.1.3/dom-to-pptx.bundle.js"')
+    && exDoc.includes('"cm-pptx"') && !exDoc.includes('"cm-measure"') && /^[0-9a-f]{32}$/.test(exported.data.token ?? "") && exDoc.includes(`token: "${exported.data.token}"`),
+    `ייצוא: מסמך הייצוא — הספרייה, סקריפט הייצוא וה-CSP עם המקור של העורך (${exported.status})`);
+  ok((exDoc.match(/data-pptx-notes/g) ?? []).length === 1 && exDoc.includes("הערה &lt;b&gt;לא תגית&lt;/b&gt;") && fake.log.filter((l) => l.path === "/v1/chat/completions").length === exportCalls,
+    "ייצוא: הערות המרצה של השקופית במסמך, כטקסט ולא כ-HTML, ובלי קריאה למודל");
+  const exportBad = [
+    await read("/api/presentations", { action: "export", deck, design: des.data.design, origin: "https://app.example.org; script-src *" }),
+    await read("/api/presentations", { action: "export", deck, design: des.data.design }),
+    await read("/api/presentations", { action: "export", deck, design: { ...des.data.design, v: 2 }, origin: "https://app.example.org" }),
+    await read("/api/presentations", { action: "export", deck, design: des.data.design, origin: "https://app.example.org", projectId: OTHER_PROJECT_ID }),
+  ].map((r) => r.status);
+  ok(JSON.stringify(exportBad) === JSON.stringify([400, 400, 400, 404]), `ייצוא: מקור לא תקין או חסר, עיצוב לא תקין — 400; פרויקט זר — 404 (${exportBad.join(",")})`);
+
   // התיקון (שלב 3ב, פעולה fix): הדפדפן שולח את העיצוב ואת הפגמים של שקופית 2. המעצב המדומה במצב תיקון מחזיר אותה עם כל הטקסט, עם
   // סקריפט, ועם גיליון משותף שמסתיר הכול (tests/e2e/fake-backend.mjs)
   const [s1, s2, s3] = deck.slides.map((s) => s.id);

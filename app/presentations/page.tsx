@@ -6,11 +6,13 @@ import {AiWarnings, Loading, Notice, PageIntro, Spinner, StudioHeader, warningsF
 import {useProposalPrefill} from "@/components/studio/useProposalPrefill";
 import {BLOCK_LABELS, OutlineBlockFields} from "@/components/studio/OutlineBlockFields";
 import {SlideStage,type Measured} from "@/components/studio/SlideStage";
-import {measureDocument} from "@/components/studio/measure-frame";
+import {exportDocument,measureDocument} from "@/components/studio/measure-frame";
+import {ExportButton,type ExportState} from "@/components/studio/ExportButton";
 import {OUTLINE_LIMITS, deckFromColumns, isDeckOutline, withOutlineIds, type Block, type DeckOutline, type OutlineSlide} from "@/lib/studio/deck-outline";
 import type {DeckDesign,FixIssue} from "@/lib/studio/design/types";
 import {acceptFix,fixIssues} from "@/lib/studio/design/fix-issues";
-import {parseFindings} from "@/lib/studio/design/measure-report";
+import {defectsFromSlide,parseFindings} from "@/lib/studio/design/measure-report";
+import {addRtlToHebrewParagraphs,pptxFileName} from "@/lib/studio/design/pptx-post";
 // מצגת שמורה כפי שהיא מגיעה מהשרת: הכותרת, השקופיות ו-outline (השדות של המצגת כולה) בעמודות נפרדות; העורך מרכיב מהן את המצגת
 // (deckFromColumns) ובודק אותה כשהיא נפתחת (openSaved). revision — מונה השמירות; נשלח בחזרה בשמירה הבאה, כדי שעותק ישן לא ידרוס
 // מצגת שנשמרה אחריו (save_presentation)
@@ -23,6 +25,14 @@ type Step=keyof typeof STEPS;
 // מספרי שקופיות ברשימה בעברית: "2", "2 ו-4", "2, 3 ו-5"
 const numbers=(ns:number[])=>ns.length<2?ns.join(""):`${ns.slice(0,-1).join(", ")} ו-${ns.at(-1)}`;
 const FIX_FAILED="התיקון האוטומטי לא הצליח, ונשארה הגרסה הקודמת.";
+const EXPORT_FAILED="הייצוא ל-PowerPoint לא הצליח. נסו שוב.";
+const PPTX_TYPE="application/vnd.openxmlformats-officedocument.presentationml.presentation";
+// הורדה של קובץ שנבנה בדפדפן. הקישור הזמני משוחרר אחרי דקה — אחרי שההורדה כבר התחילה, ולא מיד, כי יש דפדפנים שמתחילים אותה באיחור
+function download(blob:Blob,name:string){
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),60_000);
+}
 /**
  * סטודיו המצגות, Presentation Studio V2 (docs/presentation-studio-v2.md). שלב 2א: התוכן במבנה החדש (DeckOutline — שקופיות של בלוקים),
  * מה-Architect, ועורך שמשנה את הטקסטים של כל בלוק. שלב 2ב: אחרי התוכן — הכיוון האמנותי והעיצוב, בשתי בקשות נוספות, והעיצוב נשמר
@@ -51,9 +61,11 @@ function PresentationsStudio(){
  // העדכנית, בשביל התשובה של התיקון שמגיעה אחרי עשרות שניות: היא נבדקת מולה ולא מול מה שהיה כשהתיקון התחיל
  const pendingFix=useRef<DeckDesign|null>(null);const fixRun=useRef(0);const [fixNote,setFixNote]=useState<{busy:boolean;text:string}|null>(null);
  const deckRef=useRef(deck);useEffect(()=>{deckRef.current=deck;},[deck]);
+ // הייצוא (שלב 4א): המצב של הכפתור, והשקופיות שיש עליהן הערות לפי המדידה האחרונה של המצגת הפתוחה (null — עוד לא נמדדה)
+ const [exporting,setExporting]=useState<ExportState>("idle");const [noted,setNoted]=useState<number[]|null>(null);
  // הפרויקט העדכני: מדידה ותיקון תקפים רק לפרויקט שהמסמך נבנה בו, כי התמונות נחתמות לפיו (designImages). בזמן שפעולה רצה הבחירה בפרויקט נעולה
  const projectRef=useRef(projectId);useEffect(()=>{projectRef.current=projectId;},[projectId]);
- function resetFix(){pendingFix.current=null;fixRun.current++;setFixNote(null);}
+ function resetFix(){pendingFix.current=null;fixRun.current++;setFixNote(null);setNoted(null);}
  // פתיחה מהצעה של העוזר (?proposal=): הנושא, מספר השקופיות, הקהל והפרויקט של השיחה נכנסים לטופס; "יצירה" נשארת לחיצה שלכם
  // prefilling — המילוי בדרך: השדות שהוא כותב אליהם, בחירת מצגת שמורה והפרויקט נעולים עד שהוא מסתיים
  const prefilling=useProposalPrefill("presentations",(p,project)=>{setTopic(p.topic);setCount(p.count);setAudience(p.audience);if(project)setProjectId(project);setMessage("הטופס מולא מההצעה של העוזר. בדקו את הפרטים ולחצו על יצירה.");},setMessage);
@@ -82,6 +94,8 @@ function PresentationsStudio(){
  // המדידה הראשונה של עיצוב שנוצר עכשיו (SlideStage ← onMeasured): פעם אחת, ורק כשיש פגם — תיקון (החלטה 2). מדידה של נוסח קודם של
  // המצגת, או של פרויקט אחר (נערך משהו או הוחלף הפרויקט לפני שהמדידה הגיעה), לא נחשבת: התצוגה כבר מרכיבה מחדש, והמדידה שלה תגיע
  function onMeasured(m:Measured){
+  // השקופיות עם הערות — אותו חישוב כמו ההערות מתחת לתצוגה: ממצא של ההרכבה, או פגם במדידה
+  if(m.deck===deckRef.current)setNoted(m.deck.slides.flatMap((s,i)=>{const r=m.report.slides.find(x=>x.id===s.id);return m.findings[s.id]?.length||(r&&defectsFromSlide(r).length)?[i+1]:[];}));
   if(!pendingFix.current||m.design!==pendingFix.current||m.deck!==deckRef.current||m.projectId!==projectRef.current)return;
   pendingFix.current=null;
   const issues=fixIssues(m.deck,m.findings,m.report);
@@ -136,6 +150,34 @@ function PresentationsStudio(){
   if(changed.length)parts.push(changed.length>1?`שקופיות ${numbers(changed)} נערכו בזמן שהתיקון רץ, ולכן נשארו בלי התיקון.`:`שקופית ${changed[0]} נערכה בזמן שהתיקון רץ, ולכן נשארה בלי התיקון.`);
   return {text:parts.join(" "),merge,candidate};
  }
+ // הייצוא ל-PowerPoint (שלב 4א): השרת מרכיב את מסמך הייצוא מהמצגת והעיצוב שבעורך — גם לפני שמירה; הקובץ נבנה במסגרת נסתרת
+ // (exportDocument), מקבל את תיקון הכיוון (addRtlToHebrewParagraphs) ויורד בשם של המצגת. מייצאים גם כשיש הערות על השקופיות, כמו
+ // שהן בתצוגה, ואומרים איפה (החלטה של אמיר, 14.12.2026). כל כשל — הודעה כללית בעברית; הפירוט לקונסולה
+ async function exportDeck(){
+  if(!deck||!design||exporting!=="idle")return;
+  const title=deck.title,slides=deck.slides.length,notes=noted,body={action:"export",deck,design,projectId,origin:window.location.origin};
+  setExporting("running");
+  let ok=false;
+  await run(async()=>{
+   try{
+    const res=await fetch("/api/presentations",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    const d=await res.json().catch(()=>({}));
+    if(!res.ok){setMessage(typeof d.error==="string"?`${EXPORT_FAILED} ${d.error}`:EXPORT_FAILED);return;}
+    if(typeof d.document!=="string"||typeof d.token!=="string")throw Error("invalid export response");
+    const raw=await exportDocument(d.document,d.token,slides);
+    const file=await addRtlToHebrewParagraphs(raw,{parse:(s)=>new DOMParser().parseFromString(s,"application/xml"),serialize:(x)=>new XMLSerializer().serializeToString(x)});
+    download(new Blob([file],{type:PPTX_TYPE}),pptxFileName(title));
+    ok=true;
+    setMessage(notes?.length?`המצגת יוצאה ל-PowerPoint. ${notes.length>1?"בשקופיות":"בשקופית"} ${numbers(notes)} יש הערות, והן יוצאו כמו שהן בתצוגה.`:"המצגת יוצאה ל-PowerPoint.");
+   }catch(e){
+    console.error("presentation export failed",e);
+    setMessage(EXPORT_FAILED);
+   }
+  });
+  setExporting(ok?"done":"idle");
+  // הווי נשאר שתי שניות, ואז הכפתור חוזר למצב הרגיל — רק אם לא התחיל בינתיים ייצוא אחר
+  if(ok)setTimeout(()=>setExporting((s)=>(s==="done"?"idle":s)),2200);
+ }
  useEffect(()=>{refresh().catch(e=>setMessage(e.message));fetch("/api/projects").then(r=>r.json()).then(d=>setProjects(d.projects||[])).catch(()=>{});},[]);
  async function run(fn:()=>Promise<void>){setRunning(n=>n+1);setMessage("");try{await fn();}catch(e){setMessage(e instanceof Error?e.message:"שגיאה");}finally{setRunning(n=>n-1);}}
  async function request(body:object){const res=await fetch("/api/presentations",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const d=await res.json();if(!res.ok)throw Error(d.error);return d;}
@@ -173,6 +215,7 @@ function PresentationsStudio(){
   <select aria-label="פרויקט" disabled={prefilling||busy} value={projectId} onChange={e=>setProjectId(e.target.value)} className="mk-input w-auto min-w-[150px]"><option value="">ללא פרויקט</option>{projects.map(p=><option key={p.id} value={p.id}>{p.title}</option>)}</select>
   <div className="ms-auto flex flex-wrap gap-2">
    {deck&&!design&&<button disabled={busy} onClick={()=>run(()=>designDeck(deck))} className="mk-btn mk-btn-secondary"><Sparkles size={15}/>עיצוב</button>}
+   {deck&&design&&<ExportButton state={exporting} disabled={busy} onClick={()=>void exportDeck()}/>}
    <button disabled={busy||!deck} onClick={()=>run(()=>save())} className="mk-btn mk-btn-primary"><Save size={15}/>שמירה</button>
   </div>
  </div>

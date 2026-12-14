@@ -595,6 +595,24 @@
 
   /* ---------- כניסות ---------- */
 
+  /* כפתור שמשנה צורה (הייצוא, components/studio/ExportButton.tsx — בהשראת loading-success של finesse): רוחב, פינות וצבע */
+  .mk-morph {
+    overflow: hidden;
+    transition:
+      width 0.45s var(--ease-mk),
+      border-radius 0.45s var(--ease-mk),
+      padding 0.45s var(--ease-mk),
+      background-color 0.3s,
+      color 0.3s;
+  }
+
+  /* וי שמצויר: הקו נחשף מתחילתו לסופו */
+  .mk-draw path {
+    stroke-dasharray: 24;
+    stroke-dashoffset: 24;
+    animation: mk-draw 0.4s var(--ease-mk) 0.12s forwards;
+  }
+
   .mk-pop {
     animation: mk-pop 0.3s var(--ease-mk) both;
   }
@@ -652,6 +670,12 @@
   50% {
     opacity: 0.35;
     transform: scale(0.8);
+  }
+}
+
+@keyframes mk-draw {
+  to {
+    stroke-dashoffset: 0;
   }
 }
 
