@@ -11,7 +11,9 @@
  * מוחזק עד שהבדיקות על העיצוב הראשון מסתיימות, כדי שהתצוגה לא תתחלף באמצען.
  *     node tests/e2e/presentations-ui.e2e.mjs            # או BASE=http://127.0.0.1:PORT (השרת עם OPENAI_BASE_URL של השרת המדומה)
  */
+import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import JSZip from "jszip";
 import { PROJECT_ID, USER_ID, startFakeBackend } from "./fake-backend.mjs";
 
 const require = createRequire(import.meta.url);
@@ -92,6 +94,15 @@ try {
   ok(sent.length === 2 && fixData.mode === "fix" && fixData.previous?.slides?.length === 3, `למעצב: קריאה אחת לעיצוב ואחת לתיקון, במצב תיקון עם הגרסה הקודמת (${sent.length})`);
   await page.waitForTimeout(1500);
   ok(fixes.length === 1, `אחרי המדידה של העיצוב המתוקן — אין תיקון נוסף (${fixes.length})`);
+
+  // הייצוא (שלב 4א) מול הנתיב האמיתי: סקריפט הייצוא כפי ש-Next מקמפל אותו, הספרייה מ-public והגופנים מהנתיב של האפליקציה — הכול מתוך
+  // ה-iframe האטום. הקובץ: הטקסט שהיה חסר ותוקן, rtl="1" וגופנים מוטמעים
+  const [download] = await Promise.all([page.waitForEvent("download", { timeout: 120_000 }), page.locator("button[data-state]").click()]);
+  const zip = await JSZip.loadAsync(readFileSync(await download.path()));
+  const slides = Object.keys(zip.files).filter((f) => /^ppt\/slides\/slide\d+\.xml$/.test(f));
+  const xml = (await Promise.all(slides.map((f) => zip.file(f).async("string")))).join("");
+  ok(slides.length === 3 && xml.includes(label) && /rtl="1"/.test(xml), `ייצוא: שלוש שקופיות, עם הטקסט ועם rtl="1" (${slides.length})`);
+  ok(Object.keys(zip.files).some((f) => /^ppt\/fonts\/.+\.fntdata$/.test(f)), "ייצוא: הגופנים מוטמעים מהנתיב של האפליקציה");
   ok(consoleErrors.length === 0, `בלי שגיאות בקונסול (${consoleErrors.join(" | ")})`);
 } finally {
   await browser.close();

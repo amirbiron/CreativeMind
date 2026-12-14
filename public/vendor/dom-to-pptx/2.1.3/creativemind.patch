@@ -1,0 +1,121 @@
+--- a/dom-to-pptx.bundle.js
++++ b/dom-to-pptx.bundle.js
+@@ -58956,8 +58956,26 @@
+     return null;
+   }
+ 
+-  function getTextStyle(style, scale, includeMargins = true, inheritedOpacity = 1) {
++  function getTextStyle(style, scale, includeMargins = true, inheritedOpacity = 1, el = null) {
+     let colorObj = parseColor(style.color, style);
++    // CreativeMind patch 3: gradient text (background-clip: text, transparent color) takes the gradient's fallback color BEFORE the
++    // opacity is computed (it stayed 0, so the text was invisible), and also for text inside an inner element of the clipped one: walk
++    // up while the color is still transparent, to the element that clips the gradient to its text
++    if (colorObj.opacity === 0) {
++      let e = el;
++      let s = style;
++      while (s) {
++        if (parseColor(s.color, s).opacity !== 0) break;
++        const clip = s.webkitBackgroundClip || s.backgroundClip;
++        if (clip === 'text' && s.backgroundImage && s.backgroundImage !== 'none') {
++          const fallback = getGradientFallbackColor(s.backgroundImage, s);
++          if (fallback) colorObj = parseColor(fallback, s);
++          break;
++        }
++        e = e ? e.parentElement : null;
++        s = e ? window.getComputedStyle(e) : null;
++      }
++    }
+     let opacity = colorObj.opacity * inheritedOpacity;
+ 
+     // Combine text color alpha with element-level opacity
+@@ -58966,12 +58984,6 @@
+       opacity *= elOpacity;
+     }
+ 
+-    const bgClip = style.webkitBackgroundClip || style.backgroundClip;
+-    if (colorObj.opacity === 0 && bgClip === 'text') {
+-      const fallback = getGradientFallbackColor(style.backgroundImage, style);
+-      if (fallback) colorObj = parseColor(fallback, style);
+-    }
+-
+     let lineSpacing = null;
+     const fontSizePx = parseFloat(style.fontSize);
+     const lhStr = style.lineHeight;
+@@ -59483,7 +59495,9 @@
+         // Formula: Map angle to perimeter coordinates.
+         if (!isNaN(val)) {
+           const deg = firstPart.includes('rad') ? val * (180 / Math.PI) : val;
+-          const cssRad = ((deg - 90) * Math.PI) / 180; // Correct CSS angle offset
++          // CreativeMind patch 2: no -90 offset. With x = sin and y = -cos (below) the vector already follows CSS (0deg up, 90deg right);
++          // the offset turned linear-gradient(90deg, ...) into bottom-to-top
++          const cssRad = (deg * Math.PI) / 180;
+ 
+           // Calculate standard vector for rectangle center (50, 50)
+           const scale = 50; // Distance from center to edge (approx)
+@@ -60179,7 +60193,7 @@
+               if (tag === 'sup') baseOpts.superscript = true;
+               if (tag === 'sub') baseOpts.subscript = true;
+             }
+-            const baseOpts = getTextStyle(wsStyle, scale, !isRoot, inheritedOpacity);
++            const baseOpts = getTextStyle(wsStyle, scale, !isRoot, inheritedOpacity, node.nodeType === 1 ? node : null); // CreativeMind patch 3
+             if (hyperlink) baseOpts.hyperlink = hyperlink;
+             if (baseOpts.charSpacing !== undefined && baseOpts.fontFace) {
+               baseOpts.fontFace = `${baseOpts.fontFace}__spc_${Math.round(baseOpts.charSpacing * 100)}`;
+@@ -60217,7 +60231,7 @@
+           else if (transform === 'lowercase') val = val.toLowerCase();
+           else if (transform === 'capitalize') val = val.replace(/\b\w/g, (c) => c.toUpperCase());
+ 
+-          const textOpts = getTextStyle(styleToUse, scale, !isRoot, inheritedOpacity);
++          const textOpts = getTextStyle(styleToUse, scale, !isRoot, inheritedOpacity, node.nodeType === 1 ? node : null); // CreativeMind patch 3
+           if (node.nodeType === 1) {
+             const tag = (node.tagName || '').toLowerCase();
+             if (tag === 'del' || tag === 's' || tag === 'strike') textOpts.strike = true;
+@@ -61404,6 +61418,10 @@
+     // 3. Cleanup and Sort
+     // Remove items that failed to generate data (marked with skip)
+     const finalQueue = renderQueue.filter((item) => !item.skip && (item.type !== 'image' || item.options.data));
++    // CreativeMind patch 5: every visual that failed (image, SVG, canvas, rasterized element or background) was dropped silently;
++    // report how many, per slide root, through the onSkippedVisuals option
++    const droppedCount = renderQueue.length - finalQueue.length;
++    if (droppedCount > 0 && typeof globalOptions.onSkippedVisuals === 'function') globalOptions.onSkippedVisuals(root, droppedCount);
+ 
+     finalQueue.sort((a, b) => {
+       return compareKeys(a.zIndex, b.zIndex);
+@@ -61855,6 +61873,9 @@
+   function preparePseudoElementItem(node, pseudoType, hostRect, config, zIndex, domOrder, pptx) {
+     const pseudoStyle = window.getComputedStyle(node, pseudoType);
+     const content = pseudoStyle.content;
++    // CreativeMind patch 6: with content none/normal the browser generates no ::before/::after box at all; exporting it anyway (for its
++    // background or border) drew a shape the page never shows
++    if (!content || content === 'none' || content === 'normal') return null;
+     const hasContent = content && content !== 'none' && content !== 'normal' && content !== '""';
+ 
+     const bgColor = parseColor(pseudoStyle.backgroundColor);
+@@ -62368,6 +62389,8 @@
+             if (indentLevel > 0) {
+               p.options.indentLevel = indentLevel;
+             }
++            // CreativeMind patch 1: the item's computed alignment (same mapping as plain text), not the box's fixed 'left'
++            p.options.align = !liStyle.textAlign || liStyle.textAlign === 'start' ? 'left' : liStyle.textAlign === 'end' ? 'right' : liStyle.textAlign;
+           });
+ 
+           // A. Apply Bullet
+@@ -62484,7 +62507,8 @@
+             y,
+             w,
+             h,
+-            align: 'left',
++            // CreativeMind patch 1: the list's computed alignment (same mapping as plain text), not a fixed 'left'
++            align: !style.textAlign || style.textAlign === 'start' ? 'left' : style.textAlign === 'end' ? 'right' : style.textAlign,
+             valign: 'top',
+             // CSS padding applied as PPTX text box insets, in points
+             margin: listMargin,
+@@ -62641,6 +62665,8 @@
+             const visH = intBottom - intTop;
+ 
+             const eps = 0.005; // ~0.5px tolerance
++            // CreativeMind patch 4: an image clipped away entirely is not visible on the page, so it is not exported either
++            if (visW <= eps || visH <= eps) return { items: [], stopRecursion: true };
+             if (
+               visW > eps &&
+               visH > eps &&

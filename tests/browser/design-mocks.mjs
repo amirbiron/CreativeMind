@@ -50,7 +50,7 @@ export function fixReply(body, replace = () => null) {
   return { design, replaced, document: r.document, token: r.token, findings: r.findings };
 }
 
-/** התשובה לבקשה (body) אם היא כיוון, עיצוב, תצוגה או תיקון (שום דבר לא משתפר); אחרת null — והבדיקה ממשיכה לטפל בבקשה בעצמה */
+/** התשובה לבקשה (body) אם היא כיוון, עיצוב, תצוגה, תיקון (שום דבר לא משתפר) או ייצוא; אחרת null — והבדיקה ממשיכה לטפל בבקשה בעצמה */
 export function designReply(body) {
   if (body?.action === "direction") return { direction: MOCK_DIRECTION, warnings: [] };
   if (body?.action === "design") return { design: mockDesign(body.deck), warnings: [] };
@@ -59,5 +59,11 @@ export function designReply(body) {
     return { document: r.document, token: r.token, findings: r.findings };
   }
   if (body?.action === "fix") return fixReply(body);
+  // הייצוא (שלב 4א): ההרכבה האמיתית במצב ייצוא. הספרייה וקובצי הגופנים במסמך מצביעים על השרת של האפליקציה (המקור שהעורך שלח), ולכן
+  // בבדיקת דפדפן הם מוגשים מהאפליקציה הבנויה עצמה — הנתיב של הגופנים והקובץ ב-public — ולא מהדמה
+  if (body?.action === "export") {
+    const r = assembleDeck({ deck: body.deck, design: body.design, images: new Map(), exportFor: { origin: body.origin } });
+    return { document: r.document, token: r.token };
+  }
   return null;
 }

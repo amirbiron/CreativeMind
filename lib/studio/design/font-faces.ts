@@ -1,5 +1,6 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import type { FontPlan } from "./export-page.ts";
 import { DESIGN_FONTS } from "./fonts.ts";
 
 /**
@@ -60,4 +61,43 @@ function familyCss(family: string): string {
 /** ה-CSS של המשפחות (מהרשימה הסגורה, fonts.ts). משפחה שאינה ברשימה — זריקה */
 export function fontFaceCss(families: readonly string[]): string {
   return families.map(familyCss).join("\n");
+}
+
+/** הנתיב שבו האפליקציה מגישה את קובצי ה-WOFF (app/presentation-fonts/[dir]/[file]/route.ts) */
+export const FONT_ROUTE = "/presentation-fonts";
+
+/**
+ * הקבצים להטמעה בייצוא (שלב 4א, export-page.ts): לכל משפחה ולכל משקל — הקישורים לקובצי ה-WOFF של התת-קבוצה העברית והלטינית, אותם
+ * קבצים שה-woff2 של התצוגה, בפורמט שהספרייה מפענחת בלי WASM. origin — המקור של האפליקציה, שכבר נבדק (appOrigin ב-assemble.ts).
+ * קובץ חסר הוא שגיאת תצורה וזורק, כמו ב-fontFaceCss — ולא מצגת שיוצאת בלי הגופן בשקט
+ */
+export function exportFontPlan(families: readonly string[], origin: string): FontPlan {
+  const plan: FontPlan = {};
+  for (const family of families) {
+    const font = DESIGN_FONTS.find((f) => f.family === family);
+    if (!font) throw new Error(`font outside the list: ${family}`);
+    const byWeight: Record<string, string[]> = {};
+    for (const w of font.weights) {
+      byWeight[String(w)] = facesFor(font.dir, w).map((face) => {
+        const file = face.file.replace(/\.woff2$/, ".woff");
+        if (!existsSync(join(FONTSOURCE, font.dir, "files", file))) throw new Error(`missing font file: ${font.dir}/${file}`);
+        return `${origin}${FONT_ROUTE}/${font.dir}/${file}`;
+      });
+    }
+    plan[family] = byWeight;
+  }
+  return plan;
+}
+
+/**
+ * הקובץ שהנתיב מגיש (GET ‏/presentation-fonts/{dir}/{file}), או null — 404. רק משפחה מהרשימה, ורק קובץ WOFF של אחד המשקלים שלה ושל
+ * התת-קבוצה העברית או הלטינית. הנתיב לדיסק נבנה מהחלקים שנבדקו ולא מהקלט (K16), כך ש-"../" או שם אחר לא מגיעים לשום קובץ
+ */
+export function fontFile(dir: unknown, file: unknown): string | null {
+  if (typeof dir !== "string" || typeof file !== "string") return null;
+  const font = DESIGN_FONTS.find((f) => f.dir === dir);
+  const m = /^([a-z0-9-]+)-(hebrew|latin)-(\d{3})-normal\.woff$/.exec(file);
+  if (!font || !m || m[1] !== font.dir || !font.weights.includes(Number(m[3]))) return null;
+  const path = join(FONTSOURCE, font.dir, "files", `${font.dir}-${m[2]}-${m[3]}-normal.woff`);
+  return existsSync(path) ? path : null;
 }
