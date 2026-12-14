@@ -316,7 +316,7 @@ try {
     const after = await JSZip.loadAsync(light.data);
     const mediaOf = (z) => Object.keys(z.files).filter((f) => f.startsWith("ppt/media/") && !z.files[f].dir).sort();
     const targets = async (z, n) => [...xmlTools.parse(await z.file(`ppt/slides/_rels/slide${n}.xml.rels`).async("string")).getElementsByTagName("Relationship")].map((r) => r.getAttribute("Target")).filter((t) => t.includes("media/"));
-    const [t1, t2, t3, t4, t5] = [await targets(after, 1), await targets(after, 2), await targets(after, 3), await targets(after, 4), await targets(after, 5)];
+    const [t1, t2, t3, t5] = [await targets(after, 1), await targets(after, 2), await targets(after, 3), await targets(after, 5)];
     ok(t1.length === 1 && /\.jpeg$/.test(t1[0]) && JSON.stringify(t1) === JSON.stringify(t2), `המשקל: הצילום ← JPEG, ושתי השקופיות מצביעות על אותו קובץ (${t1} / ${t2})`);
     ok(t3.length === 1 && /\.png$/.test(t3[0]), `המשקל: צילום עם פינות מעוגלות (שקוף בפינות) נשאר PNG (${t3})`);
     ok(t5.some((t) => /\.jpeg$/.test(t)) && t5.some((t) => /\.svg$/.test(t)), `המשקל: רקע במעבר צבע ← JPEG, וה-SVG שלו נשאר (${t5})`);
