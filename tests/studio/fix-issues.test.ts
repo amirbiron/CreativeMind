@@ -1,7 +1,8 @@
 /*
  * בדיקות לתיקון האוטומטי בעורך (lib/studio/design/fix-issues.ts, שלב 3ב): מה נשלח לתיקון (fixIssues) — ושהשרת מקבל אותו כמו שהוא
  * (parseFixIssues) — ואיזו שקופית מהמועמד מתקבלת (acceptFix). ובדיקת התקרה: השקופית עם הכי הרבה טקסט שהתוכן מתיר, כשכל הטקסט חסר,
- * עדיין נכנסת בתקרת הפירוט (FIX_LIMITS) — אם OUTLINE_LIMITS יגדלו, הבדיקה הזו נופלת לפני שבקשת תיקון תקינה נדחית בייצור.
+ * עדיין נכנסת בתקרת הפירוט (FIX_LIMITS) — אם OUTLINE_LIMITS יגדלו, הבדיקה הזו נופלת לפני שבקשת תיקון תקינה נדחית בייצור. שלב 5: מה
+ * שהכפתור "עיצוב מחדש" שולח (redesignIssues), גם מהממצאים האמיתיים של ההרכבה אחרי עריכה והוספה של שקופית.
  *     npm test        (או: node --test tests/studio/fix-issues.test.ts)
  */
 import { test } from "node:test";
@@ -12,7 +13,8 @@ import { OUTLINE_LIMITS, withOutlineIds, type DeckOutlineInput } from "../../lib
 import { slideContentHash } from "../../lib/studio/deck-outline-hash.ts";
 import { assembleDeck } from "../../lib/studio/design/assemble.ts";
 import { parseFixIssues, slideTexts } from "../../lib/studio/design/design.ts";
-import { acceptFix, fixIssues } from "../../lib/studio/design/fix-issues.ts";
+import { acceptFix, fixIssues, redesignIssues } from "../../lib/studio/design/fix-issues.ts";
+import { newSlide } from "../../lib/studio/outline-edit.ts";
 import type { MeasureReport, SlideMeasure, TextMeasure } from "../../lib/studio/design/measure-report.ts";
 import { FIX_LIMITS, type DeckDesign, type SlideFinding } from "../../lib/studio/design/types.ts";
 
@@ -84,6 +86,28 @@ test("התקרה של הפירוט: השקופית עם הכי הרבה טקסט
   const issues = fixIssues(big, { [only.id]: missing }, report(slide(only.id)));
   assert.equal(issues[0].checks[0].detail, detail, "הפירוט נשלח כולו");
   assert.ok(parseFixIssues(issues, [only.id]));
+});
+
+test("redesignIssues: שקופיות שנערכו אחרי העיצוב ושעוד לא עוצבו, בסדר של המצגת ובדיקה אחת לכל אחת; פגם אחר לא נשלח", () => {
+  const findings: Record<string, SlideFinding[]> = {
+    [s3]: [{ check: "not-designed" }], [s1]: [{ check: "stale" }, { check: "content-missing", detail: "x" }], [s2]: [{ check: "content-missing", detail: "y" }],
+  };
+  assert.deepEqual(redesignIssues(deck, findings), [{ slide_id: s1, checks: [{ check: "stale" }] }, { slide_id: s3, checks: [{ check: "not-designed" }] }]);
+  assert.deepEqual(redesignIssues(deck, { [s1]: [{ check: "stale" }, { check: "not-designed" }] }), [{ slide_id: s1, checks: [{ check: "not-designed" }] }], "שתיהן — לא עוצבה");
+  assert.deepEqual(redesignIssues(deck, {}), [], "אין מה לעצב מחדש");
+});
+
+test("redesignIssues מהממצאים של ההרכבה: שקופית שנערכה אחרי העיצוב ושקופית שנוספה — והשרת מקבל את הבקשה כמו שהיא", () => {
+  // עיצוב לכל השקופיות, עם טביעת האצבע של התוכן כשעוצבו (ההרכבה צריכה מהכיוון רק את הטוקנים)
+  const design = {
+    v: 1, direction: { tokens: {} }, direction_hash: "0".repeat(64), css: "",
+    slides: Object.fromEntries(deck.slides.map((s) => [s.id, { html: `<section class="slide" data-slide="${s.id}" dir="rtl"><p>x</p></section>`, css: "", content_hash: slideContentHash(s) }])),
+  } as unknown as DeckDesign;
+  const added = newSlide();
+  const edited = { ...deck, slides: [{ ...deck.slides[0], title: "כותרת אחרת" }, deck.slides[1], added, ...deck.slides.slice(2)] };
+  const issues = redesignIssues(edited, assembleDeck({ deck: edited, design, images: new Map() }).findings);
+  assert.deepEqual(issues, [{ slide_id: s1, checks: [{ check: "stale" }] }, { slide_id: added.id, checks: [{ check: "not-designed" }] }]);
+  assert.deepEqual(parseFixIssues(issues, edited.slides.map((s) => s.id)), issues);
 });
 
 test("acceptFix: מתקבלת רק שקופית שחזרה, בלי ממצא ובלי פגם במדידה; שלא נמדדה — לא", () => {

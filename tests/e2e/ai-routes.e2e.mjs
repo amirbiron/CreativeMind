@@ -41,6 +41,9 @@ import { copilotContext } from "../../lib/ai/context.ts";
 import { ART_DIRECTOR_ANSWER_TOKENS, artDirectorMessages } from "../../lib/studio/design/art-director-prompt.ts";
 import { SLIDE_DESIGNER_ANSWER_TOKENS, slideDesignerFixMessages, slideDesignerMessages } from "../../lib/studio/design/slide-designer-prompt.ts";
 import { fontListForModel } from "../../lib/studio/design/fonts.ts";
+import { withOutlineIds } from "../../lib/studio/deck-outline.ts";
+import { slideContentHash } from "../../lib/studio/deck-outline-hash.ts";
+import { newSlide } from "../../lib/studio/outline-edit.ts";
 import { parseChatEvent } from "../../lib/ai/chat-events.ts";
 import { DEFAULT_TEXT_MODEL, REASONING_ALLOWANCE_TOKENS } from "../../lib/ai/model.ts";
 import { PRESENTATION_SYSTEM } from "../../lib/studio/presentation-prompt.ts";
@@ -681,18 +684,36 @@ async function designChecks(fake) {
     previous: { css: des.data.design.css, slides: [{ id: s2, html: prev.html, css: prev.css }] }, issues: [issue] }))
     && sentFix?.body?.max_completion_tokens === SLIDE_DESIGNER_ANSWER_TOKENS + REASONING_ALLOWANCE_TOKENS,
     "תיקון: ההודעות למעצב — מצב תיקון, רק שקופית 2 כגרסה קודמת, הגיליון הנעול והפגמים — זהות למה שהפונקציה ב-lib בונה");
+  // העיצוב מחדש (שלב 5, הכפתור "עיצוב מחדש"): אותה פעולה fix, כששקופית 2 נערכה אחרי העיצוב (stale) ושקופית נוספה אחריה (not-designed).
+  // השרת מקבל את שתי הבדיקות, שולח למעצב את הנוסח העדכני, את הגרסה הקודמת רק של מה שכבר עוצב ואת הכרטיס עם השורה stale, ומחזיר את
+  // שתיהן עם טביעת האצבע של התוכן העדכני — כך שבתצוגה הבאה הן כבר לא מסומנות
+  const added = newSlide();
+  const editedDeck = { ...deck, slides: [deck.slides[0], { ...deck.slides[1], title: `${deck.slides[1].title} עודכן` }, added, ...deck.slides.slice(2)] };
+  const redesign = [{ slide_id: s2, checks: [{ check: "stale" }] }, { slide_id: added.id, checks: [{ check: "not-designed" }] }];
+  const redone = await read("/api/presentations", { action: "fix", deck: editedDeck, design: des.data.design, issues: redesign, audience: "שכנים" });
+  const rd = redone.data.design;
+  ok(redone.status === 200 && JSON.stringify(redone.data.replaced) === JSON.stringify([s2, added.id])
+    && rd?.slides?.[s2]?.content_hash === slideContentHash(editedDeck.slides[1]) && rd?.slides?.[added.id]?.content_hash === slideContentHash(added),
+    `עיצוב מחדש: השקופית שנערכה והשקופית שנוספה הוחלפו, עם טביעת האצבע של התוכן העדכני (${redone.status}, ${JSON.stringify(redone.data.replaced)})`);
+  ok(redone.status === 200 && typeof redone.data.findings === "object" && redone.data.findings !== null
+    && ![s2, added.id].some((id) => redone.data.findings[id]?.some((f) => f.check === "stale" || f.check === "not-designed")), "עיצוב מחדש: במסמך של המועמד הן כבר לא מסומנות");
+  const sentRedo = fake.log.filter((l) => l.path === "/v1/chat/completions" && String(l.body?.messages?.[0]?.content ?? "").includes("# Role: Slide Designer")).at(-1);
+  ok(JSON.stringify(sentRedo?.body?.messages) === JSON.stringify(slideDesignerFixMessages({ direction: des.data.design.direction, deck: withOutlineIds(editedDeck), audience: "שכנים", assets: [],
+    previous: { css: des.data.design.css, slides: [{ id: s2, html: prev.html, css: prev.css }] }, issues: redesign }))
+    && String(sentRedo?.body?.messages?.[0]?.content ?? "").includes("- stale: the slide's content changed after you designed it"),
+    "עיצוב מחדש: ההודעות למעצב — הנוסח העדכני, גרסה קודמת רק לשקופית שנערכה, והשורה stale בכרטיס");
   // שגיאות: בקשת תיקון לא תקינה ועיצוב לא תקין — 400 בלי קריאה למודל; תקציב שנוצל — 429; פרויקט זר — 404
   const modelCalls = () => fake.log.filter((l) => l.path === "/v1/chat/completions").length;
   const callsBefore = modelCalls();
   const fixBad = [
-    await read("/api/presentations", { action: "fix", deck, design: des.data.design, issues: [{ slide_id: s2, checks: [{ check: "stale" }] }] }),
+    await read("/api/presentations", { action: "fix", deck, design: des.data.design, issues: [{ slide_id: s2, checks: [{ check: "made-up" }] }] }),
     await read("/api/presentations", { action: "fix", deck, design: des.data.design, issues: [issue, issue] }),
     await read("/api/presentations", { action: "fix", deck, design: des.data.design, issues: [{ slide_id: s2, checks: [{ check: "overflow", detail: "א".repeat(6001) }] }] }),
     await read("/api/presentations", { action: "fix", deck, design: { ...des.data.design, v: 2 }, issues: [issue] }),
     await read("/api/presentations", { action: "fix", deck, design: des.data.design, issues: [issue], projectId: OTHER_PROJECT_ID }),
   ];
   ok(JSON.stringify(fixBad.map((r) => r.status)) === JSON.stringify([400, 400, 400, 400, 404]) && fixBad[0].data.error === "בקשת תיקון לא תקינה" && fixBad[3].data.error === "עיצוב לא תקין"
-    && modelCalls() === callsBefore, `תיקון: stale, שקופית כפולה, פירוט ארוך מהתקרה ועיצוב לא תקין — 400; פרויקט זר — 404; בלי קריאה למודל (${fixBad.map((r) => r.status).join(",")})`);
+    && modelCalls() === callsBefore, `תיקון: בדיקה שלא ברשימה, שקופית כפולה, פירוט ארוך מהתקרה ועיצוב לא תקין — 400; פרויקט זר — 404; בלי קריאה למודל (${fixBad.map((r) => r.status).join(",")})`);
   fake.state.budgetRefusal = "user";
   const fixRefused = await read("/api/presentations", { action: "fix", deck, design: des.data.design, issues: [issue] });
   fake.state.budgetRefusal = null;

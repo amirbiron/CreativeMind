@@ -12,7 +12,7 @@ const isFixCheck = (c: string): c is Check["check"] => (FIX_CHECKS as readonly s
 
 /**
  * מה נשלח לתיקון: לכל שקופית — הממצאים של ההרכבה (השרת) ואחריהם הפגמים מהמדידה (הדפדפן). שקופית שנערכה אחרי העיצוב (stale) לא נשלחת
- * בכלל: העיצוב שלה מציג את הנוסח הקודם, ותיקון שלה הוא עיצוב מחדש של מה שנערך — שלב 5. הבקשה נבנית בתוך התקרות שהשרת אוכף
+ * בכלל: העיצוב שלה מציג את הנוסח הקודם, ותיקון שלה הוא עיצוב מחדש של מה שנערך — הכפתור "עיצוב מחדש" (redesignIssues, שלב 5). הבקשה נבנית בתוך התקרות שהשרת אוכף
  * (FIX_LIMITS, ‏parseFixIssues): אלמנט או פירוט ארוכים מהתקרה לא נשלחים (הבדיקה עצמה כן — בלי ההצבעה), ועד 50 בדיקות לשקופית, הממצאים
  * של השרת קודם. שקופית עם יותר מזה שבורה מספיק כדי שהרשימה לא תוסיף, והמדידה החוזרת היא שמחליטה בכל מקרה
  */
@@ -39,6 +39,19 @@ export function fixIssues(deck: DeckOutline, findings: Record<string, SlideFindi
     if (checks.length) out.push({ slide_id: slide.id, checks });
   }
   return out;
+}
+
+/**
+ * מה נשלח לעיצוב מחדש (שלב 5, הכפתור "עיצוב מחדש"): כל שקופית שהתוכן שלה השתנה אחרי העיצוב (stale) או שעוד לא עוצבה (not-designed —
+ * למשל שקופית שהמשתמש הוסיף), לפי הממצאים של ההרכבה האחרונה (השרת מחשב את טביעת האצבע; הדפדפן לא). בדיקה אחת לכל שקופית, ובסדר של
+ * המצגת. שקופית שאין לה אחד משני הממצאים — לא נשלחת, גם אם יש בה פגם אחר: אותו היא מקבלת מהתיקון האוטומטי
+ */
+export function redesignIssues(deck: DeckOutline, findings: Record<string, SlideFinding[]>): FixIssue[] {
+  return deck.slides.flatMap((slide): FixIssue[] => {
+    const own = findings[slide.id] ?? [];
+    const check = own.some((f) => f.check === "not-designed") ? "not-designed" : own.some((f) => f.check === "stale") ? "stale" : null;
+    return check ? [{ slide_id: slide.id, checks: [{ check }] }] : [];
+  });
 }
 
 /**

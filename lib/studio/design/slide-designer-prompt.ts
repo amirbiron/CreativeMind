@@ -22,11 +22,16 @@ import { systemPrompt } from "../../prompts/roles.ts";
  * "shapes and paths only" לא אסר במפורש את pattern, ‏mask ו-clipPath, ובהרצה של גרסה 3 (evals/runs/2026-12-13-stage3b-slide-designer)
  * המעצב השתמש בהם בקישוט של sd-002 — והניקוי הסיר 5 דברים, והקישוט נעלם.
  *
+ * גרסה 5 (שלב 5, ההחלטות של אמיר, 14.12.2026): עיצוב מחדש של שקופית שנערכה. הכפתור "עיצוב מחדש" בעורך שולח את השקופיות שהתוכן
+ * שלהן השתנה אחרי העיצוב (stale) ואת אלה שעוד לא עוצבו, במצב התיקון. השורה stale אומרת לכתוב את הנוסח הנוכחי — הגרסה הקודמת מציגה את
+ * הישן — ושהגרסה החדשה נכנסת, והפגמים שלה, אם יש, חוזרים לתיקון אחד (החלטה 2); המשפט הכללי על שמירת הנוסח ועל הגרסה הקודמת שנשמרת
+ * מסויג בהתאם, כדי שלא יסתור אותה. המקרה בערכת ההערכה: sd-006.
+ *
  * התפקיד בטבלת השכבות: slide-designer — Base ו-Voice (lib/prompts/roles.ts), כמו בניסוי.
  */
 export const SLIDE_DESIGNER_ROLE: PromptBlock = {
   id: "slide-designer",
-  version: 4,
+  version: 5,
   text: [
     "# Role: Slide Designer",
     "",
@@ -97,7 +102,8 @@ export const SLIDE_DESIGNER_ROLE: PromptBlock = {
     "- chart-missing: a data block on this slide has no chart figure, so its values are not shown.",
     "- chart-series, chart-type, chart-highlight: the chart was drawn differently from your data-spec — only the first series is drawn; the type is not supported, or a donut has a negative value or no positive value; a highlight id does not exist.",
     "- not-designed: the slide has no design yet. Design it from scratch, in the same system as the rest of the deck.",
-    "Fix every listed defect on every flagged slide. Keep everything else: the composition idea, the motif, the wording and every piece of content. Do not introduce a new defect. Code measures your fix again, slide by slide, and keeps your previous version of any slide that still has a defect or gains a new one — so a redesign that breaks something else is thrown away.",
+    "- stale: the slide's content changed after you designed it, so your previous output shows the old wording. Design the slide again for its current content: write every piece of it exactly as it appears in the content now, and keep the composition idea and the motif where they still fit. Your new version replaces the old one; code measures it and sends you any defect for one more fix.",
+    "Fix every listed defect on every flagged slide. Keep everything else: the composition idea, the motif, the wording and every piece of content (for a stale slide, the content as it is now). Do not introduce a new defect. Code measures your fix again, slide by slide, and keeps your previous version of any slide that still has a defect or gains a new one (except a stale slide, as above) — so a redesign that breaks something else is thrown away.",
     "Return only the flagged slides. The shared stylesheet is locked in fix mode: put every style change for a slide in that slide's own css (code scopes it to that slide, so it cannot affect any other slide). A changed shared css is ignored.",
     "",
     "## Done means",
