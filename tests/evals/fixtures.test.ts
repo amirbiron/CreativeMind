@@ -12,10 +12,10 @@ import { buildRequest } from "../../lib/evals/requests.ts";
 
 const FIXTURES = fileURLToPath(new URL("../../evals/fixtures", import.meta.url));
 
-test("כל המקרים נטענים: 25 ל-Copilot — 20 ועוד חמישה לכלים של שלב 6 — 5 לכל מוח סטודיו (המפרט V2, \"מדידה\"), ולמצגות עוד שניים של שלב 7 (מסמך מקור, סבב תיקון); 8 לעורך — 5 ועוד אחד לכל פעולה של שלב 5; ולתפקידי הריצות של שלב 7: 4 ל-Director, 2 לכותב, 3 ל-Reviewer; ו-8 להשראה; ו-3 לכל אחד מתפקידי העיצוב של Presentation Studio V2 (Art Director ו-Slide Designer, שלב 2ב), ולמעצב עוד שניים במצב תיקון (שלב 3ב) — מזהים ייחודיים, ולכל אחד נבנית בקשה", () => {
+test("כל המקרים נטענים: 25 ל-Copilot — 20 ועוד חמישה לכלים של שלב 6 — 5 לכל מוח סטודיו (המפרט V2, \"מדידה\"), ולמצגות עוד שניים של שלב 7 (מסמך מקור, סבב תיקון); 8 לעורך — 5 ועוד אחד לכל פעולה של שלב 5; ולתפקידי הריצות של שלב 7: 4 ל-Director, 2 לכותב, 3 ל-Reviewer; ו-8 להשראה; ו-3 לכל אחד מתפקידי העיצוב של Presentation Studio V2 (Art Director ו-Slide Designer, שלב 2ב), ולמעצב עוד שניים במצב תיקון (שלב 3ב) ואחד לעיצוב מחדש של שקופית שנערכה (שלב 5) — מזהים ייחודיים, ולכל אחד נבנית בקשה", () => {
   const fixtures = loadFixtures(FIXTURES);
   const bySuite = Object.fromEntries(SUITES.map((s) => [s, fixtures.filter((f) => f.suite === s).length]));
-  assert.deepEqual(bySuite, { copilot: 25, presentation: 7, storyboard: 5, image: 5, document: 8, director: 4, writer: 2, reviewer: 3, inspiration: 8, "art-director": 3, "slide-designer": 5 });
+  assert.deepEqual(bySuite, { copilot: 25, presentation: 7, storyboard: 5, image: 5, document: 8, director: 4, writer: 2, reviewer: 3, inspiration: 8, "art-director": 3, "slide-designer": 6 });
   assert.equal(new Set(fixtures.map((f) => f.id)).size, fixtures.length);
   for (const f of fixtures) {
     const request = buildRequest(f);
@@ -236,7 +236,7 @@ test("Slide Designer במצב תיקון (שלב 3ב): הבעיות עוברות
   assert.ok(f.input.suite === "slide-designer" && f.input.value.fix?.issues[0].slide === 3 && f.input.value.fix.slides[0].slide === 3);
   const issues = yaml.slice(yaml.indexOf("    issues:"), yaml.indexOf("\nchecks:"));
   const swap = (from: string, to: string) => yaml.replace(issues, issues.replace(from, to));
-  rejects(swap("check: clipped", "check: stale"), /fix\.issues/, "sd-005.yaml");
+  rejects(swap("check: clipped", "check: blurry"), /fix\.issues/, "sd-005.yaml");
   rejects(swap("- slide: 3", "- slide: 4"), /לשקופית 4 אין גרסה קודמת/, "sd-005.yaml");
   rejects(swap("- slide: 3", "- slide: 99"), /fix\.issues\[0\]\.slide/, "sd-005.yaml");
   rejects(yaml.replace("    issues:", "    extra: 1\n    issues:"), /extra/, "sd-005.yaml");

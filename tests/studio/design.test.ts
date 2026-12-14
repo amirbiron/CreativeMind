@@ -176,6 +176,9 @@ test("parseFixIssues: בקשה תקינה עוברת כמו שהיא; אלמנט
     { slide_id: s3.id, checks: [{ check: "not-designed", element: "", detail: "" }] },
   ];
   assert.deepEqual(parseFixIssues(raw, ids), [raw[0], { slide_id: s3.id, checks: [{ check: "not-designed" }] }]);
+  // העיצוב מחדש (שלב 5): שקופית שנערכה אחרי העיצוב נשלחת עם הבדיקה stale — הכפתור "עיצוב מחדש" (redesignIssues)
+  const redesign = [{ slide_id: s1.id, checks: [{ check: "stale" }] }, { slide_id: s3.id, checks: [{ check: "not-designed" }] }];
+  assert.deepEqual(parseFixIssues(redesign, ids), redesign, "stale ו-not-designed — הבקשה של העיצוב מחדש");
 });
 
 test("parseFixIssues: מה שהדפדפן לא אמור לשלוח — null (400), וטיפוס אחר לא זורק", () => {
@@ -186,7 +189,6 @@ test("parseFixIssues: מה שהדפדפן לא אמור לשלוח — null (400
   assert.equal(parseFixIssues(deck.slides.concat(deck.slides).map((s) => ({ slide_id: s.id, checks: [{ check: "overflow" }] })), ids), null, "יותר בקשות משקופיות");
   assert.equal(parseFixIssues([{ slide_id: s1.id, checks: [{ check: "overflow" }] }, { slide_id: s1.id, checks: [{ check: "clipped" }] }], ids), null, "אותה שקופית פעמיים");
   assert.equal(one([{ check: "overflow" }], "99999999-9999-4999-8999-999999999999"), null, "שקופית שלא במצגת");
-  assert.equal(one([{ check: "stale" }]), null, "stale אינו פגם בעיצוב");
   assert.equal(one([{ check: "overflow; drop table" }]), null, "בדיקה שאינה ברשימה");
   assert.equal(one([{ check: ["overflow"] }]), null, "בדיקה שאינה מחרוזת");
   assert.equal(one([]), null, "שקופית בלי בדיקות");

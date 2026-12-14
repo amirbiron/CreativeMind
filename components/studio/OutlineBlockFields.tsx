@@ -74,7 +74,7 @@ export function OutlineBlockFields({ block, n, onChange }: { block: Block; n: nu
           <Remove label={`הסרת נקודה ${i + 1}${tag}`} show={block.items.length > OUTLINE_LIMITS.points.min} onClick={() => onChange({ ...block, items: without(block.items, i) })} />
         </div>
       ))}
-        <Add label={`נקודה${tag}`} show={block.items.length < OUTLINE_LIMITS.points.max} onClick={() => onChange({ ...block, items: [...block.items, newItem()] })} />
+        <Add label={`הוספת נקודה${tag}`} show={block.items.length < OUTLINE_LIMITS.points.max} onClick={() => onChange({ ...block, items: [...block.items, newItem()] })} />
       </div>;
     case "quote":
       return <div className="space-y-2">
@@ -105,11 +105,11 @@ export function OutlineBlockFields({ block, n, onChange }: { block: Block; n: nu
                   onClick={() => onChange({ ...block, columns: block.columns.map((x, j) => (j === c ? { ...x, items: without(x.items, i) } : x)) })} />
               </div>
             ))}
-            <Add label={`פריט בעמודה ${c + 1}${tag}`} show={col.items.length < OUTLINE_LIMITS.comparisonItems.max}
+            <Add label={`הוספת פריט לעמודה ${c + 1}${tag}`} show={col.items.length < OUTLINE_LIMITS.comparisonItems.max}
               onClick={() => onChange({ ...block, columns: block.columns.map((x, j) => (j === c ? { ...x, items: [...x.items, newItem("פריט חדש")] } : x)) })} />
           </div>
         ))}</div>
-        <Add label={`עמודה${tag}`} show={block.columns.length < OUTLINE_LIMITS.comparisonColumns.max} onClick={() => onChange({ ...block, columns: [...block.columns, newColumn()] })} />
+        <Add label={`הוספת עמודה${tag}`} show={block.columns.length < OUTLINE_LIMITS.comparisonColumns.max} onClick={() => onChange({ ...block, columns: [...block.columns, newColumn()] })} />
         <Field label={`המסקנה (רשות)${tag}`} value={block.verdict} max={T} onChange={(v) => onChange({ ...block, verdict: optional(v) })} />
       </div>;
     case "process":
@@ -124,7 +124,7 @@ export function OutlineBlockFields({ block, n, onChange }: { block: Block; n: nu
           <Remove label={`הסרת שלב ${i + 1}${tag}`} show={block.steps.length > OUTLINE_LIMITS.processSteps.min} onClick={() => onChange({ ...block, steps: without(block.steps, i) })} />
         </div>
       ))}
-        <Add label={`שלב${tag}`} show={block.steps.length < OUTLINE_LIMITS.processSteps.max} onClick={() => onChange({ ...block, steps: [...block.steps, newStep()] })} />
+        <Add label={`הוספת שלב${tag}`} show={block.steps.length < OUTLINE_LIMITS.processSteps.max} onClick={() => onChange({ ...block, steps: [...block.steps, newStep()] })} />
       </div>;
     case "data":
       return <div className="space-y-3">
@@ -148,11 +148,11 @@ export function OutlineBlockFields({ block, n, onChange }: { block: Block; n: nu
                   onClick={() => onChange({ ...block, series: block.series.map((x, j) => (j === s ? { ...x, points: without(x.points, i) } : x)) })} />
               </div>
             ))}
-            <Add label={`נקודה בסדרה ${s + 1}${tag}`} show={se.points.length < OUTLINE_LIMITS.dataPoints.max}
+            <Add label={`הוספת נקודה לסדרה ${s + 1}${tag}`} show={se.points.length < OUTLINE_LIMITS.dataPoints.max}
               onClick={() => onChange({ ...block, series: block.series.map((x, j) => (j === s ? { ...x, points: [...x.points, newPoint()] } : x)) })} />
           </div>
         ))}
-        <Add label={`סדרה${tag}`} show={block.series.length < OUTLINE_LIMITS.dataSeries.max} onClick={() => onChange({ ...block, series: [...block.series, newSeries()] })} />
+        <Add label={`הוספת סדרה${tag}`} show={block.series.length < OUTLINE_LIMITS.dataSeries.max} onClick={() => onChange({ ...block, series: [...block.series, newSeries()] })} />
         <Field label={`מקור${tag}`} value={block.source} max={T} onChange={(source) => onChange({ ...block, source })} />
         <Field label={`המסקנה${tag}`} value={block.takeaway} max={T} onChange={(takeaway) => onChange({ ...block, takeaway })} />
       </div>;
