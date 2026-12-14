@@ -1,0 +1,83 @@
+{
+  "deck": {
+    "score": 3.5,
+    "sameness_he": "גריד הימין, גוני הנייר והדיו וקו התלישה עקביים. בלי הטקסט, שקף 2 נראה כמו השוואת לפני־ואחרי גנרית: קו התלישה נשאר בתחתית במקום להשתתף בהשוואה עצמה.",
+    "rhythm_he": "אחרי שיא מספרי בפתיחה, המצגת עוברת מהשוואה לתהליך ואז להוכחה כמותית. בשקף התהליך התצלום יוצר מוקד נוסף במקום להוביל ישירות לתחנה הראשונה.",
+    "weakest": [
+      {
+        "slide_id": "sl_7c5006",
+        "why_he": "השורה הראשונה בצד ״אחרי״ ריקה, ולכן לא ברור במבט אחד אם המשימה נשארה ורק ההקלדה ירדה, או שהמשימה עצמה נעלמה."
+      },
+      {
+        "slide_id": "sl_254944",
+        "why_he": "התצלום מושך את המבט לפני המסלול, והתחנה הראשונה צרה עד כדי כך שמילה אחת נשארת לבדה בכותרת."
+      }
+    ]
+  },
+  "slides": [
+    {
+      "slide_id": "sl_c29bc9",
+      "score": 4,
+      "pass": true,
+      "issues": [
+        {
+          "type": "hierarchy",
+          "severity": "minor",
+          "observation_he": "יש רווח גדול בין 340% לשורת ה־ROI, כך שהגדרת המדד נראית כמו כותרת משנה נפרדת ולא כתווית של המספר.",
+          "fix_en": "Tighten the vertical gap between 340% and its metric label, leaving a larger gap between that label and the explanatory headline. Keep all three on the same right anchor."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_7c5006",
+      "score": 2,
+      "pass": false,
+      "issues": [
+        {
+          "type": "hierarchy",
+          "severity": "major",
+          "observation_he": "השורה הראשונה ב״אחרי״ ריקה וקווי ההפרדה שם כמעט נעלמים. העין לא מצליחה לעבור משורה לשורה בין המצבים ולראות מה נשאר ומה ירד.",
+          "fix_en": "Align all three task rows on shared baselines, repeat the same task labels in both states, and remove only the manual-entry markers on the after side. Keep the after side unfilled, but make its row separators visible at projection size."
+        },
+        {
+          "type": "fit",
+          "severity": "minor",
+          "observation_he": "השעה 23:00 והצירוף ל־Excel נשארים כל אחד לבדו בשורה, דווקא בשורות שאמורות להיקרא זו מול זו.",
+          "fix_en": "Keep each mixed-script token intact and move it with the preceding Hebrew phrase so the two-line rows wrap at a natural phrase boundary."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_254944",
+      "score": 3,
+      "pass": false,
+      "issues": [
+        {
+          "type": "focal",
+          "severity": "major",
+          "observation_he": "התצלום הוא האלמנט הבולט ביותר מתחת לכותרת. המסלול ממוקם נמוך ממנו והמספר 1 אינו מקבל מספיק משקל כדי לסמן מיד איפה מתחילים.",
+          "fix_en": "Reduce the photo's footprint while preserving the hand and corkboard, bring the numbered strip closer to the image, and enlarge the station numerals without increasing the body copy."
+        },
+        {
+          "type": "fit",
+          "severity": "minor",
+          "observation_he": "בתחנה הראשונה ״אחת״ נשארת לבדה בכותרת, ובכמה תחנות נקבי הקו כמעט נוגעים בספרה.",
+          "fix_en": "Give station 1 enough width to keep its heading on one line, borrowing space from the short station 3 field. Leave a consistent clear gap on both sides of every numeral before the perforation resumes."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_c2ffbf",
+      "score": 4,
+      "pass": false,
+      "issues": [
+        {
+          "type": "readability",
+          "severity": "major",
+          "observation_he": "שמות המשימות קטנים ביחס לפסים ולציטוט. בנוסף, הערכים של הפסים הקצרים רחוקים מקצותיהם, כך שקשה לשייך ערך למשימה בהקרנה.",
+          "fix_en": "Increase the task labels from caption size to at least 30 px and place each value just beyond its bar's left endpoint. Preserve the common right baseline and the existing scale."
+        }
+      ]
+    }
+  ]
+}

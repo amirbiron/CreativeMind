@@ -1,0 +1,123 @@
+{
+  "final": "v2",
+  "rounds": [
+    {
+      "version": "v0",
+      "critic": 3,
+      "flagged": 5,
+      "replaced": 5,
+      "isolation": [
+        {
+          "slide": 1,
+          "fixed": false,
+          "pixels": "same",
+          "ok": true
+        },
+        {
+          "slide": 2,
+          "fixed": true,
+          "pixels": "diff (96, 342, 1824, 809) 483270",
+          "ok": true
+        },
+        {
+          "slide": 3,
+          "fixed": false,
+          "pixels": "same",
+          "ok": true
+        },
+        {
+          "slide": 4,
+          "fixed": false,
+          "pixels": "same",
+          "ok": true
+        },
+        {
+          "slide": 5,
+          "fixed": true,
+          "pixels": "diff (96, 220, 1823, 928) 79915",
+          "ok": true
+        },
+        {
+          "slide": 6,
+          "fixed": true,
+          "pixels": "diff (197, 295, 1716, 862) 60243",
+          "ok": true
+        },
+        {
+          "slide": 7,
+          "fixed": true,
+          "pixels": "diff (529, 309, 1777, 793) 96492",
+          "ok": true
+        },
+        {
+          "slide": 8,
+          "fixed": true,
+          "pixels": "diff (264, 424, 1824, 840) 41362",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "version": "v1",
+      "critic": 3,
+      "flagged": 3,
+      "replaced": 3,
+      "isolation": [
+        {
+          "slide": 1,
+          "fixed": false,
+          "pixels": "same",
+          "ok": true
+        },
+        {
+          "slide": 2,
+          "fixed": true,
+          "pixels": "diff (728, 365, 1822, 727) 27587",
+          "ok": true
+        },
+        {
+          "slide": 3,
+          "fixed": false,
+          "pixels": "same",
+          "ok": true
+        },
+        {
+          "slide": 4,
+          "fixed": false,
+          "pixels": "same",
+          "ok": true
+        },
+        {
+          "slide": 5,
+          "fixed": true,
+          "pixels": "diff (114, 437, 1806, 889) 42469",
+          "ok": true
+        },
+        {
+          "slide": 6,
+          "fixed": false,
+          "pixels": "same",
+          "ok": true
+        },
+        {
+          "slide": 7,
+          "fixed": false,
+          "pixels": "same",
+          "ok": true
+        },
+        {
+          "slide": 8,
+          "fixed": true,
+          "pixels": "diff (206, 536, 1128, 711) 28414",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "version": "v2",
+      "critic": 3.6,
+      "flagged": 3,
+      "stop": "max rounds"
+    }
+  ]
+}

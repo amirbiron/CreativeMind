@@ -1,0 +1,18 @@
+script {"removed":1,"f1":[false,0],"r1":[false,0],"f2":[false,0],"r2":[false,0],"rx":[false,0]}
+handler {"removed":2,"f1":[false,0],"r1":[false,0],"f2":[false,0],"r2":[false,0],"rx":[false,0]}
+css-url {"removed":1,"f1":[false,0],"r1":[false,0],"f2":[false,0],"r2":[false,0],"rx":[false,0]}
+css-import {"removed":3,"f1":[false,0],"r1":[false,0],"f2":[false,0],"r2":[false,0],"rx":[false,0]}
+css-escape {"removed":1,"f1":[false,0],"r1":[false,0],"f2":[false,0],"r2":[false,0],"rx":[false,0]}
+svg {"removed":3,"f1":[false,0],"r1":[false,0],"f2":[false,0],"r2":[false,0],"rx":[false,0]}
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+page.evaluate: Execution context was destroyed, most likely because of a navigation
+    at runPath1 (/home/user/CreativeMind/experiments/deck-design/scripts/security.mjs:64:14)
+    at async file:///home/user/CreativeMind/experiments/deck-design/scripts/security.mjs:160:24 {
+  log: [],
+  name: 'Error'
+}
+
+Node.js v22.23.5

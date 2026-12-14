@@ -1,0 +1,29 @@
+[llm] art-director/training/direction a1: 17899ms, in 3084 out 1503 (reasoning 0), $0.0227 ok
+[llm] art-director/investor/direction a1: 20569ms, in 3343 out 1726 (reasoning 192), $0.0219 ok
+[llm] art-director/cafe/direction a1: 25758ms, in 4326 out 2087 (reasoning 401), $0.0280 ok
+[llm] slide-designer/training/design a1: 44912ms, in 6570 out 3955 (reasoning 119), $0.0560 ok
+[llm] slide-designer/cafe/design a1: 43033ms, in 5886 out 3797 (reasoning 1012), $0.0487 ok
+[llm] slide-designer/investor/design a1: 49896ms, in 6088 out 4431 (reasoning 427), $0.0556 ok
+[llm] visual-critic/training/critique-v0 a1: 23269ms, in 25834 out 1931 (reasoning 271), $0.0839 ok
+[llm] visual-critic/cafe/critique-v0 a1: 22281ms, in 26303 out 1824 (reasoning 108), $0.0840 ok
+[llm] visual-critic/investor/critique-v0 a1: 23843ms, in 26122 out 1958 (reasoning 107), $0.0849 ok
+[llm] slide-designer/training/fix-1 a1: 30280ms, in 9575 out 2640 (reasoning 337), $0.0464 ok
+[llm] slide-designer/cafe/fix-1 a1: 35266ms, in 9135 out 3097 (reasoning 741), $0.0498 ok
+[llm] slide-designer/investor/fix-1 a1: 34953ms, in 9707 out 3012 (reasoning 308), $0.0504 ok
+[llm] visual-critic/training/critique-v1 a1: 21146ms, in 25834 out 1736 (reasoning 197), $0.0819 ok
+[llm] visual-critic/cafe/critique-v1 a1: 22502ms, in 26454 out 1864 (reasoning 124), $0.0848 ok
+[llm] visual-critic/investor/critique-v1 a1: 24967ms, in 26122 out 2104 (reasoning 157), $0.0863 ok
+[llm] slide-designer/training/fix-2 a1: 30849ms, in 9360 out 2696 (reasoning 417), $0.0464 ok
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+browser.newContext: Target page, context or browser has been closed
+    at async renderPath1 (/home/user/CreativeMind/experiments/deck-design/src/render.mjs:18:15)
+    at async renderVersion (/home/user/CreativeMind/experiments/deck-design/scripts/full.mjs:183:13)
+    at async file:///home/user/CreativeMind/experiments/deck-design/scripts/full.mjs:301:26
+    at async file:///home/user/CreativeMind/experiments/deck-design/scripts/full.mjs:286:3 {
+  log: []
+}
+
+Node.js v22.23.5

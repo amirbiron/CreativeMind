@@ -1,0 +1,77 @@
+{
+  "deck": {
+    "score": 3,
+    "sameness_he": "אין חזרתיות שמצריכה תיקון: שקפים 2–4 חולקים כותרת עליונה באותו יישור, אבל ההשוואה, מסלול התחנות והדירוג יוצרים מסלולי קריאה שונים. הפער בעקביות הוא בתפקיד של קו התלישה: בשקף הפתיחה הוא נראה כמו עיטור במקום להמחיש את ההפרדה.",
+    "rhythm_he": "הפתיחה מרכזת את האנרגיה ב־340%, אבל המעבר לשקף 2 מאט את הקצב: במקום לקלוט מיד מה ירד מהחשבון, צריך לקרוא שני טורים ולחפש את ההתאמות. משם מסלול התחנות פותח שוב את הקומפוזיציה, והדירוג מחזיר מוקד מרוכז.",
+    "weakest": [
+      {
+        "slide_id": "sl_7c5006",
+        "why_he": "המשימות המקבילות אינן יושבות באותן שורות, ולכן ההבדל בין לפני ואחרי לא נקלט במבט."
+      },
+      {
+        "slide_id": "sl_c29bc9",
+        "why_he": "הרצועה התחתונה נראית כמלבן ריק עם שוליים מנוקדים, לא כחלק שנתלש והוסט שמאלה. המהלך שמייחד את המצגת לא נקרא בשקף השיא."
+      }
+    ]
+  },
+  "slides": [
+    {
+      "slide_id": "sl_c29bc9",
+      "score": 3,
+      "pass": false,
+      "issues": [
+        {
+          "type": "direction",
+          "severity": "major",
+          "observation_he": "קו החירור יושב על שפת המלבן המוזח, בלי שפה קבועה שממנה אפשר להבין שהוא נתלש. הרווח מימין נראה כמו שוליים של מלבן ולא כמו מקום שהתפנה.",
+          "fix_en": "Anchor the perforation to the occupied RTL grid with its right endpoint aligned to the headline. Leave a narrow cream gap below it and offset only the lower paper strip one grid column to the left. Keep the figure, headline, and source fixed."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_7c5006",
+      "score": 2,
+      "pass": false,
+      "issues": [
+        {
+          "type": "alignment",
+          "severity": "major",
+          "observation_he": "תזכורות נמצאות בשורה השלישית מימין ובשורה השנייה משמאל. היישור האופקי מזמין השוואה בין פריטים שאינם מקבילים, ולכן צריך לחפש את הקשר בין הטורים.",
+          "fix_en": "Build both states on one shared row grid. Put each task in the same row on both sides, using the same short task label, and align the first text baseline across each pair. Show the removed manual work through lighter or absent entry marks on the left, not by moving tasks to different rows."
+        },
+        {
+          "type": "density",
+          "severity": "major",
+          "observation_he": "גם בלי הכותרת, נפח המלל חורג מתקציב 30 המילים. הטור השמאלי עדיין דורש קריאה רצופה, ושורת הסיכום הכבדה מושכת את העין לפני שההשוואה נקלטת.",
+          "fix_en": "Work with the content reviewer to fit the shared task labels and state cues into the 30-word budget without reducing body size. Give the left rows more clear space and set the closing line below the comparison at secondary weight and scale."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_254944",
+      "score": 4,
+      "pass": true,
+      "issues": [
+        {
+          "type": "fit",
+          "severity": "minor",
+          "observation_he": "בכותרת התחנה הראשונה, המילה ״אחת״ נשארת לבדה בשורה. כך תיאור התחנה מתחיל נמוך יותר דווקא בנקודת הכניסה למסלול.",
+          "fix_en": "Rebalance the width of stops 1 and 2 so the first heading fits on one line at the existing size. Keep both numerals aligned with the right edges of their text blocks and preserve a clear gutter."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_c2ffbf",
+      "score": 4,
+      "pass": true,
+      "issues": [
+        {
+          "type": "chart",
+          "severity": "minor",
+          "observation_he": "הערכים נשארים בטור שמאלי קבוע גם כשהעמודות מתקצרות. בשורות התחתונות נפתח מרחק גדול בין המספר לעמודה שלו, והעין צריכה לעקוב לרוחב כדי לחבר ביניהם.",
+          "fix_en": "Place each value just beyond the left tip of its bar with a consistent gap. Preserve the shared right baseline, proportional bar lengths, and enough clearance from the quote column."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "deck": {
+    "score": 3,
+    "sameness_he": "הקומפוזיציות משתנות, אבל תפר התיקון מאבד מתפקידו כשהוא נשאר קישוט בפינה או קו מפריד. זה בולט במיוחד בסגירה, שבה הוא אמור להוביל מהגיוס דרך מהלכי העבודה אל יעד ההכנסות.",
+    "rhythm_he": "המעבר מרצף המוצר לנתון הפיילוט השקט מייצר הפוגה לפני שקף ההכנסות. שני השיאים דורשים תיקון: בראשון צריך להתאים את ציר הזמן לקו הנתונים, ובאחרון צריך ליצור מסלול קריאה שמגיע עד ליעד.",
+    "weakest": [
+      {
+        "slide_id": "sl_765e66",
+        "why_he": "סימוני הרבעונים אינם מיושרים לנקודות בתרשים, ולכן הציר לא ממפה באופן אמין את הערכים לתקופות."
+      },
+      {
+        "slide_id": "sl_cd5b64",
+        "why_he": "בקשת הגיוס בולטת, אבל הפס נעצר לפני גוש היעד, כך שמהלכי העבודה ויעד ההכנסות נקראים כשני טורים נפרדים."
+      }
+    ]
+  },
+  "slides": [
+    {
+      "slide_id": "sl_94731b",
+      "score": 4,
+      "pass": true,
+      "issues": [
+        {
+          "type": "alignment",
+          "severity": "minor",
+          "observation_he": "המדרגה בפס נופלת באמצע הרווח בין 42 להגדרת הנתון, ולכן היא אינה מעוגנת לקצה של אף אחד מהם.",
+          "fix_en": "Align the rail’s step with the right edge of the definition block, and preserve the rail’s right-hand anchor on the slide grid."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_77c052",
+      "score": 4,
+      "pass": true,
+      "issues": [
+        {
+          "type": "hierarchy",
+          "severity": "minor",
+          "observation_he": "ה־41% יושב מעל המקטע הצבוע, אבל הסייג שמדובר באומדן לדוגמה נמצא בגוש טקסט מרוחק משמאל.",
+          "fix_en": "Shift the definition and its existing source line together toward the colored span, tightening their gap to 41% without changing the band’s proportions."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_ee32ae",
+      "score": 4,
+      "pass": true,
+      "issues": [
+        {
+          "type": "fit",
+          "severity": "minor",
+          "observation_he": "המילה ״בלבד״ נשארת לבדה בשורה האחרונה של שלב המיפוי.",
+          "fix_en": "Widen the mapping description leftward so בהרשאות קריאה בלבד stays on one line, keeping the text right-aligned under its stage marker."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_a65b05",
+      "score": 5,
+      "pass": true,
+      "issues": []
+    },
+    {
+      "slide_id": "sl_765e66",
+      "score": 2,
+      "pass": false,
+      "issues": [
+        {
+          "type": "chart",
+          "severity": "blocker",
+          "observation_he": "תוויות הרבעונים ממורכזות מתחת לנקודות הנתונים, אבל ארבעה מחמשת השנתונים על הציר מוסטים מהן. בקצות הציר הסטייה בולטת במיוחד, וסימון הרבעון נראה שייך למיקום אחר.",
+          "fix_en": "Use the same five x-coordinates for the data markers, quarter ticks, and quarter labels. If the axis rule extends beyond the first and last quarters, leave those extensions unticked. Preserve the right-to-left chronology."
+        },
+        {
+          "type": "readability",
+          "severity": "minor",
+          "observation_he": "הרווח האנכי הגדול בין הקו לציר מקשה לקשר בין ערך לרבעון במבט מהיר, במיוחד בהקרנה.",
+          "fix_en": "Raise the time axis toward the plotted line while keeping clear space below the lowest data marker and preserving all five quarter labels."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_a6afd6",
+      "score": 5,
+      "pass": true,
+      "issues": []
+    },
+    {
+      "slide_id": "sl_0c0302",
+      "score": 4,
+      "pass": true,
+      "issues": [
+        {
+          "type": "generic",
+          "severity": "minor",
+          "observation_he": "המסגרת נמשכת הרבה מעבר לגושי המידע בצד שמאל, ולכן היא נקראת יותר כמסגרת של אזור תוכן מאשר כסימון של היקף השוק.",
+          "fix_en": "Pull the frame’s left edge inward by one or two grid columns. Keep the combined estimate on the outer boundary and the North America focus clearly inset."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_cd5b64",
+      "score": 3,
+      "pass": false,
+      "issues": [
+        {
+          "type": "hierarchy",
+          "severity": "major",
+          "observation_he": "הפס המדורג יושב רק מעל פירוט השימוש בכסף. הוא לא מגשר על הרווח אל יעד ה־ARR, ולכן העין לא מקבלת המשך ברור מהבקשה אל אבן הדרך.",
+          "fix_en": "Extend the stepped rail leftward from the workstreams across the gap, stopping just before the right edge of the ARR milestone block. Keep the sample-forecast line attached to the milestone and reserve rust for the raise."
+        },
+        {
+          "type": "fit",
+          "severity": "minor",
+          "observation_he": "״האבטחה״ נשארת לבדה בשורה האחרונה של פירוט השימוש בכסף.",
+          "fix_en": "Adjust the paragraph measure or insert a line break before ולחיזוק so ולחיזוק האבטחה stays together, without shrinking the body text."
+        }
+      ]
+    }
+  ]
+}

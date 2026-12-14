@@ -1,0 +1,835 @@
+{
+ "alef": {
+  "family": "Alef",
+  "package": "@fontsource/alef@5.3.1",
+  "license": "OFL-1.1",
+  "license_file_ok": true,
+  "weights": {
+   "400": {
+    "hebrew_file": "alef-hebrew-400-normal.woff2",
+    "latin_file": "alef-latin-400-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   },
+   "700": {
+    "hebrew_file": "alef-hebrew-700-normal.woff2",
+    "latin_file": "alef-latin-700-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   }
+  },
+  "served_weights": [
+   400,
+   700
+  ],
+  "included": true
+ },
+ "amatic-sc": {
+  "family": "Amatic SC",
+  "package": "@fontsource/amatic-sc@5.3.1",
+  "license": "OFL-1.1",
+  "license_file_ok": true,
+  "weights": {
+   "400": {
+    "hebrew_file": "amatic-sc-hebrew-400-normal.woff2",
+    "latin_file": "amatic-sc-latin-400-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   },
+   "700": {
+    "hebrew_file": "amatic-sc-hebrew-700-normal.woff2",
+    "latin_file": "amatic-sc-latin-700-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   }
+  },
+  "served_weights": [
+   400,
+   700
+  ],
+  "included": true
+ },
+ "assistant": {
+  "family": "Assistant",
+  "package": "@fontsource/assistant@5.3.1",
+  "license": "OFL-1.1",
+  "license_file_ok": true,
+  "weights": {
+   "200": {
+    "hebrew_file": "assistant-hebrew-200-normal.woff2",
+    "latin_file": "assistant-latin-200-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   },
+   "300": {
+    "hebrew_file": "assistant-hebrew-300-normal.woff2",
+    "latin_file": "assistant-latin-300-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   },
+   "400": {
+    "hebrew_file": "assistant-hebrew-400-normal.woff2",
+    "latin_file": "assistant-latin-400-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   },
+   "500": {
+    "hebrew_file": "assistant-hebrew-500-normal.woff2",
+    "latin_file": "assistant-latin-500-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   },
+   "600": {
+    "hebrew_file": "assistant-hebrew-600-normal.woff2",
+    "latin_file": "assistant-latin-600-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   },
+   "700": {
+    "hebrew_file": "assistant-hebrew-700-normal.woff2",
+    "latin_file": "assistant-latin-700-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   },
+   "800": {
+    "hebrew_file": "assistant-hebrew-800-normal.woff2",
+    "latin_file": "assistant-latin-800-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   }
+  },
+  "served_weights": [
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800
+  ],
+  "included": true
+ },
+ "bellefair": {
+  "family": "Bellefair",
+  "package": "@fontsource/bellefair@5.3.1",
+  "license": "OFL-1.1",
+  "license_file_ok": true,
+  "weights": {
+   "400": {
+    "hebrew_file": "bellefair-hebrew-400-normal.woff2",
+    "latin_file": "bellefair-latin-400-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   }
+  },
+  "served_weights": [
+   400
+  ],
+  "included": true
+ },
+ "david-libre": {
+  "family": "David Libre",
+  "package": "@fontsource/david-libre@5.3.1",
+  "license": "OFL-1.1",
+  "license_file_ok": true,
+  "weights": {
+   "400": {
+    "hebrew_file": "david-libre-hebrew-400-normal.woff2",
+    "latin_file": "david-libre-latin-400-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   },
+   "500": {
+    "hebrew_file": "david-libre-hebrew-500-normal.woff2",
+    "latin_file": "david-libre-latin-500-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   },
+   "700": {
+    "hebrew_file": "david-libre-hebrew-700-normal.woff2",
+    "latin_file": "david-libre-latin-700-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   }
+  },
+  "served_weights": [
+   400,
+   500,
+   700
+  ],
+  "included": true
+ },
+ "frank-ruhl-libre": {
+  "family": "Frank Ruhl Libre",
+  "package": "@fontsource/frank-ruhl-libre@5.3.1",
+  "license": "OFL-1.1",
+  "license_file_ok": true,
+  "weights": {
+   "300": {
+    "hebrew_file": "frank-ruhl-libre-hebrew-300-normal.woff2",
+    "latin_file": "frank-ruhl-libre-latin-300-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   },
+   "400": {
+    "hebrew_file": "frank-ruhl-libre-hebrew-400-normal.woff2",
+    "latin_file": "frank-ruhl-libre-latin-400-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   },
+   "500": {
+    "hebrew_file": "frank-ruhl-libre-hebrew-500-normal.woff2",
+    "latin_file": "frank-ruhl-libre-latin-500-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   },
+   "600": {
+    "hebrew_file": "frank-ruhl-libre-hebrew-600-normal.woff2",
+    "latin_file": "frank-ruhl-libre-latin-600-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   },
+   "700": {
+    "hebrew_file": "frank-ruhl-libre-hebrew-700-normal.woff2",
+    "latin_file": "frank-ruhl-libre-latin-700-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   },
+   "800": {
+    "hebrew_file": "frank-ruhl-libre-hebrew-800-normal.woff2",
+    "latin_file": "frank-ruhl-libre-latin-800-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   },
+   "900": {
+    "hebrew_file": "frank-ruhl-libre-hebrew-900-normal.woff2",
+    "latin_file": "frank-ruhl-libre-latin-900-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   }
+  },
+  "served_weights": [
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "included": true
+ },
+ "heebo": {
+  "family": "Heebo",
+  "package": "@fontsource/heebo@5.3.1",
+  "license": "OFL-1.1",
+  "license_file_ok": true,
+  "weights": {
+   "100": {
+    "hebrew_file": "heebo-hebrew-100-normal.woff2",
+    "latin_file": "heebo-latin-100-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   },
+   "200": {
+    "hebrew_file": "heebo-hebrew-200-normal.woff2",
+    "latin_file": "heebo-latin-200-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   },
+   "300": {
+    "hebrew_file": "heebo-hebrew-300-normal.woff2",
+    "latin_file": "heebo-latin-300-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   },
+   "400": {
+    "hebrew_file": "heebo-hebrew-400-normal.woff2",
+    "latin_file": "heebo-latin-400-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   },
+   "500": {
+    "hebrew_file": "heebo-hebrew-500-normal.woff2",
+    "latin_file": "heebo-latin-500-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   },
+   "600": {
+    "hebrew_file": "heebo-hebrew-600-normal.woff2",
+    "latin_file": "heebo-latin-600-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   },
+   "700": {
+    "hebrew_file": "heebo-hebrew-700-normal.woff2",
+    "latin_file": "heebo-latin-700-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   },
+   "800": {
+    "hebrew_file": "heebo-hebrew-800-normal.woff2",
+    "latin_file": "heebo-latin-800-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   },
+   "900": {
+    "hebrew_file": "heebo-hebrew-900-normal.woff2",
+    "latin_file": "heebo-latin-900-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   }
+  },
+  "served_weights": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "included": true
+ },
+ "ibm-plex-sans-hebrew": {
+  "family": "IBM Plex Sans Hebrew",
+  "package": "@fontsource/ibm-plex-sans-hebrew@5.3.1",
+  "license": "OFL-1.1",
+  "license_file_ok": true,
+  "weights": {
+   "100": {
+    "hebrew_file": "ibm-plex-sans-hebrew-hebrew-100-normal.woff2",
+    "latin_file": "ibm-plex-sans-hebrew-latin-100-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   },
+   "200": {
+    "hebrew_file": "ibm-plex-sans-hebrew-hebrew-200-normal.woff2",
+    "latin_file": "ibm-plex-sans-hebrew-latin-200-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   },
+   "300": {
+    "hebrew_file": "ibm-plex-sans-hebrew-hebrew-300-normal.woff2",
+    "latin_file": "ibm-plex-sans-hebrew-latin-300-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   },
+   "400": {
+    "hebrew_file": "ibm-plex-sans-hebrew-hebrew-400-normal.woff2",
+    "latin_file": "ibm-plex-sans-hebrew-latin-400-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   },
+   "500": {
+    "hebrew_file": "ibm-plex-sans-hebrew-hebrew-500-normal.woff2",
+    "latin_file": "ibm-plex-sans-hebrew-latin-500-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   },
+   "600": {
+    "hebrew_file": "ibm-plex-sans-hebrew-hebrew-600-normal.woff2",
+    "latin_file": "ibm-plex-sans-hebrew-latin-600-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   },
+   "700": {
+    "hebrew_file": "ibm-plex-sans-hebrew-hebrew-700-normal.woff2",
+    "latin_file": "ibm-plex-sans-hebrew-latin-700-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   }
+  },
+  "served_weights": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   700
+  ],
+  "included": true
+ },
+ "karantina": {
+  "family": "Karantina",
+  "package": "@fontsource/karantina@5.3.1",
+  "license": "OFL-1.1",
+  "license_file_ok": true,
+  "weights": {
+   "300": {
+    "hebrew_file": "karantina-hebrew-300-normal.woff2",
+    "latin_file": "karantina-latin-300-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   },
+   "400": {
+    "hebrew_file": "karantina-hebrew-400-normal.woff2",
+    "latin_file": "karantina-latin-400-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   },
+   "700": {
+    "hebrew_file": "karantina-hebrew-700-normal.woff2",
+    "latin_file": "karantina-latin-700-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   }
+  },
+  "served_weights": [
+   300,
+   400,
+   700
+  ],
+  "included": true
+ },
+ "miriam-libre": {
+  "family": "Miriam Libre",
+  "package": "@fontsource/miriam-libre@5.3.1",
+  "license": "OFL-1.1",
+  "license_file_ok": true,
+  "weights": {
+   "400": {
+    "hebrew_file": "miriam-libre-hebrew-400-normal.woff2",
+    "latin_file": "miriam-libre-latin-400-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   },
+   "500": {
+    "hebrew_file": "miriam-libre-hebrew-500-normal.woff2",
+    "latin_file": "miriam-libre-latin-500-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   },
+   "600": {
+    "hebrew_file": "miriam-libre-hebrew-600-normal.woff2",
+    "latin_file": "miriam-libre-latin-600-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   },
+   "700": {
+    "hebrew_file": "miriam-libre-hebrew-700-normal.woff2",
+    "latin_file": "miriam-libre-latin-700-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   }
+  },
+  "served_weights": [
+   400,
+   500,
+   600,
+   700
+  ],
+  "included": true
+ },
+ "noto-sans-hebrew": {
+  "family": "Noto Sans Hebrew",
+  "package": "@fontsource/noto-sans-hebrew@5.3.1",
+  "license": "OFL-1.1",
+  "license_file_ok": true,
+  "weights": {
+   "100": {
+    "hebrew_file": "noto-sans-hebrew-hebrew-100-normal.woff2",
+    "latin_file": "noto-sans-hebrew-latin-100-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   },
+   "200": {
+    "hebrew_file": "noto-sans-hebrew-hebrew-200-normal.woff2",
+    "latin_file": "noto-sans-hebrew-latin-200-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   },
+   "300": {
+    "hebrew_file": "noto-sans-hebrew-hebrew-300-normal.woff2",
+    "latin_file": "noto-sans-hebrew-latin-300-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   },
+   "400": {
+    "hebrew_file": "noto-sans-hebrew-hebrew-400-normal.woff2",
+    "latin_file": "noto-sans-hebrew-latin-400-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   },
+   "500": {
+    "hebrew_file": "noto-sans-hebrew-hebrew-500-normal.woff2",
+    "latin_file": "noto-sans-hebrew-latin-500-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   },
+   "600": {
+    "hebrew_file": "noto-sans-hebrew-hebrew-600-normal.woff2",
+    "latin_file": "noto-sans-hebrew-latin-600-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   },
+   "700": {
+    "hebrew_file": "noto-sans-hebrew-hebrew-700-normal.woff2",
+    "latin_file": "noto-sans-hebrew-latin-700-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   },
+   "800": {
+    "hebrew_file": "noto-sans-hebrew-hebrew-800-normal.woff2",
+    "latin_file": "noto-sans-hebrew-latin-800-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   },
+   "900": {
+    "hebrew_file": "noto-sans-hebrew-hebrew-900-normal.woff2",
+    "latin_file": "noto-sans-hebrew-latin-900-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   }
+  },
+  "served_weights": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "included": true
+ },
+ "noto-serif-hebrew": {
+  "family": "Noto Serif Hebrew",
+  "package": "@fontsource/noto-serif-hebrew@5.3.1",
+  "license": "OFL-1.1",
+  "license_file_ok": true,
+  "weights": {
+   "100": {
+    "hebrew_file": "noto-serif-hebrew-hebrew-100-normal.woff2",
+    "latin_file": "noto-serif-hebrew-latin-100-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   },
+   "200": {
+    "hebrew_file": "noto-serif-hebrew-hebrew-200-normal.woff2",
+    "latin_file": "noto-serif-hebrew-latin-200-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   },
+   "300": {
+    "hebrew_file": "noto-serif-hebrew-hebrew-300-normal.woff2",
+    "latin_file": "noto-serif-hebrew-latin-300-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   },
+   "400": {
+    "hebrew_file": "noto-serif-hebrew-hebrew-400-normal.woff2",
+    "latin_file": "noto-serif-hebrew-latin-400-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   },
+   "500": {
+    "hebrew_file": "noto-serif-hebrew-hebrew-500-normal.woff2",
+    "latin_file": "noto-serif-hebrew-latin-500-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   },
+   "600": {
+    "hebrew_file": "noto-serif-hebrew-hebrew-600-normal.woff2",
+    "latin_file": "noto-serif-hebrew-latin-600-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   },
+   "700": {
+    "hebrew_file": "noto-serif-hebrew-hebrew-700-normal.woff2",
+    "latin_file": "noto-serif-hebrew-latin-700-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   },
+   "800": {
+    "hebrew_file": "noto-serif-hebrew-hebrew-800-normal.woff2",
+    "latin_file": "noto-serif-hebrew-latin-800-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   },
+   "900": {
+    "hebrew_file": "noto-serif-hebrew-hebrew-900-normal.woff2",
+    "latin_file": "noto-serif-hebrew-latin-900-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   }
+  },
+  "served_weights": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "included": true
+ },
+ "rubik": {
+  "family": "Rubik",
+  "package": "@fontsource/rubik@5.3.1",
+  "license": "OFL-1.1",
+  "license_file_ok": true,
+  "weights": {
+   "300": {
+    "hebrew_file": "rubik-hebrew-300-normal.woff2",
+    "latin_file": "rubik-latin-300-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   },
+   "400": {
+    "hebrew_file": "rubik-hebrew-400-normal.woff2",
+    "latin_file": "rubik-latin-400-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   },
+   "500": {
+    "hebrew_file": "rubik-hebrew-500-normal.woff2",
+    "latin_file": "rubik-latin-500-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   },
+   "600": {
+    "hebrew_file": "rubik-hebrew-600-normal.woff2",
+    "latin_file": "rubik-latin-600-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   },
+   "700": {
+    "hebrew_file": "rubik-hebrew-700-normal.woff2",
+    "latin_file": "rubik-latin-700-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   },
+   "800": {
+    "hebrew_file": "rubik-hebrew-800-normal.woff2",
+    "latin_file": "rubik-latin-800-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   },
+   "900": {
+    "hebrew_file": "rubik-hebrew-900-normal.woff2",
+    "latin_file": "rubik-latin-900-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   }
+  },
+  "served_weights": [
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "included": true
+ },
+ "secular-one": {
+  "family": "Secular One",
+  "package": "@fontsource/secular-one@5.3.1",
+  "license": "OFL-1.1",
+  "license_file_ok": true,
+  "weights": {
+   "400": {
+    "hebrew_file": "secular-one-hebrew-400-normal.woff2",
+    "latin_file": "secular-one-latin-400-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   }
+  },
+  "served_weights": [
+   400
+  ],
+  "included": true
+ },
+ "suez-one": {
+  "family": "Suez One",
+  "package": "@fontsource/suez-one@5.3.1",
+  "license": "OFL-1.1",
+  "license_file_ok": true,
+  "weights": {
+   "400": {
+    "hebrew_file": "suez-one-hebrew-400-normal.woff2",
+    "latin_file": "suez-one-latin-400-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   }
+  },
+  "served_weights": [
+   400
+  ],
+  "included": true
+ },
+ "varela-round": {
+  "family": "Varela Round",
+  "package": "@fontsource/varela-round@5.3.1",
+  "license": "OFL-1.1",
+  "license_file_ok": true,
+  "weights": {
+   "400": {
+    "hebrew_file": "varela-round-hebrew-400-normal.woff2",
+    "latin_file": "varela-round-latin-400-normal.woff2",
+    "missing_hebrew": [],
+    "missing_latin": [],
+    "has_sheqel": true,
+    "ok": true
+   }
+  },
+  "served_weights": [
+   400
+  ],
+  "included": true
+ }
+}

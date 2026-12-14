@@ -1,0 +1,2960 @@
+{
+  "version": "v2",
+  "hashes": {
+    "content_hash": "35548b4fc6918114c5d13f72900a8f2cb357ad6392fcf712f78aecfcc59c76c5",
+    "design_hash": "f8fc28a7191391cc7831480c7ae175c811a3ee246d38add795ea7ec158f3d751",
+    "slides": {
+      "sl_94731b": {
+        "content_hash": "e5bf4c7f190e9cb23100309bfb381b41b37550a930bd322f3295696f6750a33a",
+        "design_hash": "c4a4813d322d0bd9fc01d8699e8d91cf60bab8cb558bc61a87996307bb3d1fc3"
+      },
+      "sl_77c052": {
+        "content_hash": "14b3ba98b5072c70fe12f48c68db0c17fa53dc11277140fc95e446c42c571f43",
+        "design_hash": "72e0d3b7b90bbe5ccab08d165eac5c77ea152ad4384961dee699a483361b4a63"
+      },
+      "sl_ee32ae": {
+        "content_hash": "24a04203d2d601588dfb9c98adc6791ef87304bafee51d9dea3e19467ce3a1de",
+        "design_hash": "b058702a8e94f781eab1959c38f5b954d964b6f68a2f48fe8c2f9afe3d794008"
+      },
+      "sl_a65b05": {
+        "content_hash": "11627114a85f19124ade8c179a59c9a8ebc7074f459c95fab663985acea0bed8",
+        "design_hash": "a56d2e73f6150fb98ef54c663f481d672d912e306620f9f24a72cf9df9364257"
+      },
+      "sl_765e66": {
+        "content_hash": "9d8dd92da47bad7213db60124eefb8ffd57c213d4813bf8a11a2ac9589814fed",
+        "design_hash": "cc4ccfa9e986321a71b1527fcfd662890cb11241e978b341981cc9350a48f9b5"
+      },
+      "sl_a6afd6": {
+        "content_hash": "20a3f1f68fcf9dde1cb248ba18813fe4d46e5aaa8a92f769d69eb6aef273f6cf",
+        "design_hash": "7af33b57c287f7ba790b43018c9008154ac82fdb4e66c1e4507e45a039829278"
+      },
+      "sl_0c0302": {
+        "content_hash": "68709a705722dcfe52d9f3be4ef3f2c95bf7246ba0475f9ba12cb98e2b55126b",
+        "design_hash": "0cded6fdc1da173137d3e95c9be611fb38f86d913c30b7ebc5a6f8660ba9e4b0"
+      },
+      "sl_cd5b64": {
+        "content_hash": "bec77e0529fa6a52b1d2da775948cb361642cddd12722e1b338da331f6f87d9d",
+        "design_hash": "3c226651c1ede036d6c7bca1d1c7055323fc3407070c8ae8bdd274a44e107ba3"
+      }
+    },
+    "artifact_hash": "d391ff1e28416d7674eeaf6b0b1e560ce2523a65eff33194ce6b0013d1fad992"
+  },
+  "blockedRequests": [],
+  "slides": [
+    {
+      "order": 1,
+      "id": "sl_94731b",
+      "measured": [],
+      "pipeline": [],
+      "defects": 0
+    },
+    {
+      "order": 2,
+      "id": "sl_77c052",
+      "measured": [],
+      "pipeline": [],
+      "defects": 0
+    },
+    {
+      "order": 3,
+      "id": "sl_ee32ae",
+      "measured": [],
+      "pipeline": [],
+      "defects": 0
+    },
+    {
+      "order": 4,
+      "id": "sl_a65b05",
+      "measured": [],
+      "pipeline": [],
+      "defects": 0
+    },
+    {
+      "order": 5,
+      "id": "sl_765e66",
+      "measured": [
+        {
+          "check": "overlap",
+          "el": "div#49 × span#66",
+          "detail": "12001px²"
+        },
+        {
+          "check": "overlap",
+          "el": "div#52 × span#70",
+          "detail": "12001px²"
+        },
+        {
+          "check": "overlap",
+          "el": "div#55 × span#74",
+          "detail": "12001px²"
+        },
+        {
+          "check": "overlap",
+          "el": "div#58 × span#78",
+          "detail": "12001px²"
+        },
+        {
+          "check": "overlap",
+          "el": "div#61 × span#82",
+          "detail": "12001px²"
+        }
+      ],
+      "pipeline": [],
+      "defects": 5
+    },
+    {
+      "order": 6,
+      "id": "sl_a6afd6",
+      "measured": [],
+      "pipeline": [],
+      "defects": 0
+    },
+    {
+      "order": 7,
+      "id": "sl_0c0302",
+      "measured": [],
+      "pipeline": [],
+      "defects": 0
+    },
+    {
+      "order": 8,
+      "id": "sl_cd5b64",
+      "measured": [],
+      "pipeline": [],
+      "defects": 0
+    }
+  ],
+  "measurement": {
+    "slides": [
+      {
+        "id": "sl_94731b",
+        "texts": [
+          {
+            "id": "h1#0",
+            "tag": "h1",
+            "bound": null,
+            "text": "FlowPulse AI כבר מוכרת תיקון אוטונומי לארגונים, וכעת מבקשת ל",
+            "box": {
+              "x": 554,
+              "y": 80,
+              "w": 1270,
+              "h": 139.2
+            },
+            "textBox": {
+              "x": 750.8,
+              "y": 79.2,
+              "w": 1073.2,
+              "h": 139.2
+            },
+            "inkBox": {
+              "x": 750.8,
+              "y": 88,
+              "w": 1073.2,
+              "h": 126.6
+            },
+            "fontSize": 60,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 14.18,
+              "need": 3
+            },
+            "font": {
+              "family": "Suez One",
+              "loaded": true,
+              "faces": 2
+            }
+          },
+          {
+            "id": "p#4",
+            "tag": "p",
+            "bound": null,
+            "text": "42",
+            "box": {
+              "x": 1369,
+              "y": 306,
+              "w": 455,
+              "h": 368
+            },
+            "textBox": {
+              "x": 1442,
+              "y": 306,
+              "w": 382,
+              "h": 368
+            },
+            "inkBox": {
+              "x": 1442,
+              "y": 406,
+              "w": 382,
+              "h": 264.5
+            },
+            "fontSize": 368,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 6.13,
+              "need": 3
+            },
+            "font": {
+              "family": "Suez One",
+              "loaded": true,
+              "faces": 2
+            }
+          },
+          {
+            "id": "p#8",
+            "tag": "p",
+            "bound": null,
+            "text": "ארגונים משלמים פעילים",
+            "box": {
+              "x": 655,
+              "y": 471,
+              "w": 650,
+              "h": 62.2
+            },
+            "textBox": {
+              "x": 808.7,
+              "y": 470.9,
+              "w": 496.3,
+              "h": 62.2
+            },
+            "inkBox": {
+              "x": 808.7,
+              "y": 483,
+              "w": 496.3,
+              "h": 40
+            },
+            "fontSize": 51,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 14.18,
+              "need": 3
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "p#10",
+            "tag": "p",
+            "bound": null,
+            "text": "נכון לרבעון הרביעי של 2026",
+            "box": {
+              "x": 655,
+              "y": 548.2,
+              "w": 650,
+              "h": 41.6
+            },
+            "textBox": {
+              "x": 942.7,
+              "y": 547.4,
+              "w": 362.3,
+              "h": 41.6
+            },
+            "inkBox": {
+              "x": 942.7,
+              "y": 556.2,
+              "w": 362.3,
+              "h": 31
+            },
+            "fontSize": 32,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 6.09,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "p#13",
+            "tag": "p",
+            "bound": null,
+            "text": "מקור: חומר החברה, נתוני דוגמה",
+            "box": {
+              "x": 655,
+              "y": 615.8,
+              "w": 650,
+              "h": 30.7
+            },
+            "textBox": {
+              "x": 993.7,
+              "y": 615.5,
+              "w": 311.3,
+              "h": 30.7
+            },
+            "inkBox": {
+              "x": 993.7,
+              "y": 624.8,
+              "w": 311.3,
+              "h": 20
+            },
+            "fontSize": 24,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 6.09,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          }
+        ],
+        "overlaps": [],
+        "bleed": []
+      },
+      {
+        "id": "sl_77c052",
+        "texts": [
+          {
+            "id": "h1#0",
+            "tag": "h1",
+            "bound": null,
+            "text": "כשהמערכות לא מסונכרנות, צוותי התפעול משלימים את העבודה ידנית",
+            "box": {
+              "x": 594,
+              "y": 80,
+              "w": 1230,
+              "h": 120.6
+            },
+            "textBox": {
+              "x": 1074.7,
+              "y": 79.8,
+              "w": 749.3,
+              "h": 120.6
+            },
+            "inkBox": {
+              "x": 1074.7,
+              "y": 87,
+              "w": 749.3,
+              "h": 109.3
+            },
+            "fontSize": 52,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 14.18,
+              "need": 3
+            },
+            "font": {
+              "family": "Suez One",
+              "loaded": true,
+              "faces": 2
+            }
+          },
+          {
+            "id": "p#3",
+            "tag": "p",
+            "bound": null,
+            "text": "41%",
+            "box": {
+              "x": 1474.3,
+              "y": 321.4,
+              "w": 349.7,
+              "h": 231.1
+            },
+            "textBox": {
+              "x": 1474.3,
+              "y": 321.4,
+              "w": 349.7,
+              "h": 231.1
+            },
+            "inkBox": {
+              "x": 1474.3,
+              "y": 387.4,
+              "w": 349.7,
+              "h": 152
+            },
+            "fontSize": 214,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 6.13,
+              "need": 3
+            },
+            "font": {
+              "family": "Suez One",
+              "loaded": true,
+              "faces": 2
+            }
+          },
+          {
+            "id": "p#7",
+            "tag": "p",
+            "bound": null,
+            "text": "מזמן צוותי התפעול והנתונים מוקדש לתחזוקה ידנית",
+            "box": {
+              "x": 712.3,
+              "y": 353.9,
+              "w": 690,
+              "h": 117.1
+            },
+            "textBox": {
+              "x": 861.4,
+              "y": 353.6,
+              "w": 540.9,
+              "h": 117.1
+            },
+            "inkBox": {
+              "x": 861.4,
+              "y": 364.9,
+              "w": 540.9,
+              "h": 104.5
+            },
+            "fontSize": 48,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 14.18,
+              "need": 3
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "p#9",
+            "tag": "p",
+            "bound": null,
+            "text": "מקור: חומר החברה, אומדן לדוגמה ללא אסמכתה חיצונית",
+            "box": {
+              "x": 712.3,
+              "y": 483,
+              "w": 690,
+              "h": 37.1
+            },
+            "textBox": {
+              "x": 727,
+              "y": 482.4,
+              "w": 675.3,
+              "h": 37.1
+            },
+            "inkBox": {
+              "x": 727,
+              "y": 490,
+              "w": 675.3,
+              "h": 28
+            },
+            "fontSize": 29,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 14.18,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "strong#11",
+            "tag": "strong",
+            "bound": null,
+            "text": "אומדן לדוגמה",
+            "box": {
+              "x": 988.1,
+              "y": 482,
+              "w": 171.3,
+              "h": 38
+            },
+            "textBox": {
+              "x": 988.1,
+              "y": 482.4,
+              "w": 171.3,
+              "h": 37.1
+            },
+            "inkBox": {
+              "x": 988.1,
+              "y": 490,
+              "w": 171.3,
+              "h": 28
+            },
+            "fontSize": 29,
+            "fontWeight": "700",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 14.18,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "p#17",
+            "tag": "p",
+            "bound": null,
+            "text": "סנכרון, תיקון תקלות API ובדיקות תקינות בארגונים בינוניים",
+            "box": {
+              "x": 1081.5,
+              "y": 641,
+              "w": 742.5,
+              "h": 41.6
+            },
+            "textBox": {
+              "x": 1081.5,
+              "y": 640.2,
+              "w": 742.5,
+              "h": 41.6
+            },
+            "inkBox": {
+              "x": 1081.5,
+              "y": 649,
+              "w": 742.5,
+              "h": 31
+            },
+            "fontSize": 32,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 6.09,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          }
+        ],
+        "overlaps": [],
+        "bleed": []
+      },
+      {
+        "id": "sl_ee32ae",
+        "texts": [
+          {
+            "id": "h1#0",
+            "tag": "h1",
+            "bound": null,
+            "text": "FlowPulse AI מזהה כשלים ומתקנת אותם במקום להסתפק בהתראה.",
+            "box": {
+              "x": 564,
+              "y": 80,
+              "w": 1260,
+              "h": 120.6
+            },
+            "textBox": {
+              "x": 1052.1,
+              "y": 79.8,
+              "w": 771.9,
+              "h": 120.6
+            },
+            "inkBox": {
+              "x": 1052.1,
+              "y": 87,
+              "w": 771.9,
+              "h": 108.3
+            },
+            "fontSize": 52,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 14.18,
+              "need": 3
+            },
+            "font": {
+              "family": "Suez One",
+              "loaded": true,
+              "faces": 2
+            }
+          },
+          {
+            "id": "h2#9",
+            "tag": "h2",
+            "bound": null,
+            "text": "מיפוי התהליך",
+            "box": {
+              "x": 1536,
+              "y": 490,
+              "w": 288,
+              "h": 45.6
+            },
+            "textBox": {
+              "x": 1608.2,
+              "y": 489.2,
+              "w": 215.8,
+              "h": 45.6
+            },
+            "inkBox": {
+              "x": 1608.2,
+              "y": 494,
+              "w": 215.8,
+              "h": 37
+            },
+            "fontSize": 40,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 14.18,
+              "need": 4.5
+            },
+            "font": {
+              "family": "Suez One",
+              "loaded": true,
+              "faces": 2
+            }
+          },
+          {
+            "id": "p#11",
+            "tag": "p",
+            "bound": null,
+            "text": "חיבור ראשוני בהרשאות קריאה בלבד",
+            "box": {
+              "x": 1536,
+              "y": 555.6,
+              "w": 288,
+              "h": 138.7
+            },
+            "textBox": {
+              "x": 1589.6,
+              "y": 555.5,
+              "w": 234.4,
+              "h": 138.7
+            },
+            "inkBox": {
+              "x": 1589.6,
+              "y": 565.6,
+              "w": 234.4,
+              "h": 125.5
+            },
+            "fontSize": 34,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 6.09,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "h2#14",
+            "tag": "h2",
+            "bound": null,
+            "text": "זיהוי הכשל",
+            "box": {
+              "x": 1136,
+              "y": 490,
+              "w": 334,
+              "h": 45.6
+            },
+            "textBox": {
+              "x": 1292.6,
+              "y": 489.2,
+              "w": 177.4,
+              "h": 45.6
+            },
+            "inkBox": {
+              "x": 1292.6,
+              "y": 494,
+              "w": 177.4,
+              "h": 32
+            },
+            "fontSize": 40,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 14.18,
+              "need": 4.5
+            },
+            "font": {
+              "family": "Suez One",
+              "loaded": true,
+              "faces": 2
+            }
+          },
+          {
+            "id": "p#16",
+            "tag": "p",
+            "bound": null,
+            "text": "מעקב אחר שגיאות וחריגות בזמן אמת",
+            "box": {
+              "x": 1136,
+              "y": 555.6,
+              "w": 334,
+              "h": 92.5
+            },
+            "textBox": {
+              "x": 1210.1,
+              "y": 555.5,
+              "w": 259.9,
+              "h": 92.5
+            },
+            "inkBox": {
+              "x": 1210.1,
+              "y": 569.6,
+              "w": 259.9,
+              "h": 75.2
+            },
+            "fontSize": 34,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 6.09,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "h2#19",
+            "tag": "h2",
+            "bound": null,
+            "text": "תיקון ומדידה",
+            "box": {
+              "x": 152,
+              "y": 480,
+              "w": 780,
+              "h": 102.6
+            },
+            "textBox": {
+              "x": 452.3,
+              "y": 479.7,
+              "w": 479.7,
+              "h": 102.6
+            },
+            "inkBox": {
+              "x": 452.3,
+              "y": 508,
+              "w": 479.7,
+              "h": 67
+            },
+            "fontSize": 90,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 6.13,
+              "need": 3
+            },
+            "font": {
+              "family": "Suez One",
+              "loaded": true,
+              "faces": 2
+            }
+          },
+          {
+            "id": "p#21",
+            "tag": "p",
+            "bound": null,
+            "text": "הפעלת סוכן תיקון ומדידת ההשפעה",
+            "box": {
+              "x": 362,
+              "y": 602.6,
+              "w": 570,
+              "h": 108.8
+            },
+            "textBox": {
+              "x": 521.8,
+              "y": 602.4,
+              "w": 410.3,
+              "h": 108.8
+            },
+            "inkBox": {
+              "x": 521.8,
+              "y": 614.6,
+              "w": 410.3,
+              "h": 92.4
+            },
+            "fontSize": 40,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 6.09,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          }
+        ],
+        "overlaps": [],
+        "bleed": []
+      },
+      {
+        "id": "sl_a65b05",
+        "texts": [
+          {
+            "id": "h1#0",
+            "tag": "h1",
+            "bound": null,
+            "text": "בנתוני הפיילוט לדוגמה, תקלות הסנכרון פחתו בתוך חודש.",
+            "box": {
+              "x": 643,
+              "y": 80,
+              "w": 1181,
+              "h": 60.3
+            },
+            "textBox": {
+              "x": 643,
+              "y": 79.8,
+              "w": 1181,
+              "h": 60.3
+            },
+            "inkBox": {
+              "x": 643,
+              "y": 87,
+              "w": 1181,
+              "h": 49
+            },
+            "fontSize": 52,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 14.18,
+              "need": 3
+            },
+            "font": {
+              "family": "Suez One",
+              "loaded": true,
+              "faces": 2
+            }
+          },
+          {
+            "id": "p#3",
+            "tag": "p",
+            "bound": null,
+            "text": "78%",
+            "box": {
+              "x": 960,
+              "y": 316,
+              "w": 720,
+              "h": 218
+            },
+            "textBox": {
+              "x": 1303.5,
+              "y": 315.5,
+              "w": 376.5,
+              "h": 218
+            },
+            "inkBox": {
+              "x": 1303.5,
+              "y": 347,
+              "w": 376.5,
+              "h": 182
+            },
+            "fontSize": 218,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 14.18,
+              "need": 3
+            },
+            "font": {
+              "family": "Suez One",
+              "loaded": true,
+              "faces": 2
+            }
+          },
+          {
+            "id": "p#6",
+            "tag": "p",
+            "bound": null,
+            "text": "ירידה ממוצעת בתקלות סנכרון נתונים",
+            "box": {
+              "x": 960,
+              "y": 555,
+              "w": 720,
+              "h": 56.1
+            },
+            "textBox": {
+              "x": 1002,
+              "y": 554.9,
+              "w": 678,
+              "h": 56.1
+            },
+            "inkBox": {
+              "x": 1002,
+              "y": 565,
+              "w": 678,
+              "h": 45
+            },
+            "fontSize": 46,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 14.18,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "p#8",
+            "tag": "p",
+            "bound": null,
+            "text": "תוך 30 יום אצל לקוחות פיילוט",
+            "box": {
+              "x": 960,
+              "y": 624.1,
+              "w": 720,
+              "h": 41.6
+            },
+            "textBox": {
+              "x": 1294.9,
+              "y": 623.3,
+              "w": 385.1,
+              "h": 41.6
+            },
+            "inkBox": {
+              "x": 1294.9,
+              "y": 632.1,
+              "w": 385.1,
+              "h": 31
+            },
+            "fontSize": 32,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 6.09,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "p#11",
+            "tag": "p",
+            "bound": null,
+            "text": "מקור: חומר החברה, תוצאות פיילוט לדוגמה",
+            "box": {
+              "x": 960,
+              "y": 689.7,
+              "w": 720,
+              "h": 30.7
+            },
+            "textBox": {
+              "x": 1264.1,
+              "y": 689.3,
+              "w": 415.9,
+              "h": 30.7
+            },
+            "inkBox": {
+              "x": 1264.1,
+              "y": 695.7,
+              "w": 415.9,
+              "h": 23
+            },
+            "fontSize": 24,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 6.09,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          }
+        ],
+        "overlaps": [],
+        "bleed": []
+      },
+      {
+        "id": "sl_765e66",
+        "texts": [
+          {
+            "id": "h1#0",
+            "tag": "h1",
+            "bound": null,
+            "text": "ההכנסה השנתית החוזרת גדלה בכל רבעון ב־2026 בנתוני הדוגמה.",
+            "box": {
+              "x": 483.2,
+              "y": 80,
+              "w": 1340.8,
+              "h": 60.3
+            },
+            "textBox": {
+              "x": 483.2,
+              "y": 79.8,
+              "w": 1340.8,
+              "h": 60.3
+            },
+            "inkBox": {
+              "x": 483.2,
+              "y": 87,
+              "w": 1340.8,
+              "h": 48
+            },
+            "fontSize": 52,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 14.18,
+              "need": 3
+            },
+            "font": {
+              "family": "Suez One",
+              "loaded": true,
+              "faces": 2
+            }
+          },
+          {
+            "id": "span#4",
+            "tag": "span",
+            "bound": null,
+            "text": "ה־ARR עלה מ־390,000 ל־",
+            "box": {
+              "x": 1389.2,
+              "y": 265,
+              "w": 434.8,
+              "h": 42.9
+            },
+            "textBox": {
+              "x": 1389.2,
+              "y": 264.1,
+              "w": 434.8,
+              "h": 42.9
+            },
+            "inkBox": {
+              "x": 1389.2,
+              "y": 271,
+              "w": 434.8,
+              "h": 35
+            },
+            "fontSize": 39,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 14.18,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "span#8",
+            "tag": "span",
+            "bound": null,
+            "text": "680,400 דולר",
+            "box": {
+              "x": 797.1,
+              "y": 198,
+              "w": 579.2,
+              "h": 127.6
+            },
+            "textBox": {
+              "x": 797.1,
+              "y": 197.7,
+              "w": 579.2,
+              "h": 148.4
+            },
+            "inkBox": {
+              "x": 797.1,
+              "y": 212,
+              "w": 579.2,
+              "h": 174
+            },
+            "fontSize": 116,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 6.13,
+              "need": 3
+            },
+            "font": {
+              "family": "Suez One",
+              "loaded": true,
+              "faces": 2
+            }
+          },
+          {
+            "id": "span#11",
+            "tag": "span",
+            "bound": null,
+            "text": "דולר",
+            "box": {
+              "x": 797.1,
+              "y": 252,
+              "w": 100.4,
+              "h": 60.5
+            },
+            "textBox": {
+              "x": 797.1,
+              "y": 251.8,
+              "w": 100.4,
+              "h": 60.5
+            },
+            "inkBox": {
+              "x": 797.1,
+              "y": 258,
+              "w": 100.4,
+              "h": 43
+            },
+            "fontSize": 55,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 6.13,
+              "need": 3
+            },
+            "font": {
+              "family": "Suez One",
+              "loaded": true,
+              "faces": 2
+            }
+          },
+          {
+            "id": "span#13",
+            "tag": "span",
+            "bound": null,
+            "text": "בתוך שנה.",
+            "box": {
+              "x": 618.8,
+              "y": 265,
+              "w": 165.3,
+              "h": 42.9
+            },
+            "textBox": {
+              "x": 618.8,
+              "y": 264.1,
+              "w": 165.3,
+              "h": 42.9
+            },
+            "inkBox": {
+              "x": 618.8,
+              "y": 276,
+              "w": 165.3,
+              "h": 32
+            },
+            "fontSize": 39,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 14.18,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "p#17",
+            "tag": "p",
+            "bound": null,
+            "text": "הכנסה שנתית חוזרת (ARR)",
+            "box": {
+              "x": 1488,
+              "y": 390,
+              "w": 336,
+              "h": 40.8
+            },
+            "textBox": {
+              "x": 1488,
+              "y": 389.1,
+              "w": 336,
+              "h": 40.8
+            },
+            "inkBox": {
+              "x": 1488,
+              "y": 398,
+              "w": 336,
+              "h": 28
+            },
+            "fontSize": 30,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 14.18,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "p#20",
+            "tag": "p",
+            "bound": null,
+            "text": "דולר",
+            "box": {
+              "x": 96,
+              "y": 396,
+              "w": 42.4,
+              "h": 32.6
+            },
+            "textBox": {
+              "x": 96,
+              "y": 395.7,
+              "w": 42.4,
+              "h": 32.6
+            },
+            "inkBox": {
+              "x": 96,
+              "y": 403,
+              "w": 42.4,
+              "h": 18
+            },
+            "fontSize": 24,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 6.09,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "chart-b_c05c5e~pv~i_2ac0c4",
+            "tag": "div",
+            "bound": null,
+            "text": "390,000",
+            "box": {
+              "x": 1531.2,
+              "y": 557.4,
+              "w": 240,
+              "h": 26.4
+            },
+            "textBox": {
+              "x": 1604.3,
+              "y": 557.2,
+              "w": 93.8,
+              "h": 26.4
+            },
+            "inkBox": {
+              "x": 1604.3,
+              "y": 561.4,
+              "w": 93.8,
+              "h": 22
+            },
+            "fontSize": 24,
+            "fontWeight": "700",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "unchecked",
+              "reason": "svg beneath text"
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "chart-b_c05c5e~pv~i_8f1151",
+            "tag": "div",
+            "bound": null,
+            "text": "477,600",
+            "box": {
+              "x": 1185.6,
+              "y": 519.5,
+              "w": 240,
+              "h": 26.4
+            },
+            "textBox": {
+              "x": 1258.7,
+              "y": 519.3,
+              "w": 93.8,
+              "h": 26.4
+            },
+            "inkBox": {
+              "x": 1258.7,
+              "y": 523.5,
+              "w": 93.8,
+              "h": 22
+            },
+            "fontSize": 24,
+            "fontWeight": "700",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "unchecked",
+              "reason": "svg beneath text"
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "chart-b_c05c5e~pv~i_c11bfa",
+            "tag": "div",
+            "bound": null,
+            "text": "547,200",
+            "box": {
+              "x": 840,
+              "y": 489.4,
+              "w": 240,
+              "h": 26.4
+            },
+            "textBox": {
+              "x": 913.1,
+              "y": 489.2,
+              "w": 93.8,
+              "h": 26.4
+            },
+            "inkBox": {
+              "x": 913.1,
+              "y": 493.4,
+              "w": 93.8,
+              "h": 22
+            },
+            "fontSize": 24,
+            "fontWeight": "700",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "unchecked",
+              "reason": "svg beneath text"
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "chart-b_c05c5e~pv~i_a54bc4",
+            "tag": "div",
+            "bound": null,
+            "text": "622,800",
+            "box": {
+              "x": 494.4,
+              "y": 456.7,
+              "w": 240,
+              "h": 26.4
+            },
+            "textBox": {
+              "x": 567.5,
+              "y": 456.5,
+              "w": 93.8,
+              "h": 26.4
+            },
+            "inkBox": {
+              "x": 567.5,
+              "y": 460.7,
+              "w": 93.8,
+              "h": 22
+            },
+            "fontSize": 24,
+            "fontWeight": "700",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "unchecked",
+              "reason": "svg beneath text"
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "chart-b_c05c5e~pv~i_048c01",
+            "tag": "div",
+            "bound": null,
+            "text": "680,400",
+            "box": {
+              "x": 148.8,
+              "y": 431.8,
+              "w": 240,
+              "h": 26.4
+            },
+            "textBox": {
+              "x": 221.9,
+              "y": 431.6,
+              "w": 93.8,
+              "h": 26.4
+            },
+            "inkBox": {
+              "x": 221.9,
+              "y": 435.8,
+              "w": 93.8,
+              "h": 22
+            },
+            "fontSize": 24,
+            "fontWeight": "800",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "unchecked",
+              "reason": "svg beneath text"
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "div#49",
+            "tag": "div",
+            "bound": null,
+            "text": "רבעון 4, 2025",
+            "box": {
+              "x": 1478.4,
+              "y": 820.2,
+              "w": 345.6,
+              "h": 28.8
+            },
+            "textBox": {
+              "x": 1580.5,
+              "y": 819.8,
+              "w": 141.5,
+              "h": 28.8
+            },
+            "inkBox": {
+              "x": 1580.5,
+              "y": 825.2,
+              "w": 141.5,
+              "h": 23
+            },
+            "fontSize": 24,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 14.18,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "div#52",
+            "tag": "div",
+            "bound": null,
+            "text": "רבעון 1, 2026",
+            "box": {
+              "x": 1132.8,
+              "y": 820.2,
+              "w": 345.6,
+              "h": 28.8
+            },
+            "textBox": {
+              "x": 1234.8,
+              "y": 819.8,
+              "w": 141.5,
+              "h": 28.8
+            },
+            "inkBox": {
+              "x": 1234.8,
+              "y": 825.2,
+              "w": 141.5,
+              "h": 23
+            },
+            "fontSize": 24,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 14.18,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "div#55",
+            "tag": "div",
+            "bound": null,
+            "text": "רבעון 2, 2026",
+            "box": {
+              "x": 787.2,
+              "y": 820.2,
+              "w": 345.6,
+              "h": 28.8
+            },
+            "textBox": {
+              "x": 889.3,
+              "y": 819.8,
+              "w": 141.5,
+              "h": 28.8
+            },
+            "inkBox": {
+              "x": 889.3,
+              "y": 825.2,
+              "w": 141.5,
+              "h": 23
+            },
+            "fontSize": 24,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 14.18,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "div#58",
+            "tag": "div",
+            "bound": null,
+            "text": "רבעון 3, 2026",
+            "box": {
+              "x": 441.6,
+              "y": 820.2,
+              "w": 345.6,
+              "h": 28.8
+            },
+            "textBox": {
+              "x": 543.6,
+              "y": 819.8,
+              "w": 141.5,
+              "h": 28.8
+            },
+            "inkBox": {
+              "x": 543.6,
+              "y": 825.2,
+              "w": 141.5,
+              "h": 23
+            },
+            "fontSize": 24,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 14.18,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "div#61",
+            "tag": "div",
+            "bound": null,
+            "text": "רבעון 4, 2026",
+            "box": {
+              "x": 96,
+              "y": 820.2,
+              "w": 345.6,
+              "h": 28.8
+            },
+            "textBox": {
+              "x": 198,
+              "y": 819.8,
+              "w": 141.5,
+              "h": 28.8
+            },
+            "inkBox": {
+              "x": 198,
+              "y": 825.2,
+              "w": 141.5,
+              "h": 23
+            },
+            "fontSize": 24,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 14.18,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "span#66",
+            "tag": "span",
+            "bound": null,
+            "text": "רבעון 4, 2025",
+            "box": {
+              "x": 1562.8,
+              "y": 821,
+              "w": 176.9,
+              "h": 34.5
+            },
+            "textBox": {
+              "x": 1562.8,
+              "y": 820.3,
+              "w": 176.9,
+              "h": 34.5
+            },
+            "inkBox": {
+              "x": 1562.8,
+              "y": 827,
+              "w": 176.9,
+              "h": 28
+            },
+            "fontSize": 30,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 14.18,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "span#70",
+            "tag": "span",
+            "bound": null,
+            "text": "רבעון 1, 2026",
+            "box": {
+              "x": 1217.2,
+              "y": 821,
+              "w": 176.9,
+              "h": 34.5
+            },
+            "textBox": {
+              "x": 1217.2,
+              "y": 820.3,
+              "w": 176.9,
+              "h": 34.5
+            },
+            "inkBox": {
+              "x": 1217.2,
+              "y": 827,
+              "w": 176.9,
+              "h": 28
+            },
+            "fontSize": 30,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 14.18,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "span#74",
+            "tag": "span",
+            "bound": null,
+            "text": "רבעון 2, 2026",
+            "box": {
+              "x": 871.6,
+              "y": 821,
+              "w": 176.9,
+              "h": 34.5
+            },
+            "textBox": {
+              "x": 871.6,
+              "y": 820.3,
+              "w": 176.9,
+              "h": 34.5
+            },
+            "inkBox": {
+              "x": 871.6,
+              "y": 827,
+              "w": 176.9,
+              "h": 28
+            },
+            "fontSize": 30,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 14.18,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "span#78",
+            "tag": "span",
+            "bound": null,
+            "text": "רבעון 3, 2026",
+            "box": {
+              "x": 526,
+              "y": 821,
+              "w": 176.9,
+              "h": 34.5
+            },
+            "textBox": {
+              "x": 526,
+              "y": 820.3,
+              "w": 176.9,
+              "h": 34.5
+            },
+            "inkBox": {
+              "x": 526,
+              "y": 827,
+              "w": 176.9,
+              "h": 28
+            },
+            "fontSize": 30,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 14.18,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "span#82",
+            "tag": "span",
+            "bound": null,
+            "text": "רבעון 4, 2026",
+            "box": {
+              "x": 180.4,
+              "y": 821,
+              "w": 176.9,
+              "h": 34.5
+            },
+            "textBox": {
+              "x": 180.4,
+              "y": 820.3,
+              "w": 176.9,
+              "h": 34.5
+            },
+            "inkBox": {
+              "x": 180.4,
+              "y": 827,
+              "w": 176.9,
+              "h": 28
+            },
+            "fontSize": 30,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 14.18,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "p#85",
+            "tag": "p",
+            "bound": null,
+            "text": "מקור: טבלת מדדי החברה, נתוני דוגמה",
+            "box": {
+              "x": 1454.4,
+              "y": 969.3,
+              "w": 369.6,
+              "h": 30.7
+            },
+            "textBox": {
+              "x": 1454.4,
+              "y": 968.9,
+              "w": 369.6,
+              "h": 30.7
+            },
+            "inkBox": {
+              "x": 1454.4,
+              "y": 975.3,
+              "w": 369.6,
+              "h": 23
+            },
+            "fontSize": 24,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 6.09,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          }
+        ],
+        "overlaps": [
+          {
+            "a": "div#49",
+            "b": "span#66",
+            "area": 12001
+          },
+          {
+            "a": "div#52",
+            "b": "span#70",
+            "area": 12001
+          },
+          {
+            "a": "div#55",
+            "b": "span#74",
+            "area": 12001
+          },
+          {
+            "a": "div#58",
+            "b": "span#78",
+            "area": 12001
+          },
+          {
+            "a": "div#61",
+            "b": "span#82",
+            "area": 12001
+          }
+        ],
+        "bleed": []
+      },
+      {
+        "id": "sl_a6afd6",
+        "texts": [
+          {
+            "id": "h1#0",
+            "tag": "h1",
+            "bound": null,
+            "text": "בנתוני הדוגמה, המנוי מחזיר את עלות גיוס הלקוח בתוך פחות משנה",
+            "box": {
+              "x": 534,
+              "y": 80,
+              "w": 1290,
+              "h": 120.6
+            },
+            "textBox": {
+              "x": 1105.4,
+              "y": 79.8,
+              "w": 718.6,
+              "h": 120.6
+            },
+            "inkBox": {
+              "x": 1105.4,
+              "y": 87,
+              "w": 718.6,
+              "h": 109.3
+            },
+            "fontSize": 52,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 14.18,
+              "need": 3
+            },
+            "font": {
+              "family": "Suez One",
+              "loaded": true,
+              "faces": 2
+            }
+          },
+          {
+            "id": "span#5",
+            "tag": "span",
+            "bound": null,
+            "text": "9.2",
+            "box": {
+              "x": 485.8,
+              "y": 226,
+              "w": 209.7,
+              "h": 206
+            },
+            "textBox": {
+              "x": 485.8,
+              "y": 243.7,
+              "w": 209.7,
+              "h": 170.6
+            },
+            "inkBox": {
+              "x": 485.8,
+              "y": 295,
+              "w": 209.7,
+              "h": 112
+            },
+            "fontSize": 158,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 14.18,
+              "need": 3
+            },
+            "font": {
+              "family": "Suez One",
+              "loaded": true,
+              "faces": 2
+            }
+          },
+          {
+            "id": "span#8",
+            "tag": "span",
+            "bound": null,
+            "text": "חודשים",
+            "box": {
+              "x": 290.7,
+              "y": 418.6,
+              "w": 600,
+              "h": 39.6
+            },
+            "textBox": {
+              "x": 535.3,
+              "y": 418.3,
+              "w": 110.7,
+              "h": 39.6
+            },
+            "inkBox": {
+              "x": 535.3,
+              "y": 429.6,
+              "w": 110.7,
+              "h": 23
+            },
+            "fontSize": 36,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 14.18,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "p#10",
+            "tag": "p",
+            "bound": null,
+            "text": "תקופת החזר עלות גיוס לקוח",
+            "box": {
+              "x": 290.7,
+              "y": 470.2,
+              "w": 600,
+              "h": 47.6
+            },
+            "textBox": {
+              "x": 366.1,
+              "y": 469.9,
+              "w": 449.1,
+              "h": 47.6
+            },
+            "inkBox": {
+              "x": 366.1,
+              "y": 479.2,
+              "w": 449.1,
+              "h": 37
+            },
+            "fontSize": 39,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 14.18,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "span#13",
+            "tag": "span",
+            "bound": null,
+            "text": "0",
+            "box": {
+              "x": 1702.8,
+              "y": 629,
+              "w": 14.4,
+              "h": 32.6
+            },
+            "textBox": {
+              "x": 1702.8,
+              "y": 628.7,
+              "w": 14.4,
+              "h": 32.6
+            },
+            "inkBox": {
+              "x": 1702.8,
+              "y": 636,
+              "w": 14.4,
+              "h": 19
+            },
+            "fontSize": 24,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 6.09,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "span#16",
+            "tag": "span",
+            "bound": null,
+            "text": "12 חודשים",
+            "box": {
+              "x": 195.9,
+              "y": 629,
+              "w": 108.3,
+              "h": 32.6
+            },
+            "textBox": {
+              "x": 195.9,
+              "y": 628.7,
+              "w": 108.3,
+              "h": 32.6
+            },
+            "inkBox": {
+              "x": 195.9,
+              "y": 636,
+              "w": 108.3,
+              "h": 19
+            },
+            "fontSize": 24,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 6.09,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "p#20",
+            "tag": "p",
+            "bound": null,
+            "text": "נכון לרבעון הרביעי של 2026",
+            "box": {
+              "x": 960,
+              "y": 736,
+              "w": 750,
+              "h": 41.6
+            },
+            "textBox": {
+              "x": 1347.7,
+              "y": 735.2,
+              "w": 362.3,
+              "h": 41.6
+            },
+            "inkBox": {
+              "x": 1347.7,
+              "y": 744,
+              "w": 362.3,
+              "h": 31
+            },
+            "fontSize": 32,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 6.09,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "p#23",
+            "tag": "p",
+            "bound": null,
+            "text": "מקור: מדדי היחידה של החברה, נתוני דוגמה",
+            "box": {
+              "x": 960,
+              "y": 794.6,
+              "w": 750,
+              "h": 30.7
+            },
+            "textBox": {
+              "x": 1291.3,
+              "y": 794.2,
+              "w": 418.7,
+              "h": 30.7
+            },
+            "inkBox": {
+              "x": 1291.3,
+              "y": 800.6,
+              "w": 418.7,
+              "h": 23
+            },
+            "fontSize": 24,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 6.09,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          }
+        ],
+        "overlaps": [],
+        "bleed": []
+      },
+      {
+        "id": "sl_0c0302",
+        "texts": [
+          {
+            "id": "h1#0",
+            "tag": "h1",
+            "bound": null,
+            "text": "הרחבת המכירות מתמקדת בחברות בינוניות בצפון אמריקה.",
+            "box": {
+              "x": 623.2,
+              "y": 80,
+              "w": 1200.8,
+              "h": 60.3
+            },
+            "textBox": {
+              "x": 623.2,
+              "y": 79.8,
+              "w": 1200.8,
+              "h": 60.3
+            },
+            "inkBox": {
+              "x": 623.2,
+              "y": 96,
+              "w": 1200.8,
+              "h": 39
+            },
+            "fontSize": 52,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 14.18,
+              "need": 3
+            },
+            "font": {
+              "family": "Suez One",
+              "loaded": true,
+              "faces": 2
+            }
+          },
+          {
+            "id": "p#4",
+            "tag": "p",
+            "bound": null,
+            "text": "6.1 מיליארד דולר",
+            "box": {
+              "x": 987,
+              "y": 303,
+              "w": 790,
+              "h": 67
+            },
+            "textBox": {
+              "x": 1350.8,
+              "y": 302,
+              "w": 426.2,
+              "h": 67
+            },
+            "inkBox": {
+              "x": 1350.8,
+              "y": 309,
+              "w": 426.2,
+              "h": 49
+            },
+            "fontSize": 62,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 14.18,
+              "need": 3
+            },
+            "font": {
+              "family": "Suez One",
+              "loaded": true,
+              "faces": 2
+            }
+          },
+          {
+            "id": "p#7",
+            "tag": "p",
+            "bound": null,
+            "text": "אומדן השוק בר־ההשגה בצפון אמריקה ובאירופה",
+            "box": {
+              "x": 987,
+              "y": 381,
+              "w": 790,
+              "h": 40.3
+            },
+            "textBox": {
+              "x": 1130.9,
+              "y": 380.3,
+              "w": 646.1,
+              "h": 40.3
+            },
+            "inkBox": {
+              "x": 1130.9,
+              "y": 392,
+              "w": 646.1,
+              "h": 28
+            },
+            "fontSize": 33,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 14.18,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "p#9",
+            "tag": "p",
+            "bound": null,
+            "text": "מקור: חומר החברה, אומדן לדוגמה ללא אסמכתה חיצונית",
+            "box": {
+              "x": 987,
+              "y": 434.2,
+              "w": 790,
+              "h": 30.7
+            },
+            "textBox": {
+              "x": 1227,
+              "y": 433.8,
+              "w": 550,
+              "h": 30.7
+            },
+            "inkBox": {
+              "x": 1227,
+              "y": 440.2,
+              "w": 550,
+              "h": 23
+            },
+            "fontSize": 24,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 6.09,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "p#12",
+            "tag": "p",
+            "bound": null,
+            "text": "הרחבת מערך המכירות ובניית ערוצי שותפים בצפון אמריקה.",
+            "box": {
+              "x": 199,
+              "y": 590,
+              "w": 1070,
+              "h": 186
+            },
+            "textBox": {
+              "x": 199,
+              "y": 589.7,
+              "w": 1031,
+              "h": 146.4
+            },
+            "inkBox": {
+              "x": 199,
+              "y": 603,
+              "w": 1031,
+              "h": 93.6
+            },
+            "fontSize": 39,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 14.18,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "span#14",
+            "tag": "span",
+            "bound": null,
+            "text": "בצפון אמריקה.",
+            "box": {
+              "x": 199,
+              "y": 648.6,
+              "w": 1031,
+              "h": 127.4
+            },
+            "textBox": {
+              "x": 522.9,
+              "y": 647.9,
+              "w": 707.1,
+              "h": 127.4
+            },
+            "inkBox": {
+              "x": 522.9,
+              "y": 680.6,
+              "w": 707.1,
+              "h": 88
+            },
+            "fontSize": 118,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 6.13,
+              "need": 3
+            },
+            "font": {
+              "family": "Suez One",
+              "loaded": true,
+              "faces": 2
+            }
+          }
+        ],
+        "overlaps": [],
+        "bleed": []
+      },
+      {
+        "id": "sl_cd5b64",
+        "texts": [
+          {
+            "id": "h1#0",
+            "tag": "h1",
+            "bound": null,
+            "text": "אנחנו מבקשים שתצטרפו לסבב Seed של 2.5 מיליון דולר.",
+            "box": {
+              "x": 784.8,
+              "y": 80,
+              "w": 1039.2,
+              "h": 269.5
+            },
+            "textBox": {
+              "x": 784.8,
+              "y": 79,
+              "w": 1039.2,
+              "h": 211.7
+            },
+            "inkBox": {
+              "x": 784.8,
+              "y": 87,
+              "w": 1039.2,
+              "h": 144
+            },
+            "fontSize": 56,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 14.18,
+              "need": 3
+            },
+            "font": {
+              "family": "Suez One",
+              "loaded": true,
+              "faces": 2
+            }
+          },
+          {
+            "id": "span#3",
+            "tag": "span",
+            "bound": null,
+            "text": "2.5 מיליון דולר.",
+            "box": {
+              "x": 784.8,
+              "y": 167,
+              "w": 1039.2,
+              "h": 182.5
+            },
+            "textBox": {
+              "x": 784.8,
+              "y": 166.2,
+              "w": 1039.2,
+              "h": 182.5
+            },
+            "inkBox": {
+              "x": 784.8,
+              "y": 186,
+              "w": 1039.2,
+              "h": 155
+            },
+            "fontSize": 169,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 6.13,
+              "need": 3
+            },
+            "font": {
+              "family": "Suez One",
+              "loaded": true,
+              "faces": 2
+            }
+          },
+          {
+            "id": "p#7",
+            "tag": "p",
+            "bound": null,
+            "text": "הכסף מיועד להרחבת המכירות בצפון אמריקה, לפיתוח סוכני תיקון ו",
+            "box": {
+              "x": 1144,
+              "y": 536,
+              "w": 680,
+              "h": 169
+            },
+            "textBox": {
+              "x": 1185.8,
+              "y": 535.8,
+              "w": 638.2,
+              "h": 169
+            },
+            "inkBox": {
+              "x": 1185.8,
+              "y": 548,
+              "w": 638.2,
+              "h": 153.7
+            },
+            "fontSize": 43,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 14.18,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "p#9",
+            "tag": "p",
+            "bound": null,
+            "text": "הסבב מיועד לממן 18 חודשי פעילות",
+            "box": {
+              "x": 1144,
+              "y": 729,
+              "w": 680,
+              "h": 41.6
+            },
+            "textBox": {
+              "x": 1364.9,
+              "y": 728.2,
+              "w": 459.1,
+              "h": 41.6
+            },
+            "inkBox": {
+              "x": 1364.9,
+              "y": 737,
+              "w": 459.1,
+              "h": 31
+            },
+            "fontSize": 32,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 6.09,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "p#14",
+            "tag": "p",
+            "bound": null,
+            "text": "2.1 מיליון דולר ARR",
+            "box": {
+              "x": 96,
+              "y": 536,
+              "w": 674,
+              "h": 73.4
+            },
+            "textBox": {
+              "x": 223.5,
+              "y": 535.8,
+              "w": 546.5,
+              "h": 73.4
+            },
+            "inkBox": {
+              "x": 223.5,
+              "y": 543,
+              "w": 546.5,
+              "h": 63
+            },
+            "fontSize": 68,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 14.18,
+              "need": 3
+            },
+            "font": {
+              "family": "Suez One",
+              "loaded": true,
+              "faces": 2
+            }
+          },
+          {
+            "id": "p#18",
+            "tag": "p",
+            "bound": null,
+            "text": "יעד לסוף 2027 לקראת סבב A",
+            "box": {
+              "x": 96,
+              "y": 622.4,
+              "w": 674,
+              "h": 43.9
+            },
+            "textBox": {
+              "x": 329.2,
+              "y": 622,
+              "w": 440.8,
+              "h": 43.9
+            },
+            "inkBox": {
+              "x": 329.2,
+              "y": 630.4,
+              "w": 440.8,
+              "h": 35
+            },
+            "fontSize": 36,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 14.18,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "p#22",
+            "tag": "p",
+            "bound": null,
+            "text": "מקור: חומר החברה, סכום גיוס ותחזית לדוגמה",
+            "box": {
+              "x": 96,
+              "y": 669.3,
+              "w": 674,
+              "h": 38.4
+            },
+            "textBox": {
+              "x": 204.7,
+              "y": 668.6,
+              "w": 565.3,
+              "h": 38.4
+            },
+            "inkBox": {
+              "x": 204.7,
+              "y": 676.3,
+              "w": 565.3,
+              "h": 29
+            },
+            "fontSize": 30,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 14.18,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "strong#24",
+            "tag": "strong",
+            "bound": null,
+            "text": "תחזית לדוגמה",
+            "box": {
+              "x": 204.7,
+              "y": 668.3,
+              "w": 182.8,
+              "h": 39
+            },
+            "textBox": {
+              "x": 204.7,
+              "y": 668.6,
+              "w": 182.8,
+              "h": 38.4
+            },
+            "inkBox": {
+              "x": 204.7,
+              "y": 676.3,
+              "w": 182.8,
+              "h": 24
+            },
+            "fontSize": 30,
+            "fontWeight": "700",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 14.18,
+              "need": 4.5
+            },
+            "font": {
+              "family": "IBM Plex Sans Hebrew",
+              "loaded": true,
+              "faces": 14
+            }
+          }
+        ],
+        "overlaps": [],
+        "bleed": []
+      }
+    ],
+    "fonts": [
+      {
+        "family": "IBM Plex Sans Hebrew",
+        "weight": "400",
+        "status": "loaded"
+      },
+      {
+        "family": "IBM Plex Sans Hebrew",
+        "weight": "400",
+        "status": "loaded"
+      },
+      {
+        "family": "IBM Plex Sans Hebrew",
+        "weight": "700",
+        "status": "loaded"
+      },
+      {
+        "family": "IBM Plex Sans Hebrew",
+        "weight": "700",
+        "status": "loaded"
+      },
+      {
+        "family": "Suez One",
+        "weight": "400",
+        "status": "loaded"
+      },
+      {
+        "family": "Suez One",
+        "weight": "400",
+        "status": "loaded"
+      }
+    ]
+  }
+}

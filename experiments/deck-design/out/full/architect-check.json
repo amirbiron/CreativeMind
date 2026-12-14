@@ -1,0 +1,186 @@
+[
+  {
+    "deck": "investor",
+    "slides": 8,
+    "blockTypes": [
+      "stat",
+      "process",
+      "data",
+      "statement"
+    ],
+    "energies": [
+      "normal",
+      "normal",
+      "normal",
+      "quiet",
+      "peak",
+      "quiet",
+      "normal",
+      "peak"
+    ],
+    "peaks": 2,
+    "titles": [
+      {
+        "title": "FlowPulse AI כבר מוכרת תיקון אוטונומי לארגונים, וכעת מבקשת להרחיב את המכירות.",
+        "words": 12
+      },
+      {
+        "title": "כשהמערכות לא מסונכרנות, צוותי התפעול משלימים את העבודה ידנית.",
+        "words": 9
+      },
+      {
+        "title": "FlowPulse AI מזהה כשלים ומתקנת אותם במקום להסתפק בהתראה.",
+        "words": 9
+      },
+      {
+        "title": "בנתוני הפיילוט לדוגמה, תקלות הסנכרון פחתו בתוך חודש.",
+        "words": 8
+      },
+      {
+        "title": "ההכנסה השנתית החוזרת גדלה בכל רבעון ב־2026 בנתוני הדוגמה.",
+        "words": 9
+      },
+      {
+        "title": "בנתוני הדוגמה, המנוי מחזיר את עלות גיוס הלקוח בתוך פחות משנה.",
+        "words": 11
+      },
+      {
+        "title": "הרחבת המכירות מתמקדת בחברות בינוניות בצפון אמריקה.",
+        "words": 7
+      },
+      {
+        "title": "אנחנו מבקשים שתצטרפו לסבב Seed של 2.5 מיליון דולר.",
+        "words": 9
+      }
+    ],
+    "numbersNotInSource": [],
+    "quotes": [],
+    "placeholders": 0,
+    "sampleUnmarked": []
+  },
+  {
+    "deck": "cafe",
+    "slides": 8,
+    "blockTypes": [
+      "statement",
+      "quote",
+      "comparison",
+      "points"
+    ],
+    "energies": [
+      "quiet",
+      "normal",
+      "normal",
+      "normal",
+      "peak",
+      "quiet",
+      "normal",
+      "normal"
+    ],
+    "peaks": 1,
+    "titles": [
+      {
+        "title": "קל לשתות את הקפה של הבוקר בלי לעצור לרגע",
+        "words": 9
+      },
+      {
+        "title": "Verdant נולדה כדי שיהיה איפה לעצור",
+        "words": 6
+      },
+      {
+        "title": "הטעם מתחיל בקלייה מקומית מדי שבוע",
+        "words": 6
+      },
+      {
+        "title": "יש טעם שאפשר לחזור אליו וטעמים שאפשר לגלות",
+        "words": 8
+      },
+      {
+        "title": "הקפה הוא הסיבה להיכנס, והאירוח הוא הסיבה להישאר",
+        "words": 8
+      },
+      {
+        "title": "אפשר לקחת את הרגע הזה גם הביתה",
+        "words": 7
+      },
+      {
+        "title": "עם שותפים מקומיים, הקפה יכול להפוך למפגש",
+        "words": 7
+      },
+      {
+        "title": "בפתיחה הרכה נטעם קפה ונכיר",
+        "words": 5
+      }
+    ],
+    "numbersNotInSource": [],
+    "quotes": [
+      {
+        "slide": 2,
+        "inSource": true,
+        "text": "קלייה מדויקת, חומרי גלם כנים ואירוח שמרגיש כמו בית"
+      }
+    ],
+    "placeholders": 0,
+    "sampleUnmarked": null
+  },
+  {
+    "deck": "training",
+    "slides": 8,
+    "blockTypes": [
+      "statement",
+      "process",
+      "comparison",
+      "points",
+      "stat"
+    ],
+    "energies": [
+      "quiet",
+      "normal",
+      "normal",
+      "normal",
+      "peak",
+      "quiet",
+      "normal",
+      "peak"
+    ],
+    "peaks": 2,
+    "titles": [
+      {
+        "title": "כשנוהל לא ברור, מבקשים הבהרה בכתב לפני שפועלים.",
+        "words": 8
+      },
+      {
+        "title": "בקליטה מתחילים באבטחת החשבונות ומשלימים את הלומדות עד סוף השבוע השני.",
+        "words": 11
+      },
+      {
+        "title": "בדחוף פונים ישירות; החלטות מתעדים גם אם התקבלו בעל פה.",
+        "words": 10
+      },
+      {
+        "title": "מידע רגיש נשאר בסביבה מאושרת, ועל דיוג מדווחים מיד.",
+        "words": 9
+      },
+      {
+        "title": "כל פנייה מתחילה בכרטיס, ורמת הדחיפות קובעת את זמן התגובה.",
+        "words": 10
+      },
+      {
+        "title": "בודקים תוצר לפני פרסום ומשאירים למי שממשיך מידע שאפשר לעבוד איתו.",
+        "words": 11
+      },
+      {
+        "title": "מתכננים חופשה מראש, מודיעים על מחלה בבוקר ומטלפנים מיד בחירום.",
+        "words": 10
+      },
+      {
+        "title": "מתרגלים את הפעולות שנצטרך לבצע בזמן אמת.",
+        "words": 7
+      }
+    ],
+    "numbersNotInSource": [],
+    "quotes": [],
+    "placeholders": 0,
+    "sampleUnmarked": null
+  }
+]

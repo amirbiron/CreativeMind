@@ -1,0 +1,146 @@
+{
+  "deck": {
+    "score": 3,
+    "sameness_he": "הכותרות הימניות, הרקע הבהיר והחלודה שומרים על אחידות, אבל פס החיבור לא תמיד ממלא אותו תפקיד: בשקף המוצר הוא מסמן מעבר, ובכמה משקפי הראיות הוא מנותק מהנתון ונראה כמו קישוט.",
+    "rhythm_he": "השקפים השקטים מפרידים בין רגעי השיא, אבל בשקף ההכנסות העמודות מכבידות על רגע שאמור להיקרא כמגמה רציפה. בסיום סכום הגיוס מושך את העין מיד, אך מסלול הקריאה נקטע בין השימוש בכסף ליעד.",
+    "weakest": [
+      {
+        "slide_id": "sl_765e66",
+        "why_he": "תרשים העמודות מחליף את הקו הרציף שנדרש בבריף, וערכי הרבעונים מיושרים בשורה אחת במקום להיות צמודים לגובה הנתונים שהם מתארים."
+      },
+      {
+        "slide_id": "sl_cd5b64",
+        "why_he": "סכום הגיוס ברור, אבל המרחק בין גוש השימוש בכסף לבין יעד ה־ARR מחליש את הקשר ביניהם, וסימון התחזית נטמע בשורת המקור."
+      }
+    ]
+  },
+  "slides": [
+    {
+      "slide_id": "sl_94731b",
+      "score": 4,
+      "pass": true,
+      "issues": [
+        {
+          "type": "alignment",
+          "severity": "minor",
+          "observation_he": "המדרגה בפס נופלת באמצע הרווח שבין 42 להגדרה, ולכן הפס נראה כמו קו תחתון ולא כמו המשך של הנתון.",
+          "fix_en": "Align the splice with the optical left edge of 42 and bring the rail closer to the metric group without crowding the numeral or its qualifier."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_77c052",
+      "score": 4,
+      "pass": true,
+      "issues": [
+        {
+          "type": "hierarchy",
+          "severity": "minor",
+          "observation_he": "שורת המקור יושבת בין ה־41% לפס המדידה, ולכן העין פוגשת את המקור לפני שהיא מחברת את האחוז למקטע הצבוע.",
+          "fix_en": "Bring the meter directly under the percentage and its definition. Keep the existing estimate and source line attached to that group, below the meter and inside the band."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_ee32ae",
+      "score": 4,
+      "pass": true,
+      "issues": [
+        {
+          "type": "hierarchy",
+          "severity": "minor",
+          "observation_he": "ראש החץ נמצא הרחק משמאל לגוש התיקון והמדידה, כך שהקו ממשיך להוביל את העין אחרי שכבר הגיעה לשלב האחרון.",
+          "fix_en": "Shorten the leftward run so the arrow terminates just beyond the repair-and-measurement block, while preserving more space for that stage than for detection."
+        },
+        {
+          "type": "fit",
+          "severity": "minor",
+          "observation_he": "בשני תיאורי שלבים נשארת מילה אחת בשורה האחרונה: ״בלבד״ ו״ההשפעה״.",
+          "fix_en": "Adjust the two caption widths or line breaks so neither ends with a one-word line. Keep the body size and right alignment."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_a65b05",
+      "score": 5,
+      "pass": true,
+      "issues": []
+    },
+    {
+      "slide_id": "sl_765e66",
+      "score": 1,
+      "pass": false,
+      "issues": [
+        {
+          "type": "chart",
+          "severity": "blocker",
+          "observation_he": "כשל הרינדור מופיע בתצלום: חמש עמודות מחליפות את קו ה־ARR הרציף שנדרש בבריף. גם הערכים מופיעים בגובה אחיד, בלי חיבור ברור לגובה הנתון.",
+          "fix_en": "Replace the fallback columns with a source-data vector line chart. Plot all five quarterly points on a clearly labeled chronological axis, retain all five values beside their points, and emphasize the start and end with direct labels. Keep the stepped rail outside the plot."
+        },
+        {
+          "type": "fit",
+          "severity": "minor",
+          "observation_he": "במשפט שמתחת לכותרת, ״שנה.״ נשארת לבדה בשורה וצמודה לפס.",
+          "fix_en": "Widen the supporting text block into the spare center space or rebalance its line breaks so the final phrase stays together. Maintain clearance above the rail."
+        },
+        {
+          "type": "rtl",
+          "severity": "minor",
+          "observation_he": "בתוויות הציר, מספר הרבעון והשנה נראים כרצף ספרות ופסיק לצד המילה ״רבעון״. גם פורמט הסכומים בתרשים אינו תואם לסכום המוצג בהגדלה.",
+          "fix_en": "Set each quarter label as an isolated bidirectional unit, isolate the currency values as LTR runs, and use consistent thousands separators. Verify the labels in the rendered slide."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_a6afd6",
+      "score": 3,
+      "pass": false,
+      "issues": [
+        {
+          "type": "hierarchy",
+          "severity": "major",
+          "observation_he": "סימון ההחזר נמצא במקום הנכון על הסרגל, אבל הוא מיושר לקצה גוש הטקסט ולא ל־9.2, שנמצא הרבה ימינה ממנו. החיבור בין המספר לנקודה אינו מיידי.",
+          "fix_en": "Keep the tick at its true position on the 0–12 scale. Reframe the existing 9.2-month callout so it anchors to the tick with a short leader outside the scale, and set the unit below display size so the value reads first."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_0c0302",
+      "score": 4,
+      "pass": true,
+      "issues": [
+        {
+          "type": "generic",
+          "severity": "minor",
+          "observation_he": "המסגרת רחבה בהרבה משני הגושים שבתוכה, והצד השמאלי הריק גורם לה להיראות כמו מסגרת לטקסט במקום כמו סימון של היקף השוק.",
+          "fix_en": "Bring the left edge of the scope outline in by one grid column. Keep the combined-market estimate and the rust-marked North America focus inside the same outline, without dividing it into areas that could imply market shares."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_cd5b64",
+      "score": 2,
+      "pass": false,
+      "issues": [
+        {
+          "type": "hierarchy",
+          "severity": "major",
+          "observation_he": "אחרי סכום הגיוס, גוש השימוש בכסף והיעד משמאל נקראים כשני אזורים נפרדים. הרווח ביניהם והקו האנכי ליד היעד לא מכוונים את העין מאחד לשני.",
+          "fix_en": "Give the workstreams and milestone a shared horizontal alignment and narrow the gap between them. Align the rail's splice with the milestone block's entry edge, keeping the rail clear of the amount and forecast label."
+        },
+        {
+          "type": "readability",
+          "severity": "major",
+          "observation_he": "המילים ״תחזית לדוגמה״ נטמעות בשורת המקור, ולכן במבט מהיר הן לא נקראות כתווית הצמודה ל־2.1 מיליון דולר.",
+          "fix_en": "Keep the source wording intact, but give the existing forecast qualifier distinct typographic emphasis within the milestone block. Keep it close to the ARR amount and use at least the deck's 24 px caption size."
+        },
+        {
+          "type": "fit",
+          "severity": "minor",
+          "observation_he": "בגוש השימוש בכסף, ״צפון אמריקה״ מתפצל בין שתי שורות, ו״האבטחה.״ נשארת לבדה בשורה השלישית.",
+          "fix_en": "Adjust the text measure and soft line breaks to keep North America together and avoid the one-word last line, without reducing type size or changing the wording."
+        }
+      ]
+    }
+  ]
+}

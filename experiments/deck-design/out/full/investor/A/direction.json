@@ -1,0 +1,123 @@
+{
+  "name_he": "פס החזרה לשגרה",
+  "concept_he": "פס שנקטע ומתחבר מחדש הופך את מה ש־FlowPulse AI מוכרת — חזרה לפעילות — לשפה הגרפית של המצגת.",
+  "rationale_he": "במקום להציג אוטומציה כמסך בקרה, המצגת מראה מה חזר לעבוד ומה נמדד אחר כך. הפס מחבר בין הדגמת המוצר לראיות העסקיות בלי להתחרות במספרים. למשקיעים קל להבחין בין אומדן, תוצאת פיילוט ותחזית: כל אחד מקבל תווית צמודה לנתון, לא הערת שוליים.",
+  "alternatives": [
+    {
+      "name_he": "יומן חריגות",
+      "concept_he": "רישום תפעולי שבו כל דיווח נפתח בחריגה ונסגר בתוצאה שאפשר לבדוק."
+    },
+    {
+      "name_he": "סרגל ההתחייבות",
+      "concept_he": "סדרת סרגלי מדידה שמציבה את זמן הצוות, תקופת ההחזר ויעד הצמיחה מול נקודות ייחוס ברורות."
+    }
+  ],
+  "mood": [
+    "measured",
+    "tactile",
+    "assured"
+  ],
+  "references": [
+    "Industrial inspection marks",
+    "Financial editorial typography"
+  ],
+  "palette": {
+    "background": "#F4F0E6",
+    "surface": "#E8E3D7",
+    "text": "#182321",
+    "text_muted": "#4F5D56",
+    "accent": "#9C3827"
+  },
+  "type": {
+    "display_font": "Suez One",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": 144,
+      "title": 52,
+      "body": 34,
+      "caption": 24
+    },
+    "weights": {
+      "display": 400,
+      "title": 400,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.08,
+      "body": 1.36
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": "96px horizontal / 80px vertical",
+    "gutter": 24
+  },
+  "motif": {
+    "description_he": "שני קטעים אופקיים נפגשים בחיבור מדורג אחד, כמו תפר תיקון. הקטע הראשון מעוגן לימין והקטע שממשיך ממנו מושך את העין פנימה.",
+    "usage": "On quiet slides, use a short monochrome splice beside the evidence. In the product sequence, let the splice sit at the transition from failure to restored operation. At peaks, extend the rail across the composition and reserve rust for one focal mark. Keep the splice outside chart paths, quantitative scales, and status labels so it never implies missing data or an achieved forecast."
+  },
+  "imagery": {
+    "style_he": "בלי תצלומים ובלי אילוסטרציות. השפה החזותית נשענת על טיפוגרפיה, קווים אטומים וסימוני מדידה. התרשימים נבנים כווקטור מנתוני המקור, לא באמצעות מחולל תמונות.",
+    "prompt_prefix_en": "If non-data motif studies are needed: flat vector industrial inspection mark, warm ivory ground, charcoal horizontal rule with a single stepped splice, crisp edges, generous negative space, no lettering or numerals.",
+    "avoid": [
+      "Photography",
+      "AI-brain imagery",
+      "Dashboard mockups",
+      "Generated charts",
+      "Glows and gradients",
+      "Decorative textures"
+    ]
+  },
+  "signature_move_he": "נקודת החיבור בפס מיושרת לקצה גוש הראיה, כך שהמספר נראה כמו המשך הקו. בשקפי השיא הפס חוצה את השטח הריק עד לראיה, אבל נעצר לפני התרשים או היעד ואינו נכנס לתוכם.",
+  "composition_range": [
+    {
+      "idea": "An oversized, right-aligned metric with a short definition and an adjacent evidence label. Give the value room to expand across columns; keep the qualifier separate from the display line.",
+      "use_for": "Opening traction and quiet pilot proof; distinguish an active-customer snapshot from a 30-day pilot outcome."
+    },
+    {
+      "idea": "A single measured band with one marked span or point and an explicit reference label. Use for both a share of team time and a point within a 12-month term, keeping those two readings visually distinct.",
+      "use_for": "Operational tension and quiet payback evidence."
+    },
+    {
+      "idea": "A right-to-left causal trace with uneven spacing and one stepped splice. Give the restored workflow more space than the detection step.",
+      "use_for": "The product turn, following one billing workflow from mapping to verified recovery."
+    },
+    {
+      "idea": "One uninterrupted ARR line across the wide field, with a clearly labeled chronological axis, all five quarterly points, and direct start and end labels. Keep the title and reading entry at top right; isolate currency and quarter strings for stable bidirectional rendering.",
+      "use_for": "The revenue peak, from Q4 2025 to Q4 2026, visibly labeled as sample data."
+    },
+    {
+      "idea": "An asymmetric scope diagram: one outlined market estimate spans both regions, while a local mark singles out North America within that scope. Use no map areas that could imply market size.",
+      "use_for": "Commercial focus within the combined North America and Europe estimate."
+    },
+    {
+      "idea": "An uneven two-anchor composition: the raise dominates at the right-side reading entry; workstreams connect it to a quieter ARR milestone. Keep the sample-forecast label attached to the milestone and the two amounts visually separate.",
+      "use_for": "The investment decision and closing peak."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F4F0E6",
+    "--c-surface": "#E8E3D7",
+    "--c-text": "#182321",
+    "--c-muted": "#4F5D56",
+    "--c-accent": "#9C3827",
+    "--f-display": "Suez One",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "144px",
+    "--s-title": "52px",
+    "--s-body": "34px",
+    "--s-caption": "24px",
+    "--w-display": "400",
+    "--w-title": "400",
+    "--w-body": "400",
+    "--lh-display": "1.08",
+    "--lh-body": "1.36",
+    "--grid-columns": "12",
+    "--grid-margin-inline": "96px",
+    "--grid-margin-block": "80px",
+    "--grid-gutter": "24px",
+    "--motif-stroke": "3px",
+    "--motif-step": "12px"
+  }
+}

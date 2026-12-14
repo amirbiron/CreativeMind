@@ -1,0 +1,6 @@
+[llm] visual-critic/investor/critique-v0 a1: 26810ms, in 26104 out 2230 (reasoning 218), $0.0876 ok
+[llm] slide-designer/investor/fix-1 a1: 46869ms, in 9796 out 4094 (reasoning 1190), $0.0615 ok
+[llm] visual-critic/investor/critique-v1 a1: 19526ms, in 26104 out 1576 (reasoning 179), $0.0810 ok
+[llm] slide-designer/investor/fix-2 a1: 17574ms, in 7910 out 1490 (reasoning 427), $0.0307 ok
+[llm] visual-critic/investor/critique-v2 a1: 22903ms, in 26104 out 1910 (reasoning 148), $0.0844 ok
+[investor] done: final v2

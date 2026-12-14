@@ -1,0 +1,146 @@
+{
+  "deck": {
+    "score": 3.6,
+    "sameness_he": "הרקע, הטיפוגרפיה ונקודת הכניסה מימין עקביים, אבל שקפים 1 ו־2 פותחים באותה תבנית: מספר חלודה גדול מימין וקו מתחתיו. כשהתפר מנותק מהנתון, כמו בשקפים 2 ו־7, הוא נראה כקישוט חוזר ולא כסימן שמכוון את הקריאה.",
+    "rhythm_he": "שקף 4 מוריד את העוצמה לפני שיא ההכנסות, ושקף 8 מחזיר אותה בבקשת הגיוס. בשקף 5 המספר הגדול מסמן את השיא, אבל כיוון הזמן אינו ברור במבט ראשון. בשקף 7 המסגרת הכבדה מאטה את המעבר לסיום.",
+    "weakest": [
+      {
+        "slide_id": "sl_765e66",
+        "why_he": "בשקף השיא נדרש לפענח את סדר תוויות הרבעונים לפני שרואים שהקו עולה לאורך זמן. במבט משמאל לימין הוא נראה כמו ירידה."
+      },
+      {
+        "slide_id": "sl_0c0302",
+        "why_he": "המסגרת נראית כמו גבול של כרטיס תוכן, ולא כמו סימון של שוק משותף שבתוכו צפון אמריקה היא מוקד מסחרי ממוקד."
+      }
+    ]
+  },
+  "slides": [
+    {
+      "slide_id": "sl_94731b",
+      "score": 4,
+      "pass": true,
+      "issues": [
+        {
+          "type": "alignment",
+          "severity": "minor",
+          "observation_he": "המדרגה בפס נופלת ברווח בין המספר להגדרה. לכן הפס נקרא כקו תחתון ולא כהמשך של גוש הנתון.",
+          "fix_en": "Align the step with the optical left edge of 42, keeping the existing separation between the numeral and its definition."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_77c052",
+      "score": 3,
+      "pass": false,
+      "issues": [
+        {
+          "type": "sameness",
+          "severity": "major",
+          "observation_he": "ה־41% יושב באותו מקום שבו הופיע ה־42 בשקף הפתיחה. החלק הצבוע בפס נקרא כהמחשה נפרדת במקום לשנות את אופן הקריאה של המספר.",
+          "fix_en": "Anchor the oversized 41% immediately above the boundary between the filled and unfilled spans. Keep the definition and estimate qualifier adjacent, and retain the top-right title as the RTL entry."
+        },
+        {
+          "type": "direction",
+          "severity": "minor",
+          "observation_he": "התפר הקצר מבודד מתחת לפס המדידה ואינו מיושר לקצה של גוש המידע.",
+          "fix_en": "Align the short monochrome splice with the edge of the metric or its qualifier after recomposition, keeping it clearly outside the measurement band."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_ee32ae",
+      "score": 4,
+      "pass": true,
+      "issues": [
+        {
+          "type": "hierarchy",
+          "severity": "minor",
+          "observation_he": "ראש החץ נמצא הרבה אחרי גוש ״תיקון ומדידה״ ומושך את העין לשטח ריק, כאילו מחכה שם שלב נוסף.",
+          "fix_en": "Bring the arrowhead back to the optical left edge of the repair-and-measurement block so the trace ends at the final stage while preserving the longer post-splice span."
+        },
+        {
+          "type": "fit",
+          "severity": "minor",
+          "observation_he": "המילה ״בלבד״ נשארת לבדה בשורה האחרונה של שלב המיפוי.",
+          "fix_en": "Widen the mapping description box into the space on its left so the existing text wraps into two lines without reducing type size."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_a65b05",
+      "score": 5,
+      "pass": true,
+      "issues": []
+    },
+    {
+      "slide_id": "sl_765e66",
+      "score": 3,
+      "pass": false,
+      "issues": [
+        {
+          "type": "chart",
+          "severity": "major",
+          "observation_he": "הציר מתקדם מימין לשמאל, אבל אין סימון שמבהיר מאיזה קצה להתחיל. הפער הגדול בין הנקודות לציר מקשה לשייך כל ערך לרבעון שלו. חמש החפיפות שסומנו בבדיקה האוטומטית אינן פוגעות בתצוגה: בכל חמש הנקודות יש מרווח גלוי בין הספרות לסמן ולקו.",
+          "fix_en": "Keep the RTL chronology, add a small left-pointing cue just beyond the axis endpoint, and reduce the gap between the plot and the date row. Preserve all five points and keep the stepped motif outside the plot."
+        },
+        {
+          "type": "rtl",
+          "severity": "major",
+          "observation_he": "בתוויות הציר השנה מופיעה מיד אחרי ״רבעון״ בקריאה מימין לשמאל, ומספר הרבעון נדחק מעבר לפסיק. זה מעכב את זיהוי רבעוני ההתחלה והסיום.",
+          "fix_en": "Keep each existing quarter label in an explicit RTL container with the quarter number and year in separate isolated numeric runs. Check the rendered order at all five ticks: Hebrew quarter label, quarter number, comma, year."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_a6afd6",
+      "score": 4,
+      "pass": true,
+      "issues": [
+        {
+          "type": "readability",
+          "severity": "minor",
+          "observation_he": "תוויות הקצה קטנות ביחס לאורך הסרגל. בפרט, קל להחמיץ את ״12 חודשים״, נקודת הייחוס ל־9.2.",
+          "fix_en": "Increase both endpoint labels from caption size toward body size, keeping each centered under its tick and leaving the 9.2 mark at its current proportional position."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_0c0302",
+      "score": 3,
+      "pass": false,
+      "issues": [
+        {
+          "type": "generic",
+          "severity": "major",
+          "observation_he": "המלבן מקיף כמעט את כל גוף השקף, ולכן הוא נקרא כמסגרת של כרטיס. אומדן השוק בפינה והמיקוד בצפון אמריקה במרכז־שמאל נראים כשני גושים נפרדים, במקום כמוקד בתוך היקף משותף.",
+          "fix_en": "Fit the outline to the two content groups rather than the slide margins. Use the existing combined-region estimate and its qualifier as the heading of that boundary, then inset the rust-marked North America group directly beneath it on the RTL grid so the containment is visible without implying relative market sizes."
+        },
+        {
+          "type": "alignment",
+          "severity": "minor",
+          "observation_he": "התפר צף מתחת לאומדן, בלי קשר חזותי לקצה הגוש של צפון אמריקה.",
+          "fix_en": "Align the step with the right edge of the North America focus block after repositioning it, leaving a visible gap from both the rust marker and the outline."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_cd5b64",
+      "score": 4,
+      "pass": true,
+      "issues": [
+        {
+          "type": "fit",
+          "severity": "minor",
+          "observation_he": "״האבטחה״ נותרת לבדה בשורה השלישית, מול גוש היעד הדחוס יותר.",
+          "fix_en": "Rebalance the line breaks in the existing workstream paragraph so 'לחיזוק האבטחה' stays together on the final line, without shrinking the text or encroaching on the connector."
+        },
+        {
+          "type": "hierarchy",
+          "severity": "minor",
+          "observation_he": "הסימון ״תחזית לדוגמה״ מודגש, אבל מופיע רק בסוף שורת המקור, אחרי התאריך. מרחוק קל לקלוט את היעד בלי הסיווג שלו.",
+          "fix_en": "Tighten the vertical spacing of the milestone, date, and existing source line into one lockup. Increase the legibility of the bold forecast qualifier without changing the wording or its order."
+        }
+      ]
+    }
+  ]
+}

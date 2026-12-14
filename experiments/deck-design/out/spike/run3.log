@@ -1,0 +1,22 @@
+[llm] visual-critic/A/critique a1: 16308ms, in 15320 out 1279 (reasoning 186), $0.0511 ok
+[llm] visual-critic/C/critique a1: 17547ms, in 15320 out 1293 (reasoning 150), $0.0145 ok
+[llm] visual-critic/B/critique a1: 21549ms, in 15320 out 1780 (reasoning 0), $0.0193 ok
+[llm] slide-designer/C/fix a1: 23750ms, in 6743 out 2046 (reasoning 653), $0.0329 ok
+[llm] slide-designer/A/fix a1: 35562ms, in 7322 out 3094 (reasoning 855), $0.0454 ok
+[llm] slide-designer/B/fix a1: 88017ms, in 10603 out 7803 (reasoning 1031), $0.1003 ok
+[llm] visual-critic/A/verify a1: 834ms, in null out null (reasoning null), $0.0000 429 429 You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.
+[llm] visual-critic/C/verify a1: 673ms, in null out null (reasoning null), $0.0000 429 429 You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.
+[llm] visual-critic/B/verify a1: 786ms, in null out null (reasoning null), $0.0000 429 429 You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.
+[llm] visual-critic/A/verify a2: 129ms, in null out null (reasoning null), $0.0000 429 429 You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.
+file:///home/user/CreativeMind/experiments/deck-design/src/llm.mjs:113
+  throw new Error(`model call failed twice: ${lastErr}`);
+        ^
+
+Error: model call failed twice: 429 429 You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.
+    at callJson (file:///home/user/CreativeMind/experiments/deck-design/src/llm.mjs:113:9)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async critic (file:///home/user/CreativeMind/experiments/deck-design/scripts/spike.mjs:146:20)
+    at async Promise.all (index 0)
+    at async file:///home/user/CreativeMind/experiments/deck-design/scripts/spike.mjs:246:3
+
+Node.js v22.23.5

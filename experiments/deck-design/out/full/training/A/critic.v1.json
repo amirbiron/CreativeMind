@@ -1,0 +1,134 @@
+{
+  "deck": {
+    "score": 3,
+    "sameness_he": "הטיפוגרפיה, גוון הנייר והשול הימני עקביים, אבל החותמת האדומה חוזרת לעיתים כמסגרת סביב משפט במקום לסמן נקודת פעולה על קו הרישום. בגיליון המגע שקפים 2, 5 ו־7 נקראים כמעט כאותו תרשים, אף שהקו מייצג בכל אחד מהם קשר אחר.",
+    "rhythm_he": "שקף 5 יוצר שיא ברור בזכות קפיצת הגודל של החותמת. המעבר לשקף 6 מוריד את העוצמה, אך גם מטשטש את המוקד. בשקף 8 האלכסון מחזיר תנופה, אבל גורם לשלוש משימות התרגול להיראות כמו שלבים שחייבים לבצע לפי הסדר.",
+    "weakest": [
+      {
+        "slide_id": "sl_c60ba9",
+        "why_he": "מוקד הדיווח נראה כמו משפט מודגש, לא כמו פעולה שאפשר לזהות במבט. הקו הקצר לצדו מסתיים לפני שהוא מחבר אותו לרישום שמימין."
+      },
+      {
+        "slide_id": "sl_a5ea14",
+        "why_he": "החותמת, המסגרת הפתוחה והקווים הפנימיים מושכים את העין לכיוונים שונים. הטקסט על מה שנדרש להמשך נטמע בשורה האחרונה במקום לבלוט בתוך רישום המסירה."
+      }
+    ]
+  },
+  "slides": [
+    {
+      "slide_id": "sl_d570cc",
+      "score": 4,
+      "pass": true,
+      "issues": [
+        {
+          "type": "fit",
+          "severity": "minor",
+          "observation_he": "המילה ״מתועדת״ נשארת לבדה בשורה השלישית ויוצרת סיום קטוע לפסקה.",
+          "fix_en": "Widen the supporting text block to the left while preserving its right edge and type size. Keep the final two words on the same line."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_74825e",
+      "score": 3,
+      "pass": false,
+      "issues": [
+        {
+          "type": "hierarchy",
+          "severity": "major",
+          "observation_he": "החותמת מבליטה את הפעלת 2FA, אבל הסימונים על הקו נותנים לצעדי הקליטה ולסיום הלומדות מעמד דומה. המועד שבכותרת לא מקבל ביטוי חזותי בנקודת הסיום.",
+          "fix_en": "Group the first-day entries more tightly on the right and give the learning milestone a visibly separated terminal tick on the left. Use the same terminal mark beside the existing deadline phrase in the title to link the two without duplicating or changing the copy."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_f0aa14",
+      "score": 4,
+      "pass": true,
+      "issues": [
+        {
+          "type": "direction",
+          "severity": "minor",
+          "observation_he": "הקווים הארוכים משמשים כמפרידי שורות, והחותמת נראית תלויה ביניהם במקום לסמן את נקודת בחירת הערוץ.",
+          "fix_en": "Run a short horizontal rule through the gap between the first-row condition and the stamp, stopping at the stamp edge. Keep the lower entry in the same columns and leave it unaccented."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_c60ba9",
+      "score": 2,
+      "pass": false,
+      "issues": [
+        {
+          "type": "focal",
+          "severity": "major",
+          "observation_he": "המסגרת האדומה מדגישה משפט שלם, ולכן מזהים את ההדגשה לפני שמזהים את פעולת הדיווח. אין הבחנה צורנית בין הפעולה לבין ההסבר.",
+          "fix_en": "Set the existing reporting sentence in a compact, square-corner action stamp. Use bold weight on the existing words that identify the reporting control, without changing the sentence, and align the caution directly beneath the stamp."
+        },
+        {
+          "type": "direction",
+          "severity": "major",
+          "observation_he": "גוש ההנחיות מימין והחותמת משמאל נקראים כשני טורים נפרדים. הקו שמסתיים בחלל שביניהם לא מייצר מסלול ברור אל פעולת הדיווח.",
+          "fix_en": "Keep the information-security guidance in its own right-aligned ledger entry. Give the phishing instruction a separate horizontal action row with a rule that meets the stamp and stops there, so the guidance does not appear to feed into the reporting action."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_474668",
+      "score": 4,
+      "pass": true,
+      "issues": [
+        {
+          "type": "fit",
+          "severity": "minor",
+          "observation_he": "״הפתרון״ נופלת לשורה שלישית לבדה בתווית הסגירה, אף שיש שטח פנוי משמאלה.",
+          "fix_en": "Widen the closing-stage label toward the left margin and rebreak it into two lines, keeping the existing closing tick as its right anchor."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_a5ea14",
+      "score": 2,
+      "pass": false,
+      "issues": [
+        {
+          "type": "focal",
+          "severity": "major",
+          "observation_he": "מסגרת המסירה נותנת את הדגש לכותרת ״לפני העברה לעובד או לצוות״, ואילו השורה על מצב, סיכונים ואנשי קשר מקבלת פחות משקל מהמסגרת שסביבה.",
+          "fix_en": "Keep the handoff heading as a compact monochrome stamp. Make the existing status, risks, and contacts line the strongest body entry in the handoff block, using weight and spacing rather than adding the accent color."
+        },
+        {
+          "type": "alignment",
+          "severity": "major",
+          "observation_he": "קטע הבדיקה, חותמת המסירה ושורות הרישום מתחילים בשלושה צירים ימניים שונים. הקפיצה שמאלה מפרידה בין הבדיקה למסירה במקום לקשור אותן.",
+          "fix_en": "Align the pre-publication entry and the handoff block to one right-hand grid anchor. Use short rules of consistent weight and a shared text inset; replace the long open corner with row rules that end at the content grid."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_8d17dd",
+      "score": 4,
+      "pass": true,
+      "issues": []
+    },
+    {
+      "slide_id": "sl_d5c9ee",
+      "score": 3,
+      "pass": false,
+      "issues": [
+        {
+          "type": "hierarchy",
+          "severity": "major",
+          "observation_he": "המדרוג האלכסוני יוצר מסלול חד מהחותמת אל שתי השורות שמתחתיה, כך שרשימת הבדיקה נקראת כרצף ביצוע מחייב.",
+          "fix_en": "Keep the ticket action as the largest stamped entry. Bring the two supporting checkboxes onto a shared right-hand axis, with independent short rules and no connector between them."
+        },
+        {
+          "type": "alignment",
+          "severity": "minor",
+          "observation_he": "תיבת הסימון בחותמת העליונה צמודה למסגרת הימנית יותר מתיבות הסימון בשורות שמתחת, ונראית לכודה בין הקו לטקסט.",
+          "fix_en": "Increase the right inset of the peak checkbox and match its checkbox-to-text gap to the two supporting entries."
+        }
+      ]
+    }
+  ]
+}

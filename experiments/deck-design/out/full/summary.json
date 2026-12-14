@@ -1,0 +1,696 @@
+{
+  "architect": [
+    {
+      "deck": "investor",
+      "slides": 8,
+      "blockTypes": [
+        "stat",
+        "process",
+        "data",
+        "statement"
+      ],
+      "energies": [
+        "normal",
+        "normal",
+        "normal",
+        "quiet",
+        "peak",
+        "quiet",
+        "normal",
+        "peak"
+      ],
+      "peaks": 2,
+      "titles": [
+        {
+          "title": "FlowPulse AI כבר מוכרת תיקון אוטונומי לארגונים, וכעת מבקשת להרחיב את המכירות.",
+          "words": 12
+        },
+        {
+          "title": "כשהמערכות לא מסונכרנות, צוותי התפעול משלימים את העבודה ידנית.",
+          "words": 9
+        },
+        {
+          "title": "FlowPulse AI מזהה כשלים ומתקנת אותם במקום להסתפק בהתראה.",
+          "words": 9
+        },
+        {
+          "title": "בנתוני הפיילוט לדוגמה, תקלות הסנכרון פחתו בתוך חודש.",
+          "words": 8
+        },
+        {
+          "title": "ההכנסה השנתית החוזרת גדלה בכל רבעון ב־2026 בנתוני הדוגמה.",
+          "words": 9
+        },
+        {
+          "title": "בנתוני הדוגמה, המנוי מחזיר את עלות גיוס הלקוח בתוך פחות משנה.",
+          "words": 11
+        },
+        {
+          "title": "הרחבת המכירות מתמקדת בחברות בינוניות בצפון אמריקה.",
+          "words": 7
+        },
+        {
+          "title": "אנחנו מבקשים שתצטרפו לסבב Seed של 2.5 מיליון דולר.",
+          "words": 9
+        }
+      ],
+      "numbersNotInSource": [],
+      "quotes": [],
+      "placeholders": 0,
+      "sampleUnmarked": []
+    },
+    {
+      "deck": "cafe",
+      "slides": 8,
+      "blockTypes": [
+        "statement",
+        "quote",
+        "comparison",
+        "points"
+      ],
+      "energies": [
+        "quiet",
+        "normal",
+        "normal",
+        "normal",
+        "peak",
+        "quiet",
+        "normal",
+        "normal"
+      ],
+      "peaks": 1,
+      "titles": [
+        {
+          "title": "קל לשתות את הקפה של הבוקר בלי לעצור לרגע",
+          "words": 9
+        },
+        {
+          "title": "Verdant נולדה כדי שיהיה איפה לעצור",
+          "words": 6
+        },
+        {
+          "title": "הטעם מתחיל בקלייה מקומית מדי שבוע",
+          "words": 6
+        },
+        {
+          "title": "יש טעם שאפשר לחזור אליו וטעמים שאפשר לגלות",
+          "words": 8
+        },
+        {
+          "title": "הקפה הוא הסיבה להיכנס, והאירוח הוא הסיבה להישאר",
+          "words": 8
+        },
+        {
+          "title": "אפשר לקחת את הרגע הזה גם הביתה",
+          "words": 7
+        },
+        {
+          "title": "עם שותפים מקומיים, הקפה יכול להפוך למפגש",
+          "words": 7
+        },
+        {
+          "title": "בפתיחה הרכה נטעם קפה ונכיר",
+          "words": 5
+        }
+      ],
+      "numbersNotInSource": [],
+      "quotes": [
+        {
+          "slide": 2,
+          "inSource": true,
+          "text": "קלייה מדויקת, חומרי גלם כנים ואירוח שמרגיש כמו בית"
+        }
+      ],
+      "placeholders": 0,
+      "sampleUnmarked": null
+    },
+    {
+      "deck": "training",
+      "slides": 8,
+      "blockTypes": [
+        "statement",
+        "process",
+        "comparison",
+        "points",
+        "stat"
+      ],
+      "energies": [
+        "quiet",
+        "normal",
+        "normal",
+        "normal",
+        "peak",
+        "quiet",
+        "normal",
+        "peak"
+      ],
+      "peaks": 2,
+      "titles": [
+        {
+          "title": "כשנוהל לא ברור, מבקשים הבהרה בכתב לפני שפועלים.",
+          "words": 8
+        },
+        {
+          "title": "בקליטה מתחילים באבטחת החשבונות ומשלימים את הלומדות עד סוף השבוע השני.",
+          "words": 11
+        },
+        {
+          "title": "בדחוף פונים ישירות; החלטות מתעדים גם אם התקבלו בעל פה.",
+          "words": 10
+        },
+        {
+          "title": "מידע רגיש נשאר בסביבה מאושרת, ועל דיוג מדווחים מיד.",
+          "words": 9
+        },
+        {
+          "title": "כל פנייה מתחילה בכרטיס, ורמת הדחיפות קובעת את זמן התגובה.",
+          "words": 10
+        },
+        {
+          "title": "בודקים תוצר לפני פרסום ומשאירים למי שממשיך מידע שאפשר לעבוד איתו.",
+          "words": 11
+        },
+        {
+          "title": "מתכננים חופשה מראש, מודיעים על מחלה בבוקר ומטלפנים מיד בחירום.",
+          "words": 10
+        },
+        {
+          "title": "מתרגלים את הפעולות שנצטרך לבצע בזמן אמת.",
+          "words": 7
+        }
+      ],
+      "numbersNotInSource": [],
+      "quotes": [],
+      "placeholders": 0,
+      "sampleUnmarked": null
+    }
+  ],
+  "decks": {
+    "investor": {
+      "final": "v2",
+      "rounds": [
+        {
+          "version": "v0",
+          "critic": 3,
+          "flagged": 5,
+          "replaced": 5,
+          "stop": null,
+          "isolationOk": true
+        },
+        {
+          "version": "v1",
+          "critic": 3,
+          "flagged": 2,
+          "replaced": 2,
+          "stop": null,
+          "isolationOk": true
+        },
+        {
+          "version": "v2",
+          "critic": 3.5,
+          "flagged": 3,
+          "replaced": 0,
+          "stop": "max rounds",
+          "isolationOk": null
+        }
+      ],
+      "perVersion": [
+        {
+          "version": "v0",
+          "criticDeck": 3,
+          "criticSlides": [
+            4,
+            3,
+            4,
+            5,
+            2,
+            2,
+            3,
+            3
+          ],
+          "blockers": 1,
+          "majors": 7,
+          "defects": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "defectList": []
+        },
+        {
+          "version": "v1",
+          "criticDeck": 3,
+          "criticSlides": [
+            4,
+            4,
+            4,
+            5,
+            2,
+            5,
+            4,
+            3
+          ],
+          "blockers": 1,
+          "majors": 1,
+          "defects": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "defectList": []
+        },
+        {
+          "version": "v2",
+          "criticDeck": 3.5,
+          "criticSlides": [
+            4,
+            4,
+            4,
+            5,
+            3,
+            4,
+            3,
+            3
+          ],
+          "blockers": 0,
+          "majors": 3,
+          "defects": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "defectList": []
+        }
+      ],
+      "export": {
+        "editable": [
+          "5/5",
+          "5/5",
+          "7/7",
+          "5/5",
+          "8/8",
+          "5/5",
+          "5/5",
+          "6/6"
+        ],
+        "exactSpaces": [
+          "5/5",
+          "5/5",
+          "7/7",
+          "5/5",
+          "8/8",
+          "5/5",
+          "5/5",
+          "6/6"
+        ],
+        "spaceLost": [],
+        "rtl": [
+          "4/4",
+          "4/4",
+          "7/7",
+          "4/4",
+          "11/11",
+          "6/6",
+          "6/6",
+          "7/7"
+        ],
+        "pictures": [
+          2,
+          3,
+          1,
+          2,
+          3,
+          4,
+          3,
+          2
+        ],
+        "fonts": 4,
+        "fontNames": [
+          "IBM Plex Sans Hebrew",
+          "Suez One"
+        ],
+        "notes": 8,
+        "log": [
+          "log: Fonts to embed after deduplication and subset gathering: [IBM Plex Sans Hebrew (2 subsets), IBM Plex Sans Hebrew (2 subsets), Suez One (2 subsets)]",
+          "log: dom-to-pptx: embedded 3 font variant(s): IBM Plex Sans Hebrew (regular), IBM Plex Sans Hebrew (bold), Suez One (regular)"
+        ]
+      }
+    },
+    "cafe": {
+      "final": "v2",
+      "rounds": [
+        {
+          "version": "v0",
+          "critic": 2,
+          "flagged": 7,
+          "replaced": 7,
+          "stop": null,
+          "isolationOk": true
+        },
+        {
+          "version": "v1",
+          "critic": 1,
+          "flagged": 8,
+          "replaced": 8,
+          "stop": null,
+          "isolationOk": true
+        },
+        {
+          "version": "v2",
+          "critic": 2,
+          "flagged": 7,
+          "replaced": 0,
+          "stop": "max rounds",
+          "isolationOk": null
+        }
+      ],
+      "perVersion": [
+        {
+          "version": "v0",
+          "criticDeck": 2,
+          "criticSlides": [
+            1,
+            2,
+            1,
+            4,
+            2,
+            3,
+            2,
+            2
+          ],
+          "blockers": 2,
+          "majors": 6,
+          "defects": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "defectList": [
+            "4:overflow:h2#10"
+          ]
+        },
+        {
+          "version": "v1",
+          "criticDeck": 1,
+          "criticSlides": [
+            1,
+            2,
+            2,
+            3,
+            1,
+            2,
+            2,
+            2
+          ],
+          "blockers": 7,
+          "majors": 1,
+          "defects": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "defectList": [
+            "1:missing-binding:img data-asset=\"street_takeaway\"",
+            "2:missing-binding:img data-asset=\"ceramic_cup_handoff\"",
+            "3:missing-binding:img data-asset=\"roast_cooling_tray\"",
+            "4:overflow:h2#10",
+            "5:missing-binding:img data-asset=\"seated_oak_table\"",
+            "6:missing-binding:img data-asset=\"home_open_verdant_bag\"",
+            "7:missing-binding:img data-asset=\"shared_pourover_workshop\"",
+            "8:missing-binding:img data-asset=\"tasting_spoon_offer\""
+          ]
+        },
+        {
+          "version": "v2",
+          "criticDeck": 2,
+          "criticSlides": [
+            1,
+            2,
+            1,
+            4,
+            2,
+            2,
+            2,
+            2
+          ],
+          "blockers": 3,
+          "majors": 4,
+          "defects": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "defectList": []
+        }
+      ],
+      "export": {
+        "editable": [
+          "2/2",
+          "3/3",
+          "2/2",
+          "5/5",
+          "2/2",
+          "4/4",
+          "4/4",
+          "2/2"
+        ],
+        "exactSpaces": [
+          "2/2",
+          "3/3",
+          "2/2",
+          "5/5",
+          "2/2",
+          "4/4",
+          "4/4",
+          "2/2"
+        ],
+        "spaceLost": [],
+        "rtl": [
+          "2/2",
+          "3/3",
+          "2/2",
+          "5/5",
+          "2/2",
+          "4/4",
+          "4/4",
+          "2/2"
+        ],
+        "pictures": [
+          1,
+          1,
+          1,
+          0,
+          1,
+          1,
+          1,
+          1
+        ],
+        "fonts": 3,
+        "fontNames": [
+          "Frank Ruhl Libre",
+          "Miriam Libre"
+        ],
+        "notes": 8,
+        "log": [
+          "log: Fonts to embed after deduplication and subset gathering: [Frank Ruhl Libre (2 subsets), Miriam Libre (2 subsets)]",
+          "log: dom-to-pptx: embedded 2 font variant(s): Frank Ruhl Libre (bold), Miriam Libre (regular)"
+        ]
+      }
+    },
+    "training": {
+      "final": "v2",
+      "rounds": [
+        {
+          "version": "v0",
+          "critic": 3,
+          "flagged": 5,
+          "replaced": 5,
+          "stop": null,
+          "isolationOk": true
+        },
+        {
+          "version": "v1",
+          "critic": 3,
+          "flagged": 4,
+          "replaced": 4,
+          "stop": null,
+          "isolationOk": true
+        },
+        {
+          "version": "v2",
+          "critic": 3.5,
+          "flagged": 4,
+          "replaced": 0,
+          "stop": "max rounds",
+          "isolationOk": null
+        }
+      ],
+      "perVersion": [
+        {
+          "version": "v0",
+          "criticDeck": 3,
+          "criticSlides": [
+            3,
+            3,
+            4,
+            2,
+            5,
+            2,
+            4,
+            3
+          ],
+          "blockers": 0,
+          "majors": 5,
+          "defects": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "defectList": []
+        },
+        {
+          "version": "v1",
+          "criticDeck": 3,
+          "criticSlides": [
+            4,
+            3,
+            4,
+            2,
+            4,
+            2,
+            4,
+            3
+          ],
+          "blockers": 0,
+          "majors": 6,
+          "defects": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "defectList": []
+        },
+        {
+          "version": "v2",
+          "criticDeck": 3.5,
+          "criticSlides": [
+            4,
+            3,
+            4,
+            2,
+            5,
+            2,
+            4,
+            3
+          ],
+          "blockers": 0,
+          "majors": 4,
+          "defects": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "defectList": []
+        }
+      ],
+      "export": {
+        "editable": [
+          "2/2",
+          "5/5",
+          "5/5",
+          "4/4",
+          "8/8",
+          "5/5",
+          "7/7",
+          "4/4"
+        ],
+        "exactSpaces": [
+          "2/2",
+          "5/5",
+          "5/5",
+          "4/4",
+          "8/8",
+          "5/5",
+          "7/7",
+          "4/4"
+        ],
+        "spaceLost": [],
+        "rtl": [
+          "4/4",
+          "5/5",
+          "5/5",
+          "6/6",
+          "8/8",
+          "6/6",
+          "7/7",
+          "4/4"
+        ],
+        "pictures": [
+          0,
+          0,
+          2,
+          2,
+          0,
+          3,
+          0,
+          0
+        ],
+        "fonts": 4,
+        "fontNames": [
+          "Frank Ruhl Libre",
+          "IBM Plex Sans Hebrew"
+        ],
+        "notes": 8,
+        "log": [
+          "log: Fonts to embed after deduplication and subset gathering: [Frank Ruhl Libre (2 subsets), IBM Plex Sans Hebrew (2 subsets), IBM Plex Sans Hebrew (2 subsets)]",
+          "log: dom-to-pptx: embedded 3 font variant(s): Frank Ruhl Libre (bold), IBM Plex Sans Hebrew (regular), IBM Plex Sans Hebrew (bold)"
+        ]
+      }
+    }
+  }
+}

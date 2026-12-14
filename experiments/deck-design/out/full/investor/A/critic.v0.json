@@ -1,0 +1,140 @@
+{
+  "deck": {
+    "score": 3,
+    "sameness_he": "הטיפוגרפיה, הצבעוניות והיישור לימין עקביים, אבל פס התיקון מחליף תפקיד בלי כלל ברור: בשקף 3 הוא מסמן מעבר בתהליך, ובשקפים 2, 6 ו־7 הוא נראה כעיטור מנותק. שקפים 2 ו־7 גם חוזרים על אותה תבנית של תוכן מרוכז בימין בתוך מסגרת רחבה, אף שהם אמורים להראות יחסים שונים.",
+    "rhythm_he": "שקף 3 שובר את רצף המספרים הגדולים, ושקפים 4 ו־6 מורידים את העוצמה בין נקודות השיא. בשקף 5 המספר הגדול נושא את השיא כמעט לבדו כי ציר הזמן מנותק מהקו; בשקף 8 צריך להבהיר את המעבר מבקשת הגיוס, דרך השימוש בכסף, אל היעד.",
+    "weakest": [
+      {
+        "slide_id": "sl_a6afd6",
+        "why_he": "לסרגל ההחזר אין תוויות קצה, והנתון 9.2 לא מעוגן לסימון החלודה. לכן אי אפשר לקרוא את ההחזר כנקודה בתוך שנת המנוי."
+      },
+      {
+        "slide_id": "sl_765e66",
+        "why_he": "תוויות הרבעונים רחוקות מהנקודות ואין ציר שמבהיר שהזמן מתקדם מימין לשמאל. במבט ראשון הקו עלול להיקרא כירידה במקום כעלייה."
+      }
+    ]
+  },
+  "slides": [
+    {
+      "slide_id": "sl_94731b",
+      "score": 4,
+      "pass": true,
+      "issues": [
+        {
+          "type": "alignment",
+          "severity": "minor",
+          "observation_he": "המדרגה בפס יושבת באמצע הרווח שבין 42 להגדרה, בלי להתיישר לקצה של אחד מהם. הפס נראה יותר כקו תחתון מאשר כהמשך של הנתון.",
+          "fix_en": "Align the splice step with the optical left edge of the 42 and keep the number and its qualifier in their current reading order."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_77c052",
+      "score": 3,
+      "pass": false,
+      "issues": [
+        {
+          "type": "chart",
+          "severity": "major",
+          "observation_he": "הרצועה מלאה באותו גוון לכל אורכה, כך ש־41% מופיע כמספר בתוך כרזה ולא כחלק מזמן העבודה.",
+          "fix_en": "Use the full band as the team-time reference and mark exactly 41% of its width from the right edge. Align the value with that span, keep the remainder neutral, and keep the stepped splice off the scale."
+        },
+        {
+          "type": "hierarchy",
+          "severity": "major",
+          "observation_he": "הסיווג של 41% כאומדן לדוגמה מופיע רק בשורת מקור קטנה, אחרי שורת פירוט נוספת. בהקרנה קל לקלוט את המספר בלי להבחין בסוג הראיה.",
+          "fix_en": "Keep the source wording intact, but place its existing sample-estimate qualifier directly alongside the 41% evidence block at a legible caption size."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_ee32ae",
+      "score": 4,
+      "pass": true,
+      "issues": [
+        {
+          "type": "alignment",
+          "severity": "minor",
+          "observation_he": "ראש החץ ממשיך הרבה מעבר לגוש ״תיקון ומדידה״ ומסתיים בשטח ריק, כאילו יש שלב נוסף אחרי התיקון.",
+          "fix_en": "Shorten the left end of the trace so the arrowhead lands at the outer edge of the repair-and-measurement block, while keeping that stage wider than detection."
+        },
+        {
+          "type": "fit",
+          "severity": "minor",
+          "observation_he": "המילה ״בלבד״ נשארת לבדה בשורה השלישית של תיאור המיפוי.",
+          "fix_en": "Adjust the line break in the mapping description so the final word stays with the preceding phrase, without reducing the type size or changing the copy."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_a65b05",
+      "score": 5,
+      "pass": true,
+      "issues": []
+    },
+    {
+      "slide_id": "sl_765e66",
+      "score": 2,
+      "pass": false,
+      "issues": [
+        {
+          "type": "chart",
+          "severity": "major",
+          "observation_he": "חמש תוויות הרבעונים מנותקות מהקו ומופיעות סמוך לתחתית השקף, בלי קו בסיס או סימוני שנתות. הכיוון הכרונולוגי מתברר רק אחרי שקוראים את התאריכים הקטנים.",
+          "fix_en": "Bring all five quarter labels up to a common baseline with ticks aligned to the plotted points. Indicate time progressing from Q4 2025 on the right to Q4 2026 on the left on that baseline, not on the data line. Preserve all five values and reserve the rust marker for the final point."
+        },
+        {
+          "type": "fit",
+          "severity": "major",
+          "observation_he": "הסכום 680,400 משובץ באמצע משפט בגודל גדול בהרבה משאר השורה, ואילו יחידת המטבע נשברת לשורה נפרדת. העין קולטת את הסכום לפני שהיא יכולה לחבר אותו ליחידה.",
+          "fix_en": "Set the existing comparison across a controlled two-line RTL block, with 680,400 and its currency unit kept together as one visual group. Isolate each numeric run and ARR for bidirectional rendering; preserve the wording and order."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_a6afd6",
+      "score": 2,
+      "pass": false,
+      "issues": [
+        {
+          "type": "chart",
+          "severity": "blocker",
+          "observation_he": "שני קצות הסרגל אינם מסומנים, והמספר 9.2 מרוחק מסימון החלודה. אי אפשר לדעת מהסרגל היכן מתחילה שנת המנוי, היכן היא מסתיימת, או מה הסימון מייצג.",
+          "fix_en": "Label the right endpoint as the start of the subscription and the left endpoint as 12 months, using projection-readable scale labels. Anchor the existing 9.2-month callout directly above the rust tick at 9.2/12 of the span from the right, and keep the decorative splice separate."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_0c0302",
+      "score": 3,
+      "pass": false,
+      "issues": [
+        {
+          "type": "focal",
+          "severity": "major",
+          "observation_he": "האומדן הגדול בראש המסגרת מושך את העין לפני צפון אמריקה. המסגרת מקיפה את שני הגושים באותה צורה, ולכן אינה מבהירה שהמוקד המסחרי נמצא בתוך תחום השוק הרחב יותר.",
+          "fix_en": "Reduce the estimate's display weight and attach it to the outline as the label for the combined North America–Europe scope. Inside that outline, align the existing rust marker and North America callout on a distinct inset grid line so they read first as a local focus within the wider scope. Preserve the copy and avoid area-based sizing."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_cd5b64",
+      "score": 3,
+      "pass": false,
+      "issues": [
+        {
+          "type": "hierarchy",
+          "severity": "major",
+          "observation_he": "יעד ה־ARR נקרא כעוגן נפרד משמאל. הרווח בינו לבין פירוט השימוש בכסף, יחד עם הקו האנכי שלצדו, קוטע את מסלול הקריאה במקום להוביל אליו.",
+          "fix_en": "Align the top of the quieter ARR milestone with the workstream block and reduce the gap between them. End the horizontal rail in that gap, just before the milestone, instead of using the vertical divider as a wall between the blocks."
+        },
+        {
+          "type": "readability",
+          "severity": "major",
+          "observation_he": "הסימון שהיעד הוא תחזית לדוגמה מופיע רק בשורת המקור הקטנה. סכום היעד בולט מספיק לקריאה מרחוק, אבל הסיווג שלו לא.",
+          "fix_en": "Bring the existing forecast qualifier into the milestone lockup directly below the ARR amount, using a projection-readable caption size and stronger contrast. Preserve the source wording."
+        }
+      ]
+    }
+  ]
+}
