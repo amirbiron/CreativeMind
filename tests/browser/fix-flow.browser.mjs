@@ -190,7 +190,7 @@ try {
     const { gate, release } = gated();
     const { page, renders, fixes, status } = await open(ctx, { fix: (s) => mockSlide(s), gate });
     await until(() => fixes.length === 1, "בקשת התיקון");
-    await status.getByText("מתקנים את מה שהבדיקה מצאה בשקופית 2...").waitFor();
+    await status.getByText("מתקנים את מה שהבדיקה מצאה בשקופית 2", { exact: true }).waitFor();
     ok(true, "בזמן שהתיקון רץ — הודעה עם מספר השקופית");
     await page.getByRole("group", { name: "מעבר בין שקופיות" }).getByRole("button", { name: "שקופית 2" }).click();
     const title = page.getByLabel("כותרת", { exact: true });

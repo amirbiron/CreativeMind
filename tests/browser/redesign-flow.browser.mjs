@@ -152,8 +152,15 @@ try {
     await redesignButton(page).getByText("עיצוב מחדש (2)").waitFor({ timeout: 30_000 });
     await redesignButton(page).click();
     await until(() => fixes.length === 1, "בקשת העיצוב מחדש");
-    await status.getByText("מעצבים מחדש את שקופיות 1 ו-2...").waitFor();
+    await status.getByText("מעצבים מחדש את שקופיות 1 ו-2", { exact: true }).waitFor();
     ok(true, "בזמן הבקשה — הודעה עם מספרי השקופיות");
+    // השורה של "ה-AI עובד" (ThinkingText): שלוש נקודות שקורא מסך לא מקריא, הטקסט הנגיש בלי "...", והברק נחתך לצורת הטקסט —
+    // בלי background-clip: text הטקסט (color: transparent) היה נעלם לגמרי
+    const dots = status.locator(".mk-thinking-dot");
+    const clip = await status.locator(".mk-thinking").evaluate((el) => getComputedStyle(el).backgroundClip || getComputedStyle(el).webkitBackgroundClip);
+    ok(await dots.count() === 3 && await status.locator('.mk-thinking-dot:not([aria-hidden="true"])').count() === 0
+      && (await status.innerText()).trim() === "מעצבים מחדש את שקופיות 1 ו-2" && clip === "text",
+      `בזמן הבקשה — נקודות קופצות מוסתרות מקורא מסך, הטקסט הנגיש בלי נקודות, והברק על הטקסט (${clip})`);
     await editTitle(page, 2, " שוב");
     release();
     await status.getByText("עוצבה מחדש שקופית 1. שקופית 2 נערכה בזמן העיצוב מחדש, ולכן נשארה בלי העיצוב החדש.").waitFor({ timeout: 30_000 });
