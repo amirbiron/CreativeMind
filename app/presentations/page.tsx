@@ -13,6 +13,7 @@ import type {DeckDesign,FixIssue} from "@/lib/studio/design/types";
 import {acceptFix,fixIssues} from "@/lib/studio/design/fix-issues";
 import {defectsFromSlide,parseFindings} from "@/lib/studio/design/measure-report";
 import {finishPptx,pptxFileName} from "@/lib/studio/design/pptx-post";
+import {JPEG_QUALITY,pngToJpegInBrowser} from "@/lib/studio/design/jpeg";
 // מצגת שמורה כפי שהיא מגיעה מהשרת: הכותרת, השקופיות ו-outline (השדות של המצגת כולה) בעמודות נפרדות; העורך מרכיב מהן את המצגת
 // (deckFromColumns) ובודק אותה כשהיא נפתחת (openSaved). revision — מונה השמירות; נשלח בחזרה בשמירה הבאה, כדי שעותק ישן לא ידרוס
 // מצגת שנשמרה אחריו (save_presentation)
@@ -153,7 +154,7 @@ function PresentationsStudio(){
   return {text:parts.join(" "),merge,candidate};
  }
  // הייצוא ל-PowerPoint (שלב 4א): השרת מרכיב את מסמך הייצוא מהמצגת והעיצוב שבעורך — גם לפני שמירה; הקובץ נבנה במסגרת נסתרת
- // (exportDocument), עובר את הבדיקה של הגופנים ואת תיקון הכיוון (finishPptx) ויורד בשם של המצגת. מייצאים גם כשיש הערות על השקופיות,
+ // (exportDocument), עובר את הבדיקה של הגופנים, את תיקון הכיוון ואת הקטנת התמונות (finishPptx, שלב 4ב) ויורד בשם של המצגת. מייצאים גם כשיש הערות על השקופיות,
  // כמו שהן בתצוגה, וגם כשגופן לא הוטמע או שתמונה (או גרף, שיוצא כתמונה) לא נטענה — ואומרים (החלטות של אמיר, 14.12.2026). כל כשל —
  // הודעה כללית בעברית; הפירוט לקונסולה
  async function exportDeck(){
@@ -169,7 +170,9 @@ function PresentationsStudio(){
     if(!res.ok){setMessage(typeof d.error==="string"?`${EXPORT_FAILED} ${d.error}`:EXPORT_FAILED);return;}
     if(typeof d.document!=="string"||typeof d.token!=="string")throw Error("invalid export response");
     const raw=await exportDocument(d.document,d.token,slides);
-    const file=await finishPptx(raw.data,{parse:(s)=>new DOMParser().parseFromString(s,"application/xml"),serialize:(x)=>new XMLSerializer().serializeToString(x)},raw.fonts);
+    const file=await finishPptx(raw.data,{parse:(s)=>new DOMParser().parseFromString(s,"application/xml"),serialize:(x)=>new XMLSerializer().serializeToString(x)},raw.fonts,{toJpeg:(png)=>pngToJpegInBrowser(png,JPEG_QUALITY)});
+    // תמונה שלא הומרה בגלל שגיאה נשארת PNG — הקובץ תקין, רק כבד יותר; לקונסולה ולא למשתמש
+    if(file.media.failed)console.warn("presentation export: images kept as PNG after a conversion error",file.media.failed);
     download(new Blob([file.data],{type:PPTX_TYPE}),pptxFileName(title));
     ok=true;
     if(file.missing.length)console.error("presentation export: fonts not embedded",file.missing);

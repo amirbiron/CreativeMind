@@ -16,7 +16,7 @@ import { slideContentHash } from "../../lib/studio/deck-outline-hash.ts";
 import { appOrigin, assembleDeck } from "../../lib/studio/design/assemble.ts";
 import { DOM_TO_PPTX_PATH, exportScript, xmlSafeText } from "../../lib/studio/design/export-page.ts";
 import { FONT_ROUTE, exportFontPlan, fontFile } from "../../lib/studio/design/font-faces.ts";
-import { finishPptx, pptxFileName } from "../../lib/studio/design/pptx-post.ts";
+import { finishPptx, pptxFileName, type ImageTools } from "../../lib/studio/design/pptx-post.ts";
 import { domWindow } from "../../lib/studio/design/sanitize.ts";
 import { validateDirection } from "../../lib/studio/design/direction.ts";
 import type { DeckDesign } from "../../lib/studio/design/types.ts";
@@ -147,12 +147,14 @@ const slideXml = `<?xml version="1.0" encoding="UTF-8"?><p:sld ${P_NS}><p:cSld><
 <a:p><a:r><a:t>English only</a:t></a:r></a:p>
 </p:txBody></p:sp></p:spTree></p:cSld></p:sld>`;
 const xmlTools = { parse: (s: string) => new domWindow.DOMParser().parseFromString(s, "application/xml"), serialize: (d: Document) => new domWindow.XMLSerializer().serializeToString(d) };
+// בבדיקות שלא עוסקות בתמונות: בלי המרה
+const noImages: ImageTools = { toJpeg: async () => null };
 
 test("finishPptx: rtl=\"1\" בכל פסקה שיש בה עברית — גם כשיש לה כבר pPr — ובפסקה באנגלית לא; קבצים אחרים לא משתנים", async () => {
   const zip = new JSZip();
   zip.file("ppt/slides/slide1.xml", slideXml);
   zip.file("ppt/presentation.xml", "<x>שלום</x>");
-  const done = await finishPptx(await zip.generateAsync({ type: "uint8array" }), xmlTools, []);
+  const done = await finishPptx(await zip.generateAsync({ type: "uint8array" }), xmlTools, [], noImages);
   assert.deepEqual(done.missing, []);
   const out = await JSZip.loadAsync(done.data);
   const doc = xmlTools.parse(await out.file("ppt/slides/slide1.xml")!.async("string"));
@@ -168,7 +170,7 @@ test("finishPptx: rtl=\"1\" בכל פסקה שיש בה עברית — גם כש
 test("finishPptx: שקופית שאינה XML תקין — זריקה, ולא קובץ חצי מתוקן", async () => {
   const zip = new JSZip();
   zip.file("ppt/slides/slide1.xml", "<p:sld><a:p>שבור");
-  await assert.rejects(finishPptx(await zip.generateAsync({ type: "uint8array" }), xmlTools, []), /not valid XML/);
+  await assert.rejects(finishPptx(await zip.generateAsync({ type: "uint8array" }), xmlTools, [], noImages), /not valid XML/);
 });
 
 // חבילה במבנה שהספרייה כותבת (updatePresentationXML ו-updateRelsPresentationXML ב-dist): Heebo רגיל ומודגש, כל אחד עם קשר וקובץ
@@ -185,10 +187,10 @@ async function fontPkg({ slots = '<p:regular r:id="rId9"/><p:bold r:id="rId10"/>
 const HEEBO = [{ name: "Heebo", bold: false }, { name: "Heebo", bold: true }];
 
 test("finishPptx: כל מקום שביקשנו מוטמע — המשפחה, המקום, הקשר והקובץ — ואז missing ריק", async () => {
-  assert.deepEqual((await finishPptx(await fontPkg(), xmlTools, HEEBO)).missing, []);
+  assert.deepEqual((await finishPptx(await fontPkg(), xmlTools, HEEBO, noImages)).missing, []);
   // יעד מוחלט מהשורש של החבילה
   const abs = '<Relationship Id="rId9" Target="/ppt/fonts/9.fntdata"/><Relationship Id="rId10" Target="/ppt/fonts/10.fntdata"/>';
-  assert.deepEqual((await finishPptx(await fontPkg({ rels: abs }), xmlTools, HEEBO)).missing, []);
+  assert.deepEqual((await finishPptx(await fontPkg({ rels: abs }), xmlTools, HEEBO, noImages)).missing, []);
 });
 
 test("finishPptx: מקום שלא הוטמע — המשפחה שלו ב-missing, פעם אחת, והקובץ עדיין חוזר עם rtl", async () => {
@@ -199,16 +201,87 @@ test("finishPptx: מקום שלא הוטמע — המשפחה שלו ב-missing,
     ["קובץ ריק", { files: { "ppt/fonts/9.fntdata": new Uint8Array([1]), "ppt/fonts/10.fntdata": new Uint8Array(0) } }, HEEBO],
     ["בלי אף מקום", { slots: "" }, HEEBO],
   ];
-  for (const [label, pkg, fonts] of cases) assert.deepEqual((await finishPptx(await fontPkg(pkg), xmlTools, fonts)).missing, ["Heebo"], label);
+  for (const [label, pkg, fonts] of cases) assert.deepEqual((await finishPptx(await fontPkg(pkg), xmlTools, fonts, noImages)).missing, ["Heebo"], label);
   // משפחה שלא הוטמעה בכלל, לצד אחת שכן
-  assert.deepEqual((await finishPptx(await fontPkg(), xmlTools, [...HEEBO, { name: "Assistant", bold: false }])).missing, ["Assistant"]);
+  assert.deepEqual((await finishPptx(await fontPkg(), xmlTools, [...HEEBO, { name: "Assistant", bold: false }], noImages)).missing, ["Assistant"]);
   const withSlide = await JSZip.loadAsync(await fontPkg({ slots: "" }));
   withSlide.file("ppt/slides/slide1.xml", slideXml);
-  const done = await finishPptx(await withSlide.generateAsync({ type: "uint8array" }), xmlTools, HEEBO);
+  const done = await finishPptx(await withSlide.generateAsync({ type: "uint8array" }), xmlTools, HEEBO, noImages);
   assert.deepEqual(done.missing, ["Heebo"]);
   assert.match(await (await JSZip.loadAsync(done.data)).file("ppt/slides/slide1.xml")!.async("string"), /rtl="1"/);
 });
 
 test("finishPptx: ביקשנו גופנים ואין ppt/presentation.xml — זריקה", async () => {
-  await assert.rejects(finishPptx(await fontPkg({ presentation: false }), xmlTools, HEEBO), /presentation\.xml is missing/);
+  await assert.rejects(finishPptx(await fontPkg({ presentation: false }), xmlTools, HEEBO, noImages), /presentation\.xml is missing/);
 });
+
+// התמונות (שלב 4ב): המרה מדומה — לפי הבית הראשון של ה-"PNG": 1 אטום (JPEG קטן יותר), 2 שקוף (null), 3 תקלה (זריקה), 4 אטום שה-JPEG שלו
+// גדול יותר. ההמרה האמיתית, במקודד של הדפדפן — tests/browser/export-page.browser.mjs
+const png = (kind: number, size: number, fill = 7) => new Uint8Array(size).fill(fill).map((v, i) => (i === 0 ? kind : v));
+const fakeJpeg: ImageTools = {
+  toJpeg: async (buf) => {
+    const b = new Uint8Array(buf);
+    if (b[0] === 2) return null;
+    if (b[0] === 3) throw new Error("decode failed");
+    const out = new Uint8Array(b[0] === 4 ? b.byteLength + 10 : Math.floor(b.byteLength / 4)).fill(b[1]);
+    out[0] = 0xff;
+    return out.buffer;
+  },
+};
+const rels = (targets: string[]) => `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${targets.map((t, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/${t.startsWith("http") ? "hyperlink" : "image"}" Target="${t}"${t.startsWith("http") ? ' TargetMode="External"' : ""}/>`).join("")}</Relationships>`;
+async function mediaPkg(withJpegDefault: boolean) {
+  const zip = new JSZip();
+  zip.file("[Content_Types].xml", `<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="xml" ContentType="application/xml"/>${withJpegDefault ? '<Default Extension="jpeg" ContentType="image/jpeg"/>' : ""}<Default Extension="png" ContentType="image/png"/></Types>`);
+  zip.file("ppt/media/image-1-1.png", png(1, 4000));
+  zip.file("ppt/media/image-2-1.png", png(1, 4000)); // אותו צילום בשקופית אחרת
+  zip.file("ppt/media/image-3-1.png", png(2, 3000));
+  zip.file("ppt/media/image-4-1.png", png(3, 3000));
+  zip.file("ppt/media/image-5-1.png", png(4, 500));
+  zip.file("ppt/media/image-5-2.svg", "<svg/>");
+  zip.file("ppt/media/image-6-1.png", png(2, 3000)); // אותה תמונה שקופה פעמיים
+  zip.file("ppt/slides/_rels/slide1.xml.rels", rels(["../media/image-1-1.png"]));
+  zip.file("ppt/slides/_rels/slide2.xml.rels", rels(["../media/image-2-1.png"]));
+  zip.file("ppt/slides/_rels/slide3.xml.rels", rels(["../media/image-3-1.png"]));
+  zip.file("ppt/slides/_rels/slide4.xml.rels", rels(["../media/image-4-1.png"]));
+  zip.file("ppt/slides/_rels/slide5.xml.rels", rels(["../media/image-5-1.png", "../media/image-5-2.svg", "https://example.org/a.png"]));
+  zip.file("ppt/slides/_rels/slide6.xml.rels", rels(["../media/image-6-1.png"]));
+  zip.file("ppt/notesSlides/_rels/notesSlide1.xml.rels", rels(["/ppt/media/image-2-1.png", "../slides/slide1.xml"]));
+  return zip.generateAsync({ type: "uint8array" });
+}
+const targetsOf = async (zip: JSZip, name: string) => [...xmlTools.parse(await zip.file(name)!.async("string")).getElementsByTagName("Relationship")].map((r) => r.getAttribute("Target"));
+
+test("finishPptx: תמונה אטומה ← JPEG (אם קטן יותר), שקופה ותקולה נשארות PNG, וכפילויות נשמרות פעם אחת — והקשרים מצביעים על מה שנשאר", async () => {
+  const done = await finishPptx(await mediaPkg(false), xmlTools, [], fakeJpeg);
+  const out = await JSZip.loadAsync(done.data);
+  const files = Object.keys(out.files).filter((f) => f.startsWith("ppt/media/") && !out.files[f].dir).sort();
+  assert.deepEqual(files, ["ppt/media/image-1-1.jpeg", "ppt/media/image-3-1.png", "ppt/media/image-4-1.png", "ppt/media/image-5-1.png", "ppt/media/image-5-2.svg"]);
+  assert.deepEqual(done.media, { converted: 2, deduped: 2, failed: 1 }, "שני הצילומים הומרו, אחד מהם כפול; התמונה השקופה הכפולה; והתקולה");
+  assert.equal((await out.file("ppt/media/image-1-1.jpeg")!.async("uint8array"))[0], 0xff);
+  assert.deepEqual(await targetsOf(out, "ppt/slides/_rels/slide1.xml.rels"), ["../media/image-1-1.jpeg"]);
+  assert.deepEqual(await targetsOf(out, "ppt/slides/_rels/slide2.xml.rels"), ["../media/image-1-1.jpeg"], "השקופית השנייה מצביעה על אותו קובץ");
+  assert.deepEqual(await targetsOf(out, "ppt/slides/_rels/slide6.xml.rels"), ["../media/image-3-1.png"], "כפילות של PNG שקוף");
+  assert.deepEqual(await targetsOf(out, "ppt/slides/_rels/slide5.xml.rels"), ["../media/image-5-1.png", "../media/image-5-2.svg", "https://example.org/a.png"], "JPEG גדול יותר, SVG וקישור חיצוני — כמו שהם");
+  assert.deepEqual(await targetsOf(out, "ppt/notesSlides/_rels/notesSlide1.xml.rels"), ["/ppt/media/image-1-1.jpeg", "../slides/slide1.xml"], "Target מוחלט מהשורש");
+  // כל Target פנימי מצביע על קובץ שקיים בחבילה
+  for (const name of Object.keys(out.files).filter((f) => f.endsWith(".rels"))) {
+    const dir = name.replace(/_rels\/[^/]+$/, "");
+    for (const t of await targetsOf(out, name)) {
+      if (!t || t.startsWith("http")) continue;
+      const path = t.startsWith("/") ? t.slice(1) : (dir + t).split("/").reduce((acc: string[], seg) => (seg === ".." ? acc.slice(0, -1) : [...acc, seg]), []).join("/");
+      if (path.startsWith("ppt/media/")) assert.ok(out.file(path), `${name} → ${t}`);
+    }
+  }
+  const ct = await out.file("[Content_Types].xml")!.async("string");
+  assert.equal((ct.match(/Extension="jpeg"/g) ?? []).length, 1, "Default ל-jpeg נוסף");
+});
+
+test("finishPptx: Default ל-jpeg שכבר קיים לא מוכפל; ובלי שום המרה — סוגי התוכן והקשרים לא משתנים", async () => {
+  const done = await finishPptx(await mediaPkg(true), xmlTools, [], fakeJpeg);
+  const ct = await (await JSZip.loadAsync(done.data)).file("[Content_Types].xml")!.async("string");
+  assert.equal((ct.match(/Extension="jpeg"/g) ?? []).length, 1);
+  const none = await JSZip.loadAsync((await finishPptx(await mediaPkg(false), xmlTools, [], noImages)).data);
+  assert.ok(!(await none.file("[Content_Types].xml")!.async("string")).includes('Extension="jpeg"'), "בלי המרה לא נוסף Default");
+  assert.deepEqual(await targetsOf(none, "ppt/slides/_rels/slide1.xml.rels"), ["../media/image-1-1.png"]);
+  assert.deepEqual(await targetsOf(none, "ppt/slides/_rels/slide2.xml.rels"), ["../media/image-1-1.png"], "גם בלי המרה — כפילות של PNG נשמרת פעם אחת");
+});
+
