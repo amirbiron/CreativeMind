@@ -61,8 +61,10 @@ function PresentationsStudio(){
  // העדכנית, בשביל התשובה של התיקון שמגיעה אחרי עשרות שניות: היא נבדקת מולה ולא מול מה שהיה כשהתיקון התחיל
  const pendingFix=useRef<DeckDesign|null>(null);const fixRun=useRef(0);const [fixNote,setFixNote]=useState<{busy:boolean;text:string}|null>(null);
  const deckRef=useRef(deck);useEffect(()=>{deckRef.current=deck;},[deck]);
- // הייצוא (שלב 4א): המצב של הכפתור, והשקופיות שיש עליהן הערות לפי המדידה האחרונה של המצגת הפתוחה (null — עוד לא נמדדה)
- const [exporting,setExporting]=useState<ExportState>("idle");const [noted,setNoted]=useState<number[]|null>(null);
+ // הייצוא (שלב 4א): המצב של הכפתור, והשקופיות שיש עליהן הערות לפי המדידה האחרונה של המצגת הפתוחה (null — עוד לא נמדדה), עם הנוסח
+ // שנמדד: המצגת, העיצוב והפרויקט. הייצוא אומר איפה יש הערות רק כשהמדידה היא של מה שנשלח לייצוא; מדידה של נוסח קודם (נערך משהו והמדידה
+ // החדשה עוד לא הגיעה) — בלי השורה, ולא שורה שאולי לא נכונה (החלטה של אמיר, 14.12.2026)
+ const [exporting,setExporting]=useState<ExportState>("idle");const [noted,setNoted]=useState<{deck:DeckOutline;design:DeckDesign;projectId:string;slides:number[]}|null>(null);
  // הפרויקט העדכני: מדידה ותיקון תקפים רק לפרויקט שהמסמך נבנה בו, כי התמונות נחתמות לפיו (designImages). בזמן שפעולה רצה הבחירה בפרויקט נעולה
  const projectRef=useRef(projectId);useEffect(()=>{projectRef.current=projectId;},[projectId]);
  function resetFix(){pendingFix.current=null;fixRun.current++;setFixNote(null);setNoted(null);}
@@ -95,7 +97,7 @@ function PresentationsStudio(){
  // המצגת, או של פרויקט אחר (נערך משהו או הוחלף הפרויקט לפני שהמדידה הגיעה), לא נחשבת: התצוגה כבר מרכיבה מחדש, והמדידה שלה תגיע
  function onMeasured(m:Measured){
   // השקופיות עם הערות — אותו חישוב כמו ההערות מתחת לתצוגה: ממצא של ההרכבה, או פגם במדידה
-  if(m.deck===deckRef.current)setNoted(m.deck.slides.flatMap((s,i)=>{const r=m.report.slides.find(x=>x.id===s.id);return m.findings[s.id]?.length||(r&&defectsFromSlide(r).length)?[i+1]:[];}));
+  if(m.deck===deckRef.current)setNoted({deck:m.deck,design:m.design,projectId:m.projectId,slides:m.deck.slides.flatMap((s,i)=>{const r=m.report.slides.find(x=>x.id===s.id);return m.findings[s.id]?.length||(r&&defectsFromSlide(r).length)?[i+1]:[];})});
   if(!pendingFix.current||m.design!==pendingFix.current||m.deck!==deckRef.current||m.projectId!==projectRef.current)return;
   pendingFix.current=null;
   const issues=fixIssues(m.deck,m.findings,m.report);
@@ -152,10 +154,12 @@ function PresentationsStudio(){
  }
  // הייצוא ל-PowerPoint (שלב 4א): השרת מרכיב את מסמך הייצוא מהמצגת והעיצוב שבעורך — גם לפני שמירה; הקובץ נבנה במסגרת נסתרת
  // (exportDocument), עובר את הבדיקה של הגופנים ואת תיקון הכיוון (finishPptx) ויורד בשם של המצגת. מייצאים גם כשיש הערות על השקופיות,
- // כמו שהן בתצוגה, וגם כשגופן לא הוטמע — ואומרים (החלטות של אמיר, 14.12.2026). כל כשל — הודעה כללית בעברית; הפירוט לקונסולה
+ // כמו שהן בתצוגה, וגם כשגופן לא הוטמע או שתמונה (או גרף, שיוצא כתמונה) לא נטענה — ואומרים (החלטות של אמיר, 14.12.2026). כל כשל —
+ // הודעה כללית בעברית; הפירוט לקונסולה
  async function exportDeck(){
   if(!deck||!design||exporting!=="idle")return;
-  const title=deck.title,slides=deck.slides.length,notes=noted,body={action:"export",deck,design,projectId,origin:window.location.origin};
+  const notes=noted&&noted.deck===deck&&noted.design===design&&noted.projectId===projectId?noted.slides:null;
+  const title=deck.title,slides=deck.slides.length,body={action:"export",deck,design,projectId,origin:window.location.origin};
   setExporting("running");
   let ok=false;
   await run(async()=>{
@@ -169,7 +173,10 @@ function PresentationsStudio(){
     download(new Blob([file.data],{type:PPTX_TYPE}),pptxFileName(title));
     ok=true;
     if(file.missing.length)console.error("presentation export: fonts not embedded",file.missing);
+    if(raw.missingVisuals.length)console.error("presentation export: visuals not exported on slides",raw.missingVisuals);
     const parts=[file.missing.length?`המצגת יוצאה ל-PowerPoint, אבל לא כל הגופנים הוטמעו בקובץ (${file.missing.join(", ")}), ובמחשב שאין בו אותם היא תיראה אחרת.`:"המצגת יוצאה ל-PowerPoint."];
+    const lost=raw.missingVisuals;
+    if(lost.length)parts.push(lost.length>1?`בשקופיות ${numbers(lost)} חסרות תמונות שלא הצליחו להיטען.`:`בשקופית ${lost[0]} חסרה תמונה שלא הצליחה להיטען.`);
     if(notes?.length)parts.push(`${notes.length>1?"בשקופיות":"בשקופית"} ${numbers(notes)} יש הערות, והן יוצאו כמו שהן בתצוגה.`);
     setMessage(parts.join(" "));
    }catch(e){

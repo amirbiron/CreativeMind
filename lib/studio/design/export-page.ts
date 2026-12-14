@@ -18,15 +18,35 @@
  * WOFF מהשרת שלנו (תוכנית הגופנים מ-font-faces.ts): woff2 היה מפעיל בספרייה מפענח WASM שמריץ new Function, וה-CSP חוסם אותו.
  * גופן שלא הצליח להיטמע (הורדה שנכשלה, קובץ פגום) הספרייה בולעת — רק console.error, והקובץ יוצא בלעדיו (exportToPptx ב-dist). לכן
  * חוזרת גם רשימת המקומות שביקשנו (fonts), והעורך בודק אותם על הקובץ עצמו (finishPptx ב-pptx-post.ts).
+ *
+ * מה שכן בשליטה שלנו בתוך הספרייה (public/vendor/dom-to-pptx/2.1.3/README.md, התיקונים 1–6): תמונה, גרף או רקע שלא נוצרו נשמטים בשקט,
+ * והתיקון 5 מדווח עליהם דרך onSkippedVisuals — כך חוזרות גם השקופיות שחסר בהן משהו כזה (missingVisuals).
+ *
+ * כל מה שנכתב על האלמנטים נכתב עם important: ‏CSS של המעצב עם !important גובר על סגנון inline רגיל, ואז היישור או ההקפאה לא היו
+ * תופסים. כלל הכיבוי של ה-pseudo-elements יושב ב-@layer משלו: הצהרה important בשכבה גוברת על כל הצהרה important בלי שכבה, בלי קשר
+ * לספציפיות — וה-CSS של המעצב לא יכול להצהיר על שכבות, כי הניקוי דוחה כל at-rule (sanitize.ts).
+ *
+ * הערות המרצה (opts.notes) נכנסות לשקופיות רק אחרי ההקפאה: הספרייה קוראת אותן מאלמנט עם data-pptx-notes בתוך השקופית, ואלמנט כזה
+ * שהיה שם קודם היה משנה את ההתאמה של :last-child ודומיו ב-CSS של המעצב.
  */
 
 /** משפחה ← משקל ← הקישורים לקבצים (העברית והלטינית) */
 export type FontPlan = Record<string, Record<string, string[]>>;
-export type ExportOptions = { plan: FontPlan; lang: string };
+/** notes — הערות המרצה לפי מזהה שקופית, בלי תווים שאסורים ב-XML (xmlSafeText) */
+export type ExportOptions = { plan: FontPlan; lang: string; notes: Record<string, string> };
 /** מקום של גופן שביקשנו להטמיע: משפחה, ורגיל או מודגש */
 export type FontSlot = { name: string; bold: boolean };
-/** מה שחוזר מהייצוא: הקובץ, והמקומות שביקשנו להטמיע בו */
-export type ExportResult = { data: ArrayBuffer; fonts: FontSlot[] };
+/** מה שחוזר מהייצוא: הקובץ, המקומות שביקשנו להטמיע בו, ומספרי השקופיות (מ-1) שנשמטה בהן תמונה, גרף או רקע */
+export type ExportResult = { data: ArrayBuffer; fonts: FontSlot[]; missingVisuals: number[] };
+
+// תווים שאסורים ב-XML 1.0 (Char ב-XML 1.0, §2.2): תווי בקרה חוץ מטאב, ירידת שורה ו-CR, ‏U+FFFE/U+FFFF וחצאי זוג בודדים. הספרייה מקודדת
+// רק & < > " ', ותו כזה (למשל U+000B, ירידת השורה הרכה של PowerPoint, שמגיעה עם טקסט שהועתק ממצגת) הופך את השקופית או את ההערות
+// ל-XML שלא נקרא
+const XML_ILLEGAL = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g;
+/** הטקסט בלי התווים האסורים ב-XML — כל אחד מוחלף ברווח, כדי שמילים לא יידבקו (U+000B הוא מעבר שורה) */
+export function xmlSafeText(s: string): string {
+  return s.replace(XML_ILLEGAL, " ");
+}
 
 /** הנתיב של הספרייה בתוך האפליקציה (public/). משתנה רק עם גרסה חדשה — ראו public/vendor/dom-to-pptx/2.1.3/README.md */
 export const DOM_TO_PPTX_PATH = "/vendor/dom-to-pptx/2.1.3/dom-to-pptx.bundle.js";
@@ -51,8 +71,8 @@ export async function exportInPage(opts: ExportOptions): Promise<ExportResult> {
   for (const el of els) {
     const cs = getComputedStyle(el);
     if (cs.direction !== "rtl") continue;
-    if (cs.textAlign === "start") el.style.textAlign = "right";
-    else if (cs.textAlign === "end") el.style.textAlign = "left";
+    if (cs.textAlign === "start") el.style.setProperty("text-align", "right", "important");
+    else if (cs.textAlign === "end") el.style.setProperty("text-align", "left", "important");
   }
 
   // 2. הקפאה ו-pseudo-elements: קודם אוספים הכול — גם את הסגנון של האלמנטים וגם את זה של ה-pseudo-elements — ורק אז משנים
@@ -70,14 +90,14 @@ export async function exportInPage(opts: ExportOptions): Promise<ExportResult> {
     for (let i = 0; i < style.length; i++) frozen[style[i]] = style.getPropertyValue(style[i]);
     return { el, frozen, pseudos };
   });
-  for (const x of plan) for (const [p, v] of Object.entries(x.frozen)) x.el.style.setProperty(p, v);
+  for (const x of plan) for (const [p, v] of Object.entries(x.frozen)) x.el.style.setProperty(p, v, "important");
   const off = document.createElement("style");
-  off.textContent = '[data-cm-mat~="b"]::before{content:none!important}[data-cm-mat~="a"]::after{content:none!important}';
+  off.textContent = '@layer cm-export{[data-cm-mat~="b"]::before{content:none!important}[data-cm-mat~="a"]::after{content:none!important}}';
   document.head.appendChild(off);
   for (const { el, pseudos } of plan) {
     for (const { flag, snapshot } of pseudos) {
       const span = document.createElement("span");
-      for (const [p, v] of Object.entries(snapshot)) if (p !== "content") span.style.setProperty(p, v);
+      for (const [p, v] of Object.entries(snapshot)) if (p !== "content") span.style.setProperty(p, v, "important");
       span.setAttribute("data-cm", "pseudo");
       if (flag === "b") el.insertBefore(span, el.firstChild); else el.appendChild(span);
       el.setAttribute("data-cm-mat", `${el.getAttribute("data-cm-mat") ?? ""} ${flag}`.trim());
@@ -102,14 +122,25 @@ export async function exportInPage(opts: ExportOptions): Promise<ExportResult> {
     swap(list);
   }
 
-  // 4. הגופנים להטמעה: כמה תווים כתובים בכל משקל של כל משפחה (המשפחה הראשונה ברשימה של font-family)
+  // 4. הגופנים להטמעה: כמה תווים כתובים בכל משקל של כל משפחה (המשפחה הראשונה ברשימה של font-family) — רק בטקסט שהספרייה מייצאת.
+  // היא מדלגת על אלמנט, עם כל מה שבתוכו, כשהוא display: none או visibility: hidden או כשהשקיפות המצטברת שלו 0 (collect ב-dist), ולכן
+  // טקסט כזה לא קובע איזה משקל יוטמע
+  const exported = (el: Element, root: Element) => {
+    let opacity = 1;
+    for (let e: Element | null = el; e; e = e === root ? null : e.parentElement) {
+      const cs = getComputedStyle(e);
+      opacity *= Number.isFinite(parseFloat(cs.opacity)) ? parseFloat(cs.opacity) : 1;
+      if (cs.display === "none" || cs.visibility === "hidden" || opacity === 0) return false;
+    }
+    return true;
+  };
   const usage = new Map<string, Map<number, number>>();
   for (const s of slides) {
     const walker = document.createTreeWalker(s, NodeFilter.SHOW_TEXT);
     for (let n = walker.nextNode(); n; n = walker.nextNode()) {
       const text = (n.nodeValue ?? "").trim();
       const p = n.parentElement;
-      if (!text || !p) continue;
+      if (!text || !p || !exported(p, s)) continue;
       const cs = getComputedStyle(p);
       const family = cs.fontFamily.split(",")[0].trim().replace(/^['"]|['"]$/g, "");
       const weight = parseInt(cs.fontWeight, 10) || 400;
@@ -118,12 +149,16 @@ export async function exportInPage(opts: ExportOptions): Promise<ExportResult> {
       usage.set(family, byWeight);
     }
   }
-  // המשקל המוצהר שהדפדפן היה בוחר למשקל שלא הוצהר (CSS Fonts, font-weight matching): מעל 500 — קודם כבד יותר, מתחת ל-400 — קודם קל יותר
+  // המשקל המוצהר שהדפדפן היה בוחר למשקל שלא הוצהר (CSS Fonts 4, ‏font-weight matching): בין 400 ל-500 — קודם כבדים יותר עד 500,
+  // אחר כך קלים יותר, ואחר כך מעל 500; מתחת ל-400 — קודם קלים יותר; מעל 500 — קודם כבדים יותר. נמדד גם ב-Chromium: 400 מתוך 300 ו-500
+  // ← 500, ו-400 מתוך 200 ו-600 ← 200
   const nearest = (declared: number[], want: number) => {
     if (declared.includes(want)) return want;
     const up = declared.filter((w) => w > want).sort((a, b) => a - b);
     const down = declared.filter((w) => w < want).sort((a, b) => b - a);
-    return (want > 500 ? [...up, ...down] : [...down, ...up])[0];
+    if (want > 500) return [...up, ...down][0];
+    if (want < 400) return [...down, ...up][0];
+    return [...up.filter((w) => w <= 500), ...down, ...up.filter((w) => w > 500)][0];
   };
   const fonts: { name: string; weight: number; urls: string[] }[] = [];
   for (const [family, byWeight] of usage) {
@@ -140,8 +175,22 @@ export async function exportInPage(opts: ExportOptions): Promise<ExportResult> {
     }
   }
 
-  const blob = await lib.exportToPptx(slides, { skipDownload: true, width: 13.333, height: 7.5, autoEmbedFonts: false, fonts, lang: opts.lang });
-  return { data: await blob.arrayBuffer(), fonts: fonts.map((f) => ({ name: f.name, bold: f.weight >= 600 })) };
+  // 5. הערות המרצה — אחרי ההקפאה ואחרי הספירה של הגופנים. ‏textContent ולא HTML (K4); ‏hidden — לא על השקופית
+  for (const s of slides) {
+    const text = opts.notes[s.getAttribute("data-slide") ?? ""];
+    if (!text) continue;
+    const el = document.createElement("div");
+    el.setAttribute("data-pptx-notes", "");
+    el.setAttribute("hidden", "");
+    el.textContent = text;
+    s.appendChild(el);
+  }
+
+  // 6. הייצוא. השקופיות שנשמט בהן משהו חזותי — מהתיקון 5 בספרייה, לפי שורש השקופית
+  const missing = new Set<number>();
+  const onSkippedVisuals = (root: Element) => { const i = slides.indexOf(root as HTMLElement); if (i >= 0) missing.add(i + 1); };
+  const blob = await lib.exportToPptx(slides, { skipDownload: true, width: 13.333, height: 7.5, autoEmbedFonts: false, fonts, lang: opts.lang, onSkippedVisuals });
+  return { data: await blob.arrayBuffer(), fonts: fonts.map((f) => ({ name: f.name, bold: f.weight >= 600 })), missingVisuals: [...missing].sort((a, b) => a - b) };
 }
 
 /**
@@ -153,6 +202,6 @@ export function exportScript(token: string, opts: ExportOptions): string {
   if (!/^[0-9a-f]{16,64}$/.test(token)) throw new Error("exportScript: invalid token");
   const json = JSON.stringify(opts).replace(/</g, "\\u003c");
   return `(${exportInPage.toString()})(${json}).then(function (r) {
-  parent.postMessage({ type: "cm-pptx", token: "${token}", data: r.data, fonts: r.fonts }, "*", [r.data]);
+  parent.postMessage({ type: "cm-pptx", token: "${token}", data: r.data, fonts: r.fonts, missingVisuals: r.missingVisuals }, "*", [r.data]);
 }, function (err) { parent.postMessage({ type: "cm-pptx-error", token: "${token}", message: String((err && err.message) || err).slice(0, 300) }, "*"); });`;
 }

@@ -646,8 +646,10 @@ async function designChecks(fake) {
   ok(exported.status === 200 && exDoc.includes("connect-src https://app.example.org;") && exDoc.includes('src="https://app.example.org/vendor/dom-to-pptx/2.1.3/dom-to-pptx.bundle.js"')
     && exDoc.includes('"cm-pptx"') && !exDoc.includes('"cm-measure"') && /^[0-9a-f]{32}$/.test(exported.data.token ?? "") && exDoc.includes(`token: "${exported.data.token}"`),
     `ייצוא: מסמך הייצוא — הספרייה, סקריפט הייצוא וה-CSP עם המקור של העורך (${exported.status})`);
-  ok((exDoc.match(/data-pptx-notes/g) ?? []).length === 1 && exDoc.includes("הערה &lt;b&gt;לא תגית&lt;/b&gt;") && fake.log.filter((l) => l.path === "/v1/chat/completions").length === exportCalls,
-    "ייצוא: הערות המרצה של השקופית במסמך, כטקסט ולא כ-HTML, ובלי קריאה למודל");
+  // ההערות בפרמטרים של סקריפט הייצוא (הוא מוסיף אותן לשקופית אחרי ההקפאה), עם "<" מוחלף — ולא כאלמנט בשקופית
+  ok(/"notes":\{"[0-9a-f-]{36}":"הערה \\u003cb>לא תגית\\u003c\/b>"\}/.test(exDoc) && !/<[a-z]+[^>]*\sdata-pptx-notes/.test(exDoc)
+    && fake.log.filter((l) => l.path === "/v1/chat/completions").length === exportCalls,
+    "ייצוא: הערות המרצה של השקופית בפרמטרים של הסקריפט, כטקסט ולא כ-HTML, ובלי קריאה למודל");
   const exportBad = [
     await read("/api/presentations", { action: "export", deck, design: des.data.design, origin: "https://app.example.org; script-src *" }),
     await read("/api/presentations", { action: "export", deck, design: des.data.design }),

@@ -4,7 +4,7 @@ import type { DeckOutline, OutlineSlide } from "../deck-outline.ts";
 import { textFragment } from "./bidi.ts";
 import { CHART_CSS, renderChart, type ChartFinding, type ChartSpec, type DataBlock } from "./chart.ts";
 import { missingTexts } from "./design.ts";
-import { DOM_TO_PPTX_PATH, exportScript } from "./export-page.ts";
+import { DOM_TO_PPTX_PATH, exportScript, xmlSafeText } from "./export-page.ts";
 import { exportFontPlan, fontFaceCss } from "./font-faces.ts";
 import { FONT_FAMILIES } from "./fonts.ts";
 import { measureScript } from "./measure-page.ts";
@@ -30,8 +30,9 @@ import type { DeckDesign, SlideFinding } from "./types.ts";
  * שקופית מול התא שלה.
  *
  * מצב ייצוא (שלב 4א, exportFor): אותו מסמך — אותן שקופיות, אותו ניקוי ואותם גופנים לתצוגה — ובמקום סקריפט המדידה, הספרייה dom-to-pptx
- * (public/vendor) וסקריפט הייצוא (export-page.ts). בכל שקופית נוספות הערות המרצה, באלמנט מוסתר עם data-pptx-notes, שממנו הספרייה כותבת
- * את ההערות לקובץ. ה-CSP מתיר connect-src רק למקור של האפליקציה, שממנו הספרייה מורידה את קובצי הגופנים להטמעה.
+ * (public/vendor) וסקריפט הייצוא (export-page.ts). הערות המרצה עוברות לסקריפט, והוא מוסיף אותן לשקופיות אחרי שהקפיא את הסגנון — לא כאן,
+ * כי אלמנט נוסף בשקופית היה משנה את ההתאמה של :last-child ודומיו ב-CSS של המעצב. הטקסט — של השקופיות ושל ההערות — עובר xmlSafeText,
+ * כי הספרייה כותבת אותו ל-XML כמו שהוא. ה-CSP מתיר connect-src רק למקור של האפליקציה, שממנו הספרייה מורידה את קובצי הגופנים להטמעה.
  */
 
 export type { SlideFinding } from "./types.ts";
@@ -112,15 +113,11 @@ function emptySection(doc: Document, slideId: string): HTMLElement {
   return s;
 }
 
-// הערות המרצה בייצוא: אלמנט מוסתר בסוף השקופית, עם הטקסט כ-textContent (K4), ש-dom-to-pptx כותבת לקובץ (extractSpeakerNotesFromElement).
-// נוסף אחרי הניקוי הסופי, כי הוא שלנו ולא של המעצב
-function withNotes(section: Element, notes: string): void {
-  if (!notes.trim()) return;
-  const el = section.ownerDocument.createElement("div");
-  el.setAttribute("data-pptx-notes", "");
-  el.setAttribute("hidden", "");
-  el.textContent = notes;
-  section.appendChild(el);
+/** הערות המרצה לייצוא, לפי מזהה שקופית: רק הערות שיש בהן טקסט, בלי התווים שאסורים ב-XML */
+function exportNotes(deck: DeckOutline): Record<string, string> {
+  const notes: Record<string, string> = {};
+  for (const s of deck.slides) if (s.notes.trim()) notes[s.id] = xmlSafeText(s.notes);
+  return notes;
 }
 
 /** שקופית אחת: ה-HTML אחרי ההרכבה והניקוי הסופי, ה-CSS שהקוד ייצר, והממצאים */
@@ -191,8 +188,12 @@ function assembleSlide(slide: OutlineSlide, html: string, images: ReadonlyMap<st
     const url = images.get(slotKey(img.getAttribute("data-asset") ?? ""));
     if (url) img.setAttribute("src", url);
   }
+  // בייצוא: כל צומת טקסט — גם בגרף, שהספרייה הופכת לתמונה מ-SVG — בלי התווים שאסורים ב-XML
   const root = out.body.querySelector("section");
-  if (exporting && root) withNotes(root, slide.notes);
+  if (exporting && root) {
+    const texts = out.createTreeWalker(root, domWindow.NodeFilter.SHOW_TEXT);
+    for (let n = texts.nextNode(); n; n = texts.nextNode()) n.nodeValue = xmlSafeText(n.nodeValue ?? "");
+  }
   return { html: out.body.innerHTML, extraCss: extraCss.join("\n"), findings };
 }
 
@@ -222,7 +223,6 @@ export function assembleDeck({ deck, design, images, exportFor }: { deck: DeckOu
     if (!d) {
       findings[slide.id] = [{ check: "not-designed" }];
       const empty = emptySection(domWindow.document, slide.id);
-      if (exporting) withNotes(empty, slide.notes);
       sections.push(`<div class="cm-cell">${empty.outerHTML}</div>`);
       continue;
     }
@@ -253,7 +253,7 @@ export function assembleDeck({ deck, design, images, exportFor }: { deck: DeckOu
   // הסקריפטים: במצב ייצוא — הספרייה (עם ה-nonce, כקובץ מהאפליקציה) ואחריה סקריפט הייצוא; אחרת — המדידה
   const scripts = origin
     ? `<script nonce="${nonce}" src="${origin}${DOM_TO_PPTX_PATH}"></script>
-<script nonce="${nonce}">${exportScript(token, { plan: exportFontPlan(families, origin), lang: "he-IL" })}</script>`
+<script nonce="${nonce}">${exportScript(token, { plan: exportFontPlan(families, origin), lang: "he-IL", notes: exportNotes(deck) })}</script>`
     : `<script nonce="${nonce}">${measureScript(token)}</script>`;
   const document = `<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="${csp}">

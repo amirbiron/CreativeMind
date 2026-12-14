@@ -11,6 +11,11 @@
  *   את המקומות שביקש, והבדיקה על הקובץ (finishPptx) מוצאת את כולם. וקובץ גופן שלא הורד — הקובץ עדיין חוזר, והבדיקה מדווחת על המשפחה.
  * - הערות המרצה בקובץ, ולא על השקופית; והתמונה בקובץ.
  * - ספרייה שלא נטענה — הודעת שגיאה מהמסמך, ולא שתיקה.
+ * - הממצאים של הסקירה של PR #38, על קובץ אמיתי: התיקונים בספרייה (public/vendor/dom-to-pptx/2.1.3/README.md) — רשימה
+ *   בעברית מיושרת לימין, מעבר צבע בזווית הנכונה, טקסט במעבר צבע שאינו שקוף, pseudo-element שיוצא פעם אחת, תמונה שלא נטענה מדווחת ותמונה
+ *   שחתוכה לגמרי לא יוצאת; והתיקונים אצלנו — יישור מול !important, :last-child שלא זז בגלל ההערות, תווים שאסורים ב-XML (ובגללם
+ *   נשארו כמה a:pPr בפסקה), טקסט מוסתר שלא
+ *   קובע את המשקל, והמשקל הקרוב כמו בדפדפן (400 מתוך 300 ו-500 ← 500).
  *     node tests/browser/export-page.browser.mjs
  */
 import { readFileSync } from "node:fs";
@@ -20,8 +25,8 @@ import { withOutlineIds } from "../../lib/studio/deck-outline.ts";
 import { slideContentHash } from "../../lib/studio/deck-outline-hash.ts";
 import { assembleDeck } from "../../lib/studio/design/assemble.ts";
 import { slideTexts } from "../../lib/studio/design/design.ts";
-import { DOM_TO_PPTX_PATH } from "../../lib/studio/design/export-page.ts";
-import { FONT_ROUTE, fontFile } from "../../lib/studio/design/font-faces.ts";
+import { DOM_TO_PPTX_PATH, exportScript } from "../../lib/studio/design/export-page.ts";
+import { FONT_ROUTE, exportFontPlan, fontFile } from "../../lib/studio/design/font-faces.ts";
 import { finishPptx } from "../../lib/studio/design/pptx-post.ts";
 import { domWindow } from "../../lib/studio/design/sanitize.ts";
 import { MOCK_DIRECTION } from "./design-mocks.mjs";
@@ -80,6 +85,9 @@ async function exportIn(browser, srcdoc, n, { bundle = true, failFont = null } =
     const u = new URL(route.request().url());
     const cors = { "access-control-allow-origin": "*" };
     if (u.origin === "https://storage.local" && u.pathname === "/photo.jpg") return route.fulfill({ status: 200, contentType: "image/jpeg", headers: cors, body: PHOTO });
+    // תמונה שלא נטענת: הבקשה נכשלת ברשת. לא "בלי CORS" — תשובה מ-route.fulfill של Playwright עברה את הטעינה של הספרייה (crossOrigin,
+    // ‏Origin: null) גם בלי access-control-allow-origin (נמדד), כך שהיא לא מדמה כשל
+    if (u.origin === "https://storage.local" && u.pathname === "/broken.jpg") return route.abort();
     if (u.origin !== ORIGIN) return route.abort();
     if (u.pathname === "/") return route.fulfill({ status: 200, contentType: "text/html", body: `<!doctype html><html><body><iframe id="f" sandbox="allow-scripts" width="1920" height="${1080 * n}"></iframe></body></html>` });
     if (u.pathname === DOM_TO_PPTX_PATH && bundle) return route.fulfill({ status: 200, contentType: "text/javascript", body: BUNDLE });
@@ -94,11 +102,12 @@ async function exportIn(browser, srcdoc, n, { bundle = true, failFont = null } =
     if (e.data?.type === "cm-pptx" && e.data.data instanceof ArrayBuffer) {
       const b = new Uint8Array(e.data.data); let s = "";
       for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000));
-      resolve({ type: e.data.type, origin: e.origin, token: e.data.token, b64: btoa(s), fonts: e.data.fonts });
+      resolve({ type: e.data.type, origin: e.origin, token: e.data.token, b64: btoa(s), fonts: e.data.fonts, missingVisuals: e.data.missingVisuals });
     } else if (e.data?.type === "cm-pptx-error") resolve({ type: e.data.type, origin: e.origin, token: e.data.token, message: e.data.message });
   })));
   await page.evaluate((d) => { document.getElementById("f").srcdoc = d; }, srcdoc);
-  const msg = await Promise.race([got, new Promise((r) => setTimeout(() => r({ type: "timeout" }), 120_000))]);
+  let timer;
+  const msg = await Promise.race([got, new Promise((r) => { timer = setTimeout(() => r({ type: "timeout" }), 120_000); })]).finally(() => clearTimeout(timer));
   await page.close();
   return { msg, fonts };
 }
@@ -123,9 +132,10 @@ try {
 
     // הבאגים של הניסוי
     const slideW = Number(/<p:sldSz cx="(\d+)"/.exec(pres)?.[1]);
-    const bg = [...x1.matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].map((m) => m[0]).find((s) => /srgbClr val="F2E5CF"/i.test(s));
-    const bgX = bg ? Number(/<a:off x="(-?\d+)"/.exec(bg)?.[1]) : NaN;
-    ok(bgX > slideW / 2 - slideW * 0.05, `pseudo-element ב-grid מימין לשמאל יוצא בחצי הימני (x=${bgX}, רוחב ${slideW})`);
+    // בדיוק צורה אחת: ה-pseudo-element שהפכנו לאלמנט, ולא גם המקורי של הספרייה (שיוצא בקצה השמאלי — התיקון 6 בספרייה)
+    const bgs = [...x1.matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].map((m) => m[0]).filter((s) => /srgbClr val="F2E5CF"/i.test(s));
+    const bgX = bgs.length === 1 ? Number(/<a:off x="(-?\d+)"/.exec(bgs[0])?.[1]) : NaN;
+    ok(bgX > slideW / 2 - slideW * 0.05, `pseudo-element ב-grid מימין לשמאל יוצא פעם אחת, בחצי הימני (${bgs.length} צורות, x=${bgX}, רוחב ${slideW})`);
     ok(!/buAutoNum/.test(x1), "רשימה שמסודרת ב-grid לא יוצאת כרשימה ממוספרת");
     const spaced = paragraphs(x2).map((p) => p.text).join(" ").replace(/\s+/g, " ") + " " + paragraphs(x3).map((p) => p.text).join(" ").replace(/\s+/g, " ");
     const lost = ["הלומדות עד סוף", "680,400 דולר", "דולר בתוך שנה", "שלום עולם והמשך"].filter((t) => !spaced.includes(t));
@@ -165,6 +175,84 @@ try {
   const noBold = await exportIn(browser, assembleDeck({ deck: light, design: design(light, lightCss), images: new Map(), exportFor: { origin: ORIGIN } }).document, 1, { failFont: "heebo-latin-800-normal.woff" });
   const noBoldDone = noBold.msg.type === "cm-pptx" ? await finishPptx(Buffer.from(noBold.msg.b64, "base64"), xmlTools, noBold.msg.fonts) : null;
   ok(noBoldDone && JSON.stringify(noBoldDone.missing) === JSON.stringify(["Heebo"]), `קובץ גופן שלא הורד — הקובץ חוזר, והמשפחה מדווחת כחסרה (${noBold.msg.type}: ${JSON.stringify(noBoldDone?.missing)})`);
+
+  // הממצאים של הסקירה של PR #38
+  const review = withOutlineIds({ title: "סקירה", governing_thought: "x", arc: "pyramid", live: true, assumptions: [], slides: [
+    st("רשימה", [{ type: "statement", text: "א" }], "הערה עם\u000bטאב אנכי"),
+    st("מעבר", [{ type: "statement", text: "ב" }]),
+    st("מבנה", [{ type: "statement", text: "ג" }], "הערה למבנה"),
+    st("תמונות", [{ type: "statement", text: "ד" }]),
+  ] });
+  const [RA, RB, RC, RD] = review.slides.map((x) => x.id);
+  const BROKEN = "0b1c2a9e-3b7d-4c55-9a10-2e8b7f4d0c32", CLIPPED = "1b1c2a9e-3b7d-4c55-9a10-2e8b7f4d0c33";
+  Object.assign(html, {
+    [RA]: `<h1 class="t">רשימה</h1><ul class="l"><li>פריט ראשון</li><li>פריט שני</li></ul><p class="m">שלום <b>עולם</b> והמשך</p><p class="imp">יישור עם important</p><p class="vt">שורה\u000bשבורה</p>`,
+    [RB]: `<div class="g"></div><h1 class="gt">טקסט במעבר</h1><div class="box"><p>תוכן</p></div>`,
+    [RC]: `<h1>מבנה</h1><p class="last">פסקה אחרונה</p>`,
+    [RD]: `<h1>תמונות</h1><img data-asset="${BROKEN}" data-el="broken"><div class="clip"><img data-asset="${CLIPPED}" data-el="out"></div>`,
+  });
+  const reviewCss = {
+    [RA]: `${scope(RA)} .t{margin:20px 100px;font-size:50px}${scope(RA)} .l{position:absolute;top:150px;right:100px;width:800px;margin:0;font-size:36px}${scope(RA)} .m{position:absolute;top:400px;right:100px;margin:0;font-size:36px}${scope(RA)} .imp{position:absolute;top:500px;right:100px;width:900px;margin:0;font-size:36px;text-align:start!important}${scope(RA)} .vt{position:absolute;top:600px;right:100px;margin:0;font-size:36px}`,
+    [RB]: `${scope(RB)} .g{position:absolute;inset:0 0 540px 0;background:linear-gradient(90deg,#FF0000,#0000FF)}${scope(RB)} .gt{position:absolute;top:600px;right:100px;margin:0;font-size:80px;background:linear-gradient(90deg,#FF0000,#0000FF);-webkit-background-clip:text;background-clip:text;color:transparent}${scope(RB)} .box{position:absolute;top:800px;right:100px;width:600px;height:200px;display:grid}${scope(RB)} .box::before{content:''!important;background:#00FF00;width:100px;height:100px;grid-area:1/1}`,
+    [RC]: `${scope(RC)} > p:last-child{color:#FF0000!important}${scope(RC)} p{position:absolute;top:300px;right:100px;margin:0;font-size:40px;color:#000000}`,
+    [RD]: `${scope(RD)} img[data-el="broken"]{position:absolute;top:200px;left:100px;width:400px;height:250px}${scope(RD)} .clip{position:absolute;top:500px;left:100px;width:400px;height:300px;overflow:hidden}${scope(RD)} img[data-el="out"]{position:absolute;top:0;left:600px;width:300px;height:200px}`,
+  };
+  const reviewDoc = assembleDeck({ deck: review, design: design(review, reviewCss), images: new Map([[BROKEN, "https://storage.local/broken.jpg"], [CLIPPED, "https://storage.local/photo.jpg"]]), exportFor: { origin: ORIGIN } });
+  const rv = await exportIn(browser, reviewDoc.document, review.slides.length);
+  ok(rv.msg.type === "cm-pptx", `הסקירה: הקובץ חזר (${rv.msg.type}${rv.msg.message ? `: ${rv.msg.message}` : ""})`);
+  if (rv.msg.type === "cm-pptx") {
+    const rawZip = await JSZip.loadAsync(Buffer.from(rv.msg.b64, "base64"));
+    const raw = async (n) => rawZip.file(n).async("string");
+    const [r1, r2, r3, r4] = [await raw("ppt/slides/slide1.xml"), await raw("ppt/slides/slide2.xml"), await raw("ppt/slides/slide3.xml"), await raw("ppt/slides/slide4.xml")];
+    const notesXml = await Promise.all(Object.keys(rawZip.files).filter((f) => /^ppt\/notesSlides\/notesSlide\d+\.xml$/.test(f)).map((f) => raw(f)));
+    const invalid = (x) => xmlTools.parse(x).getElementsByTagName("parsererror").length > 0;
+    ok(![r1, r2, r3, r4, ...notesXml].some(invalid), "הסקירה: כל השקופיות וההערות הן XML תקין, גם עם U+000B בטקסט ובהערות");
+    ok(notesXml.some((n) => n.includes("הערה עם טאב אנכי")) && paragraphs(r1).some((p) => p.text === "שורה שבורה"), "הסקירה: התו האסור הפך לרווח — בהערות ובשקופית");
+    const pPrs = [r1, r2, r3].flatMap((x) => [...x.matchAll(/<a:p>([\s\S]*?)<\/a:p>/g)].map((m) => [(m[1].match(/<a:pPr\b/g) ?? []).length, (m[1].match(/<a:r>/g) ?? []).length]));
+    // a:pPr אחד בפסקה: pptxgenjs כותבת אחד לכל קטע, והנרמול של הספרייה (cleanParagraphProperties ב-dist) ממזג אותם — אבל רק בחלק שנקרא
+    // כ-XML. עם תו אסור השקופית לא נקראה, והפסקה נשארה עם כמה (נמדד: 5 בפסקה של 5 קטעים)
+    ok(pPrs.some(([, r]) => r > 1) && pPrs.every(([n]) => n <= 1), `הסקירה: a:pPr אחד לכל היותר בפסקה, גם בפסקה עם כמה קטעים (${JSON.stringify(pPrs)})`);
+    const done = await finishPptx(Buffer.from(rv.msg.b64, "base64"), xmlTools, rv.msg.fonts);
+    const fixed = await JSZip.loadAsync(done.data);
+    const f1 = await fixed.file("ppt/slides/slide1.xml").async("string");
+    const algn = (text) => [...xmlTools.parse(f1).getElementsByTagNameNS(A_NS, "p")].filter((p) => p.textContent.includes(text)).map((p) => [...p.childNodes].find((c) => c.localName === "pPr")?.getAttribute("algn"));
+    ok(JSON.stringify(algn("פריט")) === '["r","r"]', `הסקירה: רשימת תבליטים בעברית מיושרת לימין (${JSON.stringify(algn("פריט"))})`);
+    ok(JSON.stringify(algn("important")) === '["r"]', `הסקירה: text-align: start !important מיושר לימין (${JSON.stringify(algn("important"))})`);
+    const svg = await Promise.all(Object.keys(rawZip.files).filter((f) => /^ppt\/media\/.+\.svg$/.test(f)).map((f) => raw(f)));
+    const grad = svg.map((x) => /<linearGradient[^>]*x1="([\d.]+)%" y1="([\d.]+)%" x2="([\d.]+)%" y2="([\d.]+)%"/.exec(x)).find(Boolean)?.slice(1).map(Number);
+    ok(grad && grad[0] === 0 && grad[2] === 100 && grad[1] === 50 && grad[3] === 50, `הסקירה: linear-gradient(90deg) משמאל לימין (${JSON.stringify(grad)})`);
+    const gt = [...r2.matchAll(/<a:p>([\s\S]*?)<\/a:p>/g)].map((m) => m[1]).find((x) => x.includes("במעבר")) ?? "";
+    ok(/srgbClr val="FF0000"/.test(gt) && !/<a:alpha val="0"\/>/.test(gt), "הסקירה: טקסט במעבר צבע יוצא בצבע החלופי, ולא שקוף");
+    const green = [...r2.matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].filter((m) => /00FF00/i.test(m[0])).length;
+    ok(green === 1, `הסקירה: pseudo-element עם content: '' !important יוצא פעם אחת (${green})`);
+    const last = paragraphs(r3).find((p) => p.text === "פסקה אחרונה");
+    const lastXml = [...r3.matchAll(/<a:p>([\s\S]*?)<\/a:p>/g)].map((m) => m[1]).find((x) => x.includes("אחרונה")) ?? "";
+    ok(last && /srgbClr val="FF0000"/.test(lastXml) && notesXml.some((n) => n.includes("הערה למבנה")), "הסקירה: :last-child של המעצב חל גם כשיש הערות, וההערות בקובץ");
+    ok(JSON.stringify(rv.msg.missingVisuals) === "[4]" && (r4.match(/<p:pic>/g) ?? []).length === 0,
+      `הסקירה: תמונה שלא נטענה מדווחת (שקופית 4), ותמונה שחתוכה לגמרי לא יוצאת ולא מדווחת (${JSON.stringify(rv.msg.missingVisuals)}; ${(r4.match(/<p:pic>/g) ?? []).length} תמונות)`);
+  }
+
+  // טקסט מוסתר לא קובע את המשקל: 300 ו-800 גלויים, ו-400 רק בטקסט מוסתר (display, ‏visibility, ‏opacity)
+  const hiddenDeck = withOutlineIds({ title: "מוסתר", governing_thought: "x", arc: "pyramid", live: true, assumptions: [], slides: [st("כותרת כבדה", [{ type: "statement", text: "גוף דק" }])] });
+  const HS = hiddenDeck.slides[0].id;
+  html[HS] = `<h1>כותרת כבדה</h1><p>גוף דק</p><p class="h1">${"טקסט מוסתר ארוך ".repeat(20)}</p><p class="h2">${"עוד טקסט ".repeat(20)}</p><p class="h3">${"ועוד ".repeat(20)}</p>`;
+  const hiddenCss = { [HS]: `${scope(HS)} h1{font-weight:800;font-size:90px;margin:80px}${scope(HS)} p{font-weight:300;font-size:40px;margin:0 80px}${scope(HS)} p[class]{font-weight:400}${scope(HS)} .h1{display:none}${scope(HS)} .h2{visibility:hidden}${scope(HS)} .h3{opacity:0}` };
+  const hiddenRun = await exportIn(browser, assembleDeck({ deck: hiddenDeck, design: design(hiddenDeck, hiddenCss), images: new Map(), exportFor: { origin: ORIGIN } }).document, 1);
+  ok(hiddenRun.msg.type === "cm-pptx" && JSON.stringify([...new Set(hiddenRun.fonts)].sort()) === JSON.stringify(["heebo-hebrew-300-normal.woff", "heebo-hebrew-800-normal.woff", "heebo-latin-300-normal.woff", "heebo-latin-800-normal.woff"]),
+    `טקסט מוסתר לא קובע את המשקל — 300 ו-800, ולא 400 (${[...new Set(hiddenRun.fonts)].join(", ")})`);
+
+  // המשקל הקרוב כמו בדפדפן: תוכנית עם 300 ו-500 בלבד, וטקסט ב-400 ← 500 (נמדד ב-Chromium; הקוד הקודם בחר 300)
+  const weightDeck = withOutlineIds({ title: "משקל", governing_thought: "x", arc: "pyramid", live: true, assumptions: [], slides: [st("רגיל", [{ type: "statement", text: "טקסט" }])] });
+  const WS = weightDeck.slides[0].id;
+  html[WS] = `<h1>רגיל</h1><p>טקסט</p>`;
+  const weightAssembled = assembleDeck({ deck: weightDeck, design: design(weightDeck, { [WS]: `${scope(WS)} h1,${scope(WS)} p{font-weight:400;font-size:60px;margin:80px}` }), images: new Map(), exportFor: { origin: ORIGIN } });
+  const fullPlan = exportFontPlan(["Heebo"], ORIGIN);
+  const original = exportScript(weightAssembled.token, { plan: fullPlan, lang: "he-IL", notes: {} });
+  const narrowed = exportScript(weightAssembled.token, { plan: { Heebo: { 300: fullPlan.Heebo["300"], 500: fullPlan.Heebo["500"] } }, lang: "he-IL", notes: {} });
+  ok(weightAssembled.document.includes(original), "המשקל הקרוב: סקריפט הייצוא של ההרכבה הוא בדיוק זה שמוחלף");
+  const weightRun = await exportIn(browser, weightAssembled.document.replace(original, narrowed), 1);
+  ok(weightRun.msg.type === "cm-pptx" && JSON.stringify([...new Set(weightRun.fonts)].sort()) === JSON.stringify(["heebo-hebrew-500-normal.woff", "heebo-latin-500-normal.woff"]),
+    `המשקל הקרוב כמו בדפדפן: 400 מתוך 300 ו-500 ← 500 (${[...new Set(weightRun.fonts)].join(", ")})`);
 
   // ספרייה שלא נטענה: המסמך מדווח, ולא שותק
   const broken = await exportIn(browser, assembleDeck({ deck: light, design: design(light, lightCss), images: new Map(), exportFor: { origin: ORIGIN } }).document, 1, { bundle: false });

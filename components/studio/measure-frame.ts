@@ -63,14 +63,22 @@ function fontSlots(v:unknown):FontSlot[]|null{
  return (v as FontSlot[]).map(({name,bold})=>({name,bold}));
 }
 
-/** הייצוא ל-PowerPoint (export-page.ts): הקובץ, כפי שהספרייה בנתה אותו — לפני הבדיקה של הגופנים ותיקון הכיוון (finishPptx ב-pptx-post.ts) — והמקומות של הגופנים שביקשנו */
+/** מספרי השקופיות שנשמט בהן משהו חזותי: מערך של שלמים מ-1 עד מספר השקופיות, כל אחד פעם אחת. אחרת null */
+function slideNumbers(v:unknown,slides:number):number[]|null{
+ if(!Array.isArray(v)||v.length>slides)return null;
+ const seen=new Set<number>();
+ for(const n of v){if(!Number.isInteger(n)||n<1||n>slides||seen.has(n))return null;seen.add(n);}
+ return [...seen].sort((a,b)=>a-b);
+}
+
+/** הייצוא ל-PowerPoint (export-page.ts): הקובץ, כפי שהספרייה בנתה אותו — לפני הבדיקה של הגופנים ותיקון הכיוון (finishPptx ב-pptx-post.ts) — המקומות של הגופנים שביקשנו, והשקופיות שנשמט בהן משהו חזותי */
 export function exportDocument(document:string,token:string,slides:number,timeoutMs=120_000):Promise<ExportResult>{
  return runHidden(document,slides,"ייצוא",timeoutMs,"הייצוא לא הסתיים בזמן",(d)=>{
   // הפירוט מהספרייה (ההודעה של החריגה בתוך המסמך) נשמר ב-cause, לקונסולה של העורך — לא למשתמש
   if(isMessage(d,"cm-pptx-error",token))return new Error("הייצוא נכשל",{cause:(d as {message?:unknown}).message});
   if(!isMessage(d,"cm-pptx",token))return null;
-  const {data,fonts}=d as {data?:unknown;fonts?:unknown};
-  const slots=fontSlots(fonts);
-  return data instanceof ArrayBuffer&&data.byteLength>0&&data.byteLength<=MAX_PPTX_BYTES&&slots?{data,fonts:slots}:new Error("הקובץ שחזר מהייצוא לא תקין");
+  const {data,fonts,missingVisuals}=d as {data?:unknown;fonts?:unknown;missingVisuals?:unknown};
+  const slots=fontSlots(fonts),missing=slideNumbers(missingVisuals,slides);
+  return data instanceof ArrayBuffer&&data.byteLength>0&&data.byteLength<=MAX_PPTX_BYTES&&slots&&missing?{data,fonts:slots,missingVisuals:missing}:new Error("הקובץ שחזר מהייצוא לא תקין");
  });
 }

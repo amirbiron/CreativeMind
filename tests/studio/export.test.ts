@@ -14,7 +14,7 @@ import JSZip from "jszip";
 import { withOutlineIds, type DeckOutlineInput } from "../../lib/studio/deck-outline.ts";
 import { slideContentHash } from "../../lib/studio/deck-outline-hash.ts";
 import { appOrigin, assembleDeck } from "../../lib/studio/design/assemble.ts";
-import { DOM_TO_PPTX_PATH, exportScript } from "../../lib/studio/design/export-page.ts";
+import { DOM_TO_PPTX_PATH, exportScript, xmlSafeText } from "../../lib/studio/design/export-page.ts";
 import { FONT_ROUTE, exportFontPlan, fontFile } from "../../lib/studio/design/font-faces.ts";
 import { finishPptx, pptxFileName } from "../../lib/studio/design/pptx-post.ts";
 import { domWindow } from "../../lib/studio/design/sanitize.ts";
@@ -38,10 +38,14 @@ const design: DeckDesign = {
 const deckWithNotes = { ...deck, slides: deck.slides.map((s, i) => (i === 0 ? { ...s, notes: "<b>לא תגית</b> & הערה" } : i === 1 ? { ...s, notes: "הערה לשקופית שלא עוצבה" } : s)) };
 const ORIGIN = "https://app.example.org";
 
-test("הספרייה שבריפו: הקובץ הוא בדיוק זה שנבדק מול ה-registry (README שבתיקייה)", () => {
+test("הספרייה שבריפו: הקובץ הוא 2.1.3 מה-registry עם ששת התיקונים שלנו, בדיוק (README ו-creativemind.patch שבתיקייה)", () => {
   const file = readFileSync(root + "public" + DOM_TO_PPTX_PATH);
-  assert.equal(createHash("sha256").update(file).digest("hex"), "2e43b6e8d09e3820e8860d066f1ef3b5328cc5e4e76fd50af4aaf34c2620119c");
-  assert.ok(statSync(root + "public/vendor/dom-to-pptx/2.1.3/LICENSE.txt").size > 0, "הרישיון לצד הקובץ");
+  assert.equal(createHash("sha256").update(file).digest("hex"), "65014dd9830201356b9c76a304d20c43b5171da079725a3d2facb89a54a5fea5");
+  const text = file.toString("utf8");
+  const marked = [...new Set([...text.matchAll(/CreativeMind patch (\d+)/g)].map((m) => Number(m[1])))].sort((a, b) => a - b);
+  assert.deepEqual(marked, [1, 2, 3, 4, 5, 6], "כל תיקון מסומן בקובץ");
+  const dir = root + "public/vendor/dom-to-pptx/2.1.3/";
+  assert.ok(statSync(dir + "LICENSE.txt").size > 0 && statSync(dir + "creativemind.patch").size > 0, "הרישיון וקובץ ה-patch לצד הקובץ");
 });
 
 test("appOrigin: רק origin מנורמל — https, או http בכתובת מקומית; נתיב, לוכסן, תו של CSP, צורה לא מנורמלת או טיפוס אחר — null", () => {
@@ -67,13 +71,32 @@ test("מסמך הייצוא: הספרייה וסקריפט הייצוא עם ה-
   assert.ok(r.document.includes('"cm-pptx"') && !r.document.includes('"cm-measure"'), "סקריפט הייצוא ולא המדידה");
   assert.ok(r.document.includes(`${ORIGIN}${FONT_ROUTE}/heebo/heebo-hebrew-400-normal.woff`), "תוכנית הגופנים מצביעה על הנתיב של האפליקציה");
   assert.ok(r.document.includes("font-src data:"), "הגופנים לתצוגה נשארים data: — אותה פריסה כמו בעורך");
-  // הערות המרצה: באלמנט מוסתר בסוף השקופית, כטקסט ולא כ-HTML — גם בשקופית שלא עוצבה
+  // הערות המרצה: לא בשקופיות (אלמנט נוסף היה משנה את :last-child של המעצב) אלא בפרמטרים של סקריפט הייצוא, שמוסיף אותן אחרי
+  // ההקפאה — לכל שקופית עם הערות, גם לשקופית שלא עוצבה, ו-"<" מוחלף כך שהתגיות לא סוגרות את הסקריפט
   const doc = new domWindow.DOMParser().parseFromString(r.document, "text/html");
-  const notes = [...doc.querySelectorAll("section.slide > [data-pptx-notes][hidden]")];
-  const expected = deckWithNotes.slides.filter((s) => s.notes.trim()).map((s) => [s.id, s.notes]);
-  assert.ok(expected.length >= 3 && expected[0][1] === "<b>לא תגית</b> & הערה" && expected[1][0] === s2.id);
-  assert.deepEqual(notes.map((n) => [n.closest("section")?.getAttribute("data-slide"), n.textContent]), expected, "לכל שקופית עם הערות — האלמנט שלה, בסדר של המצגת");
-  assert.equal(doc.querySelector("[data-pptx-notes] b"), null, "התגיות בהערות לא הפכו לאלמנטים");
+  assert.equal(doc.querySelector("[data-pptx-notes]"), null, "אין אלמנט של הערות במסמך");
+  const expected = Object.fromEntries(deckWithNotes.slides.filter((s) => s.notes.trim()).map((s) => [s.id, s.notes]));
+  assert.ok(Object.keys(expected).length >= 3 && expected[s1.id] === "<b>לא תגית</b> & הערה" && expected[s2.id]);
+  assert.ok(r.document.includes(`"notes":${JSON.stringify(expected).replace(/</g, "\\u003c")}`), "ההערות בפרמטרים של הסקריפט, עם \"<\" מוחלף");
+  assert.equal(doc.querySelectorAll("b").length, 0, "התגיות בהערות לא הפכו לאלמנטים");
+});
+
+test("xmlSafeText: תו בקרה שאסור ב-XML, U+FFFE/U+FFFF וחצי זוג בודד — רווח; טאב, ירידת שורה, CR, עברית ואימוג'י — כמו שהם", () => {
+  assert.equal(xmlSafeText("שורה\u000bשבורה\u0001\u0000\u001f\u000c\ufffe\uffff"), "שורה שבורה      ");
+  assert.equal(xmlSafeText("א\tב\nג\rד 😀 \u007f"), "א\tב\nג\rד 😀 \u007f");
+  assert.equal(xmlSafeText("x\ud83dy\ude00z"), "x y z", "חצאי זוג בודדים");
+});
+
+test("מסמך הייצוא: בלי תווים שאסורים ב-XML — לא בטקסט של השקופית ולא בהערות", () => {
+  const dirty = { ...deck, slides: deck.slides.map((s, i) => (i === 0 ? { ...s, title: "כותרת\u000bשבורה", notes: "הערה\u000bעם\u0001תו" } : s)) };
+  const dirtyDesign: DeckDesign = { ...design, slides: { [s1.id]: { html: `<section class="slide" data-slide="${s1.id}" dir="rtl"><h1>כותרת\u000bשבורה</h1></section>`, css: "", content_hash: slideContentHash(dirty.slides[0]) } } };
+  const r = assembleDeck({ deck: dirty, design: dirtyDesign, images: new Map(), exportFor: { origin: ORIGIN } });
+  const doc = new domWindow.DOMParser().parseFromString(r.document, "text/html");
+  assert.equal(doc.querySelector("h1")?.textContent?.replace(/\s+/g, " ").trim(), "כותרת שבורה");
+  assert.ok(!/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(doc.querySelector("section")?.textContent ?? ""), "בטקסט של השקופית");
+  assert.ok(r.document.includes('"notes":{"' + s1.id + '":"הערה עם תו"') && !r.document.includes("\\u000b") && !r.document.includes("\\u0001"), "בהערות");
+  // ובתצוגה הטקסט לא משתנה — הניקוי רק בייצוא
+  assert.match(assembleDeck({ deck: dirty, design: dirtyDesign, images: new Map() }).document, /כותרת\u000bשבורה/);
 });
 
 test("מסמך התצוגה לא השתנה: בלי הערות מרצה, connect-src 'none', וסקריפט המדידה; מקור לא תקין בייצוא — זריקה", () => {
@@ -83,8 +106,8 @@ test("מסמך התצוגה לא השתנה: בלי הערות מרצה, connect
 });
 
 test("exportScript: token בפורמט שלנו בלבד, ו-\"<\" בפרמטרים לא סוגר את תגית הסקריפט", () => {
-  assert.throws(() => exportScript("not-a-token", { plan: {}, lang: "he-IL" }), /invalid token/);
-  const s = exportScript("a".repeat(32), { plan: { "</script><script>alert(1)</script>": { 400: ["x"] } }, lang: "he-IL" });
+  assert.throws(() => exportScript("not-a-token", { plan: {}, lang: "he-IL", notes: {} }), /invalid token/);
+  const s = exportScript("a".repeat(32), { plan: { "</script><script>alert(1)</script>": { 400: ["x"] } }, lang: "he-IL", notes: { x: "</script>" } });
   assert.ok(!s.includes("</script>") && s.includes("\\u003c/script>"));
 });
 
