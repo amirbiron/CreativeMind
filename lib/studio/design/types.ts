@@ -26,12 +26,13 @@ export const SLIDE_FINDING_CHECKS = ["not-designed", "stale", "content-missing",
 export type SlideFinding = { check: (typeof SLIDE_FINDING_CHECKS)[number]; detail?: string };
 
 /**
- * הבדיקות שאפשר לשלוח לתיקון (שלב 3ב): הפגמים מהמדידה בדפדפן (measure-report.ts) והממצאים של ההרכבה בשרת — חוץ מ-stale, שהוא עריכה
- * של המשתמש ולא פגם בעיצוב (העיצוב מחדש של מה שנערך — בשלב 5). מצב התיקון בכרטיס של ה-Slide Designer מסביר כל אחת
+ * הבדיקות שאפשר לשלוח לתיקון (שלב 3ב): הפגמים מהמדידה בדפדפן (measure-report.ts) והממצאים של ההרכבה בשרת. ‏stale (שלב 5) — עריכה
+ * של המשתמש ולא פגם בעיצוב: התיקון האוטומטי לא שולח אותו (fixIssues), ורק הכפתור "עיצוב מחדש" שולח אותו (redesignIssues). מצב התיקון
+ * בכרטיס של ה-Slide Designer מסביר כל אחת
  */
 export const FIX_CHECKS = [
   "overflow", "clipped", "out-of-bounds", "overlap", "contrast", "font-not-loaded",
-  "content-missing", "unknown-asset", "chart", "chart-missing", "chart-series", "chart-type", "chart-highlight", "not-designed",
+  "content-missing", "unknown-asset", "chart", "chart-missing", "chart-series", "chart-type", "chart-highlight", "not-designed", "stale",
 ] as const;
 export type FixCheckName = (typeof FIX_CHECKS)[number];
 /** שקופית לתיקון: המזהה, והבדיקות שנכשלו בה — השם, והאלמנט והפירוט כשיש */
