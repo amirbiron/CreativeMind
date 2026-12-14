@@ -695,7 +695,8 @@ async function designChecks(fake) {
   ok(redone.status === 200 && JSON.stringify(redone.data.replaced) === JSON.stringify([s2, added.id])
     && rd?.slides?.[s2]?.content_hash === slideContentHash(editedDeck.slides[1]) && rd?.slides?.[added.id]?.content_hash === slideContentHash(added),
     `עיצוב מחדש: השקופית שנערכה והשקופית שנוספה הוחלפו, עם טביעת האצבע של התוכן העדכני (${redone.status}, ${JSON.stringify(redone.data.replaced)})`);
-  ok(![s2, added.id].some((id) => redone.data.findings?.[id]?.some((f) => f.check === "stale" || f.check === "not-designed")), "עיצוב מחדש: במסמך של המועמד הן כבר לא מסומנות");
+  ok(redone.status === 200 && typeof redone.data.findings === "object" && redone.data.findings !== null
+    && ![s2, added.id].some((id) => redone.data.findings[id]?.some((f) => f.check === "stale" || f.check === "not-designed")), "עיצוב מחדש: במסמך של המועמד הן כבר לא מסומנות");
   const sentRedo = fake.log.filter((l) => l.path === "/v1/chat/completions" && String(l.body?.messages?.[0]?.content ?? "").includes("# Role: Slide Designer")).at(-1);
   ok(JSON.stringify(sentRedo?.body?.messages) === JSON.stringify(slideDesignerFixMessages({ direction: des.data.design.direction, deck: withOutlineIds(editedDeck), audience: "שכנים", assets: [],
     previous: { css: des.data.design.css, slides: [{ id: s2, html: prev.html, css: prev.css }] }, issues: redesign }))
