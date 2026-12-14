@@ -14,6 +14,7 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import JSZip from "jszip";
 import { designReply, mockDesign } from "./design-mocks.mjs";
+import { assembleDeck } from "../../lib/studio/design/assemble.ts";
 import { DOM_TO_PPTX_PATH } from "../../lib/studio/design/export-page.ts";
 
 const require = createRequire(import.meta.url);
@@ -37,7 +38,11 @@ const GEN = {
 const browser = await chromium.launch({ env: { ...process.env, LANG: "C.UTF-8", LC_ALL: "C.UTF-8" } });
 try {
   const page = await browser.newPage({ viewport: { width: 1366, height: 1024 }, acceptDownloads: true });
-  let failExport = false, badFonts = false, badSlides = false, missingImage = false, slowRender = false;
+  let failExport = false, badFonts = false, badSlides = false, missingImage = false, slowRender = false, withPhoto = false;
+  // צילום אטום מלא בשקופית 1 (שלב 4ב): מקור אחר, עם CORS — כמו קישור חתום של Supabase
+  const PHOTO = readFileSync(new URL("../fixtures/photo.jpg", import.meta.url));
+  const ASSET = "6f1c2a9e-3b7d-4c55-9a10-2e8b7f4d0c31";
+  await page.route("https://storage.local/**", (route) => route.fulfill({ status: 200, contentType: "image/jpeg", headers: { "access-control-allow-origin": "*" }, body: PHOTO }));
   // חבילה אמיתית (עם ppt/presentation.xml): אם העורך היה מקבל את ההודעה עם הגופן הזר, הייתה הורדה — וכך הבדיקה נופלת רק על הדחייה עצמה
   const pkg = new JSZip();
   pkg.file("ppt/presentation.xml", '<p:presentation xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"/>');
@@ -63,6 +68,14 @@ try {
       if (badFonts) return json(200, { token: T, document: pkgDoc({ fonts: [{ name: "Evil Sans", bold: false }], missingVisuals: [] }) });
       // מסמך שמדווח על שקופית שאינה במצגת (2 שקופיות) — נדחה (slideNumbers ב-measure-frame.ts)
       if (badSlides) return json(200, { token: T, document: pkgDoc({ fonts: [], missingVisuals: [5] }) });
+      // המסמך האמיתי, עם צילום מלא בשקופית הראשונה של העיצוב שהעורך שלח
+      if (withPhoto) {
+        const first = body.deck.slides[0].id;
+        const d = body.design.slides[first];
+        const design = { ...body.design, slides: { ...body.design.slides, [first]: { ...d, html: d.html.replace("</section>", `<img data-asset="${ASSET}" data-el="hero"></section>`), css: `${d.css}section[data-slide="${first}"] img{position:absolute;inset:0;width:1920px;height:1080px}` } } };
+        const r = assembleDeck({ deck: body.deck, design, images: new Map([[ASSET, "https://storage.local/photo.jpg"]]), exportFor: { origin: body.origin } });
+        return json(200, { document: r.document, token: r.token });
+      }
       // מסמך שמדווח שבשקופית 1 נשמטה תמונה (התיקון 5 בספרייה)
       if (missingImage) return json(200, { token: T, document: pkgDoc({ fonts: [], missingVisuals: [1] }) });
     }
@@ -140,6 +153,19 @@ try {
   await page.getByText("המצגת יוצאה ל-PowerPoint. בשקופית 1 חסרה תמונה שלא הצליחה להיטען. בשקופית 1 יש הערות, והן יוצאו כמו שהן בתצוגה.", { exact: true }).waitFor();
   missingImage = false;
   ok(true, "תמונה שלא נטענה — הקובץ יורד, וההודעה אומרת באיזו שקופית");
+
+  // צילום אטום (שלב 4ב): העורך ממיר אותו ל-JPEG בקובץ שיורד, והקשר של השקופית מצביע על ה-JPEG
+  await button.and(page.locator('[data-state="idle"]')).waitFor({ timeout: 10_000 });
+  withPhoto = true;
+  const [photoDl] = await Promise.all([page.waitForEvent("download", { timeout: 120_000 }), button.click()]);
+  withPhoto = false;
+  const photoZip = await JSZip.loadAsync(readFileSync(await photoDl.path()));
+  const photoMedia = Object.keys(photoZip.files).filter((f) => f.startsWith("ppt/media/") && !photoZip.files[f].dir);
+  const photoRel = (await photoZip.file("ppt/slides/_rels/slide1.xml.rels").async("string")).match(/Target="\.\.\/media\/([^"]+)"/g) ?? [];
+  const jpegName = photoMedia.find((f) => f.endsWith(".jpeg"));
+  const jpegBytes = jpegName ? await photoZip.file(jpegName).async("uint8array") : new Uint8Array();
+  ok(jpegName && !photoMedia.some((f) => f.endsWith(".png")) && photoRel.length === 1 && photoRel[0].includes(jpegName.split("/").pop()) && jpegBytes[0] === 0xff && jpegBytes[1] === 0xd8,
+    `צילום אטום — בקובץ שיורד הוא JPEG, והקשר של השקופית מצביע עליו (${photoMedia.join(", ")}; ${photoRel.join(", ")})`);
 
   // גופן שלא הגיע (הבקשות של ה-iframe לנתיב של הגופנים נכשלות): הספרייה בולעת את זה, אבל הבדיקה על הקובץ תופסת — הקובץ יורד, בלי
   // גופנים מוטמעים, וההודעה אומרת את זה לפני השורה של ההערות
