@@ -1,7 +1,7 @@
 import { parse as parseYaml } from "yaml";
 import { MAX_CHAT_PROMPT_CHARS } from "../ai/chat-config.ts";
 import type { HomeTask } from "../ai/assistants.ts";
-import type { AddressForm } from "../ai/context.ts";
+import type { AddressForm, ChosenIdea } from "../ai/context.ts";
 import { WORK_PROFILES, type WorkProfile } from "../ai/work-profiles.ts";
 import { BRIEF_FIELDS, EMPTY_BRIEF, MAX_BRIEF_FIELD_CHARS, type ProjectBrief } from "../projects/brief.ts";
 import { MAX_AI_INSTRUCTION_CHARS, MAX_AI_TEXT_CHARS, charCount } from "../documents/limits.ts";
@@ -72,6 +72,11 @@ export type CopilotInput = {
   profile: WorkProfile | null;
   /** צורת הפנייה מהפרופיל של המשתמש. ‏null — לא נבחרה */
   addressForm: AddressForm | null;
+  /**
+   * "בוא נתחיל" על רעיון מכרטיסי ההשראה (החלטה של אמיר, 15.12.2026): מה שהנתיב טוען מהמסד ושולח כ-<chosen_idea> בהודעת ההקשר.
+   * אופציונלי ולא null, כמו source_document במצגות: כך הקלט השמור של המקרים הקיימים לא משתנה, ו---recheck של ריצות קודמות ממשיך לעבוד
+   */
+  chosenIdea?: ChosenIdea;
 };
 /**
  * source_document ו-revise — שני השימושים של המצגות בריצות (שלב 7, ‏presentation@3): מצגת ממסמך של הפרויקט, וסבב התיקון אחרי ביקורת.
@@ -325,7 +330,7 @@ function copilotInput(where: string, v: Record<string, unknown>): CopilotInput {
   const message = str(`${where}.message`, v.message, { max: MAX_CHAT_PROMPT_CHARS });
   const ctx = v.context === undefined ? {} : v.context;
   if (!isRecord(ctx)) fail(`${where}.context`, "צריך להיות אובייקט");
-  onlyKeys(`${where}.context`, ctx, ["project", "task", "history", "capabilities", "profile", "address"]);
+  onlyKeys(`${where}.context`, ctx, ["project", "task", "history", "capabilities", "profile", "address", "chosen_idea"]);
   const proj = project(`${where}.context.project`, ctx.project);
   let profile: WorkProfile | null = null;
   if (ctx.profile !== undefined) {
@@ -356,7 +361,21 @@ function copilotInput(where: string, v: Record<string, unknown>): CopilotInput {
   });
   const caps = ctx.capabilities ?? [];
   if (!Array.isArray(caps) || !caps.every((c) => typeof c === "string")) fail(`${where}.context.capabilities`, "רשימת מחרוזות");
-  return { message, project: proj, task, history, capabilities: caps as string[], profile, addressForm };
+  let chosenIdea: ChosenIdea | undefined;
+  if (ctx.chosen_idea !== undefined) {
+    // אותן תקרות כמו ברעיון שנשמר (IDEA_LIMITS — מה ש-parseInspiration מקבל, והבדיקות במסד)
+    const w = `${where}.context.chosen_idea`;
+    if (!isRecord(ctx.chosen_idea)) fail(w, "צריך להיות { title, pitch, why_you, first_step }");
+    const ci = ctx.chosen_idea;
+    onlyKeys(w, ci, ["title", "pitch", "why_you", "first_step"]);
+    chosenIdea = {
+      title: str(`${w}.title`, ci.title, { max: IDEA_LIMITS.title }),
+      pitch: str(`${w}.pitch`, ci.pitch, { max: IDEA_LIMITS.pitch }),
+      whyYou: str(`${w}.why_you`, ci.why_you, { max: IDEA_LIMITS.why_you }),
+      firstStep: str(`${w}.first_step`, ci.first_step, { max: IDEA_LIMITS.first_step }),
+    };
+  }
+  return { message, project: proj, task, history, capabilities: caps as string[], profile, addressForm, ...(chosenIdea ? { chosenIdea } : {}) };
 }
 
 function parseInput(where: string, suite: Suite, v: unknown): FixtureInput {

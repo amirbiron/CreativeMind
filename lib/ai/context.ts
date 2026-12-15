@@ -22,6 +22,15 @@ import type { RecentAction } from "./tools/proposals.ts";
 /** צורת הפנייה מהפרופיל של המשתמש (profiles.address_form). ‏null — לא נבחרה */
 export type AddressForm = "male" | "female";
 
+/**
+ * הרעיון שהמשתמש לחץ עליו "בוא נתחיל" (כרטיסי ההשראה או המדף — lib/inspiration/). נשלח כנתון, ולא בתוך ההודעה של המשתמש:
+ * כשהוא היה בהודעה ("…הצעד הראשון: קח פסקה ממדריך שפרסמת"), המודל קרא את הצעד הראשון — שנכתב אל המשתמש — כהוראה אליו, וביצע
+ * אותו בעצמו ב-6 מתוך 6 הרצות, ולא הציע כלי באף אחת (החלטה של אמיר, 15.12.2026; docs/ai-and-chat.md). השרת טוען אותו מהמסד
+ * לפי המזהה, של המשתמש בלבד (loadChosenIdea ב-lib/inspiration/service.ts), ולכן הוא "verified": טקסט שהמערכת הציעה, לא
+ * טקסט שהמשתמש כתב בבקשה. מה הוא אומר למודל — בכרטיס ה-Copilot (copilot@2)
+ */
+export type ChosenIdea = { title: string; pitch: string; whyYou: string; firstStep: string };
+
 export type CopilotContextInput = {
   addressForm: AddressForm | null;
   /** הכלים שמחוברים בהקשר (שלב 6). null — בלי כלים */
@@ -33,6 +42,8 @@ export type CopilotContextInput = {
   recentActions?: readonly RecentAction[];
   /** הפרויקט — רק בעוזר של הפרויקט. בעמוד הבית null, ואז אין תגית <project> בכלל (8.4: "work only with this conversation") */
   project: { title: string; description: string; brief: ProjectBrief } | null;
+  /** רק בתור של "בוא נתחיל": הרעיון שנבחר. בלי — אין תגית <chosen_idea> */
+  chosenIdea?: ChosenIdea | null;
 };
 
 /**
@@ -73,6 +84,11 @@ export function copilotContext(input: CopilotContextInput): string {
   }
   if (input.recentActions?.length) {
     parts.push(`<recent_actions trust="verified">\n${safeJson(input.recentActions)}\n</recent_actions>`);
+  }
+  if (input.chosenIdea) {
+    // השמות של השדות הם מה שהכרטיס מזכיר (copilot@2: "Its first_step is the user's own task")
+    const i = input.chosenIdea;
+    parts.push(`<chosen_idea trust="verified">\n${safeJson({ title: i.title, what_gets_made: i.pitch, why_it_fits_the_user: i.whyYou, first_step: i.firstStep })}\n</chosen_idea>`);
   }
   return `<context>\n${parts.join("\n")}\n</context>`;
 }

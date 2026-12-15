@@ -53,7 +53,8 @@ export default function Workspace(){
  function proposalDone(p:ProposalView){if(p.tool==="update_brief")setBriefRevision(n=>n+1);if(p.tool==="run_workflow")setRunsRevision(n=>n+1);}
  // התשובה בזמן אמת (components/chat/useStreamingReply.ts); השיחה מתעדכנת בהודעות שנשמרו, אחרי שהתור הושלם
  async function send(){if(!prompt.trim()||!active)return;await sendText(prompt);}
- async function sendText(sent:string){if(!active)return;await run(async()=>{const saved=await sendTurn(url,{action:"send",conversationId:active,prompt:sent,profile},sent);setMessages(m=>[...m,...saved.messages]);setProposals(p=>[...p,...saved.proposals]);if(saved.unattachedProposals>0)setError("התשובה נשמרה, אבל ההצעות שהעוזר הכין בה לא נשמרו בשיחה, ולכן הן לא מוצגות. אפשר לבקש מהעוזר שוב.");setPrompt(p=>p===sent?"":p);await refresh();});}
+ // ideaId — רק ב"בוא נתחיל": הרעיון נשלח כמזהה, והשרת שולח אותו לעוזר כנתון (lib/inspiration/service.ts, ‏loadChosenIdea)
+ async function sendText(sent:string,ideaId:string|null=null){if(!active)return;await run(async()=>{const saved=await sendTurn(url,{action:"send",conversationId:active,prompt:sent,profile,...(ideaId?{ideaId}:{})},sent);setMessages(m=>[...m,...saved.messages]);setProposals(p=>[...p,...saved.proposals]);if(saved.unattachedProposals>0)setError("התשובה נשמרה, אבל ההצעות שהעוזר הכין בה לא נשמרו בשיחה, ולכן הן לא מוצגות. אפשר לבקש מהעוזר שוב.");setPrompt(p=>p===sent?"":p);await refresh();});}
  // "תן לי השראה" בפרויקט (או "עוד מהכיוון הזה"): בלי שיחה פעילה — נפתחת חדשה. הטקסט שבתיבה, אם יש, נשלח כ"הרגע"
  async function inspire(moreLike?:IdeaView){setInspiring(true);try{await run(async()=>{let cid=active;if(!cid){const d=await request({action:"new"});cid=d.conversation.id as string;setActive(cid);setMessages([]);setProposals([]);setIdeas([]);}const moment=moreLike?"":prompt;const d=await request({action:"inspire",conversationId:cid,moment,moreLike:moreLike?.id??null});setMessages(m=>[...m,...d.messages]);setIdeas(list=>[...list.map(i=>moreLike&&i.id===moreLike.id?{...i,feedback:"more" as const}:i),...(Array.isArray(d.ideas)?d.ideas.filter(isIdeaView):[])]);if(moment)setPrompt(p=>p===moment?"":p);await refresh();});}finally{setInspiring(false);}}
  function updateIdea(next:IdeaView){setIdeas(list=>list.map(i=>i.id===next.id?next:i));}
@@ -79,7 +80,7 @@ export default function Workspace(){
    {!active&&<p className="mk-empty px-4 py-8 text-center text-sm text-mk-muted-ink">בחרו שיחה או התחילו שיחה חדשה.</p>}
    {messages.map(m=>{const mine=ideas.filter(i=>i.messageId===m.id);return <ChatMessage key={m.id} message={m} contentHidden={mine.length>0}>
     {proposals.filter(p=>p.messageId===m.id).map(p=><ProposalCard key={p.id} proposal={p} onChange={updateProposal} onDone={proposalDone} onAdd={addProposal}/>)}
-    {mine.length>0&&<IdeaCards ideas={mine} disabled={busy} onStart={idea=>void sendText(startIdeaPrompt(idea))} onMore={idea=>void inspire(idea)} onChange={updateIdea}/>}
+    {mine.length>0&&<IdeaCards ideas={mine} disabled={busy} onStart={idea=>void sendText(startIdeaPrompt(idea),idea.id)} onMore={idea=>void inspire(idea)} onChange={updateIdea}/>}
     {m.role==="assistant"&&<button onClick={()=>setDraft(d=>d?d+"\n\n"+m.content:m.content)} className="mk-btn mk-btn-ghost mk-btn-sm -ms-2 mt-2"><Plus size={14}/>הוספה למשטח היצירה</button>}
    </ChatMessage>;})}
    <PendingReply pending={pending}/>

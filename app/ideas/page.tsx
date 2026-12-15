@@ -5,9 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { BookmarkX, FolderOpen, Lightbulb, Rocket } from "lucide-react";
 import { Notice, PageIntro, Spinner, StudioHeader } from "@/components/ui";
-import { startIdeaPrompt } from "@/components/chat/IdeaCards";
 import { isIdeaView, type IdeaView } from "@/lib/inspiration/ideas";
-import { START_DRAFT_KEY } from "@/lib/inspiration/draft";
+import { START_IDEA_KEY, type StartIdea } from "@/lib/inspiration/draft";
 
 type ShelfIdea = IdeaView & { project: { id: string; title: string } | null };
 
@@ -66,9 +65,10 @@ export default function IdeasShelf() {
 
   function start(idea: ShelfIdea) {
     try {
-      sessionStorage.setItem(START_DRAFT_KEY, startIdeaPrompt(idea));
+      const draft: StartIdea = { id: idea.id, title: idea.title };
+      sessionStorage.setItem(START_IDEA_KEY, JSON.stringify(draft));
     } catch {
-      // בלי sessionStorage (מצב פרטי מחמיר) — עמוד הבית נפתח בלי הטקסט; המשתמש עדיין רואה את הרעיון כאן ויכול להעתיק
+      // בלי sessionStorage (מצב פרטי מחמיר) — עמוד הבית נפתח בלי הרעיון; המשתמש עדיין רואה אותו כאן ויכול להעתיק
     }
     router.push("/");
   }

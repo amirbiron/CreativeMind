@@ -10,7 +10,7 @@ import { storedBriefOrNull } from "@/lib/projects/brief-db";
 import { EMPTY_BRIEF } from "@/lib/projects/brief";
 import { loadProposalsForMessages, recentActionsOrEmpty } from "@/lib/ai/tools/proposals";
 import { loadAddressForm } from "@/lib/profile/address";
-import { loadIdeasForMessages, runInspirationTurn } from "@/lib/inspiration/service";
+import { chosenIdeaId, loadChosenIdea, loadIdeasForMessages, runInspirationTurn } from "@/lib/inspiration/service";
 
 export const runtime = "nodejs";
 
@@ -86,13 +86,18 @@ export async function POST(req: NextRequest, ctx: Ctx) {
       return NextResponse.json(result.body, { status: result.status });
     }
     if (body.action !== "send") return NextResponse.json({ error: "בקשה לא תקינה" }, { status: 400 });
+    // "בוא נתחיל" (lib/inspiration/service.ts): הרעיון נטען מהמסד ונשלח כנתון — בשיחה של פרויקט, רק רעיון מאותו פרויקט
+    const ideaId = chosenIdeaId(body.ideaId);
+    if (ideaId === "invalid") return NextResponse.json({ error: "בקשה לא תקינה" }, { status: 400 });
 
-    const [addressForm, stored, recentActions] = await Promise.all([
+    const [addressForm, stored, recentActions, chosenIdea] = await Promise.all([
       loadAddressForm(db, user.id, (err) => logChatError("address_form", err)),
       // הבריף עם הגרסה: הצעה לעדכן אותו נקשרת לגרסה שהעוזר ראה כאן (lib/ai/tools/gateway.ts)
       storedBriefOrNull(db, user.id, project.id, (err) => logChatError("project brief", err)),
       recentActionsOrEmpty(db, user.id, conv.id, (err) => logChatError("recent actions", err)),
+      ideaId ? loadChosenIdea(db, user.id, ideaId, { project }) : Promise.resolve(null),
     ]);
+    if (ideaId && !chosenIdea) return NextResponse.json({ error: "הרעיון לא נמצא." }, { status: 404 });
     const result = await runChatTurn({
       route: "POST /api/workspace/[id]",
       db,
@@ -105,6 +110,7 @@ export async function POST(req: NextRequest, ctx: Ctx) {
         project: { title: project.title, description: project.description, brief: stored?.brief ?? EMPTY_BRIEF },
         tools: "project",
         recentActions,
+        chosenIdea,
       }),
       // ניתוק של הדפדפן מבטל את הקריאה למודל גם לפני שהזרם התחיל (lib/ai/chat.ts)
       requestSignal: req.signal,

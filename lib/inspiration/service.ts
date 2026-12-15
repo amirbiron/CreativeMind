@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { BUDGET_MESSAGES } from "../ai/budget-messages.ts";
 import { MAX_CHAT_PROMPT_CHARS } from "../ai/chat-config.ts";
 import type { ChatMessageWire } from "../ai/chat-events.ts";
+import type { ChosenIdea } from "../ai/context.ts";
 import { logAiError, textModel } from "../ai/model.ts";
 import { charCount } from "../documents/limits.ts";
 import { loadAddressForm } from "../profile/address.ts";
@@ -188,6 +189,34 @@ export function inspirationMessages(mode: InspirationMode, context: InspirationC
     { role: "user" as const, content: inspirationContext(context) },
     { role: "user" as const, content: prompt },
   ];
+}
+
+/**
+ * "בוא נתחיל" (החלטה של אמיר, 15.12.2026): המזהה של הרעיון בגוף הבקשה של תור בשיחה (ideaId). בלי השדה — null, תור רגיל;
+ * שדה שאינו UUID — "invalid", והנתיב מחזיר 400 (טיפוס לפני שימוש, U3)
+ */
+export function chosenIdeaId(value: unknown): string | null | "invalid" {
+  if (value === undefined || value === null) return null;
+  return isUuid(value) ? value : "invalid";
+}
+
+/**
+ * הרעיון של "בוא נתחיל", מהמסד — ולא מהטקסט שהדפדפן שלח: הוא נשלח למודל כנתון מאומת (<chosen_idea>, ‏lib/ai/context.ts).
+ * רק של המשתמש (K12). בשיחה של פרויקט — רק מאותו פרויקט, כמו "עוד מהכיוון הזה"; בעמוד הבית ("any") — מכל מקום, כי "בוא נתחיל"
+ * מהמדף פותח את הבית גם לרעיון מפרויקט (docs/ai-and-chat.md, "הנחות שלי"). null — לא נמצא; שגיאת מסד או שורה בצורה לא צפויה — זריקה
+ */
+export async function loadChosenIdea(db: SupabaseClient, userId: string, ideaId: string, place: { project: ProjectContext } | "any"): Promise<ChosenIdea | null> {
+  const columns = "title, pitch, why_you, first_step";
+  const query = place === "any" ? db.from("ideas").select(columns).eq("user_id", userId) : ideasInScope(db, userId, { project: place.project }, columns);
+  const { data, error } = await query.eq("id", ideaId).maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+  const r = data as unknown as Record<string, unknown>;
+  // העמודות not null במסד (supabase/schema.sql); טיפוס לפני שימוש בכל זאת, ושורה אחרת היא תקלה ולא "לא נמצא"
+  if (typeof r.title !== "string" || typeof r.pitch !== "string" || typeof r.why_you !== "string" || typeof r.first_step !== "string") {
+    throw new Error("loadChosenIdea: unexpected row");
+  }
+  return { title: r.title, pitch: r.pitch, whyYou: r.why_you, firstStep: r.first_step };
 }
 
 /** הרעיונות של ההודעות שמוצגות, לפי ההודעה — בשביל טעינת שיחה. רק של המשתמש (K12) */
