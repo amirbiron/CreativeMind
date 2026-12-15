@@ -181,9 +181,11 @@ try {
   await page.getByRole("button", { name: /מתחילים ליצור|שליחה/ }).click();
   const shelfInput = await nextTurn(beforeShelf);
   const shelfChosen = /<chosen_idea trust="verified">\n(.+)\n<\/chosen_idea>/.exec(String(shelfInput?.[1]?.content ?? ""));
-  await attached.waitFor({ state: "detached" });
   ok(shelfChosen && JSON.parse(shelfChosen[1]).title === firstTitle && shelfInput.at(-1)?.content === `בוא נתחיל עם הרעיון „${firstTitle}”`,
-    "sending from home passes the attached idea as <chosen_idea>, and the tag goes away after the reply");
+    "sending from home passes the attached idea as <chosen_idea>");
+  // התווית יורדת אחרי שהתשובה הגיעה. בדיקה נפרדת, שלא עוצרת את הריצה: כשהרעיון לא נשלח, היא נשארת — וזה כשל, לא תקיעה
+  const tagGone = await attached.waitFor({ state: "detached", timeout: 15_000 }).then(() => true, () => false);
+  ok(tagGone, "the tag goes away after the reply");
   // הסרת התווית לפני השליחה — ההודעה יוצאת בלי הרעיון
   await page.goto(BASE + "/ideas");
   await page.locator(`article[aria-label="${firstTitle}"]`).getByRole("button", { name: /בוא נתחיל/ }).click();
