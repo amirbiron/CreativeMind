@@ -153,6 +153,11 @@ try {
   const responses = fake.log.filter((c) => c.path === "/v1/responses");
   const lastInput = JSON.stringify(responses.at(-1)?.body?.input ?? []);
   ok(responses.length === responsesBefore + 1 && lastInput.includes(`בוא נתחיל עם הרעיון „${firstTitle}”`), "'let's start' sends the idea to the assistant");
+  // הרעיון עובר כנתון (<chosen_idea> בהודעת ההקשר), וההודעה של המשתמש קצרה — בלי הצעד הראשון (החלטה של אמיר, 15.12.2026)
+  const startInput = responses.at(-1)?.body?.input ?? [];
+  const chosen = /<chosen_idea trust="verified">\n(.+)\n<\/chosen_idea>/.exec(String(startInput[1]?.content ?? ""));
+  ok(chosen && JSON.parse(chosen[1]).title === firstTitle && startInput.at(-1)?.content === `בוא נתחיל עם הרעיון „${firstTitle}”`,
+    "'let's start' sends the idea as <chosen_idea> data, and the user's message is the short one");
 
   // ---------- המדף ----------
   await page.goto(BASE + "/ideas");
@@ -161,8 +166,35 @@ try {
   ok(await shelfCard.count() === 1, "the saved idea is on the shelf");
   await shelfCard.getByRole("button", { name: /בוא נתחיל/ }).click();
   await page.waitForURL(BASE + "/");
-  await page.waitForFunction((t) => document.querySelector('[aria-label="תיאור הרעיון"]')?.value?.includes(t), `בוא נתחיל עם הרעיון „${firstTitle}”`);
-  ok(true, "'let's start' on the shelf opens home with the message in the box (not sent)");
+  await page.waitForFunction((t) => document.querySelector('[aria-label="תיאור הרעיון"]')?.value === t, `בוא נתחיל עם הרעיון „${firstTitle}”`);
+  ok(true, "'let's start' on the shelf opens home with the short message in the box (not sent)");
+  // הרעיון מוצמד לשליחה — תווית מעל התיבה; השליחה מעבירה אותו לעוזר כנתון, והתווית יורדת. מחכים לקריאה חדשה למודל ולא לטקסט
+  // של התשובה: התשובה המדומה כבר יכולה להיות על המסך מתור קודם, ואז ההמתנה הייתה נגמרת לפני שהשליחה יצאה בכלל
+  const modelTurns = () => fake.log.filter((c) => c.path === "/v1/responses");
+  const nextTurn = async (before) => {
+    for (let i = 0; i < 300 && modelTurns().length <= before; i++) await new Promise((r) => setTimeout(r, 100));
+    return modelTurns()[before]?.body?.input ?? null;
+  };
+  const attached = page.getByText(`רעיון מצורף: ${firstTitle}`);
+  const beforeShelf = modelTurns().length;
+  ok(await attached.isVisible() && beforeShelf === responses.length, "the idea is attached above the box, and nothing was sent yet");
+  await page.getByRole("button", { name: /מתחילים ליצור|שליחה/ }).click();
+  const shelfInput = await nextTurn(beforeShelf);
+  const shelfChosen = /<chosen_idea trust="verified">\n(.+)\n<\/chosen_idea>/.exec(String(shelfInput?.[1]?.content ?? ""));
+  await attached.waitFor({ state: "detached" });
+  ok(shelfChosen && JSON.parse(shelfChosen[1]).title === firstTitle && shelfInput.at(-1)?.content === `בוא נתחיל עם הרעיון „${firstTitle}”`,
+    "sending from home passes the attached idea as <chosen_idea>, and the tag goes away after the reply");
+  // הסרת התווית לפני השליחה — ההודעה יוצאת בלי הרעיון
+  await page.goto(BASE + "/ideas");
+  await page.locator(`article[aria-label="${firstTitle}"]`).getByRole("button", { name: /בוא נתחיל/ }).click();
+  await page.waitForURL(BASE + "/");
+  await page.getByRole("button", { name: `הסרת הרעיון המצורף „${firstTitle}”` }).click();
+  ok(await page.getByText(`רעיון מצורף: ${firstTitle}`).count() === 0, "the attached idea can be removed");
+  const beforeDetached = modelTurns().length;
+  await page.getByRole("button", { name: /מתחילים ליצור|שליחה/ }).click();
+  const detachedInput = await nextTurn(beforeDetached);
+  ok(detachedInput && !String(detachedInput[1]?.content ?? "").includes("<chosen_idea") && detachedInput.at(-1)?.content === `בוא נתחיל עם הרעיון „${firstTitle}”`,
+    "after removing it, the message goes without the idea");
   await page.goto(BASE + "/ideas");
   await page.locator(`article[aria-label="${firstTitle}"]`).getByRole("button", { name: /הסרה מהמדף/ }).click();
   await page.getByText("המדף עדיין ריק").waitFor();

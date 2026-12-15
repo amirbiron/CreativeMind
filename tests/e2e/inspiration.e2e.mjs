@@ -157,6 +157,56 @@ try {
     ok(saved.status === 200 && shelf.data.ideas.find((i) => i.id === r.data.ideas[0].id)?.project?.title === "פרויקט", "a project idea on the shelf carries the project's title");
   }
 
+  // ---------- "בוא נתחיל" (החלטה של אמיר, 15.12.2026) ----------
+  // ההודעה קצרה, והרעיון עובר כמזהה: הנתיב טוען אותו מהמסד ושולח אותו למודל ב-<chosen_idea>, בהודעת ההקשר (lib/ai/context.ts).
+  // בעמוד הבית — רעיון מכל מקום (המדף פותח את הבית גם לרעיון מפרויקט); בפרויקט — רק רעיון מאותו פרויקט
+  {
+    const responsesCalls = () => fake.log.filter((c) => c.path === "/v1/responses");
+    const turn = async (path, body) => {
+      const before = responsesCalls().length;
+      const res = await fetch(BASE + path, { method: "POST", headers: { "content-type": "application/json", cookie }, body: JSON.stringify(body) });
+      const text = await res.text();
+      const calls = responsesCalls().slice(before);
+      return { status: res.status, text, input: calls[0]?.body?.input ?? null, calls: calls.length };
+    };
+    const homeTurn = (prompt, ideaId) => turn(`/api/conversations/${CONVERSATION_ID}`, { prompt, task: "chat", ...(ideaId === undefined ? {} : { ideaId }) });
+    const projectTurn = (prompt, ideaId) => turn(`/api/workspace/${PROJECT_ID}`, { action: "send", conversationId: PROJECT_CONVERSATION_ID, prompt, ...(ideaId === undefined ? {} : { ideaId }) });
+    const block = (input) => {
+      const m = /<chosen_idea trust="verified">\n(.+)\n<\/chosen_idea>/.exec(String(input?.[1]?.content ?? ""));
+      return m ? JSON.parse(m[1]) : null;
+    };
+    const expected = (i) => ({ title: i.title, what_gets_made: i.pitch, why_it_fits_the_user: i.whyYou, first_step: i.firstStep });
+    const homeIdea = firstIdeas[1];
+    const projectIdea = (await call("GET", "/api/ideas")).data.ideas.find((i) => i.project);
+
+    // השאילתה עצמה, כמו שיצאה למסד: הסינון לפי המשתמש (ובפרויקט — גם לפי הפרויקט) נמצא בה (K12). השרת המדומה מחזיר ממילא רק
+    // רעיונות של המשתמש, ולכן רק הבדיקה של השאילתה תופסת קוד ששוכח את הסינון
+    const ideaQuery = (id) => fake.log.filter((c) => c.method === "GET" && c.path === "/rest/v1/ideas" && new URLSearchParams(c.query).get("id") === `eq.${id}`).at(-1);
+    const fromCards = await homeTurn(`בוא נתחיל עם הרעיון „${homeIdea.title}”`, homeIdea.id);
+    const homeQuery = new URLSearchParams(ideaQuery(homeIdea.id)?.query ?? "");
+    ok(homeQuery.get("user_id") === `eq.${USER_ID}` && !homeQuery.has("project_id"), `home: the idea is loaded only for the user, from any place (${homeQuery})`);
+    ok(fromCards.status === 200 && fromCards.calls === 1 && JSON.stringify(block(fromCards.input)) === JSON.stringify(expected(homeIdea)),
+      `home: the idea goes to the model as <chosen_idea>, from the database (${fromCards.status})`);
+    ok(fromCards.input?.at(-1)?.content === `בוא נתחיל עם הרעיון „${homeIdea.title}”` && !fromCards.input.at(-1).content.includes(homeIdea.firstStep),
+      "home: the user's message is the short one — the first step is not in it");
+    ok(String(fromCards.input?.[0]?.content ?? "").includes("When the context includes <chosen_idea>"), "the card (copilot@2) explains the block");
+    const fromShelf = await homeTurn(`בוא נתחיל עם הרעיון „${projectIdea?.title}”`, projectIdea?.id);
+    ok(projectIdea && fromShelf.status === 200 && block(fromShelf.input)?.title === projectIdea.title, "home: an idea from a project is accepted too (the shelf opens home)");
+    const inProject = await projectTurn(`בוא נתחיל עם הרעיון „${projectIdea?.title}”`, projectIdea?.id);
+    const projectQuery = new URLSearchParams(ideaQuery(projectIdea?.id)?.query ?? "");
+    ok(projectQuery.get("user_id") === `eq.${USER_ID}` && projectQuery.get("project_id") === `eq.${PROJECT_ID}`, `project: the idea is loaded only for the user and the project (${projectQuery})`);
+    ok(inProject.status === 200 && block(inProject.input)?.title === projectIdea?.title, `project: its own idea goes as <chosen_idea> (${inProject.status})`);
+    const homeIdeaInProject = await projectTurn("בוא נתחיל", homeIdea.id);
+    ok(homeIdeaInProject.status === 404 && homeIdeaInProject.calls === 0, "project: a home idea → 404, no model call");
+    const malformed = await homeTurn("בוא נתחיל", "nope");
+    const notNumber = await homeTurn("בוא נתחיל", 5);
+    const unknown = await homeTurn("בוא נתחיל", "abababab-abab-4bab-8bab-abababababab");
+    ok(malformed.status === 400 && notNumber.status === 400 && unknown.status === 404 && malformed.calls + notNumber.calls + unknown.calls === 0,
+      `a malformed ideaId → 400, an unknown one → 404, no model call (${malformed.status}, ${notNumber.status}, ${unknown.status})`);
+    const plain = await homeTurn("סתם הודעה");
+    ok(plain.status === 200 && plain.calls === 1 && block(plain.input) === null && !String(plain.input?.[1]?.content ?? "").includes("chosen_idea"), "a regular turn has no <chosen_idea>");
+  }
+
   // ---------- כשלים ----------
   {
     const savedBefore = fake.messages.length;
