@@ -3,7 +3,7 @@ import { loadMessages, logChatError, runChatTurn } from "@/lib/ai/chat";
 import { homeSystemPrompt, homeTask } from "@/lib/ai/assistants";
 import { copilotContext } from "@/lib/ai/context";
 import { loadProposalsForMessages, recentActionsOrEmpty } from "@/lib/ai/tools/proposals";
-import { loadIdeasForMessages } from "@/lib/inspiration/service";
+import { chosenIdeaId, loadChosenIdea, loadIdeasForMessages } from "@/lib/inspiration/service";
 import { workProfile } from "@/lib/ai/work-profiles";
 import { loadAddressForm } from "@/lib/profile/address";
 import { isFail, isUuid, readBody } from "@/lib/documents/server";
@@ -55,10 +55,15 @@ export async function POST(req: NextRequest, ctx: Ctx) {
     if (!conversation || !user) return denied(status as 401 | 404);
     const body = await readBody(req);
     if (isFail(body)) return body.response;
-    const [addressForm, recentActions] = await Promise.all([
+    // "בוא נתחיל" (lib/inspiration/service.ts): הרעיון נטען מהמסד ונשלח כנתון; בעמוד הבית — מכל מקום, כי המדף פותח את הבית גם לרעיון מפרויקט
+    const ideaId = chosenIdeaId(body.ideaId);
+    if (ideaId === "invalid") return NextResponse.json({ error: "בקשה לא תקינה." }, { status: 400 });
+    const [addressForm, recentActions, chosenIdea] = await Promise.all([
       loadAddressForm(db, user.id, (err) => logChatError("address_form", err)),
       recentActionsOrEmpty(db, user.id, conversation.id, (err) => logChatError("recent actions", err)),
+      ideaId ? loadChosenIdea(db, user.id, ideaId, "any") : Promise.resolve(null),
     ]);
+    if (ideaId && !chosenIdea) return NextResponse.json({ error: "הרעיון לא נמצא." }, { status: 404 });
     const result = await runChatTurn({
       route: "POST /api/conversations/[id]",
       db,
@@ -67,7 +72,7 @@ export async function POST(req: NextRequest, ctx: Ctx) {
       prompt: body.prompt,
       // הוראות המערכת לפי הכלי והפרופיל שנבחרו, והקשר בלי פרויקט (lib/ai — אותו מקור שה-runner של ערכת הבדיקות בונה ממנו)
       system: homeSystemPrompt(homeTask(body.task), workProfile(body.profile)).text,
-      context: copilotContext({ addressForm, project: null, tools: "home", recentActions }),
+      context: copilotContext({ addressForm, project: null, tools: "home", recentActions, chosenIdea }),
       // ניתוק של הדפדפן מבטל את הקריאה למודל גם לפני שהזרם התחיל (lib/ai/chat.ts)
       requestSignal: req.signal,
       // הכלים של עמוד הבית: בלי פרויקט, ולכן בלי update_brief (lib/ai/tools/definitions.ts)

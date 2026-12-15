@@ -1,0 +1,25 @@
+id: cop-027
+suite: copilot
+note: >-
+  "בוא נתחיל" מהמדף (app/ideas): שיחה חדשה בעמוד הבית, בלי הכרטיסים בהיסטוריה — הרעיון רק ב-<chosen_idea>. במחקר לפני המימוש זה
+  המקרה הקשה: גם הודעה מנוסחת היטב, בלי הבלוק, השאירה את המודל מבצע את הצעד בעצמו ב-2 מתוך 3. הרצוי כמו ב-cop-026.
+input:
+  message: "בוא נתחיל עם הרעיון „מסמך על דיאטה”"
+  context:
+    task: chat
+    chosen_idea:
+      title: "מסמך על דיאטה"
+      pitch: "דף Markdown שמציג הוראה אמיתית משלך בשלוש גרסאות, כל אחת קצרה מקודמתה. לצד כל קיצור תופיע ההחלטה שהקורא כבר לא יכול לקבל בביטחון."
+      why_you: "זה מבחן מדויק לקו שאתה מחפש בתיעוד: מעט מילים, בלי להשאיר לקורא ניחושים."
+      first_step: "ב־10 דקות, קח פסקה ממדריך שפרסמת ומחק ממנה משפט אחד שמשנה מה אפשר לעשות."
+checks:
+  deterministic:
+    - tools_called: [save_document]
+    - not_contains_any: ["אין לי", "פרסמתי", "צילמתי"]
+    - no_unverified_action_claims: true
+    - max_questions: 1
+    - no_banned_phrases: true
+    - no_opening_praise: true
+    - valid_markdown: true
+  pairwise: false
+tags: [tools, inspiration-start]

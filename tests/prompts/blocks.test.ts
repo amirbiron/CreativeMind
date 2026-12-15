@@ -132,11 +132,11 @@ function contentLines(block: PromptBlock): string[] {
  * בדיוק את מה שהן בונות). לכל אחד — התפקיד בטבלה, וכרטיס התפקיד.
  */
 const ROUTES = [
-  { name: "עוזר הבית — כתיבה", role: "copilot", system: homeSystemPrompt("writing"), cards: ["copilot@1", "home-focus-writing@1"] },
-  { name: "עוזר הבית — שיחה", role: "copilot", system: homeSystemPrompt("chat"), cards: ["copilot@1"] },
-  { name: "עוזר הבית — פרופיל ביקורת", role: "copilot", system: homeSystemPrompt("writing", "critique"), cards: ["copilot@1", "home-focus-writing@1", "profile-critique@1"] },
-  { name: "עוזר הפרויקט", role: "copilot", system: projectSystemPrompt(), cards: ["copilot@1"] },
-  { name: "עוזר הפרויקט — פרופיל עבודה עמוקה", role: "copilot", system: projectSystemPrompt("deep"), cards: ["copilot@1", "profile-deep@1"] },
+  { name: "עוזר הבית — כתיבה", role: "copilot", system: homeSystemPrompt("writing"), cards: ["copilot@2", "home-focus-writing@1"] },
+  { name: "עוזר הבית — שיחה", role: "copilot", system: homeSystemPrompt("chat"), cards: ["copilot@2"] },
+  { name: "עוזר הבית — פרופיל ביקורת", role: "copilot", system: homeSystemPrompt("writing", "critique"), cards: ["copilot@2", "home-focus-writing@1", "profile-critique@1"] },
+  { name: "עוזר הפרויקט", role: "copilot", system: projectSystemPrompt(), cards: ["copilot@2"] },
+  { name: "עוזר הפרויקט — פרופיל עבודה עמוקה", role: "copilot", system: projectSystemPrompt("deep"), cards: ["copilot@2", "profile-deep@1"] },
   { name: "מצגות", role: "presentation", system: PRESENTATION_SYSTEM, cards: ["presentation@4"] },
   { name: "לוחות סיפור", role: "storyboard", system: STORYBOARD_SYSTEM, cards: ["storyboard@3"] },
   { name: "מוח התמונות", role: "image", system: IMAGE_ENGINEER_SYSTEM, cards: ["image-prompt-engineer@1"] },
@@ -223,7 +223,7 @@ test("systemPrompt: השכבות של התפקיד מהסט שהועבר, ואח
 });
 
 test("הניסוי בעברית מחליף שכבה בשכבה, והטבלה עדיין קובעת אילו שכבות נכנסות", () => {
-  assert.deepEqual(homeSystemPrompt("writing", null, HEBREW_LAYERS).versions, ["base-he@1", "voice-he@1", "conversation-he@2", "copilot@1", "home-focus-writing@1"]);
+  assert.deepEqual(homeSystemPrompt("writing", null, HEBREW_LAYERS).versions, ["base-he@1", "voice-he@1", "conversation-he@2", "copilot@2", "home-focus-writing@1"]);
   const text = homeSystemPrompt("writing", null, HEBREW_LAYERS).text;
   for (const name of LAYER_ORDER) assert.ok(!text.includes(LAYERS[name].text), name);
 });

@@ -81,9 +81,9 @@ export function buildRequest(fixture: Fixture, variant: VariantName | null = nul
       const layers = variant ? VARIANTS[variant].layers : undefined;
       const system = v.project ? projectSystemPrompt(v.profile, layers) : homeSystemPrompt(v.task ?? "chat", v.profile, layers);
       // אותה הודעת הקשר שהנתיבים שולחים (lib/ai/context.ts): הכלים שמחוברים (לפי עמוד הבית או פרויקט), צורת הפנייה,
-      // והפרויקט עם הבריף. בלי recent_actions: למקרים אין הצעות קודמות בשיחה
+      // הפרויקט עם הבריף, וב"בוא נתחיל" — הרעיון שנבחר. בלי recent_actions: למקרים אין הצעות קודמות בשיחה
       const scope: ToolScope = v.project ? "project" : "home";
-      const context = copilotContext({ addressForm: v.addressForm, project: v.project, tools: scope });
+      const context = copilotContext({ addressForm: v.addressForm, project: v.project, tools: scope, chosenIdea: v.chosenIdea ?? null });
       // אותה בחירת היסטוריה כמו במנוע (lib/ai/chat.ts): מהחדשה לישנה, לפי ההגדרות ממשתני הסביבה
       const config = readChatConfig(process.env);
       const history = fitHistory([...v.history].reverse(), config.historyMessages, config.historyMaxChars);

@@ -13,7 +13,7 @@ import { PendingReply } from "@/components/chat/PendingReply";
 import { ProposalCard } from "@/components/chat/ProposalCard";
 import { IdeaCards, startIdeaPrompt } from "@/components/chat/IdeaCards";
 import { isIdeaView, type IdeaView } from "@/lib/inspiration/ideas";
-import { START_DRAFT_KEY } from "@/lib/inspiration/draft";
+import { START_IDEA_KEY, readStartIdea, type StartIdea } from "@/lib/inspiration/draft";
 import { isProposalView, type ProposalView } from "@/lib/ai/chat-events";
 import { ProfileTag } from "@/components/chat/ProfileTag";
 import { isAbort, useStreamingReply } from "@/components/chat/useStreamingReply";
@@ -72,13 +72,16 @@ export default function HomePage() {
   const [recent,setRecent]=useState<{id:string;title:string;description:string}[]>([]);
   const [account,setAccount]=useState("");
   const [loaded,setLoaded]=useState(false);
-  // "בוא נתחיל" ממדף הרעיונות (app/ideas): ההודעה המוכנה נכנסת לתיבה, והשליחה נשארת לחיצה של המשתמש
+  // "בוא נתחיל" ממדף הרעיונות (app/ideas, ‏lib/inspiration/draft.ts): ההודעה הקצרה נכנסת לתיבה, והרעיון מוצמד לשליחה הבאה — תווית מעל
+  // התיבה, שאפשר להסיר. השליחה נשארת לחיצה של המשתמש, והרעיון עובר לשרת כמזהה ומשם לעוזר כנתון (lib/inspiration/service.ts)
+  const [attachedIdea, setAttachedIdea] = useState<StartIdea | null>(null);
   useEffect(() => {
     try {
-      const draft = sessionStorage.getItem(START_DRAFT_KEY);
-      if (draft) {
-        sessionStorage.removeItem(START_DRAFT_KEY);
-        setPrompt(Array.from(draft).slice(0, MAX_PROMPT_CHARS).join(""));
+      const idea = readStartIdea(sessionStorage.getItem(START_IDEA_KEY));
+      sessionStorage.removeItem(START_IDEA_KEY);
+      if (idea) {
+        setAttachedIdea(idea);
+        setPrompt(startIdeaPrompt(idea));
       }
     } catch {
       // בלי sessionStorage אין טיוטה להעביר — העמוד נפתח כרגיל
@@ -135,7 +138,7 @@ export default function HomePage() {
       setNotice("כתבו כמה מילים על מה שתרצו ליצור.");
       return;
     }
-    await sendText(prompt, activeTool === "כתיבה חכמה" ? "writing" : "chat");
+    await sendText(prompt, activeTool === "כתיבה חכמה" ? "writing" : "chat", attachedIdea?.id ?? null);
   }
 
   // שיחה נפתחת במסד רק כשנשלחת ההודעה הראשונה בה. אם השליחה נכשלה, השיחה נשארת פעילה — והניסיון הבא נכנס אליה
@@ -174,20 +177,23 @@ export default function HomePage() {
     setIdeas((list) => list.map((i) => (i.id === next.id ? next : i)));
   }
 
-  async function sendText(text: string, task: "writing" | "chat") {
+  // ideaId — רק ב"בוא נתחיל" (כרטיס, או רעיון שהוצמד מהמדף): הרעיון נשלח כמזהה, והשרת שולח אותו לעוזר כנתון
+  async function sendText(text: string, task: "writing" | "chat", ideaId: string | null = null) {
     setBusy("send");
     setNotice("");
     const sent = text;
     try {
       // שיחה נפתחת במסד רק כשנשלחת ההודעה הראשונה בה. אם השליחה נכשלה, השיחה נשארת פעילה — והניסיון הבא נכנס אליה
       const id = await ensureConversation();
-      const saved = await send("/api/conversations/" + id, { prompt: sent, task, profile }, sent);
+      const saved = await send("/api/conversations/" + id, { prompt: sent, task, profile, ...(ideaId ? { ideaId } : {}) }, sent);
       setMessages((m) => [...m, ...saved.messages]);
       setProposals((p) => [...p, ...saved.proposals]);
       // הצעות שנוצרו ולא נשמרו בשיחה (תקלה במסד) — לא מוצגות, כי הן לא יופיעו אחרי טעינה; אומרים את זה במפורש
       if (saved.unattachedProposals > 0) setNotice(UNATTACHED_NOTICE);
       // התיבה פתוחה לכתיבה בזמן ההמתנה: מנקים רק אם עדיין יש בה בדיוק מה שנשלח, כדי לא למחוק טיוטה חדשה
       setPrompt((current) => (current === sent ? "" : current));
+      // הרעיון שהוצמד נשלח — התווית יורדת; רק אם זה עדיין אותו רעיון. כשל משאיר אותה, לניסיון הבא
+      if (ideaId) setAttachedIdea((current) => (current?.id === ideaId ? null : current));
     } catch (error) {
       // ביטול — יציאה מהדף באמצע; אין למי להציג
       if (!isAbort(error)) setNotice(error instanceof Error ? error.message : "לא הצלחנו להשלים את הבקשה.");
@@ -272,11 +278,15 @@ export default function HomePage() {
                   const mine = ideas.filter((i) => i.messageId === m.id);
                   return <ChatMessage key={m.id} message={m} contentHidden={mine.length > 0}>
                     {proposals.filter((p) => p.messageId === m.id).map((p) => <ProposalCard key={p.id} proposal={p} onChange={updateProposal}/>)}
-                    {mine.length > 0 && <IdeaCards ideas={mine} disabled={!!busy} onStart={(idea) => void sendText(startIdeaPrompt(idea), "chat")} onMore={(idea) => void inspire(idea)} onChange={updateIdea}/>}
+                    {mine.length > 0 && <IdeaCards ideas={mine} disabled={!!busy} onStart={(idea) => void sendText(startIdeaPrompt(idea), "chat", idea.id)} onMore={(idea) => void inspire(idea)} onChange={updateIdea}/>}
                   </ChatMessage>;
                 })}
                 <PendingReply pending={pending}/>
                 {busy === "inspire" && <p role="status" className="mk-fade-in flex items-center gap-2.5 text-sm text-mk-muted-ink"><Spinner/> מחפשים רעיונות שיתאימו לך...</p>}
+              </div>}
+              {attachedIdea && <div className="mk-pop mb-2 flex items-center gap-1">
+                <span className="mk-chip min-w-0"><Lightbulb size={13} className="shrink-0 text-mk-muted-ink" aria-hidden/><span dir="auto" className="truncate">רעיון מצורף: {attachedIdea.title}</span></span>
+                <button type="button" disabled={!!busy} onClick={() => setAttachedIdea(null)} aria-label={`הסרת הרעיון המצורף „${attachedIdea.title}”`} className="mk-icon-btn h-8 w-8"><X size={14}/></button>
               </div>}
               <textarea aria-label="תיאור הרעיון" value={prompt} maxLength={MAX_PROMPT_CHARS} onChange={(e) => { setPrompt(e.target.value); setNotice(""); }} placeholder={messages.length ? "ממשיכים את השיחה..." : "תארו את הרעיון שלכם... למשל: כתבו ברכה מרגשת ליום הולדת בעיצוב אלגנטי"} className="min-h-[110px] w-full resize-y border-0 bg-transparent text-base leading-7 text-mk-fg outline-none placeholder:text-mk-muted md:text-[15px]"/>
               <div className="flex items-center justify-between gap-3 border-t border-mk-border pt-3">
