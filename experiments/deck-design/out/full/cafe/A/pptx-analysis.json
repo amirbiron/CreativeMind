@@ -1,0 +1,157 @@
+{
+  "version": "v2",
+  "analysis": {
+    "slides": [
+      {
+        "slide": 1,
+        "textBoxes": 2,
+        "pictures": 1,
+        "expectedTexts": 2,
+        "editableTexts": 2,
+        "missingAsText": [],
+        "exactTexts": 2,
+        "spaceLost": [],
+        "hebrewParagraphs": 2,
+        "hebrewRtl": 2,
+        "hebrewAlign": {
+          "r": 2
+        }
+      },
+      {
+        "slide": 2,
+        "textBoxes": 3,
+        "pictures": 1,
+        "expectedTexts": 3,
+        "editableTexts": 3,
+        "missingAsText": [],
+        "exactTexts": 3,
+        "spaceLost": [],
+        "hebrewParagraphs": 3,
+        "hebrewRtl": 3,
+        "hebrewAlign": {
+          "r": 3
+        }
+      },
+      {
+        "slide": 3,
+        "textBoxes": 2,
+        "pictures": 1,
+        "expectedTexts": 2,
+        "editableTexts": 2,
+        "missingAsText": [],
+        "exactTexts": 2,
+        "spaceLost": [],
+        "hebrewParagraphs": 2,
+        "hebrewRtl": 2,
+        "hebrewAlign": {
+          "r": 2
+        }
+      },
+      {
+        "slide": 4,
+        "textBoxes": 5,
+        "pictures": 0,
+        "expectedTexts": 5,
+        "editableTexts": 5,
+        "missingAsText": [],
+        "exactTexts": 5,
+        "spaceLost": [],
+        "hebrewParagraphs": 5,
+        "hebrewRtl": 5,
+        "hebrewAlign": {
+          "r": 5
+        }
+      },
+      {
+        "slide": 5,
+        "textBoxes": 2,
+        "pictures": 1,
+        "expectedTexts": 2,
+        "editableTexts": 2,
+        "missingAsText": [],
+        "exactTexts": 2,
+        "spaceLost": [],
+        "hebrewParagraphs": 2,
+        "hebrewRtl": 2,
+        "hebrewAlign": {
+          "r": 2
+        }
+      },
+      {
+        "slide": 6,
+        "textBoxes": 4,
+        "pictures": 1,
+        "expectedTexts": 4,
+        "editableTexts": 4,
+        "missingAsText": [],
+        "exactTexts": 4,
+        "spaceLost": [],
+        "hebrewParagraphs": 4,
+        "hebrewRtl": 4,
+        "hebrewAlign": {
+          "r": 4
+        }
+      },
+      {
+        "slide": 7,
+        "textBoxes": 4,
+        "pictures": 1,
+        "expectedTexts": 4,
+        "editableTexts": 4,
+        "missingAsText": [],
+        "exactTexts": 4,
+        "spaceLost": [],
+        "hebrewParagraphs": 4,
+        "hebrewRtl": 4,
+        "hebrewAlign": {
+          "r": 4
+        }
+      },
+      {
+        "slide": 8,
+        "textBoxes": 2,
+        "pictures": 1,
+        "expectedTexts": 2,
+        "editableTexts": 2,
+        "missingAsText": [],
+        "exactTexts": 2,
+        "spaceLost": [],
+        "hebrewParagraphs": 2,
+        "hebrewRtl": 2,
+        "hebrewAlign": {
+          "r": 2
+        }
+      }
+    ],
+    "embeddedFontFiles": 3,
+    "embeddedFontNames": [
+      "Frank Ruhl Libre",
+      "Miriam Libre"
+    ],
+    "notesSlides": 8,
+    "notesChars": [
+      171,
+      192,
+      178,
+      210,
+      199,
+      150,
+      205,
+      185
+    ],
+    "bytes": 27301958
+  },
+  "weights": {
+    "Frank Ruhl Libre": [
+      600
+    ],
+    "Miriam Libre": [
+      400
+    ]
+  },
+  "blocked": [],
+  "log": [
+    "log: Fonts to embed after deduplication and subset gathering: [Frank Ruhl Libre (2 subsets), Miriam Libre (2 subsets)]",
+    "log: dom-to-pptx: embedded 2 font variant(s): Frank Ruhl Libre (bold), Miriam Libre (regular)"
+  ]
+}

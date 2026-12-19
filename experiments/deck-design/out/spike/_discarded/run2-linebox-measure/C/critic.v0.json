@@ -1,0 +1,95 @@
+{
+  "deck": {
+    "score": 3,
+    "sameness_he": "ההשוואה, מסלול התחנות והדירוג אינם חוזרים על אותה פריסה. רקע השמנת, הטיפוגרפיה והיישור לימין קושרים ביניהם, אבל בלי הטקסט השקף השני נראה כמו תבנית ״לפני ואחרי״: הניקוב מונח מתחת להשוואה במקום להיות חלק ממנה.",
+    "rhythm_he": "הפתיחה מרכזת את המבט במספר אחד, וממנה עוברים להשוואה, למסלול ולדירוג. בשקף השני שורת הסיכום הכבדה מושכת את העין לפני שההשוואה נקראת; בשקף השלישי חלון הצילום מתחרה במסלול על תשומת הלב.",
+    "weakest": [
+      {
+        "slide_id": "sl_7c5006",
+        "why_he": "השורות מיושרות בגובה, אבל משימות מקבילות אינן יושבות זו מול זו. במקום לראות מה ירד מהחשבון, צריך לקרוא שני גושי טקסט ולחפש את ההתאמות."
+      },
+      {
+        "slide_id": "sl_c29bc9",
+        "why_he": "הרצועה המוסטת נראית כמו מלבן ריק בתחתית השקף. בלי קצה קבוע שממנו היא נראית תלושה, ההסטה שמגדירה את שפת המצגת אינה נקראת."
+      }
+    ]
+  },
+  "slides": [
+    {
+      "slide_id": "sl_c29bc9",
+      "score": 3,
+      "pass": false,
+      "issues": [
+        {
+          "type": "direction",
+          "severity": "major",
+          "observation_he": "קו הניקוב והרצועה נגמרים באותה נקודה, ולכן אין קצה קבוע שמולו אפשר לראות שהרצועה זזה. התוצאה נראית כמו פס תחתון ריק, לא כמו חלק שנתלש מהקבלה.",
+          "fix_en": "Keep a stationary perforated receipt edge aligned to the right-hand text grid. Separate the lower strip with a narrow paper-colored gap and offset only the strip one grid column to the left. Keep the figure, headline, and source fixed."
+        },
+        {
+          "type": "fit",
+          "severity": "minor",
+          "observation_he": "שבירת הכותרת משאירה את ״בלבד״ בתחילת השורה השנייה ומנתקת אותו מ״שלוש משימות״.",
+          "fix_en": "Keep the phrase שלוש משימות בלבד together on the first line by adjusting the headline measure and setting a deliberate line break before מחזיר."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_7c5006",
+      "score": 2,
+      "pass": false,
+      "issues": [
+        {
+          "type": "hierarchy",
+          "severity": "major",
+          "observation_he": "גובה השורות מרמז על התאמה שאינה קיימת: התזכורות מופיעות בשורה השלישית מימין ובשנייה משמאל. אי אפשר לסרוק את השינוי משורה לשורה.",
+          "fix_en": "Build a shared RTL row grid. Put the same task label at the same vertical position on both sides, and use short entry marks for the manual actions so their absence on the left is visible without reading full sentences."
+        },
+        {
+          "type": "density",
+          "severity": "major",
+          "observation_he": "ששת תיאורי הפעולות חורגים מתקציב המילים של השקף, ושורת הסיכום הכבדה מתחרה בהשוואה במקום להיקרא אחריה.",
+          "fix_en": "Keep only task labels and short state cues in the comparison. Move the time-of-day and scheduling details to speaker notes, and set the takeaway at body scale below the perforation."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_254944",
+      "score": 4,
+      "pass": true,
+      "issues": [
+        {
+          "type": "focal",
+          "severity": "minor",
+          "observation_he": "בדף המגע חלון הצילום מושך את העין לפני שורת התחנות. גודלו והפרטים שבו נותנים לו משקל כמעט שווה למסלול שאותו הוא אמור ללוות.",
+          "fix_en": "Reduce the photo width by about one grid column, keeping it anchored on the right and retaining the hand, pinned note, and connecting arrows in the crop."
+        },
+        {
+          "type": "fit",
+          "severity": "minor",
+          "observation_he": "בתחנה הראשונה ״אחת״ נשארת לבד בשורה השנייה ודוחפת את ההסבר מטה ביחס לשאר התחנות.",
+          "fix_en": "Widen the first station just enough to keep its heading on one line. Take the extra width from the inter-station gap without reducing the type size."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_c2ffbf",
+      "score": 3,
+      "pass": false,
+      "issues": [
+        {
+          "type": "chart",
+          "severity": "major",
+          "observation_he": "הערכים יושבים בטור שמאלי קבוע. ככל שהעמודה קצרה יותר, הערך רחוק יותר ממנה ומתקרב לשדה הציטוט, כך שצריך לעקוב אחרי השורה לרוחב התרשים כדי לשייך אותו.",
+          "fix_en": "Place each value just beyond the left tip of its own bar, at a consistent offset of 12–16 px. Retain the common right-hand baseline and the bracket around the top three rows."
+        },
+        {
+          "type": "readability",
+          "severity": "minor",
+          "observation_he": "תוויות המשימות מוצגות בגודל של כיתוב משני, אף שהן נחוצות לקריאת התרשים. מרחוק רואים את קבוצת העמודות, אבל קשה לזהות מה הן מייצגות.",
+          "fix_en": "Increase task labels to 30–32 px. Preserve their right alignment and clear space inside the bracket; leave the source at caption scale."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,134 @@
+{
+  "deck": {
+    "score": 3,
+    "sameness_he": "הטיפוגרפיה, הפלטה והגריד עקביים, אבל בשקפים 2, 6 ו־7 פס התפר יושב ליד המקור במקום להתחבר לקצה גוש הראיה. כך המהלך המזוהה של המצגת חוזר כעיטור, גם כשהקומפוזיציות משתנות.",
+    "rhythm_he": "שקף 2 חוזר על מחוות המספר הגדול של הפתיחה במקום לעבור לקריאה של חלק מתוך שלם. רצף המוצר ושקף הפיילוט יוצרים שינוי קצב, אבל העמודות בשקף 5 הופכות את שיא ההכנסות לכבד, ובשקף 6 סרגל לא מסומן קוטע את הקריאה במקום להאט אותה.",
+    "weakest": [
+      {
+        "slide_id": "sl_765e66",
+        "why_he": "תרשים העמודות שהופק במקום תרשים הקו מפרק את מגמת ההכנסות לחמישה גושים, ושלושה מוקדים בצבע חלודה מתחרים על העין."
+      },
+      {
+        "slide_id": "sl_a6afd6",
+        "why_he": "לסרגל אין כיוון קריאה או קצוות מסומנים, ולכן אי אפשר לקרוא ממנו את ההשוואה בין 9.2 חודשי החזר לשנת מנוי."
+      }
+    ]
+  },
+  "slides": [
+    {
+      "slide_id": "sl_94731b",
+      "score": 4,
+      "pass": true,
+      "issues": [
+        {
+          "type": "alignment",
+          "severity": "minor",
+          "observation_he": "המדרגה בפס נופלת ברווח שבין 42 לגוש ההגדרה, בלי להתיישר עם קצה של אף אחד מהם.",
+          "fix_en": "Align the splice with the right edge of the definition block while keeping the rail anchored to the right grid margin."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_77c052",
+      "score": 3,
+      "pass": false,
+      "issues": [
+        {
+          "type": "chart",
+          "severity": "major",
+          "observation_he": "הרצועה האחידה משמשת רקע ל־41%, אבל לא מסמנת את החלק היחסי מתוך זמן הצוות. בלי לקרוא את המספר, אי אפשר להבחין בין החלק לשלם.",
+          "fix_en": "Add a measured track within the band and mark exactly 41% of its length from the right, using the existing team-time definition as the reference for the whole. Keep the stepped splice outside the track."
+        },
+        {
+          "type": "hierarchy",
+          "severity": "major",
+          "observation_he": "מעמד הנתון כאומדן לדוגמה נקרא רק בשורת המקור המוקטנת, אחרי שורת ההסבר שמתחת לרצועה, ולכן אינו נקלט יחד עם האחוז.",
+          "fix_en": "Anchor the existing source and estimate line directly beneath the 41% evidence group and give it enough size and contrast to read from the room, preserving all wording."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_ee32ae",
+      "score": 4,
+      "pass": true,
+      "issues": [
+        {
+          "type": "fit",
+          "severity": "minor",
+          "observation_he": "המילה „בלבד” נשארת לבדה בשורה השלישית מתחת לשלב המיפוי, ומאריכה אותו חזותית מעבר לשלב הזיהוי.",
+          "fix_en": "Widen the rightmost caption box into the inter-stage gap so the mapping description wraps into two balanced lines. Keep its right edge anchored and preserve the larger recovery segment."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_a65b05",
+      "score": 5,
+      "pass": true,
+      "issues": []
+    },
+    {
+      "slide_id": "sl_765e66",
+      "score": 1,
+      "pass": false,
+      "issues": [
+        {
+          "type": "chart",
+          "severity": "blocker",
+          "observation_he": "הכשל האוטומטי נראה בתוצר: במקום קו רציף מוצגות חמש עמודות. הן מדגישות את גובהו של כל רבעון בנפרד במקום להוליך את העין לאורך מגמת העלייה.",
+          "fix_en": "Replace the fallback columns with a vector line chart drawn from the five supplied quarterly values. Connect all five markers with one uninterrupted line, label the chronological direction explicitly from Q4 2025 at right to Q4 2026 at left, and attach the start and end values directly to their points. Keep the sample-data designation visible and the splice outside the plot."
+        },
+        {
+          "type": "focal",
+          "severity": "major",
+          "observation_he": "שתי עמודות הקצה בצבע חלודה מתחרות ב־680,400 המוגדל, כך שנקודת הסיום אינה העוגן החזותי היחיד.",
+          "fix_en": "Reserve rust for the 680,400 endpoint callout. Render the line, markers, and remaining values in charcoal or muted ink, and keep the existing comparison copy in a separate RTL block rather than wrapping it around the display number."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_a6afd6",
+      "score": 2,
+      "pass": false,
+      "issues": [
+        {
+          "type": "chart",
+          "severity": "major",
+          "observation_he": "בלי סימון התחלה וסוף, הסמן האדום נראה קרוב לרבע הסרגל בקריאה משמאל לימין. אין על הסרגל סימון שמבהיר שמדובר ב־9.2 חודשים מתוך שנת מנוי הנקראת מימין לשמאל.",
+          "fix_en": "Label 0 at the right endpoint and 12 months at the left endpoint as scale annotations. Keep the rust tick 9.2 months from the right and align the existing 9.2-month display and its definition to that tick so the value and mark read together."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_0c0302",
+      "score": 3,
+      "pass": false,
+      "issues": [
+        {
+          "type": "focal",
+          "severity": "major",
+          "observation_he": "אומדן השוק הגדול הוא הדבר הראשון שרואים בגוף השקף; צפון אמריקה, מוקד המכירות, נדחקת לתחתית המסגרת. המסגרת הרחבה מקיפה את שני הגושים בלי לתרום להבחנה ביניהם.",
+          "fix_en": "Keep the existing content order, but reduce the estimate to a secondary type size and keep its two-region definition attached. Tighten the shared outline around the evidence groups and make the North America callout the largest element inside it, using rust only on that local focus."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_cd5b64",
+      "score": 3,
+      "pass": false,
+      "issues": [
+        {
+          "type": "hierarchy",
+          "severity": "major",
+          "observation_he": "יעד ה־ARR נפרד היטב מסכום הגיוס, אבל הסימון שלו כתחזית לדוגמה מופיע רק בשורת מקור קטנה. מרחוק נקרא הסכום בלי ההסתייגות הצמודה אליו.",
+          "fix_en": "Tighten the spacing within the ARR milestone block and promote its existing source and sample-forecast line to the size and contrast of the target-date caption. Keep the milestone visually subordinate to the raise and preserve all wording."
+        },
+        {
+          "type": "fit",
+          "severity": "minor",
+          "observation_he": "בגוש השימוש בכסף, „צפון אמריקה” מתפצל בין שורות ו„האבטחה.” נשארת לבדה בשורה האחרונה.",
+          "fix_en": "Widen the right-hand workstream text box into the center gap and adjust the wrap so North America stays together and the final line contains more than one word. Keep it clear of the milestone block."
+        }
+      ]
+    }
+  ]
+}

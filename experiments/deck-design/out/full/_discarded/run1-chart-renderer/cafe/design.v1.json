@@ -1,0 +1,53 @@
+{
+  "css": ".slide{position:relative;box-sizing:border-box;width:1920px;height:1080px;overflow:hidden;background:var(--c-bg);color:var(--c-text);font-family:var(--f-text);font-size:var(--s-body);font-weight:var(--w-body);line-height:var(--lh-body)}.slide h1,.slide h2,.slide p,.slide blockquote,.slide figure,.slide figcaption,.slide ul{margin:0}.slide h1,.slide h2{font-family:var(--f-display);font-weight:var(--w-title);line-height:var(--lh-display);text-wrap:balance}.slide h1{font-size:var(--s-title)}.slide .display{font-size:var(--s-display);font-weight:var(--w-display)}.slide .copy,.slide .edge,.slide .photo{position:absolute}.slide .edge{height:2px;background:var(--c-text)}.slide .photo{display:block;object-fit:cover}.slide .muted{color:var(--c-muted)}.slide .caption{font-size:var(--s-caption)}.slide .lines{list-style:none;padding:0;display:grid;gap:24px}.slide .lines li{margin:0}.slide .balance{text-wrap:balance}",
+  "slides": [
+    {
+      "id": "sl_669fff",
+      "html": "<section class=\"slide street\" data-slide=\"sl_669fff\" dir=\"rtl\"><h1 class=\"copy display\">קל לשתות את הקפה של הבוקר בלי לעצור לרגע</h1><img class=\"photo\" data-asset=\"street_crossing_cup\" data-focus=\"0.57,0.47\" alt=\"\"><div class=\"edge\" aria-hidden=\"true\"></div><p class=\"copy muted\">הקפה כבר ביד. הראש כבר בפגישה הבאה.</p></section>",
+      "css": ".street h1{inset-inline-start:var(--grid-margin);top:184px;width:1070px;font-size:calc(var(--s-display) * 1.08)}.street .photo{left:0;top:0;width:622px;height:924px;object-position:57% 47%}.street .edge{left:622px;top:612px;width:322px}.street p{inset-inline-start:var(--grid-margin);top:660px;width:760px}",
+      "intent_he": "קרופ אנכי משמאל ממשיך את שפת המדרכה בקו קצר מול הכותרת, ונדרש עבורו צילום שלא סופק של יד עם כוס נייר במעבר חצייה בתל אביב, כשהכוס חדה והתנועה נשארת ברקע."
+    },
+    {
+      "id": "sl_34be2b",
+      "html": "<section class=\"slide arrival\" data-slide=\"sl_34be2b\" dir=\"rtl\"><h1 class=\"copy\">Verdant נולדה כדי שיהיה איפה לעצור</h1><img class=\"photo\" data-asset=\"ceramic_cup_handoff\" data-focus=\"0.57,0.48\" alt=\"\"><div class=\"edge\" aria-hidden=\"true\"></div><figure class=\"copy promise\"><blockquote>קלייה מדויקת, חומרי גלם כנים ואירוח שמרגיש כמו בית.</blockquote><figcaption class=\"caption muted\">הבטחת המותג של Verdant</figcaption></figure></section>",
+      "css": ".arrival h1{inset-inline-start:var(--grid-margin);top:132px;width:830px}.arrival .photo{left:0;top:132px;width:878px;height:820px;object-position:57% 48%}.arrival .edge{left:878px;top:546px;width:378px}.arrival .promise{inset-inline-start:var(--grid-margin);top:596px;width:760px}.arrival blockquote{font-size:var(--s-body);line-height:var(--lh-body);text-wrap:balance}.arrival figcaption{margin-top:24px}",
+      "intent_he": "הכותרת מובילה מימין והבטחת המותג נקראת מתחת לקו בדרגת גוף, מול צילום שלא סופק שבו רואים את היד המגישה, את היד המקבלת ואת שפת הבר בהמשך לקו."
+    },
+    {
+      "id": "sl_17e32d",
+      "html": "<section class=\"slide roast\" data-slide=\"sl_17e32d\" dir=\"rtl\"><h1 class=\"copy display\">הטעם מתחיל בקלייה מקומית מדי שבוע</h1><img class=\"photo\" data-asset=\"roast_cooling_tray\" data-focus=\"0.52,0.55\" alt=\"\"><div class=\"edge\" aria-hidden=\"true\"></div><p class=\"copy balance\">אנחנו קולים פולי Single Origin באצוות קטנות מדי שבוע.</p></section>",
+      "css": ".roast .photo{left:0;top:144px;width:928px;height:840px;object-position:52% 55%}.roast h1{inset-inline-start:var(--grid-margin);top:206px;width:806px}.roast .edge{left:928px;top:490px;width:318px;height:2px}.roast p{inset-inline-start:var(--grid-margin);top:552px;width:756px;font-size:var(--s-body)}",
+      "intent_he": "הכותרת וההסבר על האצוות נקראים יחד מימין, מול תקריב שלא סופק של הפולים במגש הקירור, עם דופן מיושרת לקו וחלק מהמכונה גלוי."
+    },
+    {
+      "id": "sl_da0ab6",
+      "html": "<section class=\"slide tasting\" data-slide=\"sl_da0ab6\" dir=\"rtl\"><h1 class=\"copy\">יש טעם שאפשר לחזור אליו וטעמים שאפשר לגלות</h1><div class=\"edge\" aria-hidden=\"true\"></div><div class=\"copy pair\"><div class=\"house\"><h2>הטעם הקבוע</h2><p>תערובת הבית: שוקולד מריר, אגוז לוז קלוי ותאנה</p></div><div class=\"season muted\"><h2>הטעמים המתחלפים</h2><p>קפה עונתי מגוג׳י באתיופיה ומהוילה בקולומביה</p></div></div></section>",
+      "css": ".tasting h1{inset-inline-start:var(--grid-margin);top:126px;width:1250px;font-size:calc(var(--s-title) * 1.12)}.tasting .edge{inset-inline-start:var(--grid-margin);top:476px;width:calc(100% - 2 * var(--grid-margin))}.tasting .pair{inset-inline:var(--grid-margin);top:533px;display:grid;grid-template-columns:1.45fr 1fr;gap:120px}.tasting h2{display:flex;align-items:baseline;height:108px;font-size:var(--s-display);line-height:108px;text-wrap:wrap}.tasting .season h2{font-size:var(--s-title);line-height:124px}.tasting p{max-width:700px;margin-top:20px}.tasting .house p{font-size:calc(var(--s-body) * 1.22)}.tasting .season p{max-width:550px}",
+      "intent_he": "שתי הטעימות נשענות על אותו קו, אבל הטעם הקבוע מקבל יותר רוחב ומשקל והטעם העונתי נשאר קל יותר."
+    },
+    {
+      "id": "sl_1336e0",
+      "html": "<section class=\"slide table\" data-slide=\"sl_1336e0\" dir=\"rtl\"><img class=\"photo\" data-asset=\"seated_oak_table\" data-focus=\"0.56,1\" alt=\"\"><h1 class=\"copy display\">הקפה הוא הסיבה להיכנס, והאירוח הוא הסיבה להישאר</h1><p class=\"copy muted\">כוס קרמיקה בעבודת יד, לחמניית הל ואור בוקר.</p></section>",
+      "css": ".table .photo{top:0;left:0;width:1920px;height:576px;object-position:56% 100%}.table h1{inset-inline-start:var(--grid-margin);top:627px;width:1480px;font-size:calc(var(--s-display) * 1.14)}.table p{inset-inline-start:var(--grid-margin);top:889px;width:1000px}",
+      "intent_he": "התפר ברוחב השקף מחכה לצילום רחב שלא סופק מגובה עיני אורח יושב, ובו קצה שולחן האלון פוגש את שדה השמנת, הכוס והלחמנייה נשארות שלמות מעליו ומקום פנוי נשאר בצד האורח."
+    },
+    {
+      "id": "sl_ee96ff",
+      "html": "<section class=\"slide home\" data-slide=\"sl_ee96ff\" dir=\"rtl\"><h1 class=\"copy\">אפשר לקחת את הרגע הזה גם הביתה</h1><img class=\"photo\" data-asset=\"verdant_bag_home_brew\" data-focus=\"0.48,0.54\" alt=\"\"><div class=\"edge\" aria-hidden=\"true\"></div><ul class=\"copy lines\"><li>שקיות פולים בקלייה מקומית, 250 גרם</li><li>מנוי חודשי עם משלוח עד הבית</li><li>ציוד לחליטה ביתית</li></ul></section>",
+      "css": ".home .photo{left:var(--grid-margin);top:var(--grid-margin);width:850px;height:888px;object-position:48% 54%}.home h1{inset-inline-start:var(--grid-margin);top:207px;width:734px;font-size:calc(var(--s-title) * 1.16)}.home .edge{inset-inline-start:var(--grid-margin);top:453px;width:182px}.home .lines{inset-inline-start:var(--grid-margin);top:516px;width:760px;gap:29px}",
+      "intent_he": "הפריים השמאלי מיועד לצילום שלא סופק של שקית Verdant מקורית אחת, פתוחה ליד כלי חליטה מזוהה על משטח ביתי וללא פולים מפוזרים, מול שלוש האפשרויות מימין."
+    },
+    {
+      "id": "sl_a734f9",
+      "html": "<section class=\"slide partners\" data-slide=\"sl_a734f9\" dir=\"rtl\"><h1 class=\"copy\">עם שותפים מקומיים, הקפה יכול להפוך למפגש</h1><img class=\"photo\" data-asset=\"workshop_filter_pour\" data-focus=\"0.55,0.61\" alt=\"\"><div class=\"edge\" aria-hidden=\"true\"></div><ul class=\"copy lines\"><li>פולים טריים ומכונות למשרדים ולחללי עבודה</li><li>ערבי קהילה וסדנאות חליטה ביתית</li><li>אירועים משותפים עם קרמיקאים ומאפיות מקומיות</li></ul></section>",
+      "css": ".partners .photo{left:0;top:0;width:980px;height:551px;object-position:55% 61%}.partners h1{inset-inline-start:var(--grid-margin);top:111px;width:755px;font-size:calc(var(--s-title) * 1.25)}.partners .edge{inset-inline-start:0;top:550px;width:940px}.partners .lines{inset-inline-start:var(--grid-margin);top:627px;width:1040px;gap:24px}",
+      "intent_he": "הקו הקיים ממשיך את שפת משטח העבודה בצילום סדנה שלא סופק, עם מזיגה אחת לפילטר במרכז, משתתפים שמביטים בה משולי הפריים ומקום פתוח בצד הקרוב."
+    },
+    {
+      "id": "sl_e82fe3",
+      "html": "<section class=\"slide invite\" data-slide=\"sl_e82fe3\" dir=\"rtl\"><div class=\"edge\" aria-hidden=\"true\"></div><h1 class=\"copy display\">בפתיחה הרכה נטעם קפה ונכיר</h1><img class=\"photo\" data-asset=\"cupping_spoon_invitation\" data-focus=\"0.58,0.53\" alt=\"\"><p class=\"copy\">באביב 2027, בואו לטעימה מודרכת. אם יש לכם רעיון לשיתוף פעולה, בואו נדבר עליו על כוס קפה.</p></section>",
+      "css": ".invite .photo{left:0;bottom:0;width:768px;height:884px;object-position:58% 53%}.invite .edge{inset-inline-start:var(--grid-margin);top:225px;width:112px;height:6px;background:var(--c-accent)}.invite h1{inset-inline-start:var(--grid-margin);top:282px;width:960px;font-size:calc(var(--s-display) * 1.21)}.invite p{inset-inline-start:var(--grid-margin);top:563px;width:925px;font-size:calc(var(--s-body) * 1.16);text-wrap:balance}",
+      "intent_he": "סימון הטרקוטה פותח את ההזמנה בשדה השמנת מימין, ומולו נדרש צילום שלא סופק ובו קערות מוכנות, יד מושיטה כפית ומקום פנוי למי שיקבל אותה."
+    }
+  ]
+}

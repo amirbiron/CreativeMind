@@ -1,0 +1,30 @@
+[
+  {
+    "slide": 1,
+    "id": "sl_c29bc9",
+    "fixed": true,
+    "pixels": "diff (263, 734, 1818, 771) 2866",
+    "ok": true
+  },
+  {
+    "slide": 2,
+    "id": "sl_7c5006",
+    "fixed": true,
+    "pixels": "diff (248, 267, 1818, 805) 470874",
+    "ok": true
+  },
+  {
+    "slide": 3,
+    "id": "sl_254944",
+    "fixed": true,
+    "pixels": "diff (223, 215, 1818, 593) 173481",
+    "ok": true
+  },
+  {
+    "slide": 4,
+    "id": "sl_c2ffbf",
+    "fixed": true,
+    "pixels": "diff (634, 305, 1817, 824) 168618",
+    "ok": true
+  }
+]

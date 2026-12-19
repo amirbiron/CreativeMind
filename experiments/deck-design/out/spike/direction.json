@@ -1,0 +1,116 @@
+{
+  "name_he": "קבלה על זמן",
+  "concept_he": "המצגת נראית כמו קבלה מבית עסק קטן: כל פעולה ידנית היא שורת חיוב, וקו התלישה מסמן את העבודה שאפשר להוריד מהחשבון.",
+  "rationale_he": "קבלה היא חפץ שבעלי עסקים מכירים בלי הסבר. היא הופכת הקלדות חוזרות, שבדרך כלל לא נספרות, לשורות שאפשר למדוד ולהשוות. במקום להציג אוטומציה כמערכת חדשה שצריך ללמוד, הכיוון מראה מה יורד מהחשבון השבועי כשהמשימות נשארות וההקלדה עוברת לאוטומציה. את 340% ואת ההחזר בתוך חצי שנה מציגים כטענות נפרדות: מגדירים מה האחוז מודד ומוודאים שהמקור תומך בשני הנתונים.",
+  "alternatives": [
+    {
+      "name_he": "לוח משמרת עם מקום פנוי",
+      "concept_he": "לוח המשמרות השבועי חושף איפה ההקלדות תופסות מקום ביומן, ואיפה נפתח זמן בלי לשנות את הצוות."
+    },
+    {
+      "name_he": "מגש הזמנות יוצאות",
+      "concept_he": "המשימות מופיעות כפתקי הזמנה שעוברים מתחנה לתחנה, עד שאין צורך להעביר אותם שוב ביד."
+    }
+  ],
+  "mood": [
+    "tactile",
+    "matter-of-fact",
+    "relieved"
+  ],
+  "references": [
+    "Point-of-sale receipt typography",
+    "Observational small-business photography"
+  ],
+  "palette": {
+    "background": "#FFF6E5",
+    "surface": "#F2E5CF",
+    "text": "#241F19",
+    "text_muted": "#625449",
+    "accent": "#9A351F"
+  },
+  "type": {
+    "display_font": "Karantina",
+    "text_font": "IBM Plex Sans Hebrew",
+    "scale": {
+      "display": 300,
+      "title": 66,
+      "body": 36,
+      "caption": 24
+    },
+    "weights": {
+      "display": 700,
+      "title": 600,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.05,
+      "body": 1.36
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": 102,
+    "gutter": 24
+  },
+  "motif": {
+    "description_he": "קו תלישה אופקי מחורר מפריד בין שורות העבודה הידנית לשטח שהתפנה. החורים הם הסימן החוזר היחיד; אין מסגרת קבלה סביב השקף.",
+    "usage": "Start reading at the upper right; align titles, captions and the perforation to the RTL grid. On quiet slides, use a short perforation in the muted color. At the peak, extend it across the occupied grid as the edge of a visibly detached strip. Reserve rust for the key figure or a single grouped finding, never both on the same slide."
+  },
+  "imagery": {
+    "style_he": "צילום תיעודי בגובה העיניים, מתוך עסק פעיל. במאפייה רואים את בעלת העסק באמצע פעולה: יד מצמידה פתק ללוח שעם, חצים מחברים בין הפתקים ואור הבוקר נופל על חומרי העבודה. התמונה נכנסת כחלון מלבני, בלי פילטר נוסטלגי ובלי שכבת טקסט.",
+    "prompt_prefix_en": "Observational editorial photograph inside a real small business, eye-level view of a proprietor mid-task, practical paper materials and believable everyday clutter, warm early daylight, restrained cream and ink palette, candid framing, no legible text or logos;",
+    "avoid": [
+      "Posed stock-photo gestures",
+      "Pristine showroom interiors",
+      "Floating interface panels and automation icons",
+      "Sepia filters and fake thermal-paper distress",
+      "Legible generated order details"
+    ]
+  },
+  "signature_move_he": "בשיא, רצועת הקבלה שמתחת לקו התלישה זזה שמאלה ברוחב עמודה אחת. הרווח שנפתח מגלם את הזמן שחזר לעסק. רק הרצועה זזה: ה־340%, הכותרת והמקור נשארים מיושרים לימין.",
+  "composition_range": [
+    {
+      "idea": "Receipt total: one oversized figure anchored at the upper right, with the explanatory headline below at sentence scale. Let the numeric field grow leftward for longer values; keep the percent sign attached and the metric definition, payback period and source readable.",
+      "use_for": "Opening peak or a single sourced return figure."
+    },
+    {
+      "idea": "Matched transaction rows: start with the manual state on the right and carry identical task labels and row positions into the automated state on the left. Remove repeated entry marks rather than task names.",
+      "use_for": "Before-and-after comparisons where the team and tasks stay the same."
+    },
+    {
+      "idea": "Five-stop work strip: read stations from right to left, with explicit numerals and unequal space for short and long labels. Place a documentary crop off the strip so it supports the first step without interrupting the sequence.",
+      "use_for": "Process explanations that begin with paper mapping rather than code."
+    },
+    {
+      "idea": "Ranked register: group the leading three bars with one shared rust-colored bracket. Keep the remaining bars muted but legible on the same scale, and align the quote in a separate text field.",
+      "use_for": "Concentration evidence where the combined share matters more than any individual rank."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#FFF6E5",
+    "--c-surface": "#F2E5CF",
+    "--c-text": "#241F19",
+    "--c-muted": "#625449",
+    "--c-accent": "#9A351F",
+    "--f-display": "Karantina",
+    "--f-text": "IBM Plex Sans Hebrew",
+    "--s-display": "300px",
+    "--s-title": "66px",
+    "--s-body": "36px",
+    "--s-caption": "24px",
+    "--w-display": "700",
+    "--w-title": "600",
+    "--w-body": "400",
+    "--w-caption": "400",
+    "--lh-display": "1.05",
+    "--lh-title": "1.12",
+    "--lh-body": "1.36",
+    "--lh-caption": "1.36",
+    "--grid-columns": "12",
+    "--grid-margin": "102px",
+    "--grid-gutter": "24px",
+    "--grid-column": "121px",
+    "--direction": "rtl"
+  }
+}

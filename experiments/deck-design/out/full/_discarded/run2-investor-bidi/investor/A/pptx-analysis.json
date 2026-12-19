@@ -1,0 +1,145 @@
+{
+  "version": "v2",
+  "analysis": {
+    "slides": [
+      {
+        "slide": 1,
+        "textBoxes": 5,
+        "pictures": 2,
+        "expectedTexts": 5,
+        "editableTexts": 5,
+        "missingAsText": [],
+        "hebrewParagraphs": 4,
+        "hebrewRtl": 4,
+        "hebrewAlign": {
+          "r": 4
+        }
+      },
+      {
+        "slide": 2,
+        "textBoxes": 5,
+        "pictures": 3,
+        "expectedTexts": 5,
+        "editableTexts": 5,
+        "missingAsText": [],
+        "hebrewParagraphs": 4,
+        "hebrewRtl": 4,
+        "hebrewAlign": {
+          "r": 4
+        }
+      },
+      {
+        "slide": 3,
+        "textBoxes": 7,
+        "pictures": 1,
+        "expectedTexts": 7,
+        "editableTexts": 7,
+        "missingAsText": [],
+        "hebrewParagraphs": 7,
+        "hebrewRtl": 7,
+        "hebrewAlign": {
+          "r": 7
+        }
+      },
+      {
+        "slide": 4,
+        "textBoxes": 5,
+        "pictures": 2,
+        "expectedTexts": 5,
+        "editableTexts": 5,
+        "missingAsText": [],
+        "hebrewParagraphs": 4,
+        "hebrewRtl": 4,
+        "hebrewAlign": {
+          "r": 4
+        }
+      },
+      {
+        "slide": 5,
+        "textBoxes": 23,
+        "pictures": 9,
+        "expectedTexts": 8,
+        "editableTexts": 8,
+        "missingAsText": [],
+        "hebrewParagraphs": 17,
+        "hebrewRtl": 17,
+        "hebrewAlign": {
+          "r": 12,
+          "ctr": 5
+        }
+      },
+      {
+        "slide": 6,
+        "textBoxes": 8,
+        "pictures": 5,
+        "expectedTexts": 5,
+        "editableTexts": 5,
+        "missingAsText": [],
+        "hebrewParagraphs": 6,
+        "hebrewRtl": 6,
+        "hebrewAlign": {
+          "r": 4,
+          "ctr": 2
+        }
+      },
+      {
+        "slide": 7,
+        "textBoxes": 6,
+        "pictures": 3,
+        "expectedTexts": 5,
+        "editableTexts": 5,
+        "missingAsText": [],
+        "hebrewParagraphs": 6,
+        "hebrewRtl": 6,
+        "hebrewAlign": {
+          "r": 6
+        }
+      },
+      {
+        "slide": 8,
+        "textBoxes": 7,
+        "pictures": 3,
+        "expectedTexts": 6,
+        "editableTexts": 6,
+        "missingAsText": [],
+        "hebrewParagraphs": 7,
+        "hebrewRtl": 7,
+        "hebrewAlign": {
+          "r": 7
+        }
+      }
+    ],
+    "embeddedFontFiles": 4,
+    "embeddedFontNames": [
+      "IBM Plex Sans Hebrew",
+      "Suez One"
+    ],
+    "notesSlides": 8,
+    "notesChars": [
+      216,
+      226,
+      261,
+      182,
+      211,
+      198,
+      235,
+      327
+    ],
+    "bytes": 211214
+  },
+  "weights": {
+    "Suez One": [
+      400
+    ],
+    "IBM Plex Sans Hebrew": [
+      400,
+      700,
+      800
+    ]
+  },
+  "blocked": [],
+  "log": [
+    "log: Fonts to embed after deduplication and subset gathering: [IBM Plex Sans Hebrew (2 subsets), IBM Plex Sans Hebrew (2 subsets), Suez One (2 subsets)]",
+    "log: dom-to-pptx: embedded 3 font variant(s): IBM Plex Sans Hebrew (regular), IBM Plex Sans Hebrew (bold), Suez One (regular)"
+  ]
+}

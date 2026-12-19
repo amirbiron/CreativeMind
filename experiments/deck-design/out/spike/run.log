@@ -1,0 +1,23 @@
+[llm] art-director/all/direction a1: 21115ms, in 2722 out 1706 (reasoning 199), $0.0239 ok
+[img] s3_photo: 18644ms $0.0347 ok
+[llm] slide-designer/A/design a1: 41923ms, in 4743 out 3640 (reasoning 892), $0.0483 ok
+[llm] slide-designer/C/design a1: 50407ms, in 4967 out 4425 (reasoning 1205), $0.0567 ok
+[llm] slide-designer/B/design a1: 62779ms, in 4917 out 5515 (reasoning 481), $0.0674 ok
+[llm] visual-critic/C/critique a1: 16890ms, in 15336 out 1359 (reasoning 118), $0.0519 ok
+[llm] visual-critic/A/critique a1: 18531ms, in 15360 out 1484 (reasoning 110), $0.0532 ok
+[llm] visual-critic/B/critique a1: 19992ms, in 15320 out 1575 (reasoning 0), $0.0540 ok
+[llm] slide-designer/A/fix a1: 22994ms, in 6798 out 1954 (reasoning 426), $0.0327 ok
+[llm] slide-designer/C/fix a1: 52708ms, in 8164 out 4654 (reasoning 1705), $0.0626 ok
+[llm] slide-designer/B/fix a1: 91558ms, in 10638 out 8158 (reasoning 1212), $0.1039 ok
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+browser.newContext: Target page, context or browser has been closed
+    at async renderPath1 (/home/user/CreativeMind/experiments/deck-design/src/render.mjs:18:15)
+    at async renderVersion (/home/user/CreativeMind/experiments/deck-design/scripts/spike.mjs:112:13)
+    at async file:///home/user/CreativeMind/experiments/deck-design/scripts/spike.mjs:245:37 {
+  log: []
+}
+
+Node.js v22.23.5

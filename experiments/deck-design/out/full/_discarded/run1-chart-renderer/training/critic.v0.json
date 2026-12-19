@@ -1,0 +1,127 @@
+{
+  "deck": {
+    "score": 3,
+    "sameness_he": "הטיפוגרפיה, הרקע וגוון החותמת עקביים, אבל בשקפים 2, 5 ו־7 חוזר אותו מבנה של קו אופקי וסימוני תחנות. בשקפים 4 ו־6 חסרה דווקא צורת הרישום שהייתה מבדילה ביניהם: הודעה עם פעולת דיווח מול רשומת מסירה.",
+    "rhythm_he": "שקף 5 הוא שיא ברור ושקף 6 מוריד את העוצמה, אבל מסגרת האזהרה בשקף 4 כבר מתקרבת בגודלה לחותמות השיא. בשקף הסיום החותמת מחזירה את העוצמה, אך שתי הפעולות שמתחתיה נראות כהערות משניות ולא כחלק מאותו תרגול.",
+    "weakest": [
+      {
+        "slide_id": "sl_c60ba9",
+        "why_he": "המוקד שהוגדר הוא פעולת הדיווח, אבל על המסך רואים מסגרת אזהרה גדולה מול פסקאות מדיניות, בלי רגע החלטה שאפשר לזהות במבט."
+      },
+      {
+        "slide_id": "sl_a5ea14",
+        "why_he": "הטקסט הגדול מושך את העין למשך החפיפה, בעוד שהעיצוב לא נותן למידע שנמסר מבנה של רשומת עבודה שאפשר לסרוק ולהמשיך ממנה."
+      }
+    ]
+  },
+  "slides": [
+    {
+      "slide_id": "sl_d570cc",
+      "score": 3,
+      "pass": false,
+      "issues": [
+        {
+          "type": "focal",
+          "severity": "major",
+          "observation_he": "המסגרת מדגישה את בקשת ההבהרה, אבל קו הרישום מנותק ממנה ונראה כמפריד דקורטיבי. לא רואים שהקו נעצר במקום שבו נדרשת פעולה.",
+          "fix_en": "Bring the short ledger rule into direct contact with the monochrome stamp around the existing clarification phrase. Terminate the rule at the stamp and leave the space beyond it blank."
+        },
+        {
+          "type": "fit",
+          "severity": "minor",
+          "observation_he": "״לפני״ נשארת מחוץ למסגרת בקצה השורה, ו״שפועלים״ יורדת לבדה לשורה הבאה.",
+          "fix_en": "Keep the final two-word phrase on one line outside the stamp. Widen the title area or set a deliberate break before the phrase without changing the copy."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_74825e",
+      "score": 3,
+      "pass": false,
+      "issues": [
+        {
+          "type": "hierarchy",
+          "severity": "major",
+          "observation_he": "חותמת 2FA מושכת את העין, אבל תחנת הלומדות מרוחקת מסימון הקצה השמאלי. מועד הסיום מופיע בכותרת בלי קשר חזותי לנקודה שבה הרצף מסתיים.",
+          "fix_en": "Align the final tick with the right edge of the training label, as at the intermediate stops. Give the endpoint and the existing deadline phrase in the title a matching monochrome marker so they read as a pair without adding or moving copy."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_f0aa14",
+      "score": 4,
+      "pass": true,
+      "issues": [
+        {
+          "type": "alignment",
+          "severity": "minor",
+          "observation_he": "טקסט התיעוד בשורה התחתונה מיושר לשפת הטקסט בתוך החותמת, אבל מסגרת החותמת יוצרת שפה ימנית נוספת באותה עמודה.",
+          "fix_en": "Use the same right column boundary for the upper stamp and the lower entry, and apply the stamp’s right inset to the lower text."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_c60ba9",
+      "score": 2,
+      "pass": false,
+      "issues": [
+        {
+          "type": "direction",
+          "severity": "blocker",
+          "observation_he": "אין המחשה של הודעה ופעולת דיווח. כל משפט הדיווח מופיע בתוך מסגרת אחת גדולה, ולכן הדבר הראשון שנקלט הוא אזהרה ולא הפעולה עצמה.",
+          "fix_en": "Replace the oversized callout treatment with a compact, product-neutral message-record scaffold. Use unlabelled field rules for the scaffold, attach a square-corner reporting stamp to it, and make the existing reporting clause the dominant line. Keep the rest of the sentence directly below it in the original reading order, with no new copy or clickable-looking attachment."
+        },
+        {
+          "type": "fit",
+          "severity": "minor",
+          "observation_he": "בטור ההנחיות מימין, ״מאושר״ נשארת לבדה בסוף הפסקה הראשונה.",
+          "fix_en": "Widen the policy column or set a deliberate line break that keeps the final phrase together. Preserve the body size and the right margin."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_474668",
+      "score": 5,
+      "pass": true,
+      "issues": []
+    },
+    {
+      "slide_id": "sl_a5ea14",
+      "score": 2,
+      "pass": false,
+      "issues": [
+        {
+          "type": "focal",
+          "severity": "major",
+          "observation_he": "משפט החפיפה מקבל גודל של כותרת נוספת, ו־20 הדקות נקלטות לפני פרטי ההעברה. המסגרת המדורגת לא עוזרת לסרוק את המידע כרשומת מסירה.",
+          "fix_en": "Keep the two existing section labels and their copy in order. Align both sections on a common right edge and set the handoff sentence as a ruled ledger entry. Keep the duration at body scale and use spacing and weight to make the existing status, risk, and contact terms easy to locate."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_8d17dd",
+      "score": 4,
+      "pass": true,
+      "issues": []
+    },
+    {
+      "slide_id": "sl_d5c9ee",
+      "score": 3,
+      "pass": false,
+      "issues": [
+        {
+          "type": "hierarchy",
+          "severity": "major",
+          "observation_he": "פתיחת הכרטיס נראית כהכרזה נפרדת, ורק שתי הפעולות שמתחתיה מסומנות כמשימות לבדיקה. ההזחה המצטברת שמאלה גורמת לשלושתן להיראות גם כשלבים שחייבים לבצע לפי הסדר.",
+          "fix_en": "Give all three actions the same square check marker at their right-hand entry point. Keep the ticket-opening action in the largest stamped row, but bring the two lower rows closer to the same right-hand grid area with only shallow offsets and no connecting lines."
+        },
+        {
+          "type": "fit",
+          "severity": "minor",
+          "observation_he": "״ההמשך״ נותרת לבדה בשורה האחרונה של הרשימה.",
+          "fix_en": "Adjust the final row’s width or line break so the closing two-word phrase stays together at the current body size."
+        }
+      ]
+    }
+  ]
+}

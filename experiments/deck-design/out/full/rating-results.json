@@ -1,0 +1,266 @@
+{
+  "rule5": "אם ה-Critic מוסיף פחות מ-0.3 לממוצע: מוותרים על סבב התיקון",
+  "missing": [
+    "investor:5"
+  ],
+  "template": "חלקית",
+  "perDeck": {
+    "investor": {
+      "n": 7,
+      "v0": 4.285714285714286,
+      "vf": 4.571428571428571,
+      "pairs": 4,
+      "up": 3,
+      "down": 1,
+      "same": 0,
+      "pairDiff": 0.5,
+      "cv0": 3.4285714285714284,
+      "cvf": 3.857142857142857
+    },
+    "cafe": {
+      "n": 8,
+      "v0": 4.25,
+      "vf": 4.625,
+      "pairs": 7,
+      "up": 3,
+      "down": 1,
+      "same": 3,
+      "pairDiff": 0.42857142857142855,
+      "cv0": 2.125,
+      "cvf": 2
+    },
+    "training": {
+      "n": 8,
+      "v0": 4.625,
+      "vf": 4.125,
+      "pairs": 5,
+      "up": 1,
+      "down": 3,
+      "same": 1,
+      "pairDiff": -0.8,
+      "cv0": 3.25,
+      "cvf": 3.375
+    },
+    "all": {
+      "n": 23,
+      "v0": 4.391304347826087,
+      "vf": 4.434782608695652,
+      "pairs": 16,
+      "up": 7,
+      "down": 5,
+      "same": 4,
+      "pairDiff": 0.0625,
+      "cv0": 2.9130434782608696,
+      "cvf": 3.0434782608695654
+    }
+  },
+  "slides": [
+    {
+      "d": "cafe",
+      "n": 1,
+      "pair": true,
+      "v0": 3,
+      "vf": 5,
+      "c0": 1,
+      "cf": 1
+    },
+    {
+      "d": "cafe",
+      "n": 2,
+      "pair": true,
+      "v0": 5,
+      "vf": 4,
+      "c0": 2,
+      "cf": 2
+    },
+    {
+      "d": "cafe",
+      "n": 3,
+      "pair": true,
+      "v0": 4,
+      "vf": 5,
+      "c0": 1,
+      "cf": 1
+    },
+    {
+      "d": "cafe",
+      "n": 4,
+      "pair": true,
+      "v0": 4,
+      "vf": 4,
+      "c0": 4,
+      "cf": 4
+    },
+    {
+      "d": "cafe",
+      "n": 5,
+      "pair": true,
+      "v0": 5,
+      "vf": 5,
+      "c0": 2,
+      "cf": 2
+    },
+    {
+      "d": "cafe",
+      "n": 6,
+      "pair": true,
+      "v0": 5,
+      "vf": 5,
+      "c0": 3,
+      "cf": 2
+    },
+    {
+      "d": "cafe",
+      "n": 7,
+      "pair": false,
+      "v0": 4,
+      "vf": 4,
+      "c0": 2,
+      "cf": 2
+    },
+    {
+      "d": "cafe",
+      "n": 8,
+      "pair": true,
+      "v0": 4,
+      "vf": 5,
+      "c0": 2,
+      "cf": 2
+    },
+    {
+      "d": "investor",
+      "n": 1,
+      "pair": false,
+      "v0": 5,
+      "vf": 5,
+      "c0": 4,
+      "cf": 4
+    },
+    {
+      "d": "investor",
+      "n": 2,
+      "pair": true,
+      "v0": 4,
+      "vf": 5,
+      "c0": 3,
+      "cf": 4
+    },
+    {
+      "d": "investor",
+      "n": 3,
+      "pair": false,
+      "v0": 5,
+      "vf": 5,
+      "c0": 4,
+      "cf": 4
+    },
+    {
+      "d": "investor",
+      "n": 4,
+      "pair": false,
+      "v0": 4,
+      "vf": 4,
+      "c0": 5,
+      "cf": 5
+    },
+    {
+      "d": "investor",
+      "n": 6,
+      "pair": true,
+      "v0": 3,
+      "vf": 5,
+      "c0": 2,
+      "cf": 4
+    },
+    {
+      "d": "investor",
+      "n": 7,
+      "pair": true,
+      "v0": 5,
+      "vf": 3,
+      "c0": 3,
+      "cf": 3
+    },
+    {
+      "d": "investor",
+      "n": 8,
+      "pair": true,
+      "v0": 4,
+      "vf": 5,
+      "c0": 3,
+      "cf": 3
+    },
+    {
+      "d": "training",
+      "n": 1,
+      "pair": true,
+      "v0": 3,
+      "vf": 5,
+      "c0": 3,
+      "cf": 4
+    },
+    {
+      "d": "training",
+      "n": 2,
+      "pair": true,
+      "v0": 5,
+      "vf": 4,
+      "c0": 3,
+      "cf": 3
+    },
+    {
+      "d": "training",
+      "n": 3,
+      "pair": false,
+      "v0": 5,
+      "vf": 5,
+      "c0": 4,
+      "cf": 4
+    },
+    {
+      "d": "training",
+      "n": 4,
+      "pair": true,
+      "v0": 5,
+      "vf": 2,
+      "c0": 2,
+      "cf": 2
+    },
+    {
+      "d": "training",
+      "n": 5,
+      "pair": false,
+      "v0": 5,
+      "vf": 5,
+      "c0": 5,
+      "cf": 5
+    },
+    {
+      "d": "training",
+      "n": 6,
+      "pair": true,
+      "v0": 5,
+      "vf": 3,
+      "c0": 2,
+      "cf": 2
+    },
+    {
+      "d": "training",
+      "n": 7,
+      "pair": false,
+      "v0": 5,
+      "vf": 5,
+      "c0": 4,
+      "cf": 4
+    },
+    {
+      "d": "training",
+      "n": 8,
+      "pair": true,
+      "v0": 4,
+      "vf": 4,
+      "c0": 3,
+      "cf": 3
+    }
+  ]
+}

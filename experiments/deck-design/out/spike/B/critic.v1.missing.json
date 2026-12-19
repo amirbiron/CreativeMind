@@ -1,0 +1,4 @@
+{
+  "reason": "model call failed twice: 429 429 You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.",
+  "at": "2026-12-13T03:13:50.219Z"
+}

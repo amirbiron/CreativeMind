@@ -1,0 +1,128 @@
+{
+  "deck": {
+    "score": 3.5,
+    "sameness_he": "על פני המצגת חוזרים אותו שול ימני, אותה טיפוגרפיה ואותו תפר מדורג. הכפילות מורגשת בעיקר בשקפים 1 ו־2: בשניהם מספר חלודה גדול מימין והסבר משמאל, אף שבשקף 2 הפס אמור לקשור את האחוז לחלק מתוך השלם. כשהתפר מרוחק מהנתון, הוא נקרא כעיטור במקום כחלק מהקומפוזיציה.",
+    "rhythm_he": "שקף 4 יוצר הפוגה לפני שיא ההכנסות, ושקף 6 מוריד שוב את העוצמה לפני הסיום. בשקף 5 העין פוגשת את סכום השיא מיד, אבל מתעכבת בחיבור בין נקודות הקו לרבעונים. בשקף 8 סכום הגיוס נקלט מיד, בעוד שסימון התחזית חלש מכדי להיקלט יחד עם היעד.",
+    "weakest": [
+      {
+        "slide_id": "sl_765e66",
+        "why_he": "בשקף השיא, הרבעונים מרוחקים מהנקודות ואין ציר מסומן שמבהיר מיד שהזמן מתקדם מימין לשמאל. צריך לפענח את התרשים כדי לראות את רצף העליות."
+      },
+      {
+        "slide_id": "sl_0c0302",
+        "why_he": "המסגרת תופסת כמעט את כל רוחב השקף, אבל גם האומדן המשולב וגם מוקד המכירות נערמים בצדה הימני. כך היא נקראת יותר כמסגרת של כרטיס מאשר כתרשים שמבדיל בין השוק הרחב למוקד שבתוכו."
+      }
+    ]
+  },
+  "slides": [
+    {
+      "slide_id": "sl_94731b",
+      "score": 4,
+      "pass": true,
+      "issues": [
+        {
+          "type": "alignment",
+          "severity": "minor",
+          "observation_he": "המדרגה בפס נופלת ברווח שבין 42 לגוש ההגדרה, בלי להתיישר לשפה של אחד מהם.",
+          "fix_en": "Align the splice step to the optical left edge of the 42, keeping the rail below the metric and clear of the supporting text."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_77c052",
+      "score": 4,
+      "pass": true,
+      "issues": [
+        {
+          "type": "hierarchy",
+          "severity": "minor",
+          "observation_he": "הסימון שמדובר באומדן לדוגמה יושב מתחת להסבר משמאל. המרחק ממנו ל־41% מאפשר לקרוא את האחוז בנפרד מהסייג.",
+          "fix_en": "Bring the existing estimate/source line into the same visual group as 41% and its definition. Tighten the horizontal gap between the number and its supporting copy while keeping 41% centered over the filled span."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_ee32ae",
+      "score": 4,
+      "pass": true,
+      "issues": [
+        {
+          "type": "fit",
+          "severity": "minor",
+          "observation_he": "בשלב המיפוי המילה ״בלבד״ נשארת לבדה בשורה השלישית, אף שיש מקום פנוי משמאל לגוש.",
+          "fix_en": "Widen the mapping copy box to the left so its existing text wraps to two lines and keeps the final phrase together. Preserve the right alignment and the extra width given to the repair stage."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_a65b05",
+      "score": 5,
+      "pass": true,
+      "issues": []
+    },
+    {
+      "slide_id": "sl_765e66",
+      "score": 3,
+      "pass": false,
+      "issues": [
+        {
+          "type": "chart",
+          "severity": "major",
+          "observation_he": "תוויות הרבעונים יושבות בשורה מרוחקת מתחת לקו, בלי קו ציר או שנתות. במבט ראשון הקו עלול להיקרא כירידה משמאל לימין, לפני שמבחינים שסדר הרבעונים הפוך.",
+          "fix_en": "Move the quarter labels closer to the plot and place them on a thin, continuous time axis with one tick aligned to each point. Make the right-to-left direction explicit with an arrow at the left end of the axis, visually distinct from the data line. Keep all five quarters and preserve their order."
+        },
+        {
+          "type": "alignment",
+          "severity": "minor",
+          "observation_he": "פס התפר נעצר הרחק משמאל לגוש הסכום, ולכן אינו נקרא כהמשך של הראיה שמעל התרשים.",
+          "fix_en": "Align the right end of the splice rail with the left edge of the evidence callout, leaving a small consistent gap. Keep the rail entirely outside the plot."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_a6afd6",
+      "score": 4,
+      "pass": true,
+      "issues": [
+        {
+          "type": "direction",
+          "severity": "minor",
+          "observation_he": "התפר הקצר צמוד למקור בתחתית ימין במקום לראיית ההחזר. במיקום הזה הוא נראה כעיטור של שורת המקור.",
+          "fix_en": "Place the short monochrome splice beside the 9.2-month evidence group, aligned to the edge of its descriptor and clearly separated from the ruler and its tick marks."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_0c0302",
+      "score": 3,
+      "pass": false,
+      "issues": [
+        {
+          "type": "direction",
+          "severity": "major",
+          "observation_he": "רוב המסגרת נשאר ריק משמאל, והצמדת שני גושי הטקסט לימין אינה נותנת למסגרת תפקיד ברור בהמחשת ההיקף המשותף. מתקבל כרטיס רחב עם הדגשה פנימית במקום תרשים של מוקד מסחרי בתוך שוק רחב.",
+          "fix_en": "Size the outlined scope to the evidence rather than to the slide margins. Set the existing estimate and combined-region description together across the top edge of the outline, and inset the rust North America marker and sales copy below as a compact local focus. Do not use separate region areas or imply relative market sizes."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_cd5b64",
+      "score": 3,
+      "pass": false,
+      "issues": [
+        {
+          "type": "hierarchy",
+          "severity": "major",
+          "observation_he": "יעד ה־ARR בולט כעוגן משני, אבל ״תחזית לדוגמה״ נטמעת בשורת המקור. קל לקלוט את הסכום בלי לקלוט שמדובר בתחזית.",
+          "fix_en": "Give the existing sample-forecast words distinct label styling within the attribution line, and tighten the spacing so the label reads with the 2.1 million ARR figure. Preserve the wording and reading order, and keep the full milestone group subordinate to the raise."
+        },
+        {
+          "type": "fit",
+          "severity": "minor",
+          "observation_he": "בגוש השימוש בכסף נשבר הצירוף ״צפון אמריקה״ בין שורות, ו״האבטחה.״ נשארת לבדה בשורה האחרונה.",
+          "fix_en": "Adjust the workstream column width and line breaks so the region name stays together and the last line contains a full phrase. Keep the current wording, type size, and right alignment."
+        }
+      ]
+    }
+  ]
+}

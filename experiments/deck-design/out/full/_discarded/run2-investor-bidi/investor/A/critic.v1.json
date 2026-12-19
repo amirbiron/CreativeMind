@@ -1,0 +1,127 @@
+{
+  "deck": {
+    "score": 3,
+    "sameness_he": "החזרתיות מורגשת בעיקר בשני השקפים הראשונים: בשניהם מספר חלודה גדול מימין, הסבר משמאל וקו מתחת. טיפוגרפיה ופלטה עקביות לאורך המצגת, אבל כשהתפר מנותק מגוש הנתון, הוא נראה כמו קישוט חוזר במקום סימן שמכוון את הקריאה.",
+    "rhythm_he": "רצף המוצר בשקף 3 ושקפי הראיות השקטים ב־4 וב־6 שוברים את התבנית של הפתיחה. שני השיאים עדיין טעונים תיקון: בשקף 5 קשה לשייך כל נקודה לרבעון שלה, ובשקף 8 המעבר מהשימוש בכסף אל היעד נעצר בקו המפריד.",
+    "weakest": [
+      {
+        "slide_id": "sl_765e66",
+        "why_he": "נקודות התרשים וסימוני הרבעונים פרושים על פני שני רוחבים שונים. בקצוות, שבהם נמצאת ההשוואה המרכזית, הסטייה בולטת במיוחד."
+      },
+      {
+        "slide_id": "sl_cd5b64",
+        "why_he": "סכום הגיוס בולט, אבל הפס הקצר והקו האנכי לא מובילים ממנו אל אבן הדרך, וסימון התחזית לדוגמה נטמע בשורת המקור."
+      }
+    ]
+  },
+  "slides": [
+    {
+      "slide_id": "sl_94731b",
+      "score": 4,
+      "pass": true,
+      "issues": [
+        {
+          "type": "alignment",
+          "severity": "minor",
+          "observation_he": "המדרגה בפס נופלת באמצע הרווח בין 42 להגדרה שלו, בלי להתיישר לשפה של אחד מהם.",
+          "fix_en": "Align the splice step to the right edge of the metric definition instead of letting it sit midway in the gap. Keep the rail below the evidence group."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_77c052",
+      "score": 3,
+      "pass": false,
+      "issues": [
+        {
+          "type": "hierarchy",
+          "severity": "major",
+          "observation_he": "ה־41% והפס נקראים מיד, אבל הסיווג כאומדן לדוגמה מתגלה רק בשורת המקור שמתחת לפס. בקריאה מהירה הנתון נראה כמו תוצאת מדידה.",
+          "fix_en": "Bring the existing source and estimate line into the metric group, directly beneath the definition and above the band. Give the estimate phrase visual emphasis within that line, preserve all wording, and keep the stepped splice separate from the quantitative band."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_ee32ae",
+      "score": 4,
+      "pass": true,
+      "issues": [
+        {
+          "type": "fit",
+          "severity": "minor",
+          "observation_he": "בתחנת המיפוי המילה ״בלבד״ נשארת בשורה משלה ומאריכה את התחנה בלי צורך.",
+          "fix_en": "Widen the mapping description toward the left just enough to keep the read-only permission phrase on one line, while retaining the right alignment and clearance from the detection stage."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_a65b05",
+      "score": 5,
+      "pass": true,
+      "issues": []
+    },
+    {
+      "slide_id": "sl_765e66",
+      "score": 2,
+      "pass": false,
+      "issues": [
+        {
+          "type": "chart",
+          "severity": "blocker",
+          "observation_he": "נקודות ה־ARR אינן מיושרות לסימוני הרבעונים: נקודת האמצע מיושרת, אבל שתי נקודות הקצה מוזחות פנימה בכ־85 פיקסלים. דוח הבדיקה מסמן גם חפיפות בין תיבות; בצילום אין כיסוי של אותיות או ספרות, ולכן החפיפות המדווחות אינן כשלעצמן חסם.",
+          "fix_en": "Use one shared horizontal scale for all five markers and quarter ticks. Center each quarter label on the exact x-coordinate of its marker, from Q4 2025 at right to Q4 2026 at left. Keep the value labels attached to their markers and verify that every label remains unobstructed at 1920 × 1080."
+        },
+        {
+          "type": "readability",
+          "severity": "major",
+          "observation_he": "שמות הרבעונים קטנים ומרוחקים מהנקודות. בהקרנה קל לראות את קו המגמה, אבל קשה לעקוב אחריו רבעון אחר רבעון.",
+          "fix_en": "Reduce the unused vertical space between the series and the quarter axis by tightening the plot area. Set the existing quarter labels at 28–30 px and keep each quarter-and-year label together as an RTL group with isolated numerals."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_a6afd6",
+      "score": 5,
+      "pass": true,
+      "issues": []
+    },
+    {
+      "slide_id": "sl_0c0302",
+      "score": 4,
+      "pass": true,
+      "issues": [
+        {
+          "type": "direction",
+          "severity": "minor",
+          "observation_he": "התפר הקטן צף בין אומדן השוק למוקד המסחרי, בלי להתיישר לאחד משני הגושים.",
+          "fix_en": "Align the splice step with the right edge of the combined-market estimate block. Keep it clear of the scope outline and distinct from the rust marker for North America."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_cd5b64",
+      "score": 3,
+      "pass": false,
+      "issues": [
+        {
+          "type": "direction",
+          "severity": "major",
+          "observation_he": "פס החיבור קצר ומרחף בין הגושים, והקו האנכי ליד היעד נקרא כמחיצה. המעבר מהשימוש בכסף אל אבן הדרך מרגיש כמו מעבר בין שתי עמודות נפרדות.",
+          "fix_en": "Extend the monochrome stepped rail across the central gap from the workstreams toward the ARR milestone. Align its step with the milestone block’s right edge, stop before the target text, and reduce the visual weight of the vertical divider so it no longer interrupts the reading path."
+        },
+        {
+          "type": "hierarchy",
+          "severity": "major",
+          "observation_he": "הכיתוב ״תחזית לדוגמה״ מופיע רק כחלק משורת המקור. מרחוק אפשר לקרוא את יעד ה־ARR בלי להבחין בסיווג שלו.",
+          "fix_en": "Move the existing source line closer to the milestone date and emphasize the existing sample-forecast phrase within it. Keep both lines in the same right-aligned ARR group and retain the full attribution."
+        },
+        {
+          "type": "fit",
+          "severity": "minor",
+          "observation_he": "המילה ״האבטחה״ נשארת לבדה בסוף פסקת השימוש בכסף.",
+          "fix_en": "Rebalance the line breaks in the workstreams paragraph so the final line contains the full security phrase rather than a single word, without changing the wording or shrinking the type."
+        }
+      ]
+    }
+  ]
+}

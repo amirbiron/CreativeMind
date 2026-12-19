@@ -1,0 +1,18 @@
+[llm] visual-critic/training/critique-v0 a1: 25811ms, in 25834 out 2044 (reasoning 345), $0.0230 ok
+[llm] visual-critic/cafe/critique-v0 a1: 23602ms, in 26303 out 1927 (reasoning 141), $0.0219 ok
+[llm] visual-critic/investor/critique-v0 a1: 26856ms, in 26104 out 2241 (reasoning 178), $0.0877 ok
+[llm] slide-designer/cafe/fix-1 a1: 32569ms, in 9156 out 2859 (reasoning 506), $0.0475 ok
+[llm] slide-designer/training/fix-1 a1: 33969ms, in 9532 out 2985 (reasoning 619), $0.0497 ok
+[llm] slide-designer/investor/fix-1 a1: 43947ms, in 9948 out 3875 (reasoning 724), $0.0596 ok
+[llm] visual-critic/cafe/critique-v1 a1: 22679ms, in 26452 out 1920 (reasoning 119), $0.0853 ok
+[llm] visual-critic/training/critique-v1 a1: 25139ms, in 25834 out 1990 (reasoning 224), $0.0845 ok
+[llm] visual-critic/investor/critique-v1 a1: 21822ms, in 26346 out 1778 (reasoning 97), $0.0836 ok
+[llm] slide-designer/training/fix-2 a1: 26489ms, in 9548 out 2308 (reasoning 229), $0.0430 ok
+[llm] slide-designer/cafe/fix-2 a1: 35865ms, in 10087 out 3148 (reasoning 292), $0.0527 ok
+[llm] slide-designer/investor/fix-2 a1: 30229ms, in 9322 out 2568 (reasoning 496), $0.0450 ok
+[llm] visual-critic/training/critique-v2 a1: 22687ms, in 25846 out 1901 (reasoning 213), $0.0836 ok
+[training] done: final v2
+[llm] visual-critic/cafe/critique-v2 a1: 21564ms, in 26290 out 1794 (reasoning 136), $0.0837 ok
+[cafe] done: final v2
+[llm] visual-critic/investor/critique-v2 a1: 32807ms, in 26216 out 2138 (reasoning 181), $0.0869 ok
+[investor] done: final v2

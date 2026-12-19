@@ -1,0 +1,89 @@
+{
+  "deck": {
+    "score": 3,
+    "sameness_he": "הקומפוזיציות אינן חוזרות על עצמן, אבל בשקפים 2–4 חורי התלישה נראים כמו סימן קבוע בשוליים. בלי הטקסט, ההשוואה, המסלול והתרשים לא מזוהים כחלק מאותה קבלה.",
+    "rhythm_he": "אחרי הפתיחה החדה, המעבר להשוואה, למסלול ולתרשים אמור לשנות את קצב הקריאה. בפועל, ההשוואה נעצרת בשורה חסרה, המסלול חסר תחנות מסומנות, ובתרשים אין הדגשה קבוצתית שמסיימת את הרצף.",
+    "weakest": [
+      {
+        "slide_id": "sl_254944",
+        "why_he": "הרצועה הריקה לא מסמנת את חמש התחנות, ולכן העין פוגשת כותרות נפרדות במקום מסלול רציף מימין לשמאל."
+      },
+      {
+        "slide_id": "sl_c2ffbf",
+        "why_he": "חמש העמודות מקבלות אותו צבע, ושינוי המשקל בתוויות אינו מספיק כדי ששלוש הראשונות ייקראו כממצא אחד."
+      }
+    ]
+  },
+  "slides": [
+    {
+      "slide_id": "sl_c29bc9",
+      "score": 4,
+      "pass": true,
+      "issues": [
+        {
+          "type": "fit",
+          "severity": "minor",
+          "observation_he": "שבירת הכותרת מפרידה את ״בלבד״ מ״שלוש משימות״ ומשאירה אותה בראש השורה השנייה.",
+          "fix_en": "Rebalance the two title lines so that 'שלוש משימות בלבד' stays together. Keep the title right-aligned and preserve the current size hierarchy."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_7c5006",
+      "score": 3,
+      "pass": false,
+      "issues": [
+        {
+          "type": "hierarchy",
+          "severity": "major",
+          "observation_he": "מתחת ל״אחרי״ השורה הראשונה ריקה, ואילו ההערה על בדיקת חריגים נמצאת מתחת לטווח ההשוואה. לא ברור אם השורה הריקה מכוונת או אם חסרה בה מקבילה. המשקל הכבד בצד שמאל גם מקשה עליו להיראות שקט יותר.",
+          "fix_en": "Use three shared row slots and repeat the same task label in each matching row. Show the removal of manual entry with fewer marks and more open space, not by dropping a task row. Set the after descriptions in regular weight and style the exceptions note as a separate caption below the comparison."
+        },
+        {
+          "type": "fit",
+          "severity": "minor",
+          "observation_he": "בשורת ההזמנות בצד ״אחרי״, ״ל־Excel״ נשאר לבדו בשורה נפרדת.",
+          "fix_en": "Reflow the order-entry row so the Excel phrase stays with the preceding text. Adjust the available width or move the break earlier rather than shrinking the type."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_254944",
+      "score": 2,
+      "pass": false,
+      "issues": [
+        {
+          "type": "focal",
+          "severity": "major",
+          "observation_he": "הפס הרחב שמתחת לכותרת ריק. בלי מספרים או נקודות עיגון, חמש הכותרות שמתחתיו נראות כמו טורים נפרדים ולא כמו תחנות בדרך.",
+          "fix_en": "Put numerals 1–5 on the existing strip in right-to-left order. Align each numeral with the right edge of its station heading, and give the mapping and testing stations wider text fields than the shorter steps."
+        },
+        {
+          "type": "imagery",
+          "severity": "minor",
+          "observation_he": "התצלום מציג את פעולת המיפוי, אבל הוא יושב בעיקר מתחת ל״בוחרים משימה אחת״. המרווח מעליו מחליש עוד יותר את הקשר לתחנת המיפוי.",
+          "fix_en": "Move the photo's right edge to the mapping station's alignment line and reduce the vertical gap. Keep the image below the strip, with the hand and corkboard visible."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_c2ffbf",
+      "score": 2,
+      "pass": false,
+      "issues": [
+        {
+          "type": "focal",
+          "severity": "major",
+          "observation_he": "כל חמש העמודות באותו גוון ובאותו משקל חזותי. ההבדל במשקל התוויות אינו מספיק כדי לקבץ את שלוש הראשונות במבט אחד.",
+          "fix_en": "Add one rust-colored bracket in the gap between the bars and the labels, spanning rows 1–3 only. Keep the bars neutral, soften the bottom two without sacrificing legibility, and preserve the shared baseline and scale."
+        },
+        {
+          "type": "chart",
+          "severity": "minor",
+          "observation_he": "הערכים המספריים יושבים בטור נפרד בקצה השמאלי, ליד הציטוט. ככל שהעמודה קצרה יותר, קשה יותר לחבר בינה לבין הערך שלה. ארבע החפיפות שדווחו אינן חוסמות את השקף הזה: בפועל יש רווח ברור בין המילוי לתוויות המשימות, ואף אות אינה מוסתרת.",
+          "fix_en": "Place each value just beyond the left tip of its bar with a consistent gap. Keep the quote in its own field and preserve the visible clearance between the bars and the task labels when adding the bracket."
+        }
+      ]
+    }
+  ]
+}

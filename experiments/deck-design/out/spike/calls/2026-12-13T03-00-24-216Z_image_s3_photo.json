@@ -1,0 +1,38 @@
+{
+ "record": {
+  "id": "2026-12-13T03-00-24-216Z_image_s3_photo",
+  "ts": "2026-12-13T03:00:42.860Z",
+  "role": "image",
+  "arm": "all",
+  "phase": "asset",
+  "slot": "s3_photo",
+  "model": "gpt-image-2.6-sunburst",
+  "ms": 18644,
+  "prompt_tokens": 154,
+  "completion_tokens": 1132,
+  "cost_usd": 0.03473,
+  "ok": true,
+  "error": null,
+  "file": "calls/2026-12-13T03-00-24-216Z_image_s3_photo.json"
+ },
+ "request": {
+  "model": "gpt-image-2.6-sunburst",
+  "prompt": "Observational editorial photograph inside a real small business, eye-level view of a proprietor mid-task, practical paper materials and believable everyday clutter, warm early daylight, restrained cream and ink palette, candid framing, no legible text or logos; בעלת מאפייה קטנה עומדת מול לוח שעם בבוקר מוקדם, ומצמידה פתקי נייר עם הזמנות וחיצים שמחברים ביניהם. Mood: שקט, ריכוז, אור בוקר חם. Avoid: Posed stock-photo gestures, Pristine showroom interiors, Floating interface panels and automation icons, Sepia filters and fake thermal-paper distress, Legible generated order details. No text, letters or logos anywhere in the image.",
+  "size": "1536x1024",
+  "n": 1,
+  "quality": "medium"
+ },
+ "usage": {
+  "input_tokens": 154,
+  "input_tokens_details": {
+   "image_tokens": 0,
+   "text_tokens": 154
+  },
+  "output_tokens": 1132,
+  "output_tokens_details": {
+   "image_tokens": 1132,
+   "text_tokens": 0
+  },
+  "total_tokens": 1286
+ }
+}

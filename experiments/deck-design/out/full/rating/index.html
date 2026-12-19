@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>דירוג עיוור: שלוש מצגות</title>
+<meta name="claude:search" content="דף דירוג עיוור לשקופיות של שלוש מצגות בעברית: הצעה למשקיעים, השקת בית קפה והדרכה פנימית. לכל שקופית נותנים ציון מ-1 עד 5, ובשקופיות שיש להן שתי גרסאות מדרגים את שתיהן בלי לדעת מי מהן אחרי הביקורת. טבלה חיה של הציונים והעתקה שלהם.">
+<style>
+:root{color-scheme:light dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#16181b;color:#eee;font:16px/1.5 system-ui,"Segoe UI",Arial,sans-serif}
+header{position:sticky;top:0;z-index:2;background:#0f1012;border-bottom:1px solid #333;padding:10px 16px}
+h1{font-size:19px;margin:0 0 4px}
+.meta{color:#aaa;font-size:14px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid #444;background:#26282c;color:#eee;padding:8px 14px;min-height:44px}
+button[aria-pressed=true]{background:#e9dcbc;color:#111;border-color:#e9dcbc}
+main{padding:16px;display:grid;gap:22px;max-width:1500px;margin:0 auto}
+section.slide{background:#202226;border:1px solid #333;border-radius:12px;padding:14px}
+section.slide h2{font-size:16px;margin:0 0 10px}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,560px),1fr));gap:14px}
+figure{margin:0}
+figure img{width:100%;aspect-ratio:16/9;display:block;border-radius:6px;background:#000}
+.label{font-weight:700;font-size:15px;margin:6px 0}
+.scores{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.scores button{min-width:52px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{border-bottom:1px solid #333;padding:6px 8px;text-align:start}
+.missing{color:#f3a2a2}
+.sheets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px}
+details{background:#202226;border:1px solid #333;border-radius:12px;padding:12px}
+summary{cursor:pointer;font-weight:700}
+</style></head><body>
+<header>
+  <h1>דירוג עיוור — מעצב מקצועי היה חותם על זה?</h1>
+  <div class="meta">1 = בכלל לא, 5 = בהחלט. בשקופיות עם שתי גרסאות (א, ב), דרג את שתיהן: הסדר אקראי, ולא כתוב מי מהן אחרי הביקורת.</div>
+  <nav id="decks"></nav>
+  <nav><span class="meta" id="progress" aria-live="polite"></span><button id="copy" type="button">העתקת הציונים</button><span class="meta" id="copied" aria-live="polite"></span></nav>
+</header>
+<main id="main"></main>
+<script id="data" type="application/json">{"decks":[{"id":"investor","name":"הצעה למשקיעים","sheet":"03b5b1f5df","slides":[{"n":1,"title":"FlowPulse AI כבר מוכרת תיקון אוטונומי לארגונים, וכעת מבקשת להרחיב את המכירות.","options":["5dd17090ba"]},{"n":2,"title":"כשהמערכות לא מסונכרנות, צוותי התפעול משלימים את העבודה ידנית.","options":["6495cfe3cd","369c2434ec"]},{"n":3,"title":"FlowPulse AI מזהה כשלים ומתקנת אותם במקום להסתפק בהתראה.","options":["d167b2435a"]},{"n":4,"title":"בנתוני הפיילוט לדוגמה, תקלות הסנכרון פחתו בתוך חודש.","options":["c66a2e8894"]},{"n":5,"title":"ההכנסה השנתית החוזרת גדלה בכל רבעון ב־2026 בנתוני הדוגמה.","options":["cb61a3b7f1","c771f80268"]},{"n":6,"title":"בנתוני הדוגמה, המנוי מחזיר את עלות גיוס הלקוח בתוך פחות משנה.","options":["7728f2f0d8","0e510b7402"]},{"n":7,"title":"הרחבת המכירות מתמקדת בחברות בינוניות בצפון אמריקה.","options":["59bc6f6d00","0a4fd3b041"]},{"n":8,"title":"אנחנו מבקשים שתצטרפו לסבב Seed של 2.5 מיליון דולר.","options":["56d2529be3","c134a06852"]}]},{"id":"cafe","name":"השקת בית קפה","sheet":"cb121ac4b9","slides":[{"n":1,"title":"קל לשתות את הקפה של הבוקר בלי לעצור לרגע","options":["59b6026306","2ff5b4b050"]},{"n":2,"title":"Verdant נולדה כדי שיהיה איפה לעצור","options":["69ffb4ccd7","074e78f9fc"]},{"n":3,"title":"הטעם מתחיל בקלייה מקומית מדי שבוע","options":["c7d7f40faa","bead30a3be"]},{"n":4,"title":"יש טעם שאפשר לחזור אליו וטעמים שאפשר לגלות","options":["22ef21b937","af43cc2521"]},{"n":5,"title":"הקפה הוא הסיבה להיכנס, והאירוח הוא הסיבה להישאר","options":["86c43ffef5","4637f1f848"]},{"n":6,"title":"אפשר לקחת את הרגע הזה גם הביתה","options":["9010936406","914cafb550"]},{"n":7,"title":"עם שותפים מקומיים, הקפה יכול להפוך למפגש","options":["02aca1b930"]},{"n":8,"title":"בפתיחה הרכה נטעם קפה ונכיר","options":["98680de29c","147e9c50be"]}]},{"id":"training","name":"הדרכה פנימית","sheet":"c568efd698","slides":[{"n":1,"title":"כשנוהל לא ברור, מבקשים הבהרה בכתב לפני שפועלים.","options":["2a2e10a074","4308f8d21e"]},{"n":2,"title":"בקליטה מתחילים באבטחת החשבונות ומשלימים את הלומדות עד סוף השבוע השני.","options":["da68ac209e","1cecb26b82"]},{"n":3,"title":"בדחוף פונים ישירות; החלטות מתעדים גם אם התקבלו בעל פה.","options":["031eb0989d"]},{"n":4,"title":"מידע רגיש נשאר בסביבה מאושרת, ועל דיוג מדווחים מיד.","options":["ecd31ba45b","d348887b63"]},{"n":5,"title":"כל פנייה מתחילה בכרטיס, ורמת הדחיפות קובעת את זמן התגובה.","options":["61e257bd4d"]},{"n":6,"title":"בודקים תוצר לפני פרסום ומשאירים למי שממשיך מידע שאפשר לעבוד איתו.","options":["e6bf0581ea","148f67c6a8"]},{"n":7,"title":"מתכננים חופשה מראש, מודיעים על מחלה בבוקר ומטלפנים מיד בחירום.","options":["8167d63aeb"]},{"n":8,"title":"מתרגלים את הפעולות שנצטרך לבצע בזמן אמת.","options":["83851f60c9","93a49bbe9d"]}]}]}</script>
+<script>
+{
+const D = JSON.parse(document.getElementById("data").textContent);
+const STORE = "deck-rating-stage2-v1";
+let state = { scores: {}, template: null };
+try { const s = JSON.parse(localStorage.getItem(STORE) || "null"); if (s && typeof s === "object") state = { scores: s.scores || {}, template: s.template || null }; } catch {}
+const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch {} };
+const el = (t, props = {}, ...kids) => { const e = document.createElement(t); for (const [k, v] of Object.entries(props)) (k === "text" ? (e.textContent = v) : e.setAttribute(k, v)); for (const k of kids) if (k != null) e.append(k); return e; };
+const LETTERS = ["א", "ב"];
+const total = D.decks.reduce((n, d) => n + d.slides.reduce((m, s) => m + s.options.length, 0), 0);
+let current = D.decks[0] ? D.decks[0].id : null;
+
+// לחיצה על ציון מעדכנת רק את השורה שלה ואת הסיכום, בלי לבנות את הדף מחדש (בנייה מחדש מקפיצה את הגלילה בטאבלט)
+function scoreRow(code, label) {
+  const row = el("div", { class: "scores", role: "group", "aria-label": label });
+  for (let v = 1; v <= 5; v++) {
+    const b = el("button", { type: "button", "aria-pressed": String(state.scores[code] === v), text: String(v) });
+    b.onclick = () => {
+      state.scores[code] = v; save();
+      for (const x of row.children) x.setAttribute("aria-pressed", String(x === b));
+      refreshSummary();
+    };
+    row.append(b);
+  }
+  return row;
+}
+
+function summary() {
+  updateProgress();
+  const t = el("table");
+  t.append(el("tr", {}, el("th", { text: "מצגת" }), el("th", { text: "שקופית" }), el("th", { text: "א" }), el("th", { text: "ב" })));
+  for (const d of D.decks) for (const s of d.slides) {
+    const cells = s.options.map((c) => { const v = state.scores[c]; return el("td", { class: v ? "" : "missing", text: v ? String(v) : "—" }); });
+    if (cells.length === 1) cells.push(el("td", { text: "(גרסה אחת)" }));
+    t.append(el("tr", {}, el("td", { text: d.name }), el("td", { text: String(s.n) }), ...cells));
+  }
+  const box = el("details", { id: "summary" }, el("summary", { text: "מה נרשם עד עכשיו" }), t);
+  return box;
+}
+function refreshSummary() {
+  const old = document.getElementById("summary");
+  const fresh = summary();
+  if (old) { fresh.open = old.open; old.replaceWith(fresh); }
+}
+function updateProgress() {
+  const done = Object.keys(state.scores).length;
+  document.getElementById("progress").textContent = "נרשמו " + done + " ציונים מתוך " + total + (state.template ? " · תבנית: " + state.template : " · שאלת התבנית עוד לא נענתה");
+}
+
+function render() {
+  const nav = document.getElementById("decks"); nav.textContent = "";
+  for (const d of D.decks) { const b = el("button", { type: "button", "aria-pressed": String(d.id === current), text: d.name }); b.onclick = () => { current = d.id; render(); window.scrollTo(0, 0); }; nav.append(b); }
+  const tb = el("button", { type: "button", "aria-pressed": String(current === "template"), text: "אותה תבנית?" }); tb.onclick = () => { current = "template"; render(); window.scrollTo(0, 0); }; nav.append(tb);
+  const main = document.getElementById("main"); main.textContent = "";
+  main.append(summary());
+  if (current === "template") {
+    main.append(el("section", { class: "slide" }, el("h2", { text: "שלוש המצגות, זו לצד זו: הן נראות כמו אותה תבנית?" }),
+      el("div", { class: "sheets" }, ...D.decks.map((d) => el("figure", {}, el("img", { src: "img/" + d.sheet + ".jpg", alt: d.name }), el("div", { class: "label", text: d.name })))),
+      (() => { const row = el("div", { class: "scores" }); for (const v of ["כן", "חלקית", "לא"]) { const b = el("button", { type: "button", "aria-pressed": String(state.template === v), text: v }); b.onclick = () => { state.template = v; save(); for (const x of row.children) x.setAttribute("aria-pressed", String(x === b)); updateProgress(); }; row.append(b); } return row; })()));
+    return;
+  }
+  const d = D.decks.find((x) => x.id === current);
+  for (const s of d.slides) {
+    const box = el("section", { class: "slide" }, el("h2", { text: d.name + " · שקופית " + s.n + " — " + s.title }));
+    const opts = el("div", { class: "opts" });
+    s.options.forEach((c, i) => {
+      const label = s.options.length === 1 ? "הציון לשקופית " + s.n : "גרסה " + LETTERS[i] + " של שקופית " + s.n;
+      opts.append(el("figure", {}, el("img", { src: "img/" + c + ".jpg", alt: label, loading: "lazy" }), el("div", { class: "label", text: label }), scoreRow(c, label)));
+    });
+    box.append(opts);
+    main.append(box);
+  }
+}
+
+document.getElementById("copy").onclick = async () => {
+  // שורה לכל ציון: מצגת, שקופית, גרסה (א/ב כמו בדף), ציון, וקוד התמונה לפענוח אצלנו. הקוד לא מגלה מי מהגרסאות אחרי הביקורת
+  const rows = ["מצגת,שקופית,גרסה,ציון,קוד"];
+  for (const d of D.decks) for (const s of d.slides) s.options.forEach((c, i) => {
+    if (state.scores[c]) rows.push([d.name, s.n, s.options.length === 1 ? "אחת" : LETTERS[i], state.scores[c], c].join(","));
+  });
+  rows.push("אותה תבנית?,,," + (state.template || "") + ",");
+  const out = document.getElementById("copied");
+  try { await navigator.clipboard.writeText(rows.join("\n")); out.textContent = "הועתק"; } catch { out.textContent = "ההעתקה נחסמה: אפשר לצלם את הטבלה 'מה נרשם עד עכשיו'"; }
+};
+render();
+}
+</script></body></html>

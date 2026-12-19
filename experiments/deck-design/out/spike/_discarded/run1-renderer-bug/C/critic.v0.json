@@ -1,0 +1,83 @@
+{
+  "deck": {
+    "score": 3,
+    "sameness_he": "הכותרות בשקפים 2–4 חוזרות לאותו עוגן ימני, אבל ההשוואה, מסלול התחנות והדירוג אינם חוזרים על אותה קומפוזיציה. קו התלישה שומר על שפה משותפת; בשקף 2 דווקא מבנה השורות אינו מממש את דימוי הקבלה, כי אי אפשר לעקוב אחר אותה משימה מימין לשמאל.",
+    "rhythm_he": "אחרי שיא הפתיחה, שקף 2 אמור לאפשר השוואה במבט אחד, אבל השורות השבורות עוצרות את הקריאה. בשקף 3 התצלום מושך את העין מטה לפני שהיא משלימה את המסלול שמאלה. בשקף 4 המספרים הקטנים והרווח בינם לבין הפסים מאטים את הסריקה.",
+    "weakest": [
+      {
+        "slide_id": "sl_7c5006",
+        "why_he": "השורה הראשונה בשני הצדדים מתפרקת למקטעים, והמשימות המקבילות אינן מופיעות באותו גובה. ההשוואה המרכזית לא עובדת במבט אחד."
+      },
+      {
+        "slide_id": "sl_254944",
+        "why_he": "בדיקת הייצוא דוחה את מאפיין הטקסט החלופי של התמונה, ובתוצר המצולם התצלום מתחרה במסלול חמש התחנות על תשומת הלב."
+      }
+    ]
+  },
+  "slides": [
+    {
+      "slide_id": "sl_c29bc9",
+      "score": 4,
+      "pass": true,
+      "issues": [
+        {
+          "type": "fit",
+          "severity": "minor",
+          "observation_he": "שבירת הכותרת משאירה את ״בלבד״ בתחילת השורה השנייה ומנתקת אותה מ״שלוש משימות״.",
+          "fix_en": "Keep ‘שלוש משימות בלבד’ together at the end of the first line. Widen the title field leftward without moving its right edge or shrinking the type."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_7c5006",
+      "score": 2,
+      "pass": false,
+      "issues": [
+        {
+          "type": "rtl",
+          "severity": "blocker",
+          "observation_he": "השורה הראשונה בשני הצדדים נשברת למקטעים בגבהים שונים. שמות המוצרים והשעה נראים כמו תוויות נפרדות, והתחיליות מ־, ל־ וב־ ניתקות מהמילים שאליהן הן שייכות.",
+          "fix_en": "Set each comparison row as one right-aligned RTL text flow rather than separate positioned fragments. Isolate the Latin names and time as LTR runs, keep Hebrew prefixes attached to their terms, and wrap only between complete phrases. Verify both first rows in the rendered proof."
+        },
+        {
+          "type": "hierarchy",
+          "severity": "major",
+          "observation_he": "שורת ההזמנות מימין ניצבת מול שורת התזכורות משמאל, ושורת התזכורות מול בדיקת החריגים. המיקום מרמז על זוגות שאינם תואמים.",
+          "fix_en": "Use three shared row slots and repeat the same task label at the same height on both sides. Align order entry with order transfer and manual reminders with automatic reminders. Keep the after side lighter by removing repeated-entry marks rather than task labels."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_254944",
+      "score": 3,
+      "pass": false,
+      "issues": [
+        {
+          "type": "imagery",
+          "severity": "blocker",
+          "observation_he": "הבדיקה האוטומטית מדווחת שמאפיין הטקסט החלופי של התמונה נדחה. התצלום מופיע בצילום המסך, אבל הופעתו אינה מאשרת שהייצוא תקין.",
+          "fix_en": "Provide the image’s alternative text through a method supported by the slide renderer. Re-export and require the automated check to pass before sign-off."
+        },
+        {
+          "type": "focal",
+          "severity": "major",
+          "observation_he": "חלון הצילום הרחב מושך את המבט מטה כבר באזור תחנות 1–2, לפני שקו התחנות מוביל אותו עד תחנה 5.",
+          "fix_en": "Reduce the photo to a smaller, right-aligned window below steps 1–2. Keep the hand and corkboard in the crop, and strengthen the connector and terminal arrow in muted ink so the numbered strip reads as one continuous RTL path."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_c2ffbf",
+      "score": 3,
+      "pass": false,
+      "issues": [
+        {
+          "type": "chart",
+          "severity": "major",
+          "observation_he": "הערכים ותוויות המשימות קטנים ביחס לפסים. הערכים של הפסים הקצרים נשארים בטור מרוחק משמאל, כך שצריך לעקוב אחרי שורה שלמה כדי לשייך מספר לפס.",
+          "fix_en": "Set task labels and values at 30–32 px. Place each value just beyond its own bar’s left tip, keep the common right-hand baseline and scale unchanged, and leave a clear gutter between the longest bar’s value and the quote."
+        }
+      ]
+    }
+  ]
+}

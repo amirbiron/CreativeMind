@@ -1,0 +1,1143 @@
+{
+  "version": "v2",
+  "hashes": {
+    "content_hash": "08106d21656e374fbe8437f28bee72621b0b1ffd9c8e903893e0c56e2bd745a0",
+    "design_hash": "fd31da868faa1fbaec2ec1bd17d039e89edd0e4ff244486648a0309dabd4d0b0",
+    "slides": {
+      "sl_669fff": {
+        "content_hash": "b7350a56f6d8cb2aeb4df70838851215c36f0312fe1b12162a1125f5dbd87cb3",
+        "design_hash": "e23fafeb86e159448126b8255945c2b95f83644356763b29655a19c689885cbe"
+      },
+      "sl_34be2b": {
+        "content_hash": "010ba912d023dbbb7eca0bac5b0e352c6e659c83a58c377acf4df7b1d6301e0b",
+        "design_hash": "e08ab475d16d830070c53ccf3d85ac155cdfae8798320c22e536fa612eedbf8f"
+      },
+      "sl_17e32d": {
+        "content_hash": "6b9adcd5d11baef0df6477f4c74d1399ad3aa85f131d47852cf41ecb366001a7",
+        "design_hash": "cd600554401938d027fc1c427c97211e02f0d5d6d9635cee002df03d0a423c0b"
+      },
+      "sl_da0ab6": {
+        "content_hash": "5ffbcaccd02537691a4d9a5d22e1228e5d4c4bf42d3662096f0663e58e94d447",
+        "design_hash": "07feb0599460757d0b3a36e667ecba189706f0051828c34922c31e42cb83b6d4"
+      },
+      "sl_1336e0": {
+        "content_hash": "faa93892e393f2e538759e2bca88c7fbfef70d70cca101597d6ab50f5fdc01d8",
+        "design_hash": "719f4598ce0644640dd2e979b5fc247f0b08a46b79c6315994cebdfc5fa95ddf"
+      },
+      "sl_ee96ff": {
+        "content_hash": "89b3183ec73c10ef0e7693e556ad4ba3c13d339a99d4cd6eac9e46db6cf97622",
+        "design_hash": "3dbf87ec6ba9e9259803652adef4c70eacd01a87f2ea26af4ea962b18a3e105d"
+      },
+      "sl_a734f9": {
+        "content_hash": "f1ae1a05b10e5a1f60ab8c4c997220da00554ea6434bca7b3ced351228ff2b1b",
+        "design_hash": "bfbaf4ed1cf4d11519a3d27fb28dbe84646ff62167e2835864beb261efcd8304"
+      },
+      "sl_e82fe3": {
+        "content_hash": "6c22a40c40d4f7e50eab6cf74b49fa80b4742a27477fc9bce7b4ecc78ad78ffc",
+        "design_hash": "26c799c301f1472276d82d756ac6ce0a7751ccf3cdb63ccc66d5314f728b7e27"
+      }
+    },
+    "artifact_hash": "53ec8dfb649f9e22797b0fa578bdddedb9a0163855e8892084e08d9ca434ff07"
+  },
+  "blockedRequests": [],
+  "slides": [
+    {
+      "order": 1,
+      "id": "sl_669fff",
+      "measured": [],
+      "pipeline": [],
+      "defects": 0
+    },
+    {
+      "order": 2,
+      "id": "sl_34be2b",
+      "measured": [],
+      "pipeline": [],
+      "defects": 0
+    },
+    {
+      "order": 3,
+      "id": "sl_17e32d",
+      "measured": [],
+      "pipeline": [],
+      "defects": 0
+    },
+    {
+      "order": 4,
+      "id": "sl_da0ab6",
+      "measured": [],
+      "pipeline": [],
+      "defects": 0
+    },
+    {
+      "order": 5,
+      "id": "sl_1336e0",
+      "measured": [],
+      "pipeline": [],
+      "defects": 0
+    },
+    {
+      "order": 6,
+      "id": "sl_ee96ff",
+      "measured": [],
+      "pipeline": [],
+      "defects": 0
+    },
+    {
+      "order": 7,
+      "id": "sl_a734f9",
+      "measured": [],
+      "pipeline": [],
+      "defects": 0
+    },
+    {
+      "order": 8,
+      "id": "sl_e82fe3",
+      "measured": [],
+      "pipeline": [],
+      "defects": 0
+    }
+  ],
+  "measurement": {
+    "slides": [
+      {
+        "id": "sl_669fff",
+        "texts": [
+          {
+            "id": "h1#0",
+            "tag": "h1",
+            "bound": null,
+            "text": "קל לשתות את הקפה של הבוקר בלי לעצור לרגע",
+            "box": {
+              "x": 804,
+              "y": 184,
+              "w": 1020,
+              "h": 205.3
+            },
+            "textBox": {
+              "x": 989,
+              "y": 183.2,
+              "w": 835,
+              "h": 205.3
+            },
+            "inkBox": {
+              "x": 989,
+              "y": 187,
+              "w": 835,
+              "h": 195.6
+            },
+            "fontSize": 95,
+            "fontWeight": "600",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 10.5,
+              "need": 3
+            },
+            "font": {
+              "family": "Frank Ruhl Libre",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "p#4",
+            "tag": "p",
+            "bound": null,
+            "text": "הקפה כבר ביד. הראש כבר בפגישה הבאה.",
+            "box": {
+              "x": 1064,
+              "y": 660,
+              "w": 760,
+              "h": 49.7
+            },
+            "textBox": {
+              "x": 1218.7,
+              "y": 659.7,
+              "w": 605.3,
+              "h": 49.7
+            },
+            "inkBox": {
+              "x": 1218.7,
+              "y": 674,
+              "w": 605.3,
+              "h": 28
+            },
+            "fontSize": 36,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 5.81,
+              "need": 4.5
+            },
+            "font": {
+              "family": "Miriam Libre",
+              "loaded": true,
+              "faces": 8
+            }
+          }
+        ],
+        "overlaps": [],
+        "bleed": []
+      },
+      {
+        "id": "sl_34be2b",
+        "texts": [
+          {
+            "id": "h1#0",
+            "tag": "h1",
+            "bound": null,
+            "text": "Verdant נולדה כדי שיהיה איפה לעצור",
+            "box": {
+              "x": 994,
+              "y": 132,
+              "w": 830,
+              "h": 178.7
+            },
+            "textBox": {
+              "x": 1208.4,
+              "y": 131.8,
+              "w": 615.6,
+              "h": 178.7
+            },
+            "inkBox": {
+              "x": 1208.4,
+              "y": 135,
+              "w": 615.6,
+              "h": 166.3
+            },
+            "fontSize": 82.7,
+            "fontWeight": "600",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 10.5,
+              "need": 3
+            },
+            "font": {
+              "family": "Frank Ruhl Libre",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "blockquote#6",
+            "tag": "blockquote",
+            "bound": null,
+            "text": "קלייה מדויקת, חומרי גלם כנים ואירוח שמרגיש כמו בית.",
+            "box": {
+              "x": 1012,
+              "y": 650,
+              "w": 812,
+              "h": 116.6
+            },
+            "textBox": {
+              "x": 1232.2,
+              "y": 649.8,
+              "w": 591.8,
+              "h": 116.6
+            },
+            "inkBox": {
+              "x": 1232.2,
+              "y": 652,
+              "w": 591.8,
+              "h": 111.3
+            },
+            "fontSize": 54,
+            "fontWeight": "600",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 10.5,
+              "need": 3
+            },
+            "font": {
+              "family": "Frank Ruhl Libre",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "figcaption#8",
+            "tag": "figcaption",
+            "bound": null,
+            "text": "הבטחת המותג של Verdant",
+            "box": {
+              "x": 1012,
+              "y": 786.6,
+              "w": 812,
+              "h": 35.9
+            },
+            "textBox": {
+              "x": 1530.6,
+              "y": 785.7,
+              "w": 293.4,
+              "h": 35.9
+            },
+            "inkBox": {
+              "x": 1530.6,
+              "y": 791.6,
+              "w": 293.4,
+              "h": 21
+            },
+            "fontSize": 26,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 5.81,
+              "need": 4.5
+            },
+            "font": {
+              "family": "Miriam Libre",
+              "loaded": true,
+              "faces": 8
+            }
+          }
+        ],
+        "overlaps": [],
+        "bleed": []
+      },
+      {
+        "id": "sl_17e32d",
+        "texts": [
+          {
+            "id": "h1#0",
+            "tag": "h1",
+            "bound": null,
+            "text": "הטעם מתחיל בקלייה מקומית מדי שבוע",
+            "box": {
+              "x": 1024,
+              "y": 192,
+              "w": 800,
+              "h": 190.1
+            },
+            "textBox": {
+              "x": 1158.5,
+              "y": 192,
+              "w": 665.5,
+              "h": 190.1
+            },
+            "inkBox": {
+              "x": 1158.5,
+              "y": 196,
+              "w": 665.5,
+              "h": 181
+            },
+            "fontSize": 88,
+            "fontWeight": "600",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 10.5,
+              "need": 3
+            },
+            "font": {
+              "family": "Frank Ruhl Libre",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "p#4",
+            "tag": "p",
+            "bound": null,
+            "text": "אנחנו קולים פולי Single Origin באצוות קטנות מדי שבוע.",
+            "box": {
+              "x": 1074,
+              "y": 627,
+              "w": 750,
+              "h": 121.2
+            },
+            "textBox": {
+              "x": 1235.1,
+              "y": 626.7,
+              "w": 588.9,
+              "h": 121.2
+            },
+            "inkBox": {
+              "x": 1235.1,
+              "y": 637,
+              "w": 588.9,
+              "h": 104.6
+            },
+            "fontSize": 43.9,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 10.5,
+              "need": 4.5
+            },
+            "font": {
+              "family": "Miriam Libre",
+              "loaded": true,
+              "faces": 8
+            }
+          }
+        ],
+        "overlaps": [],
+        "bleed": []
+      },
+      {
+        "id": "sl_da0ab6",
+        "texts": [
+          {
+            "id": "h1#0",
+            "tag": "h1",
+            "bound": null,
+            "text": "יש טעם שאפשר לחזור אליו וטעמים שאפשר לגלות",
+            "box": {
+              "x": 574,
+              "y": 126,
+              "w": 1250,
+              "h": 72.6
+            },
+            "textBox": {
+              "x": 593,
+              "y": 125.7,
+              "w": 1231,
+              "h": 72.6
+            },
+            "inkBox": {
+              "x": 593,
+              "y": 129,
+              "w": 1231,
+              "h": 62
+            },
+            "fontSize": 67.2,
+            "fontWeight": "600",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 10.5,
+              "need": 3
+            },
+            "font": {
+              "family": "Frank Ruhl Libre",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "h2#5",
+            "tag": "h2",
+            "bound": null,
+            "text": "הטעם הקבוע",
+            "box": {
+              "x": 1004,
+              "y": 411,
+              "w": 820,
+              "h": 95
+            },
+            "textBox": {
+              "x": 1417.9,
+              "y": 411,
+              "w": 406.1,
+              "h": 95
+            },
+            "inkBox": {
+              "x": 1417.9,
+              "y": 433,
+              "w": 406.1,
+              "h": 68
+            },
+            "fontSize": 88,
+            "fontWeight": "600",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 10.5,
+              "need": 3
+            },
+            "font": {
+              "family": "Frank Ruhl Libre",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "p#7",
+            "tag": "p",
+            "bound": null,
+            "text": "תערובת הבית: שוקולד מריר, אגוז לוז קלוי ותאנה",
+            "box": {
+              "x": 1124,
+              "y": 526,
+              "w": 700,
+              "h": 121.2
+            },
+            "textBox": {
+              "x": 1167,
+              "y": 525.7,
+              "w": 657,
+              "h": 121.2
+            },
+            "inkBox": {
+              "x": 1167,
+              "y": 538,
+              "w": 657,
+              "h": 99.6
+            },
+            "fontSize": 43.9,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 10.5,
+              "need": 4.5
+            },
+            "font": {
+              "family": "Miriam Libre",
+              "loaded": true,
+              "faces": 8
+            }
+          },
+          {
+            "id": "h2#10",
+            "tag": "h2",
+            "bound": null,
+            "text": "הטעמים המתחלפים",
+            "box": {
+              "x": 96,
+              "y": 436,
+              "w": 802,
+              "h": 64.8
+            },
+            "textBox": {
+              "x": 469.5,
+              "y": 435.1,
+              "w": 428.5,
+              "h": 64.8
+            },
+            "inkBox": {
+              "x": 469.5,
+              "y": 438,
+              "w": 428.5,
+              "h": 55
+            },
+            "fontSize": 60,
+            "fontWeight": "600",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 5.81,
+              "need": 3
+            },
+            "font": {
+              "family": "Frank Ruhl Libre",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "p#12",
+            "tag": "p",
+            "bound": null,
+            "text": "קפה עונתי מגוג׳י באתיופיה ומהוילה בקולומביה",
+            "box": {
+              "x": 348,
+              "y": 526,
+              "w": 550,
+              "h": 121.2
+            },
+            "textBox": {
+              "x": 381.5,
+              "y": 525.7,
+              "w": 516.5,
+              "h": 99.4
+            },
+            "inkBox": {
+              "x": 381.5,
+              "y": 535,
+              "w": 516.5,
+              "h": 82.7
+            },
+            "fontSize": 36,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 5.81,
+              "need": 4.5
+            },
+            "font": {
+              "family": "Miriam Libre",
+              "loaded": true,
+              "faces": 8
+            }
+          }
+        ],
+        "overlaps": [],
+        "bleed": []
+      },
+      {
+        "id": "sl_1336e0",
+        "texts": [
+          {
+            "id": "h1#1",
+            "tag": "h1",
+            "bound": null,
+            "text": "הקפה הוא הסיבה להיכנס, והאירוח הוא הסיבה להישאר",
+            "box": {
+              "x": 344,
+              "y": 627,
+              "w": 1480,
+              "h": 216.7
+            },
+            "textBox": {
+              "x": 784,
+              "y": 626.8,
+              "w": 1040,
+              "h": 216.7
+            },
+            "inkBox": {
+              "x": 784,
+              "y": 631,
+              "w": 1040,
+              "h": 206.3
+            },
+            "fontSize": 100.3,
+            "fontWeight": "600",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 10.5,
+              "need": 3
+            },
+            "font": {
+              "family": "Frank Ruhl Libre",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "p#3",
+            "tag": "p",
+            "bound": null,
+            "text": "כוס קרמיקה בעבודת יד, לחמניית הל ואור בוקר.",
+            "box": {
+              "x": 824,
+              "y": 889,
+              "w": 1000,
+              "h": 49.7
+            },
+            "textBox": {
+              "x": 1136.9,
+              "y": 888.7,
+              "w": 687.1,
+              "h": 49.7
+            },
+            "inkBox": {
+              "x": 1136.9,
+              "y": 898,
+              "w": 687.1,
+              "h": 33
+            },
+            "fontSize": 36,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 5.81,
+              "need": 4.5
+            },
+            "font": {
+              "family": "Miriam Libre",
+              "loaded": true,
+              "faces": 8
+            }
+          }
+        ],
+        "overlaps": [],
+        "bleed": []
+      },
+      {
+        "id": "sl_ee96ff",
+        "texts": [
+          {
+            "id": "h1#0",
+            "tag": "h1",
+            "bound": null,
+            "text": "אפשר לקחת את הרגע הזה גם הביתה",
+            "box": {
+              "x": 1090,
+              "y": 207,
+              "w": 734,
+              "h": 150.3
+            },
+            "textBox": {
+              "x": 1325.9,
+              "y": 206.4,
+              "w": 498.1,
+              "h": 150.3
+            },
+            "inkBox": {
+              "x": 1325.9,
+              "y": 210,
+              "w": 498.1,
+              "h": 143.2
+            },
+            "fontSize": 69.6,
+            "fontWeight": "600",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 10.5,
+              "need": 3
+            },
+            "font": {
+              "family": "Frank Ruhl Libre",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "li#5",
+            "tag": "li",
+            "bound": null,
+            "text": "שקיות פולים בקלייה מקומית, 250 גרם",
+            "box": {
+              "x": 1064,
+              "y": 516,
+              "w": 760,
+              "h": 49.7
+            },
+            "textBox": {
+              "x": 1267.5,
+              "y": 515.7,
+              "w": 556.5,
+              "h": 49.7
+            },
+            "inkBox": {
+              "x": 1267.5,
+              "y": 525,
+              "w": 556.5,
+              "h": 33
+            },
+            "fontSize": 36,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 10.5,
+              "need": 4.5
+            },
+            "font": {
+              "family": "Miriam Libre",
+              "loaded": true,
+              "faces": 8
+            }
+          },
+          {
+            "id": "li#8",
+            "tag": "li",
+            "bound": null,
+            "text": "מנוי חודשי עם משלוח עד הבית",
+            "box": {
+              "x": 1064,
+              "y": 594.7,
+              "w": 760,
+              "h": 49.7
+            },
+            "textBox": {
+              "x": 1374.5,
+              "y": 594.3,
+              "w": 449.5,
+              "h": 49.7
+            },
+            "inkBox": {
+              "x": 1374.5,
+              "y": 603.7,
+              "w": 449.5,
+              "h": 27
+            },
+            "fontSize": 36,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 10.5,
+              "need": 4.5
+            },
+            "font": {
+              "family": "Miriam Libre",
+              "loaded": true,
+              "faces": 8
+            }
+          },
+          {
+            "id": "li#10",
+            "tag": "li",
+            "bound": null,
+            "text": "ציוד לחליטה ביתית",
+            "box": {
+              "x": 1064,
+              "y": 673.3,
+              "w": 760,
+              "h": 49.7
+            },
+            "textBox": {
+              "x": 1543.6,
+              "y": 673,
+              "w": 280.4,
+              "h": 49.7
+            },
+            "inkBox": {
+              "x": 1543.6,
+              "y": 682.3,
+              "w": 280.4,
+              "h": 27
+            },
+            "fontSize": 36,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 10.5,
+              "need": 4.5
+            },
+            "font": {
+              "family": "Miriam Libre",
+              "loaded": true,
+              "faces": 8
+            }
+          }
+        ],
+        "overlaps": [],
+        "bleed": []
+      },
+      {
+        "id": "sl_a734f9",
+        "texts": [
+          {
+            "id": "h1#0",
+            "tag": "h1",
+            "bound": null,
+            "text": "עם שותפים מקומיים, הקפה יכול להפוך למפגש",
+            "box": {
+              "x": 1069,
+              "y": 111,
+              "w": 755,
+              "h": 162
+            },
+            "textBox": {
+              "x": 1134.4,
+              "y": 111,
+              "w": 689.6,
+              "h": 162
+            },
+            "inkBox": {
+              "x": 1134.4,
+              "y": 115,
+              "w": 689.6,
+              "h": 153
+            },
+            "fontSize": 75,
+            "fontWeight": "600",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 10.5,
+              "need": 3
+            },
+            "font": {
+              "family": "Frank Ruhl Libre",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "li#5",
+            "tag": "li",
+            "bound": null,
+            "text": "פולים טריים ומכונות למשרדים ולחללי עבודה",
+            "box": {
+              "x": 784,
+              "y": 627,
+              "w": 1040,
+              "h": 49.7
+            },
+            "textBox": {
+              "x": 1171.3,
+              "y": 626.7,
+              "w": 652.7,
+              "h": 49.7
+            },
+            "inkBox": {
+              "x": 1171.3,
+              "y": 636,
+              "w": 652.7,
+              "h": 27
+            },
+            "fontSize": 36,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 10.5,
+              "need": 4.5
+            },
+            "font": {
+              "family": "Miriam Libre",
+              "loaded": true,
+              "faces": 8
+            }
+          },
+          {
+            "id": "li#7",
+            "tag": "li",
+            "bound": null,
+            "text": "ערבי קהילה וסדנאות חליטה ביתית",
+            "box": {
+              "x": 784,
+              "y": 700.7,
+              "w": 1040,
+              "h": 49.7
+            },
+            "textBox": {
+              "x": 1321.6,
+              "y": 700.3,
+              "w": 502.4,
+              "h": 49.7
+            },
+            "inkBox": {
+              "x": 1321.6,
+              "y": 709.7,
+              "w": 502.4,
+              "h": 33
+            },
+            "fontSize": 36,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 10.5,
+              "need": 4.5
+            },
+            "font": {
+              "family": "Miriam Libre",
+              "loaded": true,
+              "faces": 8
+            }
+          },
+          {
+            "id": "li#9",
+            "tag": "li",
+            "bound": null,
+            "text": "אירועים משותפים עם קרמיקאים ומאפיות מקומיות",
+            "box": {
+              "x": 784,
+              "y": 774.3,
+              "w": 1040,
+              "h": 49.7
+            },
+            "textBox": {
+              "x": 1091.3,
+              "y": 774,
+              "w": 732.8,
+              "h": 49.7
+            },
+            "inkBox": {
+              "x": 1091.3,
+              "y": 788.3,
+              "w": 732.8,
+              "h": 28
+            },
+            "fontSize": 36,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 10.5,
+              "need": 4.5
+            },
+            "font": {
+              "family": "Miriam Libre",
+              "loaded": true,
+              "faces": 8
+            }
+          }
+        ],
+        "overlaps": [],
+        "bleed": []
+      },
+      {
+        "id": "sl_e82fe3",
+        "texts": [
+          {
+            "id": "h1#2",
+            "tag": "h1",
+            "bound": null,
+            "text": "בפתיחה הרכה נטעם קפה ונכיר",
+            "box": {
+              "x": 976,
+              "y": 282,
+              "w": 848,
+              "h": 220.5
+            },
+            "textBox": {
+              "x": 1231.5,
+              "y": 281.9,
+              "w": 592.5,
+              "h": 220.5
+            },
+            "inkBox": {
+              "x": 1231.5,
+              "y": 308,
+              "w": 592.5,
+              "h": 188.2
+            },
+            "fontSize": 102.1,
+            "fontWeight": "600",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 10.5,
+              "need": 3
+            },
+            "font": {
+              "family": "Frank Ruhl Libre",
+              "loaded": true,
+              "faces": 14
+            }
+          },
+          {
+            "id": "p#4",
+            "tag": "p",
+            "bound": null,
+            "text": "באביב 2027, בואו לטעימה מודרכת. אם יש לכם רעיון לשיתוף פעולה",
+            "box": {
+              "x": 1032,
+              "y": 554,
+              "w": 792,
+              "h": 172.9
+            },
+            "textBox": {
+              "x": 1231.6,
+              "y": 553.2,
+              "w": 592.4,
+              "h": 172.9
+            },
+            "inkBox": {
+              "x": 1231.6,
+              "y": 564,
+              "w": 592.4,
+              "h": 153.3
+            },
+            "fontSize": 41.8,
+            "fontWeight": "400",
+            "fit": null,
+            "overflow": false,
+            "clipped": false,
+            "outOfBounds": false,
+            "contrast": {
+              "status": "pass",
+              "ratio": 10.5,
+              "need": 4.5
+            },
+            "font": {
+              "family": "Miriam Libre",
+              "loaded": true,
+              "faces": 8
+            }
+          }
+        ],
+        "overlaps": [],
+        "bleed": []
+      }
+    ],
+    "fonts": [
+      {
+        "family": "Frank Ruhl Libre",
+        "weight": "600",
+        "status": "loaded"
+      },
+      {
+        "family": "Frank Ruhl Libre",
+        "weight": "600",
+        "status": "loaded"
+      },
+      {
+        "family": "Miriam Libre",
+        "weight": "400",
+        "status": "loaded"
+      },
+      {
+        "family": "Miriam Libre",
+        "weight": "400",
+        "status": "loaded"
+      }
+    ]
+  }
+}

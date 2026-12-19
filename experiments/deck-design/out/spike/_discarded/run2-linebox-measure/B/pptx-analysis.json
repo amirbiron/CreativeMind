@@ -1,0 +1,168 @@
+{
+  "deck.raw.pptx": {
+    "analysis": {
+      "slides": [
+        {
+          "slide": 1,
+          "textBoxes": 5,
+          "pictures": 0,
+          "expectedTexts": 5,
+          "editableTexts": 5,
+          "missingAsText": [],
+          "hebrewParagraphs": 4,
+          "hebrewRtl": 0,
+          "hebrewAlign": {
+            "r": 4
+          }
+        },
+        {
+          "slide": 2,
+          "textBoxes": 10,
+          "pictures": 0,
+          "expectedTexts": 10,
+          "editableTexts": 10,
+          "missingAsText": [],
+          "hebrewParagraphs": 10,
+          "hebrewRtl": 0,
+          "hebrewAlign": {
+            "r": 10
+          }
+        },
+        {
+          "slide": 3,
+          "textBoxes": 10,
+          "pictures": 2,
+          "expectedTexts": 10,
+          "editableTexts": 10,
+          "missingAsText": [],
+          "hebrewParagraphs": 10,
+          "hebrewRtl": 0,
+          "hebrewAlign": {
+            "r": 10
+          }
+        },
+        {
+          "slide": 4,
+          "textBoxes": 20,
+          "pictures": 5,
+          "expectedTexts": 10,
+          "editableTexts": 10,
+          "missingAsText": [],
+          "hebrewParagraphs": 15,
+          "hebrewRtl": 0,
+          "hebrewAlign": {
+            "l": 10,
+            "r": 5
+          }
+        }
+      ],
+      "embeddedFontFiles": 4,
+      "embeddedFontNames": [
+        "IBM Plex Sans Hebrew",
+        "Karantina"
+      ],
+      "notesSlides": 4,
+      "notesChars": [
+        183,
+        146,
+        119,
+        103
+      ],
+      "bytes": 1014566
+    },
+    "blocked": [],
+    "log": [
+      "warning: dom-to-pptx: font \"IBM Plex Sans Hebrew\" declares multiple weights (600, 700) that collapse into PowerPoint's \"bold\" slot. Only one will render distinctly. Declare the heavier weight under a separate CSS family (e.g. 'Inter Black') if you need it to render as a distinct face.",
+      "log: Fonts to embed after deduplication and subset gathering: [IBM Plex Sans Hebrew (2 subsets), IBM Plex Sans Hebrew (4 subsets), Karantina (2 subsets)]",
+      "log: dom-to-pptx: embedded 3 font variant(s): IBM Plex Sans Hebrew (regular), IBM Plex Sans Hebrew (bold), Karantina (bold)"
+    ]
+  },
+  "deck.pptx": {
+    "analysis": {
+      "slides": [
+        {
+          "slide": 1,
+          "textBoxes": 5,
+          "pictures": 0,
+          "expectedTexts": 5,
+          "editableTexts": 5,
+          "missingAsText": [],
+          "hebrewParagraphs": 4,
+          "hebrewRtl": 4,
+          "hebrewAlign": {
+            "r": 4
+          }
+        },
+        {
+          "slide": 2,
+          "textBoxes": 10,
+          "pictures": 0,
+          "expectedTexts": 10,
+          "editableTexts": 10,
+          "missingAsText": [],
+          "hebrewParagraphs": 10,
+          "hebrewRtl": 10,
+          "hebrewAlign": {
+            "r": 10
+          }
+        },
+        {
+          "slide": 3,
+          "textBoxes": 10,
+          "pictures": 2,
+          "expectedTexts": 10,
+          "editableTexts": 10,
+          "missingAsText": [],
+          "hebrewParagraphs": 10,
+          "hebrewRtl": 10,
+          "hebrewAlign": {
+            "r": 10
+          }
+        },
+        {
+          "slide": 4,
+          "textBoxes": 20,
+          "pictures": 5,
+          "expectedTexts": 10,
+          "editableTexts": 10,
+          "missingAsText": [],
+          "hebrewParagraphs": 15,
+          "hebrewRtl": 15,
+          "hebrewAlign": {
+            "r": 10,
+            "l": 5
+          }
+        }
+      ],
+      "embeddedFontFiles": 4,
+      "embeddedFontNames": [
+        "IBM Plex Sans Hebrew",
+        "Karantina"
+      ],
+      "notesSlides": 4,
+      "notesChars": [
+        183,
+        146,
+        119,
+        103
+      ],
+      "bytes": 1014425
+    },
+    "blocked": [],
+    "log": [
+      "warning: dom-to-pptx: font \"IBM Plex Sans Hebrew\" declares multiple weights (600, 700) that collapse into PowerPoint's \"bold\" slot. Only one will render distinctly. Declare the heavier weight under a separate CSS family (e.g. 'Inter Black') if you need it to render as a distinct face.",
+      "log: Fonts to embed after deduplication and subset gathering: [IBM Plex Sans Hebrew (2 subsets), IBM Plex Sans Hebrew (4 subsets), Karantina (2 subsets)]",
+      "log: dom-to-pptx: embedded 3 font variant(s): IBM Plex Sans Hebrew (regular), IBM Plex Sans Hebrew (bold), Karantina (bold)"
+    ]
+  },
+  "weights": {
+    "Karantina": [
+      700
+    ],
+    "IBM Plex Sans Hebrew": [
+      600,
+      400,
+      700
+    ]
+  }
+}

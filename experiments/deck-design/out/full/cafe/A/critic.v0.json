@@ -1,0 +1,129 @@
+{
+  "deck": {
+    "score": 2,
+    "sameness_he": "השמנת, הירוק והטיפוגרפיה מחברים בין השקפים, אבל כותרת גדולה מימין וקו אופקי נושאים יותר מדי מהעיצוב. בשקפים 2 ו־7 חוזר אותו תצלום חלל במקום שתי פעולות שונות: הגשת כוס וחליטה משותפת.",
+    "rhythm_he": "בלי תנועת הרחוב בפתיחה ובלי תקריב העבודה בשקף 3, המעבר מבוקר חפוז לישיבה נינוחה כמעט לא מורגש. שקף 5 מרחיב את התצלום לרוחב, אבל החיתוך ההדוק אינו מפנה מקום לאורח. הסיום חוזר לשקף טקסט במקום לסגור את הרצף במחוות הזמנה.",
+    "weakest": [
+      {
+        "slide_id": "sl_669fff",
+        "why_he": "כוס הקפה לדרך והרחוב חסרים. בלי שפת המדרכה, קו הסף הראשון נראה כמפריד גרפי ולא כתחילתו של המעבר מהרחוב לשולחן."
+      },
+      {
+        "slide_id": "sl_17e32d",
+        "why_he": "אצוות הקלייה, שאמורה להיות מוקד השקף, אינה נראית. הכותרת והטקסט המשלים נשארים בפינות נגדיות, בלי מוקד חזותי שיחבר ביניהם."
+      }
+    ]
+  },
+  "slides": [
+    {
+      "slide_id": "sl_669fff",
+      "score": 1,
+      "pass": false,
+      "issues": [
+        {
+          "type": "focal",
+          "severity": "blocker",
+          "observation_he": "המבט פוגש רק את הכותרת. אין כוס ביד, מעבר חצייה או תנועה, והקו הירוק אינו קשור לשפת מדרכה.",
+          "fix_en": "Restore a narrow, hard-edged street photograph to the left of the cream field. Make the takeaway cup in a moving hand the clearest object, retain enough of the crossing to establish the street, and align the green rule with a visible curb edge. Keep the headline at the upper right."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_34be2b",
+      "score": 2,
+      "pass": false,
+      "issues": [
+        {
+          "type": "imagery",
+          "severity": "major",
+          "observation_he": "החלונות והבר שולטים בתצלום. האנשים קטנים ברקע, ולא רואים את מסירת הכוס שאמורה להיות מוקד האירוח.",
+          "fix_en": "Replace the room-wide crop with a hand-level frame showing a ceramic cup being passed to a guest. Make the cup and hands readable at presentation distance, keep a small amount of café context, and align the cream-field rule with a real counter or table edge."
+        },
+        {
+          "type": "hierarchy",
+          "severity": "major",
+          "observation_he": "גוש ההבטחה שמתחת לקו גדול מהכותרת ומושך את העין לפני נקודת הכניסה מימין למעלה.",
+          "fix_en": "Keep the title as the strongest text at the upper right. Set the promise one typographic step below it and keep the attribution directly beneath the promise, preserving the copy and its order."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_17e32d",
+      "score": 1,
+      "pass": false,
+      "issues": [
+        {
+          "type": "focal",
+          "severity": "blocker",
+          "observation_he": "אין תצלום של מגש הקירור או של הפולים. הקו הארוך מחלק את השקף, אבל אין בו קצה פיזי שמקשר בין הכותרת לרגע העבודה.",
+          "fix_en": "Use the open left field for a tactile close-up of one roast batch in its cooling tray. Keep the tray rim visible and align a straight segment of that working edge with the cream-field rule. Place the supporting copy below the datum in the right-hand text field so it follows the title without a diagonal jump across empty space."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_da0ab6",
+      "score": 4,
+      "pass": true,
+      "issues": [
+        {
+          "type": "fit",
+          "severity": "minor",
+          "observation_he": "הבדיקה סימנה גלישה בכותרת, אך בתצלום כל האותיות נראות במלואן, בתוך שולי השקף וללא התנגשות. הדגל אינו מצביע על תקלה חזותית בתצוגה הזאת.",
+          "fix_en": "Match the title box to the rendered line width and font metrics so the full line sits within its bounds. Preserve the visible title size and right alignment."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_1336e0",
+      "score": 2,
+      "pass": false,
+      "issues": [
+        {
+          "type": "direction",
+          "severity": "major",
+          "observation_he": "החיתוך עובר דרך תחתית המאפה ושולי הצלחת, ולא לאורך קצה השולחן. גם שפת הכוס נקטעת למעלה. במקום מבט של אורח שהתיישב מתקבל תקריב מוצר צפוף.",
+          "fix_en": "Replace the tight food crop with a wider seated-eye-level photograph at an oak table. Keep the full cup and bun above the foreground edge, leave open tabletop on the guest side, and make the actual table edge the full-width seam with the cream field. Keep all copy below that seam."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_ee96ff",
+      "score": 3,
+      "pass": false,
+      "issues": [
+        {
+          "type": "imagery",
+          "severity": "major",
+          "observation_he": "שלוש שקיות סגורות ופולים מפוזרים נראים כתצוגת מדף. אין שקית פתוחה או כלי חליטה שמבהירים במבט שזה רגע של שימוש בבית.",
+          "fix_en": "Replace the three-bag lineup with one open, accurately branded bag beside a brewer on a home kitchen counter. Keep the bag dominant, use the worktop edge to anchor the crop, and omit decorative bean scatter."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_a734f9",
+      "score": 2,
+      "pass": false,
+      "issues": [
+        {
+          "type": "imagery",
+          "severity": "major",
+          "observation_he": "שוב מופיע חלל בית הקפה משקף 2. הבר והחלונות בולטים יותר מהאנשים, ואין פעולת חליטה משותפת שאפשר לזהות.",
+          "fix_en": "Replace the repeated interior with a documentary frame of several participants gathered around one pour-over. Put the pouring hand and brewer at the visual center, leave space on the receiving side, and align the image boundary and green rule with the shared work surface."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_e82fe3",
+      "score": 2,
+      "pass": false,
+      "issues": [
+        {
+          "type": "focal",
+          "severity": "major",
+          "observation_he": "הסיום נשאר כותרת ופסקה על שמנת. סימן הטרקוטה מסמן את הכניסה לקריאה, אבל בלי קערות הטעימה והכפית המושטת אין מחווה שמזמינה את הצופה להשתתף.",
+          "fix_en": "Use the open left side for a hard-edged, hand-level photograph of tasting bowls and a spoon being offered across the table. Leave visible space for the receiving hand, keep the title and paragraph together on cream at the right, and retain the short terracotta mark as the only colored graphic accent."
+        }
+      ]
+    }
+  ]
+}

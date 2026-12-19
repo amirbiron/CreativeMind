@@ -1,0 +1,123 @@
+{
+  "deck": {
+    "score": 2,
+    "sameness_he": "הטיפוגרפיה, צבעי השמנת והירוק והיישור לימין עקביים, אבל שישה שקפים נשענים על אותה חלוקה: צילום משמאל וטקסט מימין. שבעת שקפי הצילום משתמשים בשלושה תצלומים בלבד. החיתוכים השונים לא מספיקים כדי להבדיל בין הגשה, קלייה, חליטה והזמנה.",
+    "rhythm_he": "שקף 4 עוצר את רצף הצילומים, ובשקף 5 התצלום נפתח לרוחב. אבל הפתיחה כבר מציגה את רגע הישיבה שאמור להישמר לשיא, והסיום חוזר לאותו דימוי במקום להכניס מחווה שמזמינה את הקהל להשתתף.",
+    "weakest": [
+      {
+        "slide_id": "sl_669fff",
+        "why_he": "במקום כוס לדרך במעבר חצייה, הפתיחה מציגה כוס קרמיקה ומאפה על שולחן. המעבר מהרחוב לבית הקפה נעלם עוד לפני שהתחיל."
+      },
+      {
+        "slide_id": "sl_1336e0",
+        "why_he": "בשקף השיא החיתוך עובר דרך המאפה במקום לאורך קצה השולחן. הפריים הרחב הוא הגדלה של התצלום שכבר נראה בפתיחה, לא נקודת מבט חדשה מגובה האורח."
+      }
+    ]
+  },
+  "slides": [
+    {
+      "slide_id": "sl_669fff",
+      "score": 1,
+      "pass": false,
+      "issues": [
+        {
+          "type": "imagery",
+          "severity": "blocker",
+          "observation_he": "תקריב הלאטה והמאפה מציג בוקר שכבר התיישב. אין כוס לדרך, יד בתנועה או סימן לרחוב תל אביבי.",
+          "fix_en": "Replace the still life with a narrow, hard crop of a hand carrying a paper cup across a Tel Aviv crosswalk. Keep the cup fully legible, let the arm exit the frame, and align the threshold rule with a visible curb edge rather than running it into the subject."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_34be2b",
+      "score": 2,
+      "pass": false,
+      "issues": [
+        {
+          "type": "focal",
+          "severity": "major",
+          "observation_he": "החלונות והבר תופסים את העין; האנשים קטנים ברקע, ומחוות ההגשה שאמורה לשאת את השקף אינה נראית.",
+          "fix_en": "Replace the room-wide view with a hand-level frame of a ceramic cup being passed to a guest. Make the cup and both hands readable at presentation scale, keep the room peripheral, and align the rule to the serving surface."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_17e32d",
+      "score": 1,
+      "pass": false,
+      "issues": [
+        {
+          "type": "imagery",
+          "severity": "blocker",
+          "observation_he": "שלוש שקיות סגורות על מדף יוצרות צילום קטלוגי. האצווה ומגש הקירור, שאמורים להמחיש את עבודת הקלייה, נעדרים מהפריים.",
+          "fix_en": "Replace the packaging lineup with a close frame of one freshly roasted batch in the cooling tray. Make the bean bed the focal area, leave enough tray hardware visible to identify the process, and align the green rule with a real working edge at the crop."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_da0ab6",
+      "score": 4,
+      "pass": true,
+      "issues": [
+        {
+          "type": "fit",
+          "severity": "minor",
+          "observation_he": "המילה ״בקולומביה״ נשארת לבדה בשורה השנייה של ההערה העונתית, בניתוק משם האזור שאליו היא שייכת.",
+          "fix_en": "Adjust the wrap in the seasonal note so the Huila and Colombia place names stay together. Preserve the shared heading baseline and the lighter treatment of the seasonal note."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_1336e0",
+      "score": 2,
+      "pass": false,
+      "issues": [
+        {
+          "type": "direction",
+          "severity": "blocker",
+          "observation_he": "התפר עם שדה השמנת חוצה את הצלחת והמאפה, ושפת הכוס נחתכת בראש הפריים. קצה השולחן אינו נראה, ולכן החיתוך מרגיש כמו באנר של צילום אוכל ולא כמו מקום שמתיישבים בו.",
+          "fix_en": "Use a wider seated-eye-level photograph of the ceramic cup and cardamom bun on oak. Keep both objects fully above the seam, leave clear tabletop in the foreground for the guest, and align the real near edge of the table with the full-width transition into the cream field. Keep all copy below the seam, aligned right."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_ee96ff",
+      "score": 2,
+      "pass": false,
+      "issues": [
+        {
+          "type": "imagery",
+          "severity": "major",
+          "observation_he": "אותו סידור של שלוש שקיות חוזר משקף הקלייה. השקיות הסגורות והיעדר כלי חליטה גורמים לתצלום להיראות כמו תצוגת מדף, לא כמו שימוש בבית.",
+          "fix_en": "Use one open bag with authentic Verdant packaging beside a brewer on a domestic counter. Frame at hand level, make the bag the clear focal point, and keep the brewer visible as context without competing with the bag."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_a734f9",
+      "score": 2,
+      "pass": false,
+      "issues": [
+        {
+          "type": "focal",
+          "severity": "major",
+          "observation_he": "צילום החלל חוזר משקף 2. המכונה והחלונות בולטים יותר מהאנשים, ואין פעולת חליטה משותפת שמרכזת את המבט.",
+          "fix_en": "Replace the interior view with a hand-height workshop frame centered on water being poured into one filter brewer. Include participants at the edges so their hands or sightlines converge on the pour, and use the shared work surface as the threshold datum."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_e82fe3",
+      "score": 2,
+      "pass": false,
+      "issues": [
+        {
+          "type": "imagery",
+          "severity": "major",
+          "observation_he": "צילום הכוס והמאפה חוזר בפעם השלישית. הכפית מונחת על המפית במקום להיות מושטת לצופה, ואין קערות שמזהות את הרגע כטעימה מודרכת.",
+          "fix_en": "Replace the repeated still life with a table-height frame of a hand offering a tasting spoon across prepared cupping bowls. Leave the receiving side open, keep the spoon and gesture immediately readable, and retain the short terracotta mark above the right-aligned invitation."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "deck": {
+    "score": 3,
+    "sameness_he": "הכותרות הימניות, גוני הנייר וקו התלישה שומרים על שפה אחידה. שקפים 2–4 חולקים אותו פס כותרת, אבל טבלה, מסלול ותרשים מייצרים מסלולי קריאה שונים; אין צורך לשנות את הגריד.",
+    "rhythm_he": "הפתיחה קובעת שיא ברור, אבל השקף הבא מאבד תנופה: העין עוברת ימינה לשמאלה ומגיעה לעמודת ״אחרי״ ריקה. המסלול המצולם והדירוג מחזירים כיוון וקצב להמשך.",
+    "weakest": [
+      {
+        "slide_id": "sl_7c5006",
+        "why_he": "שלוש שורות ה״אחרי״ אינן מוצגות, ולכן ההשוואה שעליה בנוי השקף אינה נקראת."
+      },
+      {
+        "slide_id": "sl_c29bc9",
+        "why_he": "ההסטה שמאלה קיימת, אבל הרצועה נראית כמלבן ריק ולא כפיסת קבלה שנתלשה. זה מחליש את המהלך החזותי המרכזי דווקא בשקף השיא."
+      }
+    ]
+  },
+  "slides": [
+    {
+      "slide_id": "sl_c29bc9",
+      "score": 3,
+      "pass": false,
+      "issues": [
+        {
+          "type": "direction",
+          "severity": "major",
+          "observation_he": "קו הניקוב והרצועה הבהירה נראים כשני אלמנטים נפרדים: הקצה העליון הישר של הרצועה לא נראה כהמשך של קו התלישה.",
+          "fix_en": "Give the shifted strip a top edge with shallow notches that match the pitch of the fixed perforation. Keep the one-column left shift, the open gap on the right, and the right alignment of the figure, headline, and source."
+        },
+        {
+          "type": "fit",
+          "severity": "minor",
+          "observation_he": "שבירת הכותרת מעבירה את ״בלבד״ לתחילת השורה הבאה ומפרידה אותה מ״שלוש משימות״.",
+          "fix_en": "Keep the phrase ‘לשלוש משימות בלבד’ together on one line by rebalancing the two-line headline without reducing the type size."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_7c5006",
+      "score": 1,
+      "pass": false,
+      "issues": [
+        {
+          "type": "fit",
+          "severity": "blocker",
+          "observation_he": "שלושת כשלי השיוך מופיעים גם בתצלום: עמודת ״אחרי״ ריקה בכל שלוש השורות, ולכן אי אפשר להשוות בין המצבים.",
+          "fix_en": "Bind and render all three flagged After entries in the left-hand column. Match each entry to its corresponding manual task on the same row, then re-render and verify that all three entries are visible."
+        },
+        {
+          "type": "hierarchy",
+          "severity": "major",
+          "observation_he": "״לפני״ יושבת מעל פס הסימונים הכהים ולא מעל תחילת שדה הטקסט הידני. הסימונים נקראים כעמודה בפני עצמה ומושכים את העין לפני המשימות.",
+          "fix_en": "Align each header to the RTL starting edge of its text column. Keep the repeated manual-entry marks in a narrow, subordinate rail within Before, and use shared row baselines and lighter visual weight on After to make the contrast clear."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_254944",
+      "score": 4,
+      "pass": true,
+      "issues": [
+        {
+          "type": "fit",
+          "severity": "minor",
+          "observation_he": "בכותרת התחנה הראשונה ״אחת״ נשארת לבדה בשורה, ולכן ההסבר שלה מתחיל נמוך יותר מההסברים בתחנות הבאות.",
+          "fix_en": "Give step 1 enough width to keep its short heading on one line, preserving the station order and body type size."
+        }
+      ]
+    },
+    {
+      "slide_id": "sl_c2ffbf",
+      "score": 4,
+      "pass": true,
+      "issues": [
+        {
+          "type": "chart",
+          "severity": "minor",
+          "observation_he": "הערכים מיושרים לפי העמודה הארוכה ביותר, כך שבשורות הקצרות נוצר פער של מאות פיקסלים בין הערך לעמודה שלו. העין צריכה לעקוב לרוחב השורה כדי לחבר ביניהם.",
+          "fix_en": "Place each value just beyond the left tip of its own bar with a consistent gap. Preserve the shared right-hand baseline, bar lengths, and rust bracket."
+        }
+      ]
+    }
+  ]
+}

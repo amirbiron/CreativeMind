@@ -1,0 +1,114 @@
+{
+  "name_he": "מפת הרחוב לקצה השולחן",
+  "concept_he": "קו אחד מתחיל כשפת מדרכה בתל אביב והופך לקצה השולחן ב־Verdant, במקום שבו בוקר שעוברים דרכו הופך לבוקר שרוצים להישאר בו.",
+  "rationale_he": "המצגת לא רק מספרת ש־Verdant מאטה את הבוקר: היא משנה את הקצב מול העיניים. חיתוך הדוק בתחילת הדרך משאיר את הגוף בתנועה; בהמשך הפריים נפתח בגובה העיניים ומפנה מקום לאורח. אותה שפה מחברת קלייה, אריזה וטעימה לקהל שבא לשתות קפה ולשותפים שרוצים לארח סביבו.",
+  "alternatives": [
+    {
+      "name_he": "יומן הקלייה השבועי",
+      "concept_he": "רישומי אצוות, נייר מט ותקריבים של עבודה בידיים היו מדגישים את הדיוק בקלייה, אבל משאירים את האירוח ברקע."
+    },
+    {
+      "name_he": "שולחן טעימה פתוח",
+      "concept_he": "סימון טעימות וכלי קרמיקה היו נותנים לשותפים שפה משותפת סביב הקפה, אבל מכניסים את הקהל ישר לבית הקפה בלי להמחיש את המעבר מקצב הרחוב."
+    }
+  ],
+  "mood": [
+    "neighborly",
+    "unhurried",
+    "tactile"
+  ],
+  "references": [
+    "Observational neighborhood photography",
+    "Independent food editorial with architectural photo crops"
+  ],
+  "palette": {
+    "background": "#F5F0E6",
+    "text": "#1F3D2B",
+    "text_muted": "#4D6251",
+    "accent": "#C67D5B",
+    "secondary": "#B88B58"
+  },
+  "type": {
+    "display_font": "Frank Ruhl Libre",
+    "text_font": "Miriam Libre",
+    "scale": {
+      "display": "88px",
+      "title": "60px",
+      "body": "36px",
+      "caption": "26px"
+    },
+    "weights": {
+      "display": 600,
+      "title": 600,
+      "body": 400
+    },
+    "line_height": {
+      "display": 1.08,
+      "body": 1.38
+    }
+  },
+  "grid": {
+    "columns": 12,
+    "margin": "96px",
+    "gutter": "24px"
+  },
+  "motif": {
+    "description_he": "קו סף אופקי שנכנס מימין. בתצלום הוא נשען על קצה ממשי: מדרכה, בר או שולחן. כשהשקף טיפוגרפי, אותו קו מיישר את הכיתובים או נושא את ההשוואה.",
+    "usage": "Start the RTL reading path at the upper right. On quiet slides, use the threshold as a short forest-green rule or a hard crop edge. In process and comparison compositions, use it as an alignment datum. At the peak, let the photographed table edge replace the drawn rule. Reserve terracotta graphics for a short threshold mark at the invitation; keep oak in the materials. Use forest or muted forest for all copy on cream; both exceed 4.5:1. Do not put copy over photography. Use no tracking on running Hebrew."
+  },
+  "imagery": {
+    "style_he": "צילום תיעודי באור הבוקר של תל אביב, מגובה היד או העיניים: היד מושיטה, הפולים מתקררים, הכוס כבר מחכה על השולחן. תנועה קלה שייכת לרחוב; בפנים הפריים יציב וחושף את מרקם הקרמיקה, הטרוורטין, האלון והנייר המט. כשצילומי המותג מתאימים לפעולה בפריים, הם קודמים להשלמות; את האריזות והחלל שומרים נאמנים למקור.",
+    "prompt_prefix_en": "Observational editorial photography for Verdant Roastery & Cafe, a neighborhood specialty roastery in Tel Aviv. Side-lit natural morning, tactile warm-cream and forest-green brand palette with terracotta, natural oak, travertine, handmade ceramic, and matte paper where present. Frame at hand or seated eye level, keep skin and material texture believable, and look for one real horizontal edge to align with the slide crop. Use slight motion only for street scenes, and preserve the supplied brand references without inventing packaging graphics:",
+    "avoid": [
+      "Stock handshakes, staged workshop smiles, and people pointing at screens",
+      "Overhead flat lays, hard studio gloss, and heavy orange grading",
+      "Artificial steam, coffee-bean scatter, and decorative latte-art close-ups",
+      "Invented logos, altered packaging, and generic European cafe scenery"
+    ]
+  },
+  "signature_move_he": "בשיא, קצה השולחן המצולם הוא גם קו החיתוך לרוחב השקף. הכוס ולחמניית ההל נשארות מעליו, והכותרת יושבת מימין בשדה שמנת מתחתיו. הפריים נגמר בדיוק במקום שבו האורח היה מתיישב.",
+  "composition_range": [
+    {
+      "idea": "Use a narrow, hard photo crop against a wide cream field. Let a hand or street edge continue out of frame while the headline holds at the upper right.",
+      "use_for": "Quiet openings and transitions where the pace of the street is still present."
+    },
+    {
+      "idea": "Build around one tactile close-up. Align a real working edge in the photo to the cream text field, leaving tools, hands, or materials visible beyond the focal object.",
+      "use_for": "Process and product proof: the moment of service, a roast batch, or coffee in use at home."
+    },
+    {
+      "idea": "Set two unequally weighted tasting notes on one shared baseline: the house blend as a fixed anchor, the seasonal origin as a lighter adjacent note. No image or card frames.",
+      "use_for": "A text-only comparison between the familiar and the changing."
+    },
+    {
+      "idea": "Widen to seated eye level and use the actual foreground table edge as the seam between photograph and cream. Allow the most negative space in the deck.",
+      "use_for": "The hospitality peak, when the audience should feel there is a place for them at the table."
+    },
+    {
+      "idea": "Frame an unfinished gesture across a shared surface. Leave the receiving side open so the viewer can complete the action; use a short terracotta mark only when inviting a response.",
+      "use_for": "Partnership scenes and the soft-launch invitation."
+    }
+  ],
+  "overrides": [],
+  "tokens": {
+    "--c-bg": "#F5F0E6",
+    "--c-text": "#1F3D2B",
+    "--c-muted": "#4D6251",
+    "--c-accent": "#C67D5B",
+    "--c-secondary": "#B88B58",
+    "--f-display": "Frank Ruhl Libre",
+    "--f-text": "Miriam Libre",
+    "--s-display": "88px",
+    "--s-title": "60px",
+    "--s-body": "36px",
+    "--s-caption": "26px",
+    "--w-display": "600",
+    "--w-title": "600",
+    "--w-body": "400",
+    "--lh-display": "1.08",
+    "--lh-body": "1.38",
+    "--grid-columns": "12",
+    "--grid-margin": "96px",
+    "--grid-gutter": "24px"
+  }
+}
