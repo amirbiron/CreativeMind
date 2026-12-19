@@ -86,13 +86,34 @@ test("documentWarnings: תיקון שגיאות שמתקן תחביר Markdown �
   assert.ok(documentWarnings("fix", broken, "## סניף חדש נפתח בחיפה\n\nמחכים לכם כבר ביום שישי הקרוב!").some((w) => w.startsWith("תיקון השגיאות שינה יותר מהצפוי")));
 });
 
+test("documentWarnings: תיקון שגיאות שמוחק או משנה בלוק תקין — הערה על המבנה, גם כשאף מילה לא השתנתה", () => {
+  // מותר לתיקון להוסיף מבנה (תחביר שבור שתוקן), אבל לא להוריד בלוק שהיה תקין במקור
+  const list = "### מה צריך לקנות\n\n- חלב שקדים\n- לחמניות";
+  const flattened = "### מה צריך לקנות\n\nחלב שקדים לחמניות";
+  assert.equal(wordingEditRatio(list, flattened), 0);
+  assert.ok(documentWarnings("fix", list, flattened).some((w) => w.startsWith("המבנה של הקטע השתנה")));
+  // וכותרת שהרמה שלה השתנתה — גם היא בלוק תקין שהשתנה
+  assert.ok(documentWarnings("fix", "## כותרת\n\nטקסט", "### כותרת\n\nטקסט").some((w) => w.startsWith("המבנה של הקטע השתנה")));
+});
+
+test("wordingEditRatio: סימני Markdown נמחקים רק כשהם תחביר — מקף, פלוס ונקודתיים בתוך הטקסט הם תוכן", () => {
+  assert.ok(wordingEditRatio("טווח של 1-2 שעות", "טווח של 12 שעות")! > 0);
+  assert.ok(wordingEditRatio("נפתח ב-10:00", "נפתח ב-1000")! > 0);
+  assert.ok(wordingEditRatio("גיל 18+", "גיל 18")! > 0);
+  // ותחביר: שורת ההפרדה של טבלה, וסימן בתחילת שורה (גם בלי הרווח שאחריו — זה מה שהתיקון מוסיף)
+  assert.equal(wordingEditRatio("| א | ב |\n| 1 | 2 |", "| א | ב |\n|:---|---:|\n| 1 | 2 |"), 0);
+  assert.equal(wordingEditRatio("#כותרת\n>ציטוט\n+פריט", "# כותרת\n> ציטוט\n+ פריט"), 0);
+});
+
 test("documentWarnings: יחס אורך הפוך לפעולה — הערה עם האחוז", () => {
-  assert.deepEqual(documentWarnings("shorten", "א".repeat(100), "א".repeat(90)), ["הקיצור כמעט לא קיצר: ההצעה היא 90% מאורך הקטע המקורי."]);
+  assert.deepEqual(documentWarnings("shorten", "א".repeat(100), "א".repeat(97)), ["הקיצור כמעט לא קיצר: ההצעה היא 97% מאורך הקטע המקורי."]);
   assert.deepEqual(documentWarnings("shorten", "א".repeat(100), "א".repeat(20)), ["הקיצור הוריד הרבה: ההצעה היא 20% מאורך הקטע המקורי. כדאי לבדוק שלא נעלם מידע חשוב."]);
   assert.deepEqual(documentWarnings("expand", "א".repeat(100), "א".repeat(105)), ["ההרחבה כמעט לא הוסיפה: ההצעה היא 105% מאורך הקטע המקורי."]);
   assert.deepEqual(documentWarnings("summarize", "א".repeat(100), "א".repeat(85)), ["הסיכום כמעט באורך הקטע המקורי (85%)."]);
   // הגבולות עצמם בתוך הטווח
-  assert.deepEqual(documentWarnings("shorten", "א".repeat(100), "א".repeat(80)), []);
+  assert.deepEqual(documentWarnings("shorten", "א".repeat(100), "א".repeat(95)), []);
+  // קיצור קל של טקסט צפוף (doc-009: 82%) הוא תוצאה תקינה של document-action-shorten@2 — בלי הערה
+  assert.deepEqual(documentWarnings("shorten", "א".repeat(100), "א".repeat(82)), []);
   assert.deepEqual(documentWarnings("shorten", "א".repeat(100), "א".repeat(30)), []);
 });
 

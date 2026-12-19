@@ -19,10 +19,11 @@ type LengthRule =
   | { min?: undefined; max: number; aboveMax: (pct: number) => string };
 
 export const LENGTH_EXPECTATIONS: Readonly<Partial<Record<DocumentAction, LengthRule>>> = {
-  // ההוראה (document-action-shorten@2) לא קובעת אורך: המודל מחליט כמה לקצר לפי הטקסט. הספים מסמנים רק קצוות — מתחת ל-30% כנראה
-  // נעלם מידע, ומעל 80% כמעט לא קוצר. עד דצמבר 2026 ההוראה הייתה "לכמחצית מאורכו", והספים נקבעו סביבה
+  // ההוראה (document-action-shorten@2) לא קובעת אורך: המודל מחליט כמה לקצר לפי הטקסט, וטקסט צפוף מקצרים מעט (doc-009: 82%,
+  // תקין). הספים מסמנים רק קצוות — מתחת ל-30% כנראה נעלם מידע, ומעל 95% כמעט לא קוצר (הנחה שלי, כמו התקרה של doc-009). עד דצמבר
+  // 2026 ההוראה הייתה "לכמחצית מאורכו", והתקרה הייתה 80%
   shorten: {
-    min: 0.3, max: 0.8,
+    min: 0.3, max: 0.95,
     belowMin: (pct) => `הקיצור הוריד הרבה: ההצעה היא ${pct}% מאורך הקטע המקורי. כדאי לבדוק שלא נעלם מידע חשוב.`,
     aboveMax: (pct) => `הקיצור כמעט לא קיצר: ההצעה היא ${pct}% מאורך הקטע המקורי.`,
   },
@@ -44,11 +45,16 @@ const KEEPS_CODE: readonly DocumentAction[] = ["improve", "shorten", "expand", "
 
 /**
  * הפעולות ששומרות את השלד (כותרות, רשימות, טבלאות, בלוקי קוד, ציטוטים). בלי הרחבה — שם דוגמה שנוספה יכולה להיות רשימה
- * או בלוק קוד חדש — בלי סיכום, שהמבנה שלו נקבע לפי הקטע ולא מועתק ממנו, ובלי תיקון שגיאות: הוא מתקן גם תחביר שבור, ואז
- * השלד משתנה בצדק — כותרת בלי רווח אחרי ה-## הייתה פסקה, וטבלה בלי שורת הפרדה הייתה טקסט (doc-011). את השכתוב בתיקון
- * תופס מרחק העריכה של הניסוח (MAX_FIX_EDIT_RATIO).
+ * או בלוק קוד חדש — בלי סיכום, שהמבנה שלו נקבע לפי הקטע ולא מועתק ממנו, ובלי תיקון שגיאות, שיש לו בדיקה משלו (KEEPS_ORIGINAL_BLOCKS).
  */
 const KEEPS_STRUCTURE: readonly DocumentAction[] = ["improve", "shorten", "simplify", "casual"];
+
+/**
+ * תיקון שגיאות מתקן גם תחביר שבור, ואז השלד גדל בצדק — כותרת בלי רווח אחרי ה-## הייתה פסקה, וטבלה בלי שורת הפרדה הייתה טקסט
+ * (doc-011). לכן כאן לא דורשים שלד זהה, אלא שכל בלוק תקין של המקור יישאר, באותו סדר (compareOutlines, ‏kept). רשימה תקינה שהפכה
+ * לפסקה מקבלת הערה גם כשאף מילה לא השתנתה — את זה מרחק העריכה של הניסוח לא רואה.
+ */
+const KEEPS_ORIGINAL_BLOCKS: readonly DocumentAction[] = ["fix"];
 
 const percent = (ratio: number) => Math.round(ratio * 100);
 
@@ -63,7 +69,9 @@ export function documentWarnings(action: DocumentAction, original: string, sugge
         : `${missing.length} קטעי קוד או קישורים מהטקסט המקורי לא מופיעים בהצעה כמו שהיו. כדאי לבדוק לפני שמחליפים.`);
     }
   }
-  if (KEEPS_STRUCTURE.includes(action) && !compareOutlines(original, suggestion).same) {
+  const checksOutline = KEEPS_STRUCTURE.includes(action) || KEEPS_ORIGINAL_BLOCKS.includes(action);
+  const outline = checksOutline ? compareOutlines(original, suggestion) : null;
+  if (outline && (KEEPS_STRUCTURE.includes(action) ? !outline.same : !outline.kept)) {
     warnings.push("המבנה של הקטע השתנה (כותרות, רשימות, טבלאות או בלוקי קוד). כדאי לבדוק לפני שמחליפים.");
   }
   const rule = LENGTH_EXPECTATIONS[action];

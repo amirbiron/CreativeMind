@@ -45,19 +45,27 @@ export function editRatio(original: string, output: string): number | null {
 }
 
 /**
- * רווחים וסימני Markdown: מה שתיקון של תחביר שבור מוסיף או מזיז, בלי לשנות אף מילה — רווח אחרי ## או אחרי מקף של
- * רשימה, שורת ההפרדה של טבלה (| --- |), כוכביות של הדגשה שנסגרה. נמחקים משני הצדדים, ולכן מקף או נקודתיים בתוך הטקסט
- * עצמו ("מ-8:00") לא משנים את המדידה.
+ * תחביר Markdown, שתיקון של תחביר שבור מוסיף או מזיז בלי לשנות אף מילה. נמחק משני הצדדים, ורק במקום שבו הוא תחביר:
+ * מקף, פלוס ונקודתיים בתוך השורה הם תוכן ("1-2", ‏"10:00", ‏"18+"), ושינוי בהם נספר.
+ * - שורת ההפרדה של טבלה (| --- |, גם עם נקודתיים של יישור) — כל השורה.
+ * - סימן בתחילת שורה: כותרת, פריט ברשימה (-, *, +, ‏1. או 1)), ציטוט — גם בלי הרווח שאחריו, כי זה בדיוק מה שהתיקון מוסיף.
+ * - בתוך השורה: # (גם האשטאג), | של תאי טבלה, * ו-_ של הדגשה, ` של קוד, == של סימון ו-~~ של קו חוצה — וכל רווח.
  */
-const MARKUP_AND_SPACE = /[\s#|*_=>:~`+-]/gu;
+const TABLE_SEPARATOR_LINE = /^[ \t]*\|?[ \t]*:?-{3,}:?[ \t]*(?:\|[ \t]*:?-{3,}:?[ \t]*)*\|?[ \t]*$/gmu;
+const LINE_MARKER = /^[ \t]*(?:#{1,6}|[-*+](?![-*+])|\d+[.)]|>+)/gmu;
+const INLINE_MARKUP_AND_SPACE = /[\s#|*_`]|==|~~/gu;
+
+function wordingOnly(text: string): string {
+  return text.replace(TABLE_SEPARATOR_LINE, "").replace(LINE_MARKER, "").replace(INLINE_MARKUP_AND_SPACE, "");
+}
 
 /**
- * מרחק העריכה של הניסוח בלבד: כמו editRatio, על הטקסט בלי רווחים ובלי סימני Markdown. בשביל "תיקון שגיאות", שלא אמור
- * לשכתב אבל כן מתקן תחביר שבור — המודל עושה את זה גם בלי הוראה מפורשת (doc-011, ‏evals/runs/2026-12-19-editor-prompts-before*),
+ * מרחק העריכה של הניסוח בלבד: כמו editRatio, על הטקסט בלי רווחים ובלי תחביר Markdown (wordingOnly). בשביל "תיקון שגיאות",
+ * שלא אמור לשכתב אבל כן מתקן תחביר שבור — המודל עושה את זה גם בלי הוראה מפורשת (doc-011, ‏evals/runs/2026-12-19-editor-prompts-before*),
  * ובקטע קצר שורת ההפרדה של טבלה לבדה הייתה עוברת את 15% של editRatio. null — כמו ב-editRatio, הקטעים ארוכים מדי לחישוב.
  */
 export function wordingEditRatio(original: string, output: string): number | null {
-  return editRatio(original.replace(MARKUP_AND_SPACE, ""), output.replace(MARKUP_AND_SPACE, ""));
+  return editRatio(wordingOnly(original), wordingOnly(output));
 }
 
 /** האורך בתווים (נקודות קוד) ביחס למקור */
@@ -80,9 +88,15 @@ export function missingCodeAndLinks(original: string, output: string): string[] 
   });
 }
 
-/** שלד הבלוקים של המקור ושל הפלט (lib/markdown/analyze.ts, blockOutline), והאם הם זהים */
-export function compareOutlines(original: string, output: string): { before: string[]; after: string[]; same: boolean } {
+/**
+ * שלד הבלוקים של המקור ושל הפלט (lib/markdown/analyze.ts, blockOutline): same — זהים; kept — כל בלוק של המקור נמצא בפלט, באותו
+ * סדר, ואולי נוספו בלוקים ביניהם (תת-סדרה). kept בשביל "תיקון שגיאות": מותר לו להוסיף מבנה (כותרת או טבלה שהיו שבורות, ולכן
+ * פסקה), אבל לא להוריד או לשנות בלוק שהיה תקין
+ */
+export function compareOutlines(original: string, output: string): { before: string[]; after: string[]; same: boolean; kept: boolean } {
   const before = blockOutline(parseMarkdown(original, "document"));
   const after = blockOutline(parseMarkdown(output, "document"));
-  return { before, after, same: before.length === after.length && before.every((b, i) => b === after[i]) };
+  let matched = 0;
+  for (const block of after) if (matched < before.length && block === before[matched]) matched++;
+  return { before, after, same: before.length === after.length && before.every((b, i) => b === after[i]), kept: matched === before.length };
 }
