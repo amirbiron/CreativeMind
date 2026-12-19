@@ -576,6 +576,29 @@
     animation: mk-pulse 1.4s ease-in-out infinite;
   }
 
+  /* שורה של "ה-AI עובד" (העיצוב מחדש והתיקון בסטודיו המצגות — ThinkingText ב-components/ui.tsx), בהשראת thinking-text של finesse:
+     ברק שעובר על הטקסט ושלוש נקודות קופצות. בסגול של ה-AI, ששמור למקומות שבהם ה-AI עושה משהו. שני הצבעים של הברק עוברים ניגודיות
+     על הקנבס (‏fg-body ‏13.1:1, ‏ai-ink ‏5.48:1), ולכן גם כשהתנועה מבוטלת (prefers-reduced-motion — הכלל למטה עוצר כל אנימציה
+     בפריים האחרון שלה) הטקסט קריא, בכל נקודה שבה הוא נעצר */
+  .mk-thinking {
+    background-image: linear-gradient(90deg, var(--color-mk-fg-body) 30%, var(--color-mk-ai-ink) 50%, var(--color-mk-fg-body) 70%);
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: mk-think-shine 1.6s linear infinite;
+  }
+
+  .mk-thinking-dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    flex-shrink: 0;
+    border-radius: 9999px;
+    background: var(--color-mk-ai);
+    animation: mk-think-dot 1.2s ease-in-out infinite;
+  }
+
   .mk-spinner {
     display: inline-block;
     width: 16px;
@@ -645,6 +668,29 @@
 
   to {
     background-size: 100% 0.62em;
+  }
+}
+
+@keyframes mk-think-shine {
+  0% {
+    background-position: 180% 0;
+  }
+
+  100% {
+    background-position: -180% 0;
+  }
+}
+
+@keyframes mk-think-dot {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.5;
+  }
+
+  30% {
+    transform: translateY(-5px);
+    opacity: 1;
   }
 }
 

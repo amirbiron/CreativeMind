@@ -2,7 +2,7 @@
 import {Suspense,useEffect,useRef,useState} from "react";
 import {useSearchParams} from "next/navigation";
 import {FilePlus2, Plus, Save, Sparkles, Trash2, TriangleAlert} from "lucide-react";
-import {AiWarnings, Loading, Notice, PageIntro, Spinner, StudioHeader, warningsFrom} from "@/components/ui";
+import {AiWarnings, Loading, Notice, PageIntro, Spinner, StudioHeader, ThinkingText, warningsFrom} from "@/components/ui";
 import {useProposalPrefill} from "@/components/studio/useProposalPrefill";
 import {BLOCK_LABELS, OutlineBlockFields} from "@/components/studio/OutlineBlockFields";
 import {SlideStage,type Measured} from "@/components/studio/SlideStage";
@@ -118,7 +118,7 @@ function PresentationsStudio(){
  async function fixDeck(m:Measured,issues:FixIssue[]){
   const at=fixRun.current;
   const where=slideNumbers(issues.map(i=>i.slide_id));
-  setFixNote({busy:true,text:`מתקנים את מה שהבדיקה מצאה ${where.length>1?"בשקופיות":"בשקופית"} ${numbers(where)}...`});
+  setFixNote({busy:true,text:`מתקנים את מה שהבדיקה מצאה ${where.length>1?"בשקופיות":"בשקופית"} ${numbers(where)}`});
   const out=await fixAttempt(m,issues).catch((e:unknown)=>{
    // רשת, תשובה לא תקינה או מדידה שנכשלה — ההודעה הכללית מוצגת; הפירוט הטכני לקונסולה ולא למשתמש
    console.error("presentation fix failed",e);
@@ -168,7 +168,7 @@ function PresentationsStudio(){
  async function redesignDeck(c:{deck:DeckOutline;design:DeckDesign;projectId:string;redesign:FixIssue[]}){
   const at=fixRun.current;
   const where=slideNumbers(c.redesign.map(i=>i.slide_id));
-  setFixNote({busy:true,text:`מעצבים מחדש את ${where.length>1?"שקופיות":"שקופית"} ${numbers(where)}...`});
+  setFixNote({busy:true,text:`מעצבים מחדש את ${where.length>1?"שקופיות":"שקופית"} ${numbers(where)}`});
   const out=await redesignAttempt(c).catch((e:unknown)=>{
    // רשת או תשובה לא תקינה — ההודעה הכללית מוצגת; הפירוט הטכני לקונסולה ולא למשתמש
    console.error("presentation redesign failed",e);
@@ -307,8 +307,8 @@ function PresentationsStudio(){
   <div className="min-w-0 space-y-4">
   {design&&<section aria-label="תצוגת העיצוב" className="mk-pop">
    <h2 className="mb-2 flex items-center justify-between gap-2 text-[15px] text-mk-fg">העיצוב: {design.direction.name_he}<span className="mk-meta">{deck.slides.filter(s=>design.slides[s.id]).length} מתוך {deck.slides.length} שקופיות עוצבו</span></h2>
-   {/* התיקון האוטומטי: רץ, או מה יצא ממנו. האזור תמיד במקום, כדי שקורא מסך יקריא את השינוי */}
-   <div role="status">{fixNote&&<p className="mk-pop mb-2 flex items-center gap-2 text-sm text-mk-fg-body">{fixNote.busy&&<Spinner/>}{fixNote.text}</p>}</div>
+   {/* התיקון האוטומטי והעיצוב מחדש: רצים (ThinkingText — הנקודות הקופצות במקום "..."), או מה יצא מהם. האזור תמיד במקום, כדי שקורא מסך יקריא את השינוי */}
+   <div role="status">{fixNote&&<p className="mk-pop mb-2 flex items-center gap-2 text-sm text-mk-fg-body">{fixNote.busy?<ThinkingText text={fixNote.text}/>:fixNote.text}</p>}</div>
    <SlideStage deck={deck} design={design} projectId={projectId} index={index} onIndex={setIndex} onMeasured={onMeasured}/>
   </section>}
   <section className="mk-card space-y-4 p-4 md:p-5">
