@@ -44,6 +44,22 @@ export function editRatio(original: string, output: string): number | null {
   return editDistance(original, output) / Math.max(a, 1);
 }
 
+/**
+ * רווחים וסימני Markdown: מה שתיקון של תחביר שבור מוסיף או מזיז, בלי לשנות אף מילה — רווח אחרי ## או אחרי מקף של
+ * רשימה, שורת ההפרדה של טבלה (| --- |), כוכביות של הדגשה שנסגרה. נמחקים משני הצדדים, ולכן מקף או נקודתיים בתוך הטקסט
+ * עצמו ("מ-8:00") לא משנים את המדידה.
+ */
+const MARKUP_AND_SPACE = /[\s#|*_=>:~`+-]/gu;
+
+/**
+ * מרחק העריכה של הניסוח בלבד: כמו editRatio, על הטקסט בלי רווחים ובלי סימני Markdown. בשביל "תיקון שגיאות", שלא אמור
+ * לשכתב אבל כן מתקן תחביר שבור — המודל עושה את זה גם בלי הוראה מפורשת (doc-011, ‏evals/runs/2026-12-19-editor-prompts-before*),
+ * ובקטע קצר שורת ההפרדה של טבלה לבדה הייתה עוברת את 15% של editRatio. null — כמו ב-editRatio, הקטעים ארוכים מדי לחישוב.
+ */
+export function wordingEditRatio(original: string, output: string): number | null {
+  return editRatio(original.replace(MARKUP_AND_SPACE, ""), output.replace(MARKUP_AND_SPACE, ""));
+}
+
 /** האורך בתווים (נקודות קוד) ביחס למקור */
 export function lengthRatio(original: string, output: string): number {
   return charCount(output) / Math.max(charCount(original), 1);

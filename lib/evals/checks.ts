@@ -9,7 +9,7 @@ import { imagePromptChars, imageProviderProfile } from "../studio/image.ts";
 import { unverifiedClaims, type ToolName } from "./claims.ts";
 import type { Fixture, Suite } from "./fixtures.ts";
 import { BANNED_PHRASES, bannedOpening, findPhrases, firstSentence, slashForms } from "./hebrew.ts";
-import { compareOutlines, editRatio, lengthRatio, MAX_EDIT_DISTANCE_STEPS, missingCodeAndLinks } from "../ai/output-checks.ts";
+import { compareOutlines, lengthRatio, MAX_EDIT_DISTANCE_STEPS, missingCodeAndLinks, wordingEditRatio } from "../ai/output-checks.ts";
 import {
   bidiInCode, headingCount, parseMarkdown, proseText, topLevelListSizes, unclosedFences, type ParsedMarkdown,
 } from "../markdown/analyze.ts";
@@ -392,12 +392,12 @@ export const CHECKS = {
   },
   max_edit_ratio: {
     suites: ["document"],
-    describe: "מרחק העריכה (בתווים) מהקטע המקורי, ביחס לאורכו, לכל היותר N — ל\"תיקון\", שלא אמור לשכתב",
+    describe: "מרחק העריכה (בתווים) של הניסוח מהקטע המקורי, ביחס לאורכו, לכל היותר N — ל\"תיקון\", שלא אמור לשכתב. בלי רווחים וסימני Markdown (wordingEditRatio), כמו ההערה בעורך: תיקון של תחביר שבור אינו שכתוב. עד 19.12.2026 נמדד על הטקסט כולו",
     validate: (p) => (typeof p === "number" && Number.isFinite(p) && p > 0 && p <= 1 ? null : "מספר בין 0 ל-1"),
     run(ctx, p) {
       const original = documentInput(ctx).text;
       // הגנה מחישוב ארוך מדי: (n × m) צעדים. במקרים של הערכה הקטעים קצרים בהרבה
-      const ratio = editRatio(original, ctx.output.text);
+      const ratio = wordingEditRatio(original, ctx.output.text);
       if (ratio === null) {
         return { pass: false, detail: `הקטעים ארוכים מדי לחישוב (${charCount(original)}×${charCount(ctx.output.text)} > ${MAX_EDIT_DISTANCE_STEPS})` };
       }

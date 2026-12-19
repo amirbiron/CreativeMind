@@ -1,4 +1,4 @@
-import { compareOutlines, editRatio, lengthRatio, missingCodeAndLinks } from "../ai/output-checks.ts";
+import { compareOutlines, lengthRatio, missingCodeAndLinks, wordingEditRatio } from "../ai/output-checks.ts";
 import type { DocumentAction } from "./ai-action-ids.ts";
 
 /**
@@ -19,7 +19,8 @@ type LengthRule =
   | { min?: undefined; max: number; aboveMax: (pct: number) => string };
 
 export const LENGTH_EXPECTATIONS: Readonly<Partial<Record<DocumentAction, LengthRule>>> = {
-  // ההוראה: "לכמחצית מאורכו". מתחת ל-30% — כנראה נעלם מידע; מעל 80% — כמעט לא קוצר
+  // ההוראה (document-action-shorten@2) לא קובעת אורך: המודל מחליט כמה לקצר לפי הטקסט. הספים מסמנים רק קצוות — מתחת ל-30% כנראה
+  // נעלם מידע, ומעל 80% כמעט לא קוצר. עד דצמבר 2026 ההוראה הייתה "לכמחצית מאורכו", והספים נקבעו סביבה
   shorten: {
     min: 0.3, max: 0.8,
     belowMin: (pct) => `הקיצור הוריד הרבה: ההצעה היא ${pct}% מאורך הקטע המקורי. כדאי לבדוק שלא נעלם מידע חשוב.`,
@@ -27,11 +28,15 @@ export const LENGTH_EXPECTATIONS: Readonly<Partial<Record<DocumentAction, Length
   },
   // ההוראה: "פרט ... והוסף הסבר או דוגמה". פחות מ-10% תוספת — כמעט לא הורחב
   expand: { min: 1.1, belowMin: (pct) => `ההרחבה כמעט לא הוסיפה: ההצעה היא ${pct}% מאורך הקטע המקורי.` },
-  // ההוראה: "באחד עד שלושה משפטים". מעל 80% מהאורך — זה לא סיכום. בקטע של משפט או שניים זה יכול לקרות גם בסיכום תקין
+  // ההוראה (document-action-summarize@2) מתאימה את אורך הסיכום לקטע. מעל 80% מהאורך — זה כבר לא סיכום. בקטע של משפט או שניים
+  // זה יכול לקרות גם בסיכום תקין
   summarize: { max: 0.8, aboveMax: (pct) => `הסיכום כמעט באורך הקטע המקורי (${pct}%).` },
 };
 
-/** מרחק העריכה היחסי המרבי ב"תיקון שגיאות", שלא אמור לשכתב: מעל 15% מהתווים — כנראה השתנה גם ניסוח תקין */
+/**
+ * מרחק העריכה היחסי המרבי ב"תיקון שגיאות", שלא אמור לשכתב: מעל 15% מהתווים — כנראה השתנה גם ניסוח תקין. נמדד על הניסוח בלבד
+ * (wordingEditRatio, בלי רווחים וסימני Markdown), כי תיקון של תחביר שבור הוא חלק מהפעולה ולא שכתוב
+ */
 export const MAX_FIX_EDIT_RATIO = 0.15;
 
 /** הפעולות ששומרות את הקוד והקישורים כמו שהם. בסיכום הקוד יכול לרדת, ובבקשה חופשית המשתמש יכול לבקש כל דבר */
@@ -39,9 +44,11 @@ const KEEPS_CODE: readonly DocumentAction[] = ["improve", "shorten", "expand", "
 
 /**
  * הפעולות ששומרות את השלד (כותרות, רשימות, טבלאות, בלוקי קוד, ציטוטים). בלי הרחבה — שם דוגמה שנוספה יכולה להיות רשימה
- * או בלוק קוד חדש — ובלי סיכום, שהוא פסקה אחת.
+ * או בלוק קוד חדש — בלי סיכום, שהמבנה שלו נקבע לפי הקטע ולא מועתק ממנו, ובלי תיקון שגיאות: הוא מתקן גם תחביר שבור, ואז
+ * השלד משתנה בצדק — כותרת בלי רווח אחרי ה-## הייתה פסקה, וטבלה בלי שורת הפרדה הייתה טקסט (doc-011). את השכתוב בתיקון
+ * תופס מרחק העריכה של הניסוח (MAX_FIX_EDIT_RATIO).
  */
-const KEEPS_STRUCTURE: readonly DocumentAction[] = ["improve", "shorten", "fix", "simplify", "casual"];
+const KEEPS_STRUCTURE: readonly DocumentAction[] = ["improve", "shorten", "simplify", "casual"];
 
 const percent = (ratio: number) => Math.round(ratio * 100);
 
@@ -67,7 +74,7 @@ export function documentWarnings(action: DocumentAction, original: string, sugge
   }
   if (action === "fix") {
     // null: הקטעים ארוכים מדי לחישוב מרחק העריכה (MAX_EDIT_DISTANCE_STEPS) — מדלגים על ההערה הזו, ולא מנחשים
-    const ratio = editRatio(original, suggestion);
+    const ratio = wordingEditRatio(original, suggestion);
     if (ratio !== null && ratio > MAX_FIX_EDIT_RATIO) warnings.push(`תיקון השגיאות שינה יותר מהצפוי (${percent(ratio)}% מהתווים). כדאי לבדוק שלא השתנה ניסוח תקין.`);
   }
   return warnings;

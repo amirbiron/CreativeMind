@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { DOCUMENT_ACTION_IDS, isDocumentAction } from "../../lib/documents/ai-action-ids.ts";
 import { DOCUMENT_ACTIONS, DOCUMENT_BLOCKS, documentActionMessages } from "../../lib/documents/ai-actions.ts";
 import { documentWarnings, MAX_FIX_EDIT_RATIO } from "../../lib/documents/ai-checks.ts";
-import { editRatio } from "../../lib/ai/output-checks.ts";
+import { wordingEditRatio } from "../../lib/ai/output-checks.ts";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 
@@ -73,6 +73,19 @@ test("documentWarnings: שלד שהשתנה — הערה בפעולות ששומ
   assert.equal(documentWarnings("expand", CODE_TEXT, withExample).some((w) => w.startsWith("המבנה")), false);
 });
 
+test("documentWarnings: תיקון שגיאות שמתקן תחביר Markdown שבור — בלי הערה על המבנה, כי שינוי המבנה הוא התיקון", () => {
+  // מתוך doc-011 (evals/fixtures/document): כותרת בלי רווח אחרי ה-## וטבלה בלי שורת הפרדה מוצגות כפסקאות. המודל מתקן אותן
+  // גם בלי הוראה מפורשת (3 מתוך 3 ריצות, ‏evals/runs/2026-12-19-editor-prompts-before*), ואז השלד משתנה בצדק: פסקה ← כותרת וטבלה
+  const broken = "##פתיחת הסניף בחיפה\n\nאנו מחקים לכם ביום שישי.\n\n| משקה | מחיר |\n| אספרסו | 12 ₪ |";
+  const repaired = "## פתיחת הסניף בחיפה\n\nאנו מחכים לכם ביום שישי.\n\n| משקה | מחיר |\n| --- | --- |\n| אספרסו | 12 ₪ |";
+  assert.deepEqual(documentWarnings("fix", broken, repaired), []);
+  // המדידה מתעלמת מרווחים ומסימני Markdown משני הצדדים, אבל סופרת כל אות שהשתנתה
+  assert.equal(wordingEditRatio("1.להזמין את המאפה\n-חלב", "1. להזמין את המאפה\n- חלב"), 0);
+  assert.ok(wordingEditRatio("אנו מחקים לכם", "אנו מחכים לכם")! > 0);
+  // ושכתוב בתיקון עדיין מקבל הערה — דרך מרחק העריכה, שנשאר השומר של "תיקון שגיאות"
+  assert.ok(documentWarnings("fix", broken, "## סניף חדש נפתח בחיפה\n\nמחכים לכם כבר ביום שישי הקרוב!").some((w) => w.startsWith("תיקון השגיאות שינה יותר מהצפוי")));
+});
+
 test("documentWarnings: יחס אורך הפוך לפעולה — הערה עם האחוז", () => {
   assert.deepEqual(documentWarnings("shorten", "א".repeat(100), "א".repeat(90)), ["הקיצור כמעט לא קיצר: ההצעה היא 90% מאורך הקטע המקורי."]);
   assert.deepEqual(documentWarnings("shorten", "א".repeat(100), "א".repeat(20)), ["הקיצור הוריד הרבה: ההצעה היא 20% מאורך הקטע המקורי. כדאי לבדוק שלא נעלם מידע חשוב."]);
@@ -87,7 +100,7 @@ test("documentWarnings: תיקון שגיאות ששינה יותר מ-15% מה�
   assert.equal(MAX_FIX_EDIT_RATIO, 0.15);
   const original = "הפגישה תתקיים ביום שלישי בשעה שש בערב בחדר הישיבות";
   const rewritten = "נפגשים ביום שלישי בערב, בשש, בחדר הישיבות הגדול";
-  const ratio = editRatio(original, rewritten)!;
+  const ratio = wordingEditRatio(original, rewritten)!;
   assert.ok(ratio > MAX_FIX_EDIT_RATIO, String(ratio));
   assert.deepEqual(documentWarnings("fix", original, rewritten), [`תיקון השגיאות שינה יותר מהצפוי (${Math.round(ratio * 100)}% מהתווים). כדאי לבדוק שלא השתנה ניסוח תקין.`]);
   const long = "א".repeat(6000);
