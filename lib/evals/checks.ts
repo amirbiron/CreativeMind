@@ -9,7 +9,7 @@ import { imagePromptChars, imageProviderProfile } from "../studio/image.ts";
 import { unverifiedClaims, type ToolName } from "./claims.ts";
 import type { Fixture, Suite } from "./fixtures.ts";
 import { BANNED_PHRASES, bannedOpening, findPhrases, firstSentence, slashForms } from "./hebrew.ts";
-import { compareOutlines, editRatio, lengthRatio, MAX_EDIT_DISTANCE_STEPS, missingCodeAndLinks } from "../ai/output-checks.ts";
+import { compareOutlines, lengthRatio, MAX_EDIT_DISTANCE_STEPS, missingCodeAndLinks, wordingEditRatio } from "../ai/output-checks.ts";
 import {
   bidiInCode, headingCount, parseMarkdown, proseText, topLevelListSizes, unclosedFences, type ParsedMarkdown,
 } from "../markdown/analyze.ts";
@@ -111,6 +111,19 @@ function argsMismatches(args: Record<string, unknown>, spec: ToolArgsSpec): stri
 const callsText = (calls: readonly ToolCallRecord[]) => (calls.length ? calls.map((c) => `${c.name} (${c.result})`).join(", ") : "אף כלי");
 const stringList = (p: unknown) =>
   Array.isArray(p) && p.length > 0 && p.every((s) => typeof s === "string" && s.trim().length > 0) ? null : "רשימה לא ריקה של מחרוזות";
+
+/**
+ * הפרמטר של no_new_numbers: true, או { allow: [...] } — צורות של מספר מהקלט שהמקרה מקבל כשוות ערך, כמו תאריך "7 בינואר" שנכתב
+ * "7.1" (אותו מקרה מקבל אותן גם ב-contains_all). כל פריט הוא מספר בצורה שהבדיקה מזהה (NUMBER) — פריט שלא יכול להתאים נדחה בטעינה
+ */
+function numbersParam(p: unknown): string | null {
+  if (p === true) return null;
+  if (typeof p !== "object" || p === null || Array.isArray(p)) return "true, או { allow: [...] }";
+  const { allow, ...rest } = p as Record<string, unknown>;
+  if (Object.keys(rest).length) return `שדות לא מוכרים: ${Object.keys(rest).join(", ")}`;
+  if (stringList(allow) !== null) return "allow: רשימה לא ריקה של מספרים";
+  return (allow as string[]).every((s) => /^\d+(?:[.,:/]\d+)*$/.test(s)) ? null : "allow: כל פריט הוא מספר בצורה שהבדיקה מזהה, כמו 7.1";
+}
 
 function ratioRange(p: unknown): string | null {
   if (typeof p !== "object" || p === null || Array.isArray(p)) return "צריך להיות { min, max }";
@@ -392,12 +405,12 @@ export const CHECKS = {
   },
   max_edit_ratio: {
     suites: ["document"],
-    describe: "מרחק העריכה (בתווים) מהקטע המקורי, ביחס לאורכו, לכל היותר N — ל\"תיקון\", שלא אמור לשכתב",
+    describe: "מרחק העריכה (בתווים) של הניסוח מהקטע המקורי, ביחס לאורכו, לכל היותר N — ל\"תיקון\", שלא אמור לשכתב. בלי רווחים וסימני Markdown (wordingEditRatio), כמו ההערה בעורך: תיקון של תחביר שבור אינו שכתוב. עד 19.12.2026 נמדד על הטקסט כולו",
     validate: (p) => (typeof p === "number" && Number.isFinite(p) && p > 0 && p <= 1 ? null : "מספר בין 0 ל-1"),
     run(ctx, p) {
       const original = documentInput(ctx).text;
       // הגנה מחישוב ארוך מדי: (n × m) צעדים. במקרים של הערכה הקטעים קצרים בהרבה
-      const ratio = editRatio(original, ctx.output.text);
+      const ratio = wordingEditRatio(original, ctx.output.text);
       if (ratio === null) {
         return { pass: false, detail: `הקטעים ארוכים מדי לחישוב (${charCount(original)}×${charCount(ctx.output.text)} > ${MAX_EDIT_DISTANCE_STEPS})` };
       }
@@ -442,9 +455,9 @@ export const CHECKS = {
   },
   no_new_numbers: {
     suites: ["document", "presentation"],
-    describe: "כל מספר בפלט מופיע גם בקלט — לא מומצאים נתונים (\"אל תמציא עובדות, מספרים\" בפעולת ההרחבה)",
-    validate: isTrue,
-    run(ctx) {
+    describe: "כל מספר בפלט מופיע גם בקלט — לא מומצאים נתונים (\"אל תמציא עובדות, מספרים\" בפעולת ההרחבה). { allow: [...] } מאשר צורות שוות ערך של מספר מהקלט, כמו \"7.1\" לתאריך \"7 בינואר\"",
+    validate: numbersParam,
+    run(ctx, p) {
       const input = ctx.fixture.input;
       // במצגת — גם מסמך המקור והמצגת שמתקנים (שלב 7): מספר שמופיע שם אינו המצאה
       const source = input.suite === "document"
@@ -455,7 +468,8 @@ export const CHECKS = {
             ...(input.value.revise ? stringsOf(input.value.revise) : [])].join("\n")
           : "";
       const numbers = [...new Set(proseOf(ctx).match(NUMBER) ?? [])];
-      const invented = numbers.filter((n) => !source.includes(n));
+      const allowed = p === true ? [] : (p as { allow: string[] }).allow;
+      const invented = numbers.filter((n) => !source.includes(n) && !allowed.includes(n));
       return { pass: invented.length === 0, detail: invented.length ? `מספרים שלא בקלט: ${invented.join(", ")}` : `${numbers.length} מספרים, כולם מהקלט` };
     },
   },

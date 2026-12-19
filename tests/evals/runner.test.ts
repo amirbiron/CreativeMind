@@ -344,7 +344,7 @@ test("ריצה רגילה: כל מקרה מתעד את הבלוקים שלו, ו
   const run = results(dir);
   const byId = Object.fromEntries(run.cases.map((c) => [c.id, c.request.promptVersions]));
   assert.deepEqual(byId["cop-001"], ["base@1", "voice@1", "conversation@2", "copilot@2", ...HOME_TOOL_VERSIONS]);
-  assert.deepEqual(byId["doc-001"], ["document-editor@3", "document-action-shorten@1"]);
+  assert.deepEqual(byId["doc-001"], ["document-editor@4", "document-action-shorten@2"]);
   assert.deepEqual(byId["img-003"], ["base@1", "image-prompt-engineer@1"]);
   assert.equal(run.variant, null);
   assert.ok(run.promptBlocks && run.promptBlocks["copilot@2"]?.length === 64);

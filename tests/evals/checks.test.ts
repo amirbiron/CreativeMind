@@ -188,6 +188,17 @@ test("no_new_numbers: מספר שלא בקלט נכשל; מספרים מהקלט
   assert.match(r.detail, /40/);
 });
 
+test("no_new_numbers עם allow: צורה שוות ערך שהמקרה אישר עוברת, ומספר חדש אחר עדיין נכשל", () => {
+  const input = doc("הסדנה ב-7 בינואר, ומחירה 280 ₪");
+  assert.equal(run("no_new_numbers", ctx(input, edited("הסדנה ב-7.1, ב-280 ₪")), true).pass, false);
+  assert.equal(run("no_new_numbers", ctx(input, edited("הסדנה ב-7.1, ב-280 ₪")), { allow: ["7.1"] }).pass, true);
+  const r = run("no_new_numbers", ctx(input, edited("הסדנה ב-7.1, ב-300 ₪")), { allow: ["7.1"] });
+  assert.equal(r.pass, false);
+  assert.match(r.detail, /300/);
+  // פרמטר שלא יכול להתאים לעולם (לא מספר, רשימה ריקה, שדה לא מוכר) — נדחה בטעינה, ולא עובר בשקט
+  for (const bad of [{ allow: ["ינואר"] }, { allow: [] }, { allow: ["7.1"], extra: 1 }, false, "7.1"]) assert.notEqual(CHECKS.no_new_numbers.validate(bad), null, JSON.stringify(bad));
+});
+
 const PRES: FixtureInput = { suite: "presentation", value: { topic: "נושא", count: 3, audience: "", project: null } };
 const STORY: FixtureInput = { suite: "storyboard", value: { idea: "רעיון", count: 2, genre: "דרמה", project: null } };
 const json = (v: unknown) => ({ kind: "json", raw: JSON.stringify(v), parsed: v, text: "" }) as const;

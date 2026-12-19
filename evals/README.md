@@ -6,7 +6,7 @@
 
 | מה | איפה |
 |---|---|
-| 73 מקרי בדיקה: 25 ל-Copilot (שני העוזרים) — 20, ועוד חמישה לכלים של שלב 6 (cop-021 עד cop-025) — 5 לכל מוח סטודיו (מצגות, לוחות סיפור, תמונות), ולמצגות עוד שניים של שלב 7 (pres-006 — מצגת ממסמך מקור, pres-007 — סבב תיקון); 8 לפעולות המסמך — 5, ועוד אחד לכל פעולה של שלב 5 (סיכום, פישוט, קליל יותר); ו-9 לתפקידי הריצות של שלב 7 — 4 ל-Creative Director, 2 לכותב בזרימה (שמות), 3 ל-Quality Reviewer; 8 להשראה; ו-6 לשני תפקידי העיצוב של Presentation Studio V2 (שלב 2ב) — 3 ל-Art Director ו-3 ל-Slide Designer | `fixtures/<ערכה>/<מזהה>.yaml` |
+| 82 מקרי בדיקה: 28 ל-Copilot (שני העוזרים) — 20, ועוד חמישה לכלים של שלב 6 (cop-021 עד cop-025) ושלושה ל"בוא נתחיל" (cop-026 עד cop-028) — 5 לכל מוח סטודיו (מצגות, לוחות סיפור, תמונות), ולמצגות עוד שניים של שלב 7 (pres-006 — מצגת ממסמך מקור, pres-007 — סבב תיקון); 11 לפעולות המסמך — 5, ועוד אחד לכל פעולה של שלב 5 (סיכום, פישוט, קליל יותר), ושלושה לשינוי בהוראות של דצמבר 2026 (doc-009 — קיצור של טקסט צפוף, doc-010 — סיכום של קטע ארוך, doc-011 — תיקון של תחביר Markdown שבור); ו-9 לתפקידי הריצות של שלב 7 — 4 ל-Creative Director, 2 לכותב בזרימה (שמות), 3 ל-Quality Reviewer; 8 להשראה; ו-9 לשני תפקידי העיצוב של Presentation Studio V2 — 3 ל-Art Director ו-6 ל-Slide Designer (3 מהשלב 2ב, שניים במצב תיקון של שלב 3ב ואחד לעיצוב מחדש של שקופית שנערכה, שלב 5) | `fixtures/<ערכה>/<מזהה>.yaml` |
 | מקרים של ניסוי נקודתי, מחוץ לערכה הראשית (כדי שהערכה וה-baseline לא ישתנו). רצים עם `--fixtures`. היום: 10 שאלות עצה ותכנון (`cop-101` עד `cop-110`), לבדיקת ההשערה מסבב 1 של שלב 3 | `fixtures-advice/<ערכה>/<מזהה>.yaml` |
 | התוצאות של כל ריצה: `results.json` (הכול) ו-`report.md` (דוח קריא) | `runs/<תאריך>-<label>/` |
 | ה-runner | `scripts/eval-run.ts` |
@@ -116,7 +116,7 @@ tags: [execute-mode, exact-count]
 | `copilot` | `message`, ו-`context`: `project` (כותרת ותיאור — העוזר של הפרויקט) או `task` (`writing` / `chat` — העוזר של עמוד הבית; `ideas`, "מעבדת רעיונות", הוחלף בכפתור ההשראה ב-10.12.2026), `history` (השיחה עד עכשיו), `capabilities` (נשמר לגרסאות הבאות; הפרומפטים הנוכחיים לא מקבלים אותו) |
 | `presentation` | `topic`, ‏`count` (3–12), ‏`audience`, ‏`project` |
 | `storyboard` | `idea`, ‏`count` (3–12), ‏`genre`, ‏`project` |
-| `document` | `action` (`improve` / `shorten` / `expand` / `fix` / `custom`), ‏`instruction` (רק ב-`custom`), ‏`text`, ‏`title`, ‏`before`, ‏`after` |
+| `document` | `action` (`improve` / `shorten` / `expand` / `fix` / `summarize` / `simplify` / `casual` / `custom`), ‏`instruction` (רק ב-`custom`), ‏`text`, ‏`title`, ‏`before`, ‏`after` |
 | `image` | `prompt`, ‏`style`, ‏`ratio` — רק ערכים שהדף מציע |
 | `presentation` (שלב 7) | בנוסף, אופציונליים: `source_document` (`title`, ‏`content` עד 60,000 תווים — מצגת ממסמך), ‏`revise` (`deck` ו-`issues` — סבב התיקון). בלי השדות — הבקשה של הסטודיו |
 | `director` | `goal`, ‏`project` (חובה — ה-Director רץ רק בפרויקט), ‏`documents` (שמות המסמכים בפרויקט; המזהים נגזרים מהמיקום, כדי שהבקשה תהיה זהה בין ריצות) |
